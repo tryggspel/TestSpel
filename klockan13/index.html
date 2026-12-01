@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05080b">
+<title>Klockan 13 · Karlstad</title>
+<meta name="description" content="Ett kusligt mysterium i ett nattligt Karlstad. Alla klockor har slagit tretton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<div id="spots"></div>
+<div id="whisper"></div>
+
+<header id="hud" hidden>
+  <div id="place"><b id="placeName"></b><span id="placeTime">00:13</span></div>
+  <div id="hudBtns">
+    <button id="btnSound" type="button" aria-label="Ljud av/på">♪</button>
+    <button id="btnHint" type="button">Fråga natten</button>
+  </div>
+</header>
+
+<nav id="places" hidden></nav>
+<div id="inv" hidden></div>
+
+<section id="card" hidden role="dialog" aria-live="polite">
+  <p id="cardText"></p>
+  <form id="answer" hidden autocomplete="off">
+    <input id="answerIn" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="Ditt svar">
+    <button type="submit">Svara</button>
+  </form>
+  <button id="cardOk" type="button">Fortsätt</button>
+</section>
+
+<section id="intro">
+  <div class="introIn">
+    <p class="kick">ETT MYSTERIUM I KARLSTAD</p>
+    <h1>Klockan 13</h1>
+    <p class="lead">Det är natt. Snön har slutat låta. Alla klockor i stan har just slagit <em>tretton</em>, en timme som inte finns.</p>
+    <p class="lead small">Lyssna noga. Räkna. Rör vid det som inte stämmer.</p>
+    <button id="btnStart" type="button" disabled>Laddar natten …</button>
+    <p class="fine">Bäst med hörlurar. Dra för att se dig omkring.</p>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="introIn">
+    <p class="kick">KAPITEL 1 · KLART</p>
+    <h1>13:00</h1>
+    <p class="lead" id="endText"></p>
+    <button id="btnAgain" type="button">Gå ut i natten igen</button>
+  </div>
+</section>
+
+<div id="veil"></div>
+<script type="module" src="game.js?v=1"></script>
+</body>
+</html>
