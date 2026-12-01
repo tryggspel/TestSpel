@@ -21,6 +21,12 @@ Se `STORY.md`. Berättelsen är egen och lånar inget innehåll från Sutherland
 - **Telefonen** (knappen uppe till höger): mål, meddelanden, flödet och efterlysningarna.
 - **Mitt i City** har egen musik (`mallmusic.js`): en gallerialåt som komponeras och renderas i webbläsaren, spelas baklänges genom takhögtalare med bandglapp och atriumeko och låter olika utanför glaset, i gången och i atriet. Ibland dör bandet, låten spelar framlänges för långsamt eller högtalarna ding-dongar utan att någon säger något.
 - **O'Learys och Domkyrkan** har egna ljudmiljöer (`soundscapes.js`). O'Learys har sorl från ett tjugotal syntetiska röster, en hockeysändning på tv:n och bowling. Händelser: allt sorl tystnar på en gång, ett mål där mållurens ljud går baklänges, och maskinen som räknar käglorna till tretton. Domkyrkan har en orgelkoral på tretton ackord där det sista är fel, och ett 7 sekunders eko. Händelser: orgeln tappar luften, tornklockan slår tretton, och en kör som sjunker och klipps av.
+- **Fler ljudmiljöer** (`soundscapes.js`):
+  - **Värmlandsoperan:** en sopran som övar samma fras, och en orkester som stämmer.
+  - **Stadshotellet:** en ostämd vals på flygeln i balsalen.
+  - **Residenset:** en speldosa i fönstret.
+  - **Älven, parken och udden:** isen som sjunger, vind och en mistlur.
+  - Varje plats har egna händelser och nivåer efter var man står, och scenerna kan överlappa (valsen hörs svagt vid Residenset).
 - Innehållet ligger i `lore.js`.
 
 ## Så är det byggt

@@ -123,3 +123,83 @@ export async function createKyrkaScene(ctx,dest){
       g.gain.setValueAtTime(3,t);g.gain.setValueAtTime(3,t+6.4);g.gain.linearRampToValueAtTime(0,t+6.43);s.start(t);s.stop(t+6.5);return 8;}};
   return {setPlace,ev,get place(){return place;}};
 }
+
+// ================= fler platser: Operan, Stadshotellet, Residenset, älven och udden =================
+// En gemensam scenmotor: slingor (bäddar) per scen, nivåer per plats, och händelser som schemaläggs på ljudklockan.
+function makeScene(ctx,dest,{beds,places,ir,hp=60,boost=1,ev}){
+  const C=chain(ctx,dest,ir,hp);C.dry.gain.value=.6;C.wet.gain.value=.5;const L={};
+  for(const k in beds)L[k]=loop(ctx,beds[k],C.in,Math.random()*beds[k].duration);
+  let place=null;
+  function setPlace(id,at=ctx.currentTime){place=id;const p=places[id];if(!p){glide(C.out.gain,0,at,.7);return;}
+    glide(C.out.gain,boost,at);for(const k in L)glide(L[k].g.gain,p[k]||0,at);glide(C.lp.frequency,p.lp,at);glide(C.wet.gain,p.wet,at);}
+  const api={setPlace,get place(){return place;},C,L,lv:k=>places[place]?.[k]||0};api.ev=ev(api);return api;
+}
+const duck=(g,t,down,hold,up,v)=>{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+down);g.setValueAtTime(0,t+down+hold);g.linearRampToValueAtTime(v,t+down+hold+up);};
+function sing(ctx,dst,t,dur,f,vol=.1,bend=0){ // en ensam röst som sjunger "aa", med vibrato
+  const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f,t);if(bend)o.frequency.linearRampToValueAtTime(f*bend,t+dur);
+  const v=ctx.createOscillator(),vg=ctx.createGain();v.frequency.value=5.4;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.012,t+.8);v.connect(vg);vg.connect(o.frequency);
+  const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.35);g.gain.setValueAtTime(vol,t+dur-.4);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g);
+  for(const [ff,q,a] of [[820,9,1],[1200,10,.5],[2900,12,.3],[3500,14,.15]]){const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=ff;b.Q.value=q;const ga=ctx.createGain();ga.gain.value=a;g.connect(b);b.connect(ga);ga.connect(dst);}
+  o.start(t);v.start(t);o.stop(t+dur+.05);v.stop(t+dur+.05);}
+
+// ---- Värmlandsoperan: en sopran som övar samma fras och aldrig blir klar, och en orkester som stämmer ----
+export function renderSoprano(){return offline(14,(ctx,dst)=>{for(const [t,d,n] of [[.5,2.6,76],[3.3,2.2,77],[5.7,3.6,76],[10.2,2.8,77]])sing(ctx,dst,t,d,midi(n),.11);});}
+export function renderTuning(sec=12){return offline(sec,(ctx,dst)=>{const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(dst);
+  for(let i=0;i<18;i++){const f=[110,220,220,440,440,440,880,330][i%8]*Math.pow(2,(Math.random()-.5)*.012),o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;
+    const g=ctx.createGain(),p=ctx.createStereoPanner();p.pan.value=Math.random()*1.6-.8;o.connect(g);g.connect(p);p.connect(lp);
+    const a=Math.random()*3,b=a+2+Math.random()*6;g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(0,a);g.gain.linearRampToValueAtTime(.018,a+1.2);g.gain.setValueAtTime(.018,b);g.gain.linearRampToValueAtTime(0,Math.min(sec,b+1.5));o.start(0);o.stop(sec);}});}
+export const OPERA_PLACES={operan:{sop:.9,tun:.35,lp:1500,wet:.6},bro_mitt:{sop:.3,tun:.12,lp:700,wet:.5}};
+export const OPERA_SAY={hold:'(sopranen håller tonen. Längre än någon kan andas. Den sjunker, långsamt.)',tutti:'(hela orkestern stämmer, på ett A som inte stämmer. Sedan slutar alla samtidigt.)',clap:'(någon applåderar i den tomma salongen. Långsamt. Tretton gånger.)'};
+export async function createOperaScene(ctx,dest){const [sop,tun]=await Promise.all([renderSoprano(),renderTuning()]);
+  return makeScene(ctx,dest,{beds:{sop,tun},places:OPERA_PLACES,ir:makeIR(ctx,5.5,.9,.3),hp:90,boost:2.3,ev:S=>({
+    hold(t=ctx.currentTime){duck(S.L.sop.g.gain,t,.3,9,2,S.lv('sop'));sing(ctx,S.C.in,t+.3,8.5,midi(77),.14,.93);return 11;},
+    tutti(t=ctx.currentTime){const g=S.L.tun.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(1.2,t+3);g.setValueAtTime(1.2,t+4.5);g.linearRampToValueAtTime(0,t+4.53);g.setValueAtTime(0,t+9);g.linearRampToValueAtTime(S.lv('tun'),t+12);
+      duck(S.L.sop.g.gain,t+4.5,.03,4.5,3,S.lv('sop'));return 12;},
+    clap(t=ctx.currentTime){duck(S.L.sop.g.gain,t,.5,13*.9+2,2,S.lv('sop'));for(let i=0;i<13;i++){const tt=t+.8+i*.9,n=ctx.createBufferSource();n.buffer=noiseBuf(ctx,.2);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=1.3;const g=ctx.createGain();n.connect(bp);bp.connect(g);g.connect(S.C.in);
+      g.gain.setValueAtTime(.6,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.06);n.start(tt);n.stop(tt+.08);}return 15;}})});}
+
+// ---- Stadshotellet: en ostämd flygel i den tomma balsalen, en långsam vals i a-moll ----
+function piano(ctx,dst,t,f,vol=.12,dur=2.5){for(const det of [-7,0,6]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=det+(Math.random()-.5)*4;
+  const h=ctx.createOscillator(),hg=ctx.createGain();h.frequency.value=f*2.01;h.connect(hg);hg.connect(g);hg.gain.setValueAtTime(.4,t);hg.gain.exponentialRampToValueAtTime(.01,t+.6);
+  o.connect(g);g.connect(dst);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol/3,t+.004);g.gain.exponentialRampToValueAtTime(vol/9,t+.4);g.gain.exponentialRampToValueAtTime(.0003,t+dur);o.start(t);h.start(t);o.stop(t+dur+.05);h.stop(t+dur+.05);}}
+const WALTZ=[[45,[57,60,64],76],[40,[56,59,62],74],[45,[57,60,64],72],[38,[57,62,65],77],[40,[56,59,62],76],[45,[57,60,64],72],[41,[57,60,65],74],[40,[56,59,64],71]];
+export function renderWaltz(){const B=.72;return offline(WALTZ.length*3*B+2.5,(ctx,dst)=>{WALTZ.forEach(([b,ch,m],i)=>{const t=i*3*B;piano(ctx,dst,t,midi(b),.16,2.2);
+  for(const k of [1,2])for(const n of ch)piano(ctx,dst,t+k*B,midi(n),.06,1);piano(ctx,dst,t+.02,midi(m),.13,3*B+.6);if(i%2)piano(ctx,dst,t+2*B,midi(m-(i%4===1?2:1)),.09,1.2);});});}
+export const HOTEL_PLACES={stadshotellet:{waltz:.75,lp:1300,wet:.5},kung_vast:{waltz:.18,lp:500,wet:.45},residenset:{waltz:.12,lp:420,wet:.45}};
+export const HOTEL_SAY={stuck:'(i balsalen fastnar en tangent. Samma ton, om och om igen. Tretton gånger.)',lid:'(flygelns lock slår igen. Det ekar länge i den tomma salen.)',dance:'(steg på parkettgolvet: ett, två, tre. Ett par som dansar, utan musik.)'};
+export async function createHotelScene(ctx,dest){const waltz=await renderWaltz();
+  return makeScene(ctx,dest,{beds:{waltz},places:HOTEL_PLACES,ir:makeIR(ctx,3.2,1.6,.3),hp:90,boost:1.5,ev:S=>({
+    stuck(t=ctx.currentTime){duck(S.L.waltz.g.gain,t,.05,13*.55+2,3,S.lv('waltz'));for(let i=0;i<13;i++)piano(ctx,S.C.in,t+.2+i*.55,midi(i===12?63:64),.2,1.2);return 13*.55+5;},
+    lid(t=ctx.currentTime){duck(S.L.waltz.g.gain,t,.02,7,3,S.lv('waltz'));const n=ctx.createBufferSource();n.buffer=noiseBuf(ctx,.5);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const g=ctx.createGain();n.connect(lp);lp.connect(g);g.connect(S.C.in);g.gain.setValueAtTime(1.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);n.start(t);n.stop(t+.4);
+      for(const f of [41,48,53,57])piano(ctx,S.C.in,t+.01,midi(f),.12,3.5);return 10;},
+    dance(t=ctx.currentTime){duck(S.L.waltz.g.gain,t,.6,8,2.5,S.lv('waltz'));for(let i=0;i<12;i++){const tt=t+1+i*.62,n=ctx.createBufferSource();n.buffer=noiseBuf(ctx,.15);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=i%3?900:600;bp.Q.value=2;const g=ctx.createGain();n.connect(bp);bp.connect(g);g.connect(S.C.in);
+      g.gain.setValueAtTime(i%3?.25:.45,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.09);n.start(tt);n.stop(tt+.1);}return 11;}})});}
+
+// ---- Residenset: en speldosa i fönstret där handen syns ----
+function tine(ctx,dst,t,f,vol=.1){for(const [r,a,d] of [[1,1,1.6],[3.9,.35,.35],[9.3,.12,.12]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*r;o.connect(g);g.connect(dst);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.003);g.gain.exponentialRampToValueAtTime(.0002,t+d);o.start(t);o.stop(t+d+.02);}}
+const BOX=[[0,79],[.5,76],[1,72],[1.5,76],[2,74],[2.5,71],[3,67],[4,79],[4.5,77],[5,76],[5.5,72],[6,74],[7,72],[8,79],[8.5,76],[9,72],[9.5,71],[10,72],[10.5,76],[11,74],[12,79],[13,78],[14,79]];
+export function renderMusicBox(){return offline(16,(ctx,dst)=>{for(const [b,n] of BOX)tine(ctx,dst,.2+b*.55,midi(n),.1);for(let i=0;i<8;i++)tine(ctx,dst,.2+i*2.2,midi(48+[0,7,5,7][i%4]),.05);});}
+export const RES_PLACES={residenset:{box:.8,lp:2400,wet:.5},stadshotellet:{box:.1,lp:600,wet:.4},mall_ute:{box:.12,lp:700,wet:.45}};
+export const RES_SAY={unwind:'(speldosan går långsammare och långsammare. Den stannar. Sedan dras den upp igen, klick för klick, av någon i fönstret.)',hum:'(ett barn nynnar med i melodin. Uppe i fönstret. Rösten är din.)'};
+export async function createResScene(ctx,dest){const box=await renderMusicBox();
+  return makeScene(ctx,dest,{beds:{box},places:RES_PLACES,ir:makeIR(ctx,2.2,2.2,.3),hp:200,boost:3.2,ev:S=>({
+    unwind(t=ctx.currentTime){const r=S.L.box.s.playbackRate;r.cancelScheduledValues(t);r.setValueAtTime(1,t);r.linearRampToValueAtTime(.35,t+4);const g=S.L.box.g.gain;duck(g,t+3.5,.6,5,.2,S.lv('box'));r.setValueAtTime(1,t+8.5);
+      for(let i=0;i<14;i++){const tt=t+5.5+i*.2,o=ctx.createOscillator(),gg=ctx.createGain();o.type='square';o.frequency.value=2400;o.connect(gg);gg.connect(S.C.in);gg.gain.setValueAtTime(.05,tt);gg.gain.exponentialRampToValueAtTime(.0005,tt+.02);o.start(tt);o.stop(tt+.03);}return 10;},
+    hum(t=ctx.currentTime){[[0,1.1,79],[1.2,.5,76],[1.75,1.3,72]].forEach(([d,l,n])=>sing(ctx,S.C.in,t+d,l,midi(n-12),.05));return 4;}})});}
+
+// ---- älven och udden: isen som "sjunger", vind och en mistlur över vattnet ----
+function chirp(ctx,dst,t,vol=.1){const o=ctx.createOscillator(),g=ctx.createGain();const f0=2500+Math.random()*3500;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(180+Math.random()*200,t+.35+Math.random()*.25);
+  o.connect(g);g.connect(dst);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.55);o.start(t);o.stop(t+.6);}
+export function renderIce(sec=26){return offline(sec,(ctx,dst)=>{const n=ctx.createBufferSource();n.buffer=noiseBuf(ctx,sec);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const g=ctx.createGain();n.connect(lp);lp.connect(g);g.connect(dst);
+  g.gain.setValueAtTime(.06,0);for(let t=0;t<sec;t+=2)g.gain.linearRampToValueAtTime(.03+Math.random()*.06,t+2);n.start(0);
+  for(let i=0;i<9;i++){const t=Math.random()*(sec-1),p=ctx.createStereoPanner();p.pan.value=Math.random()*1.8-.9;p.connect(dst);chirp(ctx,p,t,.04+Math.random()*.05);}});}
+export const RIVER_PLACES={alven:{ice:.6,lp:5000,wet:.5},bro_start:{ice:.5,lp:5000,wet:.5},bro_mitt:{ice:.7,lp:5000,wet:.55},strand:{ice:.8,lp:6000,wet:.55},park0:{ice:.4,lp:3000,wet:.5},park1:{ice:.45,lp:3500,wet:.5},park2:{ice:.65,lp:5000,wet:.55},udden:{ice:1,lp:7000,wet:.65},sandgrund:{ice:.25,lp:2500,wet:.45},museum:{ice:.3,lp:2500,wet:.45}};
+export const RIVER_SAY={boom:'(isen brister långt ute på älven. Sprickan sjunger hela vägen fram till dina fötter.)',horn:'(en mistlur ute på vattnet. Ingen båt syns.)',call:'(någon ropar från andra stranden. Ett namn. Ditt.)'};
+export async function createRiverScene(ctx,dest){const ice=await renderIce();
+  return makeScene(ctx,dest,{beds:{ice},places:RIVER_PLACES,ir:makeIR(ctx,5,.85,.3),hp:90,boost:.75,ev:S=>({
+    boom(t=ctx.currentTime){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);o.connect(g);g.connect(S.C.in);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.start(t);o.stop(t+1.5);
+      for(let i=0;i<16;i++){const p=ctx.createStereoPanner();p.pan.value=-.9+i/8;p.connect(S.C.in);chirp(ctx,p,t+.1+i*.11+Math.random()*.05,.09-i*.004);}return 4;},
+    horn(t=ctx.currentTime){for(const d of [0,3.4]){const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=480;lp.connect(g);g.connect(S.C.in);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.4);g.gain.setValueAtTime(.16,t+d+2.2);g.gain.linearRampToValueAtTime(0,t+d+2.8);
+      for(const f of [92,138.5]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start(t+d);o.stop(t+d+2.9);}}return 8;},
+    call(t=ctx.currentTime){const p=ctx.createStereoPanner();p.pan.value=Math.random()<.5?-.7:.7;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;p.connect(lp);lp.connect(S.C.in);
+      sing(ctx,p,t,.45,midi(67),.07);sing(ctx,p,t+.5,.9,midi(64),.07,.97);return 4;}})});}
