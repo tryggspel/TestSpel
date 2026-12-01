@@ -2,6 +2,15 @@
 
 Ett kusligt peka-och-utforska-mysterium i ett nattligt Karlstad. Det är byggt på samma sätt som *Sutherland i regn*: stillbildsplattor i hög upplösning som får liv av WebGL.
 
+## Gångbar natt (steg 1)
+Man går genom stan som i *Sutherland i regn*: varje plats är en bild, och utgångarna (framåt, vänster, höger, bakåt) ligger där grannplatsen faktiskt syns i bilden. Mellan platserna spelas en resefilm: kameran går in mot utgången, en stigbild glider förbi i dimman och nästa plats kommer fram. Vägar man redan gått tar den korta varianten.
+- **32 platser:** Stora Torget, Rådhuset, Kungsgatan, Domkyrkan med västportalen, Stadshotellet, Residenset, Klarälven och västra bron, Värmlandsoperan, Västra Torggatan, Biskopsgården, Stadsbiblioteket, Sandgrund, Värmlands Museum, älvstranden, Sandgrundsparken och Sandgrundsudden.
+- **Inomhus:** O’Learys (entré, bar, bowling) och Mitt i City (gång, atrium, övervåning).
+- **33 vägar** med en stigbild var (samma bild åt båda hållen). Dörrar och vägen Västra Torggatan–Biskopsgården saknar stigbild.
+- **Styrning:** pilarna i bilden, W A S D eller piltangenterna. Kartan i hörnet visar platserna man har sett.
+- **Filer:** `walk.js` (motorn), `world.json` (platser, kamera och utgångar), `places.js` (texter, kusliga detaljer och undertexter på vägen). `game.js` är den gamla versionen med fasta platser och används inte längre.
+- Stigbilderna delar en enkel djupkarta (`img/p_grad_d.jpg`).
+
 ## Så är det byggt
 - **Bilder:** 6 platser × 2 lägen (vanlig och "händelse", där något har förändrats).
   - De är genererade med fal (bildredigering) utifrån kameravyer från 3D-staden, så att byggnadernas placering stämmer.
@@ -36,4 +45,4 @@ Ett kusligt peka-och-utforska-mysterium i ett nattligt Karlstad. Det är byggt p
 ## Köra lokalt
 `python3 -m http.server` i den här mappen, öppna sedan `http://localhost:8000/`.
 
-För tester finns `window.K13`: `go(place)`, `use(spotId)`, `answer(text)`, `ok()`, `card()`, `state`, `reset()`.
+För tester finns `window.K13`: `walk(platsId)`, `exits()`, `teleport(platsId)`, `use(spotId)`, `answer(text)`, `ok()`, `card()`, `state`, `busy`, `reset()`.

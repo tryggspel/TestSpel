@@ -69,3 +69,27 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #veil.on{opacity:1}
 @media (max-width:640px){#places button{padding:9px 10px;font-size:10px;letter-spacing:.08em}#hudBtns button{padding:9px 11px;font-size:10px}}
 @media (prefers-reduced-motion:reduce){.spot::before,.spot::after{animation:none}}
+
+/* gångbar natt: utgångar, karta, undertexter */
+.exit{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto;color:var(--ink)}
+.exit i{position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(233,228,216,.55);background:rgba(8,12,16,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:transform .25s,border-color .25s}
+.exit i::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;border-top:2px solid var(--ink);border-left:2px solid var(--ink);transform:translate(-50%,-30%) rotate(45deg)}
+.exit.left i::after{transform:translate(-30%,-50%) rotate(-45deg)}
+.exit.right i::after{transform:translate(-70%,-50%) rotate(135deg)}
+.exit.back i::after{transform:translate(-50%,-70%) rotate(-135deg)}
+.exit span{position:absolute;left:50%;top:58px;transform:translateX(-50%);white-space:nowrap;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 6px #000;opacity:.0;transition:opacity .3s}
+.exit:hover i,.exit:focus-visible i{transform:scale(1.15);border-color:var(--amber)}
+.exit:hover span,.exit:focus-visible span{opacity:1}
+@media (hover:none){.exit span{opacity:.85}}
+#mapBox{position:fixed;left:16px;bottom:max(14px,env(safe-area-inset-bottom));background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:6px;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#map{position:static;width:120px;height:120px}
+#mapBox small{display:block;text-align:center;font:600 9px/1.4 var(--sans);letter-spacing:.14em;color:var(--dim)}
+#sub{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 30px);transform:translateX(-50%);margin:0;max-width:min(680px,calc(100% - 32px));text-align:center;font:italic 400 clamp(18px,2.2vw,24px)/1.35 var(--serif);text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .8s;pointer-events:none}
+#sub.in{opacity:1}
+#toast{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);font:600 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--amber);text-shadow:0 1px 8px #000;opacity:0;transition:opacity .6s;pointer-events:none;text-align:center;max-width:calc(100% - 32px)}
+#toast.in{opacity:1}
+#cardText i.wr{color:var(--dim)}
+@media (max-width:640px){#map{width:84px;height:84px}#mapBox small{display:none}}
+.exit.edgeL span{left:6px;transform:none}
+.exit.edgeR span{left:auto;right:6px;transform:none}
+@media (max-width:640px){#mapBox{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 58px);padding:4px}.exit span{font-size:9.5px;letter-spacing:.06em}}

@@ -37,6 +37,8 @@ export function createAudio(){
   }
   function thump(t,vol=.5){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(32,t+.35);o.connect(g);g.connect(master);env(g,t,.004,vol,.45);o.start(t);o.stop(t+.5);
     const n=ctx.createBufferSource();n.buffer=noise();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;const ng=ctx.createGain();n.connect(lp);lp.connect(ng);ng.connect(master);env(ng,t,.002,vol*.6,.2);n.start(t);n.stop(t+.3);}
+  // ett enda steg i snön: kort, mjukt knarr
+  function step(){if(!ctx)return;const t=now(),n=ctx.createBufferSource();n.buffer=noise();const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+Math.random()*500;bp.Q.value=1.4;const g=ctx.createGain();n.connect(bp);bp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);n.start(t,Math.random()*2);n.stop(t+.22);}
   function steps(){if(!ctx)return;const t=now()+.2;for(let i=0;i<5;i++)thump(t+i*.62,.55+i*.1);}
   function door(){if(!ctx)return;const t=now();const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(48,t);for(let i=1;i<14;i++)o.frequency.setValueAtTime(40+Math.random()*30,t+i*.12);f.type='bandpass';f.frequency.value=700;f.Q.value=6;o.connect(f);f.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.3);g.gain.linearRampToValueAtTime(.0001,t+1.8);o.start(t);o.stop(t+1.9);thump(t+1.9,.6);}
   function lantern(){if(!ctx)return;const t=now();for(const [f,d] of [[880,1.6],[1318,1.2],[1760,.9]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(master);env(g,t,.01,.05,d);o.start(t);o.stop(t+d+.1);}}
@@ -49,7 +51,7 @@ export function createAudio(){
     for(let i=0;i<8;i++){const tt=t+i*.16;f1.frequency.setValueAtTime(500+Math.random()*700,tt);f2.frequency.setValueAtTime(1500+Math.random()*1300,tt);}
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.2);g.gain.linearRampToValueAtTime(.05,t+.9);g.gain.linearRampToValueAtTime(0,t+1.4);n.start(t);n.stop(t+1.5);}
   function tick(){if(!ctx)return;const t=now(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=2200;o.connect(g);g.connect(master);env(g,t,.001,.05,.05);o.start(t);o.stop(t+.08);}
-  function play(name){try{({glitch,steps,door,lantern,whisper,tick}[name]||(()=>{}))();}catch{}}
+  function play(name){try{({glitch,step,steps,door,lantern,whisper,tick}[name]||(()=>{}))();}catch{}}
   function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.9,now(),.1);}
   return {start,toll,ring,play,setMuted,get muted(){return muted;},get ready(){return !!ctx;}};
 }

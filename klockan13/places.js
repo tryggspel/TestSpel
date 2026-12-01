@@ -1,0 +1,80 @@
+// Texter för den gångbara natten: vad man ser när man kommer till en plats första gången (NODE_TEXT), kusliga detaljer att röra vid (NODE_SPOTS)
+// och undertexter på vägen mellan två platser (PATH_TEXT, nyckel "från>till"). Gåtkedjans punkter ligger i story.js.
+export const NODE_TEXT={
+  olearys_ute:'O’Learys skylt lyser grönt i dimman. Dörren står på glänt. Inifrån hörs ett klot som rullar, långsamt, längs en bana.\n\nDet borde vara stängt sedan länge.',
+  torg_ost:'Torgets östra hörn. Snön är orörd, men någon har skottat en smal gång, rakt mot Domkyrkan.',
+  kung_ost:'Kungsgatan österut. Skyltfönstren är mörka, men skyltdockorna står vända mot gatan. Alla åt samma håll.',
+  dom_port:'Västportalen. Stentrappan är sopad. På översta steget står ett tänt värmeljus.',
+  kung_vast:'Kungsgatan mot väster. Längst bort, vid älven, lyser Stadshotellet.',
+  stadshotellet:'Stadshotellet. Bakom glasdörrarna brinner ljuskronorna i lobbyn. Ingen står i receptionen.\n\nPå disken ringer en klocka, en gång, fast ingen har rört den.',
+  residenset:'Residenset. Landshövdingens hus, vitt och stilla. I ett fönster på övervåningen står en gestalt och håller upp en hand mot glaset.',
+  mall_ute:'Mitt i City. Rulltrapporna går därinne, fast allt är stängt. Dörrarna glider upp när du kommer närmare.',
+  mall_gang:'Gången in. Musiken från högtalarna går baklänges. Butikerna är mörka, men någon har tänt en enda lampa längre in.',
+  mall_atrium:'Atriet. Bänkarna är vända mot rulltrapporna. Rulltrappan upp går nedåt.',
+  mall_plan1:'Övervåningen. Härifrån ser du hela atriet. Längst ner står någon och tittar upp på dig.',
+  bro_start:'Västra bron. Klarälven ligger svart och blank under dig. Isflaken rör sig, fast vattnet står still.',
+  bro_mitt:'Mitt på bron. Lyktstolparna slocknar en efter en bakom dig, och tänds igen framför.',
+  operan:'Värmlandsoperan. Någon övar i stora salen: samma ton om och om igen, och den blir aldrig klar.',
+  vt1:'Västra Torggatan norrut. Gatlyktorna surrar. En katt sitter mitt på gatan och tittar åt samma håll som du.',
+  biskop:'Biskopsgården. Grinden står öppen. I trädgården har någon byggt en snögubbe utan ansikte.',
+  bibl:'Stadsbiblioteket. Alla lampor är tända därinne. En bok ligger uppslagen på disken, vänd mot fönstret.',
+  museum:'Värmlands Museum. Fönstren är mörka. Bakom glaset i entrén står en gammal klocka från 1800-talet. Den går.',
+  strand:'Älvstranden. Klarälven flyter förbi, svart och tyst. På andra sidan lyser fönster som inte finns på någon karta.',
+  park1:'Sandgrundsparken. Stigarna är plogade, men inte av någon plog. Spåren ser ut som om någon dragit en kälke.',
+  park2:'Stigen mot udden. Träden står närmare stigen än nyss.',
+  udden:'Sandgrundsudden. Längst ut, där älven delar sig. Vattnet runt udden har frusit i ringar, som när man kastar en sten.\n\nMen ingen har kastat något.',
+  ol_in:'O’Learys. Alla skärmar visar samma bild: Stora Torget, filmat uppifrån, just nu. Mitt på torget står du.',
+  ol_bar:'Baren. Ett glas står fyllt på disken, med is som inte smälter. Bredvid ligger ett kvitto: <em>1 st. Tretton. Betalt.</em>',
+  ol_bowl:'Bowlinghallen. Alla banor är tända. På bana 13 står käglorna, men de är fler än tio. Du räknar tretton.'
+};
+
+// Kusliga detaljer på platserna (utöver gåtkedjans punkter i story.js). x, y är andelar av bilden, uppifrån och från vänster.
+export const NODE_SPOTS={
+  vt1:[{id:'katt',x:.634,y:.72,label:'Katten',act:(s,a)=>{a.sfx('whisper');a.say('Katten vänder inte på huvudet. Den tittar fortfarande åt samma håll som du.\n\nNär du tar ett steg åt sidan tar den också ett steg åt sidan.');}}],
+  biskop:[{id:'snogubbe',x:.45,y:.60,label:'Snögubben',act:(s,a)=>{a.say('Snögubben har inget ansikte. Någon har tryckt in tretton små stenar i en ring runt halsen.\n\nSom siffrorna på en urtavla. En för mycket.');}}],
+  bibl:[{id:'stol',x:.614,y:.74,label:'Stolen',act:(s,a)=>{a.say('En stol från läsesalen, mitt på trottoaren. Snön har inte lagt sig på sitsen.\n\nDen är varm.');}},
+        {id:'bok',x:.63,y:.59,label:'Boken',act:(s,a)=>{a.sfx('whisper');a.say('Genom glaset kan du läsa den uppslagna sidan. Det är en tidtabell för tåg som avgår <em>13:00</em>.\n\nVarje rad slutar med samma ord: <em>inställd</em>.');}}],
+  museum:[{id:'spar',x:.50,y:.78,label:'Spåren',act:(s,a)=>{a.say('Ett enda par fotspår går ut från museet, rakt över snön. Inga går tillbaka.');}},
+          {id:'ur',x:.375,y:.57,label:'Klockan i entrén',act:(s,a)=>{a.sfx('tick');a.say('Den gamla golvklockan går. Visarna står på tretton, och sekundvisaren går baklänges.');}}],
+  udden:[{id:'ringar',x:.825,y:.70,label:'Ringarna',act:(s,a)=>{a.sfx('glitch');a.say('Isringarna sprider sig fortfarande, långsamt. Mitten ligger ute i det svarta vattnet.\n\nNågot har just gått ner där.');}},
+         {id:'stol',x:.63,y:.52,label:'Stolen',act:(s,a)=>{a.say('En till stol, längst ut på udden, vänd mot vattnet. Någon har väntat här länge.');}}],
+  residenset:[{id:'hand',x:.70,y:.44,label:'Fönstret',act:(s,a)=>{a.sfx('whisper');a.say('Handen ligger mot glaset. När du lyfter din egen hand lyfter den andra handen också.\n\nSamma hand. Spegelvänd.');}}],
+  stadshotellet:[{id:'entre',x:.37,y:.66,label:'Entrén',act:(s,a)=>{a.say('Glasdörrarna är låsta. I lobbyn står en bagagevagn med en enda väska. Lappen på handtaget har ditt namn.');}}],
+  kung_ost:[{id:'dockor',x:.094,y:.74,label:'Skyltdockorna',act:(s,a)=>{a.say('Skyltdockorna har vänt sig. Förut stod de mot gatan. Nu står de mot dig.');}}],
+  mall_gang:[{id:'vagn',x:.505,y:.64,label:'Kundvagnen',act:(s,a)=>{a.sfx('tick');a.say('Kundvagnen rullar några centimeter mot dig och stannar. Det finns ingen lutning här.');}}],
+  ol_in:[{id:'stol',x:.51,y:.67,label:'Stolen',act:(s,a)=>{a.say('En stol mitt i gången, vänd mot entrén. Den har väntat på någon som skulle komma in.\n\nDu.');}},
+         {id:'skarm',x:.91,y:.29,label:'Skärmen',act:(s,a)=>{a.sfx('glitch');a.say('På skärmen syns Stora Torget uppifrån. Mitt på torget står en gestalt och tittar rakt upp i kameran.\n\nDu står ju här inne.');}}],
+  ol_bar:[{id:'glas',x:.353,y:.55,label:'Glaset',act:(s,a)=>{a.say('Isbitarna i glaset ligger stilla. Under glaset ligger kvittot: <em>1 st. Tretton. Betalt.</em>\n\nDatumet är i morgon.');}}],
+  ol_bowl:[{id:'tavla',x:.515,y:.39,label:'Resultattavlan',act:(s,a)=>{a.say('Alla resultattavlor visar <em>13</em>. Inga namn, bara 13 och 13 och 13.');}},
+           {id:'kaglor',x:.54,y:.56,label:'Käglorna',act:(s,a)=>{a.sfx('steps');a.say('Tretton käglor på bana 13. När du räknar en gång till är de tolv. Den trettonde står bakom dig.');}}]
+};
+
+// Undertexter på vägen. Saknas en text visas bara stigbilden.
+export const PATH_TEXT={
+  'torget>olearys_ute':'Snön knarrar. Från O’Learys hörs ett klot som rullar.',
+  'torget>torg_ost':'Du går tvärs över torget. Dina spår fylls igen bakom dig.',
+  'torg_ost>kung_ost':'Kungsgatan. Skyltdockorna vrider sakta på huvudet när du går förbi.',
+  'kung_ost>domkyrkan':'Klockorna i tornet börjar svänga, utan ljud.',
+  'kungsgatan>kung_vast':'Längs Kungsgatan. Någon går i takt med dig, ett steg efter.',
+  'kung_vast>stadshotellet':'Stadshotellet växer fram ur dimman.',
+  'stadshotellet>bro_start':'Mot älven. Luften blir kallare och smakar järn.',
+  'bro_start>alven':'Du ställer dig vid räcket och tittar ner i vattnet.',
+  'alven>bro_mitt':'Ut på bron. Plankorna under snön låter som steg.',
+  'bro_mitt>operan':'En enda ton från operan, utan slut.',
+  'kungsgatan>vt1':'Norrut längs Västra Torggatan.',
+  'vt1>biskop':'Gatlyktorna surrar högre.',
+  'biskop>bibl':'Någon har skrivit i snön på trottoaren: VÄND.',
+  'bibl>sandgrund':'Långt fram lyser en skylt med en bokstav för lite.',
+  'sandgrund>museum':'Genom parken mot museet.',
+  'museum>strand':'Ner mot vattnet.',
+  'museum>park1':'In bland träden.',
+  'park1>park2':'Stigen smalnar. Det knäpper i isen.',
+  'park2>udden':'Längst ut, där stan tar slut.',
+  'residenset>mall_ute':'Över gatan mot Mitt i City.',
+  'mall_ute>mall_gang':'Dörrarna glider upp. Värmen därinne luktar ingenting.',
+  'mall_gang>mall_atrium':'Rulltrapporna rör sig åt fel håll.',
+  'mall_atrium>mall_plan1':'Du går uppför trappan som går nedåt.',
+  'olearys_ute>ol_in':'Du kliver in. Dörren går igen bakom dig, mjukt.',
+  'ol_in>ol_bowl':'Ljudet av klot blir högre.',
+  'ol_in>ol_bar':'Det klirrar i ett glas.'
+};
