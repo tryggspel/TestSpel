@@ -307,8 +307,12 @@ function readSafe(){const p=document.createElement('div');p.style.cssText='posit
 readSafe();addEventListener('resize',()=>setTimeout(()=>{readSafe();if(!busy)placeSpots();},250));addEventListener('orientationchange',()=>setTimeout(()=>{readSafe();if(!busy)placeSpots();},400));
 function placeSpots(){
   const short=H<500,x0=SAFE.l+38,x1=W-SAFE.r-38,y0=SAFE.t+(short?70:90),y1=H-SAFE.b-(short?110:140);
-  for(const [b,ex] of exitEls){let [x,y]=toScreen(ex.u,ex.v);x=Math.min(x1,Math.max(x0,x));y=Math.min(y1,Math.max(y0,y));b.classList.toggle('edgeL',x<x0+100);b.classList.toggle('edgeR',x>x1-100); // utgångar utanför bilden (t.ex. stående mobil) hamnar vid kanten
-    b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;}
+  // 1) läge i bilden, inom skärmens säkra yta  2) på skärmen: pilar som hamnar på varandra flyttas isär (sidopilar i höjdled, fram/bak i sidled)
+  const P=exitEls.map(([b,ex])=>{let [x,y]=toScreen(ex.u,ex.v);return {b,ex,x:Math.min(x1,Math.max(x0,x)),y:Math.min(y1,Math.max(y0,y))};});
+  for(let i=0;i<P.length;i++)for(let k=0;k<6;k++){const p=P[i],hit=P.slice(0,i).find(q=>Math.abs(q.x-p.x)<(p.ex.rel==='left'||p.ex.rel==='right'?70:150)&&Math.abs(q.y-p.y)<62);if(!hit)break;
+    if(p.ex.rel==='left'||p.ex.rel==='right'){p.y=p.y-hit.y>=0?hit.y+66:hit.y-66;if(p.y>y1)p.y=hit.y-66;if(p.y<y0)p.y=hit.y+66;}
+    else{const nR=P.filter(q=>q.ex.rel==='right').length,nL=P.filter(q=>q.ex.rel==='left').length;let dir=nR>nL?-1:nL>nR?1:(p.x>=hit.x?1:-1);p.x=Math.min(x1,Math.max(x0,hit.x+dir*160));if(Math.abs(p.x-hit.x)<150){dir=-dir;p.x=Math.min(x1,Math.max(x0,hit.x+dir*160));}p.side=dir;}}
+  for(const {b,x,y,side} of P){b.classList.toggle('edgeL',x<x0+100||side===1);b.classList.toggle('edgeR',x>x1-100||side===-1);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;}
   for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
 }
 function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}travel(ex);}
