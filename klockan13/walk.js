@@ -1,16 +1,17 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=3';
-import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=3';
-import {createAudio} from './audio.js?v=3';
+import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=5';
+import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
+import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
+import {createAudio} from './audio.js?v=5';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
 const SAVE='klockan13:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
-const blank=()=>({v:1,node:'torget',f:{},inv:[],seen:{},visited:{},hints:0,t0:Date.now(),done:false});
+const blank=()=>({v:1,node:'torget',f:{},inv:[],seen:{},visited:{},hints:0,t0:Date.now(),done:false,posts:{},pages:{},calls:{},log:[],pend:null});
 let S=blank();
 function load(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');if(o&&o.v===1&&W0.nodes[o.node])return Object.assign(blank(),o);}catch{}return blank();}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));}catch{}}
@@ -235,6 +236,7 @@ async function travel(ex){
   arrive(ex.to);busy=false;hideSub();
   if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if(!busy&&$('card').hidden)showCard(NODE_TEXT[ex.to]);},700);}
   else toast(n.title);
+  setTimeout(checkCall,2600);
 }
 function steps(n){for(let i=0;i<n;i++)setTimeout(()=>AUDIO.play('step'),120+i*360);}
 
@@ -248,15 +250,56 @@ function hud(){
     b.innerHTML=`<i></i><span>${ex.door?'Gå in · ':''}${ex.title}</span>`;
     b.addEventListener('click',e=>{e.stopPropagation();if(!dragged)go(ex);});box.append(b);exitEls.push([b,ex]);
   }
-  const spots=[...(SPOTS[id]||[]),...(NODE_SPOTS[id]||[])];
+  const spots=spotsAt(id);$('goal').textContent=S.done?'':GOALS[stage(S)]||'';phoneBadge();
   for(const sp of spots){if(sp.when&&!sp.when(S))continue;
-    const b=document.createElement('button');b.type='button';b.className='spot'+(sp.key?' key':'')+(S.seen[id+':'+sp.id]?' seen':'');b.setAttribute('aria-label',sp.label);
+    const b=document.createElement('button');b.type='button';b.className='spot'+(sp.key?' key':'')+(sp.cls?' '+sp.cls:'')+(S.seen[id+':'+sp.id]&&!sp.cls?' seen':'');b.setAttribute('aria-label',sp.label);
     const l=document.createElement('span');l.textContent=sp.label;b.append(l);
     b.addEventListener('click',e=>{e.stopPropagation();if(dragged)return;S.seen[id+':'+sp.id]=1;save();sp.act(S,api);});box.append(b);spotEls.push([b,sp]);
     setTimeout(()=>b.classList.add('on'),400+Math.random()*900);
   }
   placeSpots();drawMap();
 }
+// ---------- berättelsens saker: telefoner i snön, blad, telefoner som ringer ----------
+const INDOOR=z=>z==='mall'||z==='ol';
+function spotsAt(id){
+  const z=W0.nodes[id].zone,out=[...(SPOTS[id]||[]),...(NODE_SPOTS[id]||[])];
+  for(const p of POSTS)if(p.node===id&&!S.posts[p.id])out.push({id:'post-'+p.id,x:p.x,y:p.y,cls:'post',label:INDOOR(z)?'En telefon på golvet':'En telefon i snön',act:()=>readPost(p)});
+  for(const p of PAGES)if(p.node===id&&!S.pages[p.id])out.push({id:'page-'+p.id,x:p.x,y:p.y,cls:'page',label:'Ett blad i snön',act:()=>readPage(p)});
+  if(S.pend!=null&&RINGERS[id]){const r=RINGERS[id];out.push({id:'ring',x:r.x,y:r.y,cls:'ring',label:r.label+' ringer',act:()=>answerCall()});}
+  return out;
+}
+const nPosts=()=>Object.keys(S.posts).length,nPages=()=>Object.keys(S.pages).length;
+function postHtml(p){return `<span class="feed${p.me?' me':''}"><b>${p.who}</b> · ${p.t}</span>\n${p.txt}`;}
+function readPost(p){S.posts[p.id]=1;save();AUDIO.play('buzz');
+  showCard(`Skärmen är sprucken men lyser fortfarande. Det sista som skrevs:\n\n${postHtml(p)}`+(p.me?'\n\n<em>Kontot är ditt. Du minns inte att du skrev det.</em>':''));
+  toast(`Flödet ${nPosts()}/${POSTS.length}`);phoneBadge();}
+function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
+  showCard(`Ett fuktigt blad ur en anteckningsbok. Handstilen lutar hårt.\n\n<span class="page">Elof Tornberg, ${p.d}</span>\n<em>${p.txt}</em>`);toast(`Blad ${nPages()}/${PAGES.length}`);phoneBadge();}
+// Vera ringer: en telefon i bilden om platsen har en, annars den i fickan. Man måste själv svara.
+let ringT=0;
+function dueCall(){if(S.done)return null;const st=stage(S);if(CALLS[st]&&!S.calls[st])return st;if(nPosts()>=POSTS.length&&!S.calls.posts)return 'posts';return null;}
+function checkCall(){if(!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
+function startRing(){clearInterval(ringT);let first=true;
+  const tick=()=>{if(S.pend==null){clearInterval(ringT);$('btnPhone').classList.remove('ringing');return;}if(busy)return;
+    const r=RINGERS[S.node];if(r)AUDIO.ring(1);else AUDIO.play('buzz');if(first){toast(r?r.label+' ringer':'Det vibrerar i fickan');first=false;}};
+  $('btnPhone').classList.add('ringing');if(!busy)hud();tick();ringT=setInterval(tick,4200);}
+function answerCall(){const c=S.pend;if(c==null)return;S.pend=null;S.calls[c]=1;S.log.push(c);save();clearInterval(ringT);$('btnPhone').classList.remove('ringing');AUDIO.play('tick');
+  const r=RINGERS[S.node];if(!busy)hud();showCard((r?'Du lyfter luren. Den är varm.':'Inget nummer på skärmen. Bara ett ord: <em>VÄXELN</em>.')+'\n\n'+CALLS[c]);}
+function phoneBadge(){const b=$('btnPhone');if(b)b.querySelector('small').textContent=`${nPosts()}/${POSTS.length}`;}
+// Telefonen: mål, samtal, flödet och bladen
+function openPhone(){
+  const st=stage(S),calls=S.log.map(c=>`<details><summary>Vera · samtal ${S.log.indexOf(c)+1}</summary><p>${CALLS[c].replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga samtal än.</p>';
+  const posts=POSTS.filter(p=>S.posts[p.id]).map(p=>`<p>${postHtml(p).replace(/\n/g,'<br>')}</p>`).join('')||'<p class="none">Telefonerna ligger kvar där folk tappade dem. Leta i snön.</p>';
+  const pages=PAGES.filter(p=>S.pages[p.id]).map(p=>`<details><summary>${p.d}</summary><p><em>${p.txt.replace(/\n/g,'<br>')}</em></p></details>`).join('')||'<p class="none">Inga blad än.</p>';
+  $('phoneBody').innerHTML=`<h3>Mål</h3><p>${GOALS[st]||''}</p><h3>Samtal</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Bladen · ${nPages()}/${PAGES.length}</h3>${pages}`;
+  $('phone').hidden=false;
+}
+$('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy&&!RINGERS[S.node])answerCall();else if(S.pend!=null&&RINGERS[S.node])toast('Det är inte i fickan. Det är '+RINGERS[S.node].label.toLowerCase()+' som ringer.');else openPhone();});
+$('phoneClose').addEventListener('click',()=>{$('phone').hidden=true;});
+// Ekon: den riktiga staden som läcker igenom
+let echoT=0;function echo(){const z=W0.nodes[S.node].zone,list=ECHOES[z];if(!list)return false;const [snd,txt]=list[Math.floor(Math.random()*list.length)];AUDIO.play(snd);
+  const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),4200);return true;}
+
 function placeSpots(){
   for(const [b,ex] of exitEls){let [x,y]=toScreen(ex.u,ex.v);x=Math.min(W-34,Math.max(34,x));y=Math.min(H-140,Math.max(90,y));b.classList.toggle('edgeL',x<130);b.classList.toggle('edgeR',x>W-130); // utgångar utanför bilden (t.ex. stående mobil) hamnar vid kanten
     b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;}
@@ -288,7 +331,7 @@ function showCard(txt,{after=null,answers=null,ok=null,wrong=null}={}){
 }
 function finishTyping(){const p=$('cardText');if(typing){clearInterval(typing);typing=0;p.innerHTML=cardHtml;}return p;}
 function hideCard(){$('card').hidden=true;clearInterval(typing);typing=0;cardAsk=null;}
-$('cardOk').addEventListener('click',()=>{const f=cardAfter;hideCard();if(!busy)hud();f?.();});
+$('cardOk').addEventListener('click',()=>{const f=cardAfter;hideCard();if(!busy)hud();f?.();setTimeout(checkCall,900);});
 $('card').addEventListener('click',e=>{if(e.target.closest('#cardText'))finishTyping();});
 $('answer').addEventListener('submit',e=>{e.preventDefault();if(!cardAsk)return;const v=norm($('answerIn').value);if(!v)return;
   if(cardAsk.answers.includes(v)||cardAsk.answers.includes(v.replace(/^(en|ett|den|det)(?=.)/,''))){const ok=cardAsk.ok;hideCard();ok();if(!busy)hud();return;}
@@ -321,9 +364,10 @@ let nextEvent=Infinity;const rand=(a,b)=>a+Math.random()*(b-a);
 function weirdEvent(){
   if(busy||!$('card').hidden)return void(nextEvent=performance.now()+4000);
   const r=Math.random();
-  if(r<.34&&layer.B.tex){cam.org=1;cam.mix=1;cam.glitch=.6;AUDIO.play('tick');setTimeout(()=>{cam.mix=0;},70+Math.random()*60);}
-  else if(r<.6){let n=0;const f=()=>{cam.flick=Math.random()*.9;if(++n<7)setTimeout(f,40+Math.random()*120);else cam.flick=0;};f();}
-  else if(r<.85){AUDIO.play('whisper');const w=document.createElement('p');w.textContent=WHISPERS[Math.floor(Math.random()*WHISPERS.length)];w.style.left=rand(8,70)+'%';w.style.top=rand(18,70)+'%';$('whisper').append(w);setTimeout(()=>w.remove(),6500);}
+  if(r<.42&&echo()){}
+  else if(r<.6&&layer.B.tex){cam.org=1;cam.mix=1;cam.glitch=.6;AUDIO.play('tick');setTimeout(()=>{cam.mix=0;},70+Math.random()*60);}
+  else if(r<.75){let n=0;const f=()=>{cam.flick=Math.random()*.9;if(++n<7)setTimeout(f,40+Math.random()*120);else cam.flick=0;};f();}
+  else if(r<.92){AUDIO.play('whisper');const w=document.createElement('p');w.textContent=WHISPERS[Math.floor(Math.random()*WHISPERS.length)];w.style.left=rand(8,70)+'%';w.style.top=rand(18,70)+'%';$('whisper').append(w);setTimeout(()=>w.remove(),6500);}
   else{cam.glitch=.45;AUDIO.play('glitch');}
   nextEvent=performance.now()+rand(14000,32000);
 }
@@ -372,13 +416,13 @@ async function begin(){
   if(fresh){$('placeTime').textContent='00:00';
     const ms=AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';cam.flick=.25;if(i===13){cam.glitch=.8;cam.fadeT=0;}});
     await wait(Math.max(ms,800)+400);
-    showCard('Alla klockor i Karlstad har just slagit. Du räknade slagen, eller hur?\n\nMitt på torget står någon. Helt stilla. <em>Alldeles för stilla.</em>\n\nGå med pilarna i bilden, eller med W A S D.');
-  }else $('placeTime').textContent='00:13';
+    showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
+  }else{$('placeTime').textContent='00:13';setTimeout(()=>{if(S.pend!=null)startRing();else checkCall();},2500);}
   setTimeout(()=>intro.hidden=true,2300);
 }
 function finish(){
   AUDIO.ring(3,()=>{cam.fadeT=1;setTimeout(()=>{const mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));S.done=true;save();
-    $('endText').innerHTML=`Du svarar. En röst som låter precis som din egen säger:<br><br><em>”Klockan är tretton noll noll. Tack för att du lyssnade. Nästa natt saknas en timme till.”</em><br><br><span style="font-size:.8em;color:var(--dim)">${mins} min i natten · ${Object.keys(S.visited).length} platser · ${S.hints} ledtrådar</span>`;
+    $('endText').innerHTML=`Du svarar. En röst som låter precis som din egen säger:<br><br><em>”Hej. Det är du. En timme senare.<br>Du är inte ensam. Du är bara på fel sida. Alla står kvar på torget och letar efter dig.<br>Nästa natt saknas en timme till. Räkna inte slagen.”</em><br><br><span style="font-size:.8em;color:var(--dim)">${mins} min i natten · ${Object.keys(S.visited).length} platser · flödet ${nPosts()}/${POSTS.length} · blad ${nPages()}/${PAGES.length} · ${S.hints} ledtrådar</span><br><span style="font-size:.75em;letter-spacing:.2em;color:var(--amber)">KAPITEL 2 · DEN SAKNADE TIMMEN · KOMMER</span>`;clearInterval(ringT);
     $('end').hidden=false;$('hud').hidden=true;$('inv').hidden=true;$('mapBox').hidden=true;clearSpots();},1600);});
 }
 $('btnAgain').addEventListener('click',()=>{S=blank();save();location.reload();});
@@ -389,7 +433,7 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch('world.json?v=4')).json();
+  W0=await (await fetch('world.json?v=5')).json();
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   S=load();
   try{await Promise.all([loadImg(srcOf(nodeImg(S.node))),loadImg(depthOf(nodeImg(S.node)))]);$('btnStart').disabled=false;$('btnStart').textContent=Object.keys(S.visited).length?'Fortsätt natten':'Gå ut i natten';}
@@ -397,5 +441,6 @@ $('btnStart').addEventListener('click',begin);
 })();
 window.K13={get state(){return S;},get node(){return S.node;},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},teleport:id=>show(id),
-  use:id=>{const sp=[...(SPOTS[S.node]||[]),...(NODE_SPOTS[S.node]||[])].find(s=>s.id===id&&(!s.when||s.when(S)));if(sp){S.seen[S.node+':'+id]=1;sp.act(S,api);}return !!sp;},
+  answerCall:()=>answerCall(),echo:()=>echo(),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),
+  use:id=>{const sp=spotsAt(S.node).find(s=>s.id===id&&(!s.when||s.when(S)));if(sp){S.seen[S.node+':'+id]=1;sp.act(S,api);}return !!sp;},
   answer:v=>{$('answerIn').value=v;$('answer').requestSubmit();},ok:()=>$('cardOk').click(),card:()=>$('card').hidden?null:$('cardText').textContent,reset:()=>{S=blank();save();},cam,big:BIG};

@@ -93,3 +93,29 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .exit.edgeL span{left:6px;transform:none}
 .exit.edgeR span{left:auto;right:6px;transform:none}
 @media (max-width:640px){#mapBox{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 58px);padding:4px}.exit span{font-size:9.5px;letter-spacing:.06em}}
+
+/* berättelsens saker: telefoner i snön, blad, ringande telefoner */
+.spot.post::before{background:radial-gradient(circle,rgba(190,225,255,.98) 0 20%,rgba(140,190,255,.4) 40%,transparent 70%)}
+.spot.page::before{background:radial-gradient(circle,rgba(255,250,235,.98) 0 20%,rgba(240,230,200,.4) 40%,transparent 70%);border-radius:3px;animation-duration:4.6s}
+.spot.ring::before{background:radial-gradient(circle,rgba(255,200,120,1) 0 26%,rgba(255,170,80,.5) 44%,transparent 72%);animation:breathe .5s ease-in-out infinite}
+.spot.ring::after{border-color:rgba(255,190,110,.8);animation:ring .9s ease-out infinite}
+.spot.ring span{opacity:1;color:var(--amber)}
+#place em{display:block;margin-top:8px;font:italic 400 clamp(14px,1.6vw,17px)/1.3 var(--serif);color:var(--dim);text-shadow:0 1px 8px #000;max-width:min(60vw,420px)}
+#btnPhone small{margin-left:6px;font-weight:600;color:var(--dim)}
+#btnPhone.ringing{border-color:var(--amber);color:var(--amber);animation:buzz .35s linear infinite}
+@keyframes buzz{25%{transform:translate(-1.5px,0) rotate(-1deg)}75%{transform:translate(1.5px,0) rotate(1deg)}}
+#echo{position:fixed;left:50%;top:42%;transform:translateX(-50%);margin:0;max-width:min(560px,calc(100% - 32px));text-align:center;font:italic 400 clamp(17px,2vw,21px)/1.35 var(--serif);color:rgba(230,225,215,.75);text-shadow:0 0 14px #000,0 0 3px #000;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#echo.in{opacity:1}
+#phone{position:fixed;right:16px;top:calc(max(14px,env(safe-area-inset-top)) + 54px);width:min(380px,calc(100% - 32px));max-height:calc(100% - 120px);overflow:auto;background:rgba(6,9,12,.92);border:1px solid var(--line);border-radius:22px;padding:14px 18px 18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 60px rgba(0,0,0,.7);user-select:text;-webkit-user-select:text;animation:cardIn .35s ease-out}
+.phoneTop{display:flex;justify-content:space-between;align-items:center;font:600 11px/1 var(--sans);letter-spacing:.14em;color:var(--dim);margin-bottom:6px}
+.phoneTop button{background:none;border:0;color:var(--ink);font-size:16px;cursor:pointer;padding:6px}
+#phoneBody h3{font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin:18px 0 8px}
+#phoneBody p{font:400 16px/1.4 var(--serif);margin:0 0 10px}
+#phoneBody p.none{color:var(--dim);font-style:italic}
+#phoneBody details{border-top:1px solid var(--line);padding:6px 0}
+#phoneBody summary{cursor:pointer;font:600 12px/1.6 var(--sans);letter-spacing:.06em}
+.feed{display:block;font:600 12px/1.4 var(--sans);letter-spacing:.04em;color:var(--teal)}
+.feed.me{color:#ff9a8a}
+.page{display:block;font:600 12px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#d8cbb0}
+#cardText .help{font:400 14px/1.4 var(--sans);color:var(--dim)}
+@media (max-width:640px){#btnPhone small{display:none}#place em{max-width:52vw}}

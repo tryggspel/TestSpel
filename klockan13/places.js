@@ -2,20 +2,20 @@
 // och undertexter på vägen mellan två platser (PATH_TEXT, nyckel "från>till"). Gåtkedjans punkter ligger i story.js.
 export const NODE_TEXT={
   olearys_ute:'O’Learys skylt lyser grönt i dimman. Dörren står på glänt. Inifrån hörs ett klot som rullar, långsamt, längs en bana.\n\nDet borde vara stängt sedan länge.',
-  torg_ost:'Torgets östra hörn. Snön är orörd, men någon har skottat en smal gång, rakt mot Domkyrkan.',
-  kung_ost:'Kungsgatan österut. Skyltfönstren är mörka, men skyltdockorna står vända mot gatan. Alla åt samma håll.',
+  torg_ost:'Torgets östra hörn. Någon har skottat en smal gång, rakt mot Domkyrkan. Snöskyffeln står kvar. Skaftet är varmt.',
+  kung_ost:'Kungsgatan österut. På ett fönsterbläck står en pappmugg med kaffe. Det ångar fortfarande.\n\nSkyltdockorna står vända mot gatan. Alla åt samma håll.',
   dom_port:'Västportalen. Stentrappan är sopad. På översta steget står ett tänt värmeljus.',
   kung_vast:'Kungsgatan mot väster. Längst bort, vid älven, lyser Stadshotellet.',
   stadshotellet:'Stadshotellet. Bakom glasdörrarna brinner ljuskronorna i lobbyn. Ingen står i receptionen.\n\nPå disken ringer en klocka, en gång, fast ingen har rört den.',
   residenset:'Residenset. Landshövdingens hus, vitt och stilla. I ett fönster på övervåningen står en gestalt och håller upp en hand mot glaset.',
-  mall_ute:'Mitt i City. Rulltrapporna går därinne, fast allt är stängt. Dörrarna glider upp när du kommer närmare.',
+  mall_ute:'Mitt i City. Rulltrapporna går därinne, fast allt är stängt. En barnvagn står parkerad vid dörren, tom, med filten ihopvikt.\n\nDörrarna glider upp när du kommer närmare.',
   mall_gang:'Gången in. Musiken från högtalarna går baklänges. Butikerna är mörka, men någon har tänt en enda lampa längre in.',
   mall_atrium:'Atriet. Bänkarna är vända mot rulltrapporna. Rulltrappan upp går nedåt.',
   mall_plan1:'Övervåningen. Härifrån ser du hela atriet. Längst ner står någon och tittar upp på dig.',
   bro_start:'Västra bron. Klarälven ligger svart och blank under dig. Isflaken rör sig, fast vattnet står still.',
   bro_mitt:'Mitt på bron. Lyktstolparna slocknar en efter en bakom dig, och tänds igen framför.',
   operan:'Värmlandsoperan. Någon övar i stora salen: samma ton om och om igen, och den blir aldrig klar.',
-  vt1:'Västra Torggatan norrut. Gatlyktorna surrar. En katt sitter mitt på gatan och tittar åt samma håll som du.',
+  vt1:'Västra Torggatan norrut. En bil står mitt i korsningen med motorn igång och dörren öppen. Vindrutetorkarna går.\n\nEn katt sitter mitt på gatan och tittar åt samma håll som du.',
   biskop:'Biskopsgården. Grinden står öppen. I trädgården har någon byggt en snögubbe utan ansikte.',
   bibl:'Stadsbiblioteket. Alla lampor är tända därinne. En bok ligger uppslagen på disken, vänd mot fönstret.',
   museum:'Värmlands Museum. Fönstren är mörka. Bakom glaset i entrén står en gammal klocka från 1800-talet. Den går.',
@@ -23,7 +23,7 @@ export const NODE_TEXT={
   park1:'Sandgrundsparken. Stigarna är plogade, men inte av någon plog. Spåren ser ut som om någon dragit en kälke.',
   park2:'Stigen mot udden. Träden står närmare stigen än nyss.',
   udden:'Sandgrundsudden. Längst ut, där älven delar sig. Vattnet runt udden har frusit i ringar, som när man kastar en sten.\n\nMen ingen har kastat något.',
-  ol_in:'O’Learys. Alla skärmar visar samma bild: Stora Torget, filmat uppifrån, just nu. Mitt på torget står du.',
+  ol_in:'O’Learys. Halvfulla glas på varje bord. En jacka hänger över en stol och telefonen i fickan lyser.\n\nAlla skärmar visar samma bild: Stora Torget, filmat uppifrån, just nu. Torget är fullt av folk. Mitt i folkmassan står en tom plats, formad som en människa.',
   ol_bar:'Baren. Ett glas står fyllt på disken, med is som inte smälter. Bredvid ligger ett kvitto: <em>1 st. Tretton. Betalt.</em>',
   ol_bowl:'Bowlinghallen. Alla banor är tända. På bana 13 står käglorna, men de är fler än tio. Du räknar tretton.'
 };

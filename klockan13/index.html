@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -18,9 +18,10 @@
 <div id="whisper"></div>
 
 <header id="hud" hidden>
-  <div id="place"><b id="placeName"></b><span id="placeTime">00:13</span></div>
+  <div id="place"><b id="placeName"></b><span id="placeTime">00:13</span><em id="goal"></em></div>
   <div id="hudBtns">
     <button id="btnSound" type="button" aria-label="Ljud av/på">♪</button>
+    <button id="btnPhone" type="button" aria-label="Telefonen">Telefonen <small>0/13</small></button>
     <button id="btnHint" type="button">Fråga natten</button>
   </div>
 </header>
@@ -28,6 +29,8 @@
 <aside id="mapBox" hidden><canvas id="map" width="180" height="180" aria-label="Karta över platserna du har sett"></canvas><small>W A S D · pilar</small></aside>
 <p id="sub" hidden></p>
 <div id="toast" role="status"></div>
+<p id="echo" aria-live="polite"></p>
+<section id="phone" hidden role="dialog" aria-label="Telefonen"><div class="phoneTop"><span>00:13 · Inget nätverk</span><button id="phoneClose" type="button" aria-label="Stäng">✕</button></div><div id="phoneBody"></div></section>
 <div id="inv" hidden></div>
 
 <section id="card" hidden role="dialog" aria-live="polite">
@@ -43,8 +46,8 @@
   <div class="introIn">
     <p class="kick">ETT MYSTERIUM I KARLSTAD</p>
     <h1>Klockan 13</h1>
-    <p class="lead">Det är natt. Snön har slutat låta. Alla klockor i stan har just slagit <em>tretton</em>, en timme som inte finns.</p>
-    <p class="lead small">Lyssna noga. Räkna. Rör vid det som inte stämmer.</p>
+    <p class="lead">Det är natt i Karlstad. Nyss var torget fullt av folk. Du hör dem fortfarande: skratten, stegen, telefonerna.</p>
+    <p class="lead small">Men det finns ingen här. Vart tog alla vägen?</p>
     <button id="btnStart" type="button" disabled>Laddar natten …</button>
     <p class="fine">Bäst med hörlurar. Gå med pilarna i bilden eller W A S D. Dra för att se dig omkring.</p>
   </div>
@@ -60,6 +63,6 @@
 </section>
 
 <div id="veil"></div>
-<script type="module" src="walk.js?v=4"></script>
+<script type="module" src="walk.js?v=5"></script>
 </body>
 </html>

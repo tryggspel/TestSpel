@@ -12,6 +12,15 @@ Man går genom stan som i *Sutherland i regn*: varje plats är en bild, och utg�
 - **Filer:** `walk.js` (motorn), `world.json` (platser, kamera och utgångar), `places.js` (texter, kusliga detaljer och undertexter på vägen). `game.js` är den gamla versionen med fasta platser och används inte längre.
 - Stigbilderna delar en enkel djupkarta (`img/p_grad_d.jpg`).
 
+## Berättelsen
+Se `STORY.md`. Du vaknar i ett tomt Karlstad som låter som om det nyss var fullt av folk. Det är inte stan som är tom, det är du som är borta.
+- **Ekon:** ljud och undertexter från den riktiga staden, olika för varje område.
+- **Vera på växeln** ringer vid varje vändpunkt. Det ringer i en telefon i bilden (receptionen, baren, busskuren, museet, biblioteket, vapenhuset) eller i fickan, och man måste själv svara.
+- **Flödet:** 13 tappade telefoner med sista inlägg mellan 23:41 och 00:13. Det sista är ditt eget.
+- **Bladen:** 9 sidor ur urmakaren Elof Tornbergs anteckningar från 1913, i snön.
+- **Telefonen** (knappen uppe till höger): mål, samtal, flödet och bladen.
+- Innehållet ligger i `lore.js`.
+
 ## Så är det byggt
 - **Bilder:** 6 platser × 2 lägen (vanlig och "händelse", där något har förändrats).
   - De är genererade med fal (bildredigering) utifrån kameravyer från 3D-staden, så att byggnadernas placering stämmer.

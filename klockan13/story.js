@@ -134,4 +134,4 @@ export const HINTS = [
   ['Natten är slut. För den här gången.','']
 ];
 
-export const WHISPERS = ['vänd dig inte om','tretton','du har varit här förut','räkna','den ser dig','det är inte din skugga','lyssna','snart','varför är du vaken','klockan går baklänges','någon står bakom lampan','sov inte'];
+export const WHISPERS = ['vänd dig inte om','tretton','du har varit här förut','den ser dig','det är inte din skugga','lyssna','varför är du vaken','klockan går baklänges','de letar efter dig','du är på fel sida','svara när det ringer','blinka inte','vi är alldeles här','en timme bort'];
