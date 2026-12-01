@@ -4,7 +4,7 @@
 import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=5';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
-import {createAudio} from './audio.js?v=5';
+import {createAudio} from './audio.js?v=6';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -188,7 +188,7 @@ async function show(id){
   cam.mix=0;cam.org=0;arrive(id);
 }
 function arrive(id){
-  const n=W0.nodes[id];$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
+  const n=W0.nodes[id];AUDIO.setScene(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
   hud();for(const e of n.exits){preload(nodeImg(e.to));if(!S.visited[e.to])viasOf(e).forEach(preload);}
   nextEvent=performance.now()+rand(9000,16000);
 }
@@ -297,7 +297,9 @@ function openPhone(){
 $('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy)answerCall();else openPhone();});
 $('phoneClose').addEventListener('click',()=>{$('phone').hidden=true;});
 // Ekon: den riktiga staden som läcker igenom
-let echoT=0;function echo(){const z=W0.nodes[S.node].zone,list=ECHOES[z];if(!list)return false;const [snd,txt]=list[Math.floor(Math.random()*list.length)];AUDIO.play(snd);
+let echoT=0;function say(txt){const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),5200);}
+AUDIO.onSay=t=>{if(!busy)say(t);};
+function echo(){const z=W0.nodes[S.node].zone,list=ECHOES[z];if(!list)return false;const [snd,txt]=list[Math.floor(Math.random()*list.length)];AUDIO.play(snd);
   const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),4200);return true;}
 
 // iPhonens säkra marginaler (skåran och de rundade hörnen i liggande läge): pilarna får aldrig hamna där under
@@ -451,6 +453,6 @@ $('btnStart').addEventListener('click',begin);
 })();
 window.K13={get state(){return S;},get node(){return S.node;},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},teleport:id=>show(id),
-  answerCall:()=>answerCall(),echo:()=>echo(),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),
+  answerCall:()=>answerCall(),echo:()=>echo(),mallEvent:ev=>AUDIO.mallEvent(ev),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),
   use:id=>{const sp=spotsAt(S.node).find(s=>s.id===id&&(!s.when||s.when(S)));if(sp){S.seen[S.node+':'+id]=1;sp.act(S,api);}return !!sp;},
   answer:v=>{$('answerIn').value=v;$('answer').requestSubmit();},ok:()=>$('cardOk').click(),card:()=>$('card').hidden?null:$('cardText').textContent,reset:()=>{S=blank();save();},cam,big:BIG};

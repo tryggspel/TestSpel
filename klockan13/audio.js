@@ -1,4 +1,10 @@
 // Syntetiskt ljud, inga ljudfiler: drönare, vind, kyrkklocka, glitch, steg, port, telefonsignal och viskningar.
+import {renderMuzak,reverse,createMallScene} from './mallmusic.js?v=1';
+
+// Var i gallerian man står: musikens nivå, hur mycket som tar sig igenom glaset (lågpass) och hur stort ekot är
+const MALL={mall_ute:[.32,1100,.3],mall_gang:[.6,3200,.45],mall_atrium:[.9,7000,.65],mall_plan1:[.72,5500,.78]};
+const MALL_SAY={tapeStop:'(musiken saktar in, som ett band som tar slut. Sedan tystnad.)',chime:'(ding-dong i högtalarna. Ingen säger något. Någon står vid mikrofonen och väntar.)',forwards:'(låten spelar framlänges nu. Långsamt. Som om den har hittat rätt håll.)'};
+
 export function createAudio(){
   let ctx=null,master=null,amb=null,muted=false,noiseBuf=null;
   const now=()=>ctx.currentTime;
@@ -79,6 +85,13 @@ export function createAudio(){
     page(){const t=now(),d=out(0,.8);nz(t,.25,3500,.8,.06,d,'highpass');nz(t+.18,.2,2500,.8,.04,d,'highpass');}
   };
   function play(name){try{if(!ctx)return;if(SFX[name])return SFX[name]();({glitch,steps,door,lantern,whisper,tick,step}[name]||(()=>{}))();}catch{}}
+  // ---------- Mitt i City: gallerians musik, baklänges ----------
+  let mall=null,mallP=null,scene=null,mallT=0,onSay=null;
+  function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,master,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}
+  async function setScene(id){scene=id;if(!ctx)return;const p=MALL[id];
+    if(!p){if(mall)mall.setPlace(0,1000,.3);clearTimeout(mallT);return;}
+    const m=await initMall();if(!m||scene!==id)return;m.setPlace(p[0],p[1],p[2]);
+    clearTimeout(mallT);const next=()=>{mallT=setTimeout(()=>{if(!MALL[scene]||muted){next();return;}const ev=['tapeStop','chime','forwards'][Math.floor(Math.random()*3)];m[ev]();onSay?.(MALL_SAY[ev]);next();},22000+Math.random()*26000);};next();}
   function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.9,now(),.1);}
-  return {start,toll,ring,play,setMuted,get muted(){return muted;},get ready(){return !!ctx;}};
+  return {start,toll,ring,play,setMuted,setScene,mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }
