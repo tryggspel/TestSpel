@@ -3,10 +3,11 @@
 Ett kusligt peka-och-utforska-mysterium i ett nattligt Karlstad. Det är byggt på samma sätt som *Sutherland i regn*: stillbildsplattor i hög upplösning som får liv av WebGL.
 
 ## Gångbar natt (steg 1)
-Man går genom stan som i *Sutherland i regn*: varje plats är en bild, och utgångarna (framåt, vänster, höger, bakåt) ligger där grannplatsen faktiskt syns i bilden. Mellan platserna spelas en resefilm: kameran går in mot utgången, en stigbild glider förbi i dimman och nästa plats kommer fram. Vägar man redan gått tar den korta varianten.
+Man går genom stan som i *Sutherland i regn*: varje plats är en bild, och utgångarna (framåt, vänster, höger, bakåt) ligger där grannplatsen faktiskt syns i bilden. Mellan platserna spelas en resefilm byggd som i Sutherland: kameran går in mot stället där vägen fortsätter med äkta djup (strålgång genom djupkartan), en dimbank rullar in ur djupet och sväljer bilden, stigbilderna glider förbi och nästa plats kommer fram ur dimman, nära saker först, medan kameran fortsätter framåt och stannar där spelet tar över. Sidosteg vrider och glider, bakåt är en snabb vändning. Vägar man redan gått tar den korta varianten utan stigbilder. Motorn kräver WebGL 2.
 - **32 platser:** Stora Torget, Rådhuset, Kungsgatan, Domkyrkan med västportalen, Stadshotellet, Residenset, Klarälven och västra bron, Värmlandsoperan, Västra Torggatan, Biskopsgården, Stadsbiblioteket, Sandgrund, Värmlands Museum, älvstranden, Sandgrundsparken och Sandgrundsudden.
 - **Inomhus:** O’Learys (entré, bar, bowling) och Mitt i City (gång, atrium, övervåning).
-- **33 vägar** med en stigbild var (samma bild åt båda hållen). Dörrar och vägen Västra Torggatan–Biskopsgården saknar stigbild.
+- **33 vägar** med egna stigbilder åt varje håll (`paths` i `world.json`), två i rad på några långa vägar. Dörrar, Mitt i City → Residenset och Västra Torggatan–Biskopsgården saknar stigbild.
+- Referensvyerna ur 3D-staden som stigbilderna gjordes från ligger i `tools/k13-ref/`.
 - **Styrning:** pilarna i bilden, W A S D eller piltangenterna. Kartan i hörnet visar platserna man har sett.
 - **Filer:** `walk.js` (motorn), `world.json` (platser, kamera och utgångar), `places.js` (texter, kusliga detaljer och undertexter på vägen). `game.js` är den gamla versionen med fasta platser och används inte längre.
 - Stigbilderna delar en enkel djupkarta (`img/p_grad_d.jpg`).
