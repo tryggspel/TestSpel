@@ -20,6 +20,7 @@ Se `STORY.md`. Berättelsen är egen och lånar inget innehåll från Sutherland
 - **Efterlysningar:** 9 affischer från vintrar då någon byttes ut, 1913 till i natt.
 - **Telefonen** (knappen uppe till höger): mål, meddelanden, flödet och efterlysningarna.
 - **Mitt i City** har egen musik (`mallmusic.js`): en gallerialåt som komponeras och renderas i webbläsaren, spelas baklänges genom takhögtalare med bandglapp och atriumeko och låter olika utanför glaset, i gången och i atriet. Ibland dör bandet, låten spelar framlänges för långsamt eller högtalarna ding-dongar utan att någon säger något.
+- **O'Learys och Domkyrkan** har egna ljudmiljöer (`soundscapes.js`). O'Learys har sorl från ett tjugotal syntetiska röster, en hockeysändning på tv:n och bowling. Händelser: allt sorl tystnar på en gång, ett mål där mållurens ljud går baklänges, och maskinen som räknar käglorna till tretton. Domkyrkan har en orgelkoral på tretton ackord där det sista är fel, och ett 7 sekunders eko. Händelser: orgeln tappar luften, tornklockan slår tretton, och en kör som sjunker och klipps av.
 - Innehållet ligger i `lore.js`.
 
 ## Så är det byggt

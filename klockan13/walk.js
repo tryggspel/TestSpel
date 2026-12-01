@@ -4,7 +4,7 @@
 import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=5';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
-import {createAudio} from './audio.js?v=6';
+import {createAudio} from './audio.js?v=7';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
