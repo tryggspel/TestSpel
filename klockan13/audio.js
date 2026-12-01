@@ -71,6 +71,11 @@ export function createAudio(){
     pins(){const t=now(),d=out(side()*.5,.9);const r=nz(t,1.4,260,.7,.08,d,'lowpass');r.frequency.linearRampToValueAtTime(420,t+1.4);for(let i=0;i<9;i++)nz(t+1.4+Math.random()*.25,.06,2000+Math.random()*1500,4,.12,d);},
     cheer(){const t=now(),d=out(0,.6);const n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=1100;b.Q.value=.7;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.3);g.gain.linearRampToValueAtTime(.0,t+1.8);n.start(t);n.stop(t+1.9);},
     glass(){const t=now(),d=out(side(),.7);tone(t,2637,.6,.05,d);tone(t+.02,3136,.5,.04,d);tone(t+.25,2349,.6,.04,d);},
+    // Hesa Fredrik på långt håll: en lång, hes ton som stiger och lägger sig, genom dimma
+    siren(){const t=now(),d=out(0,.55);for(const f of [440,446]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,t);o.frequency.linearRampToValueAtTime(f,t+.8);o.frequency.setValueAtTime(f,t+2.2);o.frequency.linearRampToValueAtTime(f*.7,t+3);
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;o.connect(lp);lp.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.setValueAtTime(.05,t+2.3);g.gain.linearRampToValueAtTime(0,t+3);o.start(t);o.stop(t+3.1);}},
+    static(){const t=now(),d=out(side()*.4,.8);for(let i=0;i<4;i++)nz(t+i*.22+Math.random()*.08,.12,2200+Math.random()*1500,.6,.09,d);tone(t+.9,1000,.25,.03,d,'square');},
+    vma(){const t=now(),d=out(0,.7);for(let i=0;i<3;i++){tone(t+i*.5,853,.22,.06,d,'square');tone(t+i*.5+.22,960,.22,.06,d,'square');}},
     page(){const t=now(),d=out(0,.8);nz(t,.25,3500,.8,.06,d,'highpass');nz(t+.18,.2,2500,.8,.04,d,'highpass');}
   };
   function play(name){try{if(!ctx)return;if(SFX[name])return SFX[name]();({glitch,steps,door,lantern,whisper,tick,step}[name]||(()=>{}))();}catch{}}

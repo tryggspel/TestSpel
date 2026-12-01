@@ -20,7 +20,7 @@ export const norm = s => String(s||'').toLowerCase().normalize('NFC').replace(/[
 export const SPOTS = {
   torget: [
     {id:'figur', x:.504, y:.565, label:'Gestalten', key:true, when:s=>!s.f.torgetB,
-      act:(s,a)=>{a.sfx('glitch');a.reveal();a.say('Du blinkade.\nNär du tittar igen är hen borta. Paraplyet ligger kvar i snön, uppochner.\n\nDet finns <em>inga spår</em>, varken dit eller därifrån.');s.f.torgetB=1;}},
+      act:(s,a)=>{a.sfx('glitch');a.reveal();a.say('Du går närmare. Den har din jacka. Din hållning. Den vänder sig långsamt om, och ansiktet är <em>ditt</em>, fast ögonen är för stilla.\n\nDu blinkar.\n\nNär du tittar igen är den borta. Paraplyet ligger kvar i snön, uppochner. Det finns <em>inga spår</em>, varken dit eller därifrån.');s.f.torgetB=1;}},
     {id:'bank', x:.30, y:.69, label:'Bänken', when:s=>!s.f.torgetB,
       act:(s,a)=>a.say('Bänken är helt fri från snö. Träet är varmt, som om någon just har rest sig.')},
     {id:'paraply', x:.505, y:.595, label:'Paraplyet', when:s=>s.f.torgetB,
@@ -89,7 +89,7 @@ export const SPOTS = {
     {id:'ljus', x:.925, y:.23, label:'Ljuset', when:s=>!s.f.kungB,
       act:(s,a)=>a.say('Ett enda tänt ljus i ett fönster. Gardinen rör sig, fast fönstret är stängt.')},
     {id:'gestalt', x:.505, y:.53, label:'Gestalten', when:s=>s.f.kungB,
-      act:(s,a)=>a.say('Den står under lampan och har inget ansikte. Den är längre än nyss.\n\nDen pekar inte. Den väntar.')},
+      act:(s,a)=>a.say('Den står under lampan, med ryggen mot dig. Samma jacka som din.\n\nNär du rör dig, rör den sig. När du stannar, stannar den. Den övar.')},
     {id:'ljusen', x:.86, y:.30, label:'Ljusen', when:s=>s.f.kungB,
       act:(s,a)=>a.say('Ett ljus i varje fönster nu. Alla lågor fladdrar i samma takt som ditt hjärta.')}
   ],
@@ -134,4 +134,4 @@ export const HINTS = [
   ['Natten är slut. För den här gången.','']
 ];
 
-export const WHISPERS = ['vänd dig inte om','tretton','du har varit här förut','den ser dig','det är inte din skugga','lyssna','varför är du vaken','klockan går baklänges','de letar efter dig','du är på fel sida','svara när det ringer','blinka inte','vi är alldeles här','en timme bort'];
+export const WHISPERS = ['vänd dig inte om','tretton','den har ditt ansikte','den ser dig','det är inte din skugga','lyssna','varför är du vaken','klockan går baklänges','det är min tur nu','blinka inte','vi är alldeles här','den står i din hall','räkna baklänges','ingen kommer att sakna dig'];

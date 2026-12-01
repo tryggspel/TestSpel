@@ -1,42 +1,50 @@
 # Klockan 13 · berättelsen
 
+Ett eget mysterium för Karlstad. Spelet lånar teknik, bildkvalitet och stil från *Sutherland i regn*, men inget innehåll: inga figurer, inga föremål och ingen intrig. Sutherland är ett familjespel om att minnas. Klockan 13 är en kuslig berättelse om att bli **ersatt**.
+
 ## Frågan spelet ställer
-Du vaknar på en bänk på Stora Torget. Klockorna har just slagit **tretton**. Karlstad är tomt, men allt låter som om det var fullt av folk för en sekund sedan:
-- en kaffekopp ångar,
-- en bildörr står öppen och radion spelar,
-- rulltrapporna i Mitt i City går,
-- på O'Learys rullar ett klot längs bana 13.
+Du vaknar på en bänk på Stora Torget. Alla klockor i stan har just slagit, och du räknade: **tretton**. Torget är tomt, men allt låter som om det var fullt av folk för en sekund sedan:
+- skratt bakom dig,
+- en bildörr som slår igen,
+- rulltrappor som går,
+- ett klot som rullar på bana 13.
 
 **Var är alla?**
 
 ## Svaret (avslöjas bit för bit)
-Det är inte stan som är tom. Det är **du** som är borta.
+Du har inte vaknat i ett tomt Karlstad. Du har hamnat i **mellantimmen**, en kopia av staden som bara finns mellan 00:00 och 00:01. Alla andra är kvar i den riktiga staden, en timme bort. Det är dem du hör.
 
-Karlstad, Solstaden, har alltid haft mer sol än andra städer. Det har ett pris.
-- **Hösten 1913** byggde domkyrkans urmakare **Elof Tornberg** (påhittad) om stadens alla tornur, så att de slår ett tretton:e slag en natt varje vinter.
-- **Stadens timme:** slaget betalar för stadens extra soltimme. Den som hör och räknar alla tretton slagen följer med in i *mellantimmen*, en timme som ligger mellan 00:00 och 00:01.
-- **Mellantimmen:** en tom kopia av Karlstad, där tiden står still på andra sidan.
-- I natt räknade du.
+Men det värsta är inte att du är borta. **Någon kom hem i ditt ställe.**
 
-Alla andra står kvar i den riktiga staden. **Ekona** är den riktiga staden som läcker igenom: skratten, stegen, glasen och telefonerna. Folk där letar efter dig.
+Varje vinter sedan 1913 slår Karlstads klockor tretton en enda natt. Den som räknar slagen blir *bortbytt*, som i den gamla folktron om bortbytingar:
+- **Bortbytingen:** den som blev bytt förra vintern kliver ut ur mellantimmen med ditt ansikte och går hem till dig.
+- **Du:** du stannar kvar och väntar på nästa person som räknar.
+
+Den som står helt stilla mitt på torget när spelet börjar har din jacka, din hållning och ditt ansikte, men ögon som aldrig blinkar.
+
+Spelaren förstår det genom tre spår:
+1. **Flödet:** inläggen går från »hör någon mer kyrkklockorna?« till »du kom hem nyss, men du står fortfarande i hallen med skorna på«. Det sista är skrivet från ditt eget konto, klockan 00:13: »Jag är hemma nu. Allt är bra. Ingen behöver leta efter mig.« Du har inte skrivit det.
+2. **Efterlysningarna:** affischer från varje vinter då någon byttes ut, från 1913 till i natt. Ansiktena är bortskrapade. Den sista är du.
+3. **VMA-meddelandena:** de börjar som myndighetsutrop och slutar med din egen röst.
+
+Slutet: telefonen på Sandgrund ringer. Det är du, fast rösten ler: »Tack. Jag har väntat sedan förra vintern. De där hemma tror att jag är du.«
 
 ## Figurer
-- **Vera på växeln.** Nattelefonist som säger sig sitta i den gamla telefonväxeln. Hon når dig genom alla telefoner och högtalare och vägleder dig, men hon vet för mycket. (Kapitel 2: Vera räknade själv slagen, natten 1913.)
-- **Klockaren.** Gestalten utan ansikte: torget, busskuren, under lampan. Den håller ordning på timmen. Den är inte ond, men den vill inte att någon går därifrån för tidigt.
-- **Du.** Det sista inlägget i flödet är skrivet från ditt eget konto, klockan 00:13, och samtalet i telefonen på Sandgrund kommer från dig själv.
+- **Bortbytingen.** Den med ditt ansikte. Den blinkar inte, den övar på att le framför speglar och den har dina nycklar.
+- **Rösten i högtalarna.** Börjar som ett vanligt VMA och vet sedan för mycket. Vem som talar är kapitel 2:s fråga.
+- **Statyn vid Rådhuset.** Den har räknat varje slag sedan 1913 och är den enda i mellantimmen som svarar.
 
 ## System (lånade idéer, egen utformning)
 | System | Hur det fungerar | Inspiration |
 |---|---|---|
-| **Ekon** | Ljud och undertexter från den riktiga staden, olika för varje område: skratt, glas, rulltrappa, kägelras, hundskall, orgel, en radio. | Ljudberättandet i *Silent Hill 2*, ekona i *Alan Wake 2* |
-| **Flödet** | 13 telefoner ligger kvar i snön och inomhus. Var och en visar ett sista inlägg mellan 23:41 och 00:13. Sorterade i tid berättar de vad som hände. Det sista är ditt eget. | Den sociala strömmen i *GTA VI*, ljudloggar i *BioShock* |
-| **Vera ringer** | Telefonsamtal vid varje vändpunkt i gåtkedjan. Allt sparas i telefonen. | Walkie-talkien i *Firewatch*, radion i *Control* |
-| **Telefonen** | Mål, flödet och samtalen samlade på ett ställe. | Mobilen i *GTA*, fallväggen i *Alan Wake 2* |
-| **Målraden** | En rad under platsnamnet om vad som är nästa steg. | Moderna äventyrsspel |
-| **Spegelvärlden** | Älvens spegling visar den riktiga staden med tända fönster. | Upside Down i *Stranger Things*, *The Medium* |
-| **Tidsslingan** | "Nästa natt saknas en timme till": varje kapitel är en ny natt, och staden minns. | *Outer Wilds*, *Dark* |
+| **Ekon** | Ljud och undertexter från den riktiga staden, olika för varje område: skratt, glas, rulltrappa, kägelras, hundskall, orgel, en radio, någon som ropar ditt namn. | Ljudberättandet i *Silent Hill 2* |
+| **Flödet** | 13 tappade telefoner med sista inlägg mellan 23:41 och 00:13. Sorterade i tid berättar de om bytet. | Den sociala strömmen i *GTA VI* |
+| **VMA** | Viktigt meddelande till allmänheten, med Hesa Fredrik på avstånd. Det sprakar i radioapparater och högtalare i bilderna (receptionen, baren, busskuren, museet, biblioteket, gallerian), annars tjuter telefonen. Man måste själv lyssna. | Krisberedskapens ljud, skräckradio i *Control* |
+| **Efterlysningar** | 9 affischer från vintrar då någon byttes ut, 1913 till i natt. | Folktron om bortbytingar, dubbelgångare i *Us* |
+| **Telefonen** | Mål, meddelanden, flödet och efterlysningarna samlade på ett ställe. | Mobilen i *GTA* |
+| **Spegelvärlden** | Älvens spegling visar den riktiga staden, och vart bortbytingen är på väg. | *The Medium*, *Stranger Things* |
 
 ## Kapitel
-1. **Tretton slag** (spelbart). Från torget till Sandgrund. Slutet: du svarar i telefonen och hör din egen röst.
-2. **Den saknade timmen** (plan). Mellantimmen krymper. Hitta Elof Tornbergs verkstad i domkyrkans torn och Veras växel. Hela staden (steg 2) blir spelbar.
-3. **Vera** (plan). Vem ringde det första slaget 1913? Valet: stanna så att någon annan får gå hem, eller gå själv.
+1. **Tretton slag** (spelbart). Från torget till Sandgrund. Du får veta att du är bortbytt.
+2. **Bortbytingen** (plan). Nästa natt. Hela staden (steg 2) blir spelbar. Följ bortbytingens spår genom ekona och flödet, hem till din egen dörr, innan den lär sig att blinka. »Räkna baklänges.«
+3. **Den första** (plan). Vem byttes ut först 1913, och vem är det som talar i högtalarna? Valet: ta tillbaka ditt liv genom att låta någon annan räkna, eller bryta urverket i Domkyrkans torn och stänga mellantimmen, med dig kvar i den.

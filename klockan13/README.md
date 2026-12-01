@@ -13,12 +13,12 @@ Man går genom stan som i *Sutherland i regn*: varje plats är en bild, och utg�
 - Stigbilderna delar en enkel djupkarta (`img/p_grad_d.jpg`).
 
 ## Berättelsen
-Se `STORY.md`. Du vaknar i ett tomt Karlstad som låter som om det nyss var fullt av folk. Det är inte stan som är tom, det är du som är borta.
+Se `STORY.md`. Berättelsen är egen och lånar inget innehåll från Sutherland. Du vaknar i ett tomt Karlstad som låter som om det nyss var fullt av folk. Du har hamnat i mellantimmen, och någon med ditt ansikte har gått hem i ditt ställe.
 - **Ekon:** ljud och undertexter från den riktiga staden, olika för varje område.
-- **Vera på växeln** ringer vid varje vändpunkt. Det ringer i en telefon i bilden (receptionen, baren, busskuren, museet, biblioteket, vapenhuset) eller i fickan, och man måste själv svara.
-- **Flödet:** 13 tappade telefoner med sista inlägg mellan 23:41 och 00:13. Det sista är ditt eget.
-- **Bladen:** 9 sidor ur urmakaren Elof Tornbergs anteckningar från 1913, i snön.
-- **Telefonen** (knappen uppe till höger): mål, samtal, flödet och bladen.
+- **VMA:** viktigt meddelande till allmänheten vid varje vändpunkt. Det sprakar i en radio eller högtalare i bilden, eller så tjuter telefonen, och man måste själv lyssna.
+- **Flödet:** 13 tappade telefoner med sista inlägg mellan 23:41 och 00:13.
+- **Efterlysningar:** 9 affischer från vintrar då någon byttes ut, 1913 till i natt.
+- **Telefonen** (knappen uppe till höger): mål, meddelanden, flödet och efterlysningarna.
 - Innehållet ligger i `lore.js`.
 
 ## Så är det byggt

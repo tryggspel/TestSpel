@@ -15,7 +15,7 @@ export const NODE_TEXT={
   bro_start:'Västra bron. Klarälven ligger svart och blank under dig. Isflaken rör sig, fast vattnet står still.',
   bro_mitt:'Mitt på bron. Lyktstolparna slocknar en efter en bakom dig, och tänds igen framför.',
   operan:'Värmlandsoperan. Någon övar i stora salen: samma ton om och om igen, och den blir aldrig klar.',
-  vt1:'Västra Torggatan norrut. En bil står mitt i korsningen med motorn igång och dörren öppen. Vindrutetorkarna går.\n\nEn katt sitter mitt på gatan och tittar åt samma håll som du.',
+  vt1:'Västra Torggatan norrut. Någonstans går en bilmotor på tomgång, men du ser ingen bil. Vindrutetorkare, i takt.\n\nEn katt sitter mitt på gatan och tittar åt samma håll som du.',
   biskop:'Biskopsgården. Grinden står öppen. I trädgården har någon byggt en snögubbe utan ansikte.',
   bibl:'Stadsbiblioteket. Alla lampor är tända därinne. En bok ligger uppslagen på disken, vänd mot fönstret.',
   museum:'Värmlands Museum. Fönstren är mörka. Bakom glaset i entrén står en gammal klocka från 1800-talet. Den går.',

@@ -119,3 +119,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .page{display:block;font:600 12px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#d8cbb0}
 #cardText .help{font:400 14px/1.4 var(--sans);color:var(--dim)}
 @media (max-width:640px){#btnPhone small{display:none}#place em{max-width:52vw}}
+
+/* iPhone: skåran och de rundade hörnen i liggande läge */
+#hud{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#mapBox{left:max(16px,env(safe-area-inset-left))}
+#inv{right:max(16px,env(safe-area-inset-right))}
+#phone{right:max(16px,env(safe-area-inset-right))}
+/* låg skärm i liggande läge: textrutan blir mindre och ligger lågt, så att staden syns */
+@media (max-height:500px) and (orientation:landscape){
+  #card{bottom:max(8px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 2*max(16px,env(safe-area-inset-left)) - 150px));padding:11px 14px 10px;background:rgba(6,9,12,.78)}
+  #cardText{font-size:16px;line-height:1.32;margin-bottom:8px;max-height:42vh;overflow:auto}
+  #answer input{font-size:17px;padding:7px 10px}
+  #card button,#answer button{padding:8px 12px}
+  #mapBox{top:auto;bottom:max(8px,env(safe-area-inset-bottom));padding:3px}
+  #map{width:72px;height:72px}
+  #mapBox small{display:none}
+  #place b{font-size:22px}
+  #place em{font-size:13px;margin-top:4px}
+  #sub{bottom:max(10px,env(safe-area-inset-bottom));font-size:16px}
+  #phone{top:calc(max(8px,env(safe-area-inset-top)) + 46px);max-height:calc(100% - 64px)}
+  .exit span{font-size:9.5px;letter-spacing:.06em}
+}
+/* pilar vid kanten: texten bredvid pilen, inåt i bilden, så att den aldrig hamnar under kartan eller utanför skärmen */
+.exit.edgeL span{left:60px;top:23px;transform:none;text-align:left}
+.exit.edgeR span{left:auto;right:60px;top:23px;transform:none;text-align:right}
+@media (max-width:640px){#mapBox{top:calc(max(14px,env(safe-area-inset-top)) + 104px)}#toast{top:calc(max(14px,env(safe-area-inset-top)) + 110px)}}

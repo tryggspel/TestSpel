@@ -1,32 +1,56 @@
-// KLOCKAN 13 · berättelsens delar utanför gåtkedjan: flödet (sista inläggen), Veras samtal, ekon från den riktiga staden och målraden.
+// KLOCKAN 13 · berättelsen utanför gåtkedjan: flödet (sista inläggen), VMA-meddelandena, efterlysningarna, ekon från den riktiga staden och målraden.
 // Se STORY.md för helheten. Koordinater (x, y) är andelar av bilden, uppifrån och från vänster.
 
-// Flödet: 13 telefoner som ligger kvar i natten. Var och en visar sitt sista inlägg. Sorterade i tid berättar de vad som hände.
+// Flödet: 13 telefoner som ligger kvar där folk tappade dem. Var och en visar sitt sista inlägg. Sorterade i tid berättar de vad som hände.
 export const POSTS=[
   {id:'p01',node:'torget',x:.64,y:.83,who:'@linnea.kstad',t:'23:41',txt:'Hör någon mer kyrkklockorna? De har ringt i tio minuter nu. Ingen annan på torget verkar höra dem.'},
   {id:'p02',node:'ol_bowl',x:.70,y:.86,who:'@bowlar_jonte',t:'23:48',txt:'Bana 13 räknar fel. Tretton käglor. Killen i kassan säger att det alltid har varit så. Det har det INTE.'},
   {id:'p03',node:'stadshotellet',x:.62,y:.82,who:'@nattportiern',t:'23:52',txt:'Alla klockor i lobbyn har stannat på tolv. Utom en, som visar tretton. Gästerna i 313 har ringt fyra gånger och frågat om de får gå ut nu.'},
-  {id:'p04',node:'bro_mitt',x:.38,y:.86,who:'@emma.s',t:'23:55',txt:'Står på bron. Speglingen i älven har fler tända fönster än stan. Som om det ligger ett annat Karlstad under vattnet. Och där är det fullt av folk.'},
+  {id:'p04',node:'bro_mitt',x:.38,y:.86,who:'@emma.s',t:'23:55',txt:'Står på bron. Speglingen i älven har fler tända fönster än stan. Som om det ligger ett annat Karlstad under vattnet.'},
   {id:'p05',node:'kung_ost',x:.62,y:.86,who:'@pappa_till_tre',t:'23:57',txt:'Varför står alla stilla på Kungsgatan? Typ tjugo personer. Ingen säger något. Alla tittar mot torget.'},
   {id:'p06',node:'operan',x:.62,y:.84,who:'@kören_alt2',t:'23:58',txt:'Generalrepet fick avbrytas. Vi sjöng samma ton om och om igen och kunde inte sluta. Dirigenten räknade högt. Till tretton.'},
-  {id:'p07',node:'bibl',x:.38,y:.84,who:'@nattlånet',t:'23:59',txt:'Boken jag lånade i dag har en sida mer än i går. Mitt på sidan står en enda mening: »Den som räknar följer med.«'},
-  {id:'p08',node:'olearys_ute',x:.30,y:.82,who:'@emma.s',t:'00:02',txt:'Det stod någon mitt på torget när klockorna slog. Hen räknade högt, slag för slag. Vid det sista var hen bara borta. Har någon filmat??'},
-  {id:'p09',node:'residenset',x:.30,y:.80,who:'@nattvakt_centrum',t:'00:05',txt:'Vi söker en person som försvann på Stora Torget kl. 00:00. Mörk jacka. Personen syns på kamerorna: ensam, på ett helt tomt torg. Fast torget är fullt av folk.'},
-  {id:'p10',node:'mall_atrium',x:.28,y:.82,who:'@vakt_galleria',t:'00:09',txt:'Rulltrapporna har startat av sig själva. På övervakningen går någon omkring i atriet. När vi kommer dit är det tomt, men rulltrappan går baklänges.'},
-  {id:'p11',node:'dom_port',x:.38,y:.86,who:'@pappa_till_tre',t:'00:11',txt:'Min dotter säger att någon går bredvid oss hela tiden. Hon säger: »Den letar efter vägen tillbaka.« Hon pekar på luften.'},
-  {id:'p12',node:'museum',x:.64,y:.86,who:'@växeln',t:'00:12',txt:'Lyssna på ekona. De är inte minnen. De är nu.'},
-  {id:'p13',node:'udden',x:.44,y:.82,who:'ditt konto',t:'00:13',me:true,txt:'Om du läser det här har du också räknat. Det är inte stan som är tom. Det är vi som är borta. Svara när det ringer.'}
+  {id:'p07',node:'bibl',x:.38,y:.84,who:'@nattlånet',t:'23:59',txt:'Någon har satt upp en efterlysning på bibliotekets dörr. Den är från 1958. Pappret är alldeles nytt.'},
+  {id:'p08',node:'olearys_ute',x:.30,y:.82,who:'@emma.s',t:'00:02',txt:'Någon satt på en bänk mitt på torget och räknade slagen högt. Vid det sista var hen borta. Tio sekunder senare var hen tillbaka. Reste sig och gick. Blinkade inte en enda gång.'},
+  {id:'p09',node:'residenset',x:.30,y:.80,who:'@nattvakt_centrum',t:'00:05',txt:'Kamera 3 visar en person ensam på en bänk på ett helt tomt torg. Kamera 4 visar SAMMA person, gående på Kungsgatan. Samtidigt. Någon som kan förklara?'},
+  {id:'p10',node:'mall_atrium',x:.28,y:.82,who:'@vakt_galleria',t:'00:09',txt:'Någon gick in genom glasdörrarna utan att de öppnades. Den stod framför spegeln vid hissarna i fem minuter. Övade på att le.'},
+  {id:'p11',node:'dom_port',x:.38,y:.86,who:'@pappa_till_tre',t:'00:11',txt:'En kvinna gick förbi oss. Min dotter tog min hand och viskade: »Det där är inte hon. Det är den som har hennes ansikte.«'},
+  {id:'p12',node:'museum',x:.64,y:.86,who:'@hemma',t:'00:12',txt:'Du kom hem nyss. Du står fortfarande i hallen med skorna på och tittar på mig. Du har stått där i tio minuter. Varför säger du ingenting?'},
+  {id:'p13',node:'udden',x:.44,y:.82,who:'ditt konto',t:'00:13',me:true,txt:'Jag är hemma nu. Allt är bra. Ingen behöver leta efter mig.'}
 ];
 
-// Veras samtal: ett vid varje vändpunkt (nyckeln är steget i gåtkedjan som just har börjat, se stage() i story.js).
+// VMA, viktigt meddelande till allmänheten: sänds vid varje vändpunkt genom radioapparater och högtalare i bilden, annars som larm på telefonen.
+// Rösten börjar som en myndighet och slutar som någon som känner dig.
 export const CALLS={
-  0:'Hallå? Hör du mig? Bra. Lägg inte på.\n\nDet här är <em>Vera, på växeln</em>. Jag når dig genom alla telefoner i stan, men inte länge åt gången.\n\nDu räknade slagen, eller hur? Alla tretton. Då vet du redan att något är fel.\n\nDen där som står mitt på torget: gå fram till den. Och blinka inte.',
-  1:'Du såg den. Den vi kallar <em>Klockaren</em>.\n\nDen gör dig inget. Den vill bara att alla som har kommit hit ska stanna.\n\nHör du ljuden? Skratten, stegen, glasen? Det är inte minnen. <em>Det är nu.</em> De är alldeles här, bara en timme bort.\n\nTa det den lämnade kvar.',
-  3:'Statyn har räknat varje slag sedan 1913. Nu har den räknat ett till.\n\n<em>Elof Tornberg</em>, urmakaren som byggde om stadens ur. Han lovade Karlstad mer sol. En timme extra. Ingen frågade vad den skulle kosta.\n\nGå till kyrkan. Hans ur sitter i tornet.',
-  4:'Du var inne i kyrkan. Kände du det? Bänkarna. De vänder sig efter den som har räknat.\n\nTitta i älven nu. Vattnet ljuger inte om vilken sida som är vilken.',
-  5:'Såg du dem i speglingen? Alla tända fönster?\n\nDet är den riktiga staden. Den är full av folk. De letar efter någon.\n\n…\n\nTa lyktan. Den lyser åt fel håll, och det är det rätta.',
-  7:'Den har sett dig nu. Klockaren.\n\nGå till Sandgrund. När telefonen ringer där, svara. Vad du än hör.\n\nOch om rösten låter bekant…\n\nDet är bara bra.',
-  posts:'Du har läst allihop. Alla tretton.\n\nDå förstår du. De står kvar på torget, i lobbyn, på bron. De letar efter <em>dig</em>.\n\nJag har ringt det här samtalet förut. Många vintrar. Ingen har läst det sista inlägget förut.\n\nVem skrev det, tror du?'
+  0:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nKlockan är noll noll tretton. Alla i Karlstads centrum uppmanas att stanna där de är och <em>inte räkna klockslagen</em>.\n\nRösten gör en paus. Sedan, lägre, som om den läser från en annan lapp:\n\n<em>Till personen på bänken på Stora Torget. Ni har redan räknat. Gå fram till den som står stilla.</em>',
+  1:'VIKTIGT MEDDELANDE.\n\nEn person har just lämnat torget och befinner sig nu i den vanliga staden. Personen är klädd som du. Personen har ditt ansikte.\n\nPersonen <em>blinkar inte</em>.\n\nAllmänheten uppmanas att inte släppa in personen i sina hem.\n\n…Den lämnade något på bänken.',
+  3:'MEDDELANDE.\n\nEfterlysningar från tidigare vintrar sitter uppe i hela staden. Sedan 1913 har en person försvunnit från torget varje vinter.\n\nIngen av dem har saknats.\n\n<em>Någon kom alltid hem i deras ställe.</em>\n\nKyrkans port öppnas för den som har nyckeln.',
+  4:'Inget utrop den här gången. Bara en andning, alldeles intill mikrofonen. Sedan en kvinnoröst:\n\n<em>Titta i älven. Där syns den riktiga staden. Där syns vart den med ditt ansikte är på väg.</em>',
+  5:'VMA, UPPDATERING.\n\nPersonen med ditt ansikte har setts på väg hem till dig. Den har dina nycklar. Den har din telefon. Den svarar på ditt namn.\n\n…\n\nDen har inte <em>lyktan</em>. Ta lyktan.',
+  7:'Meddelandet spelas baklänges först. Sedan framlänges, med <em>din egen röst</em>:\n\n<em>Gå till Sandgrund. Svara när det ringer. Jag vill bara säga tack.</em>',
+  posts:'SISTA MEDDELANDET FÖR NATTEN.\n\nDu har läst alla tretton telefonerna. Nu vet du det som de där hemma inte vet än.\n\nDen som står i din hall kommer att blinka i morgon. Den lär sig fort.\n\n<em>Om du vill ha tillbaka ditt liv: kom tillbaka nästa natt. Och räkna baklänges.</em>'
+};
+
+// Efterlysningar: affischer som blåst ner från lyktstolparna, en från varje vinter då någon bytts ut. Ansiktena är bortskrapade.
+export const PAGES=[
+  {id:'e1',node:'torg_ost',x:.30,y:.86,d:'1913',txt:'EFTERLYST. Urmakare Elof Tornberg, 41 år. Försvann natten till den 1 december ur Domkyrkans urverk. Återfanns på morgonen, oskadd.\n\nHustrun vägrar ta emot honom. Hon säger: »Det där är inte min man.«'},
+  {id:'e2',node:'freds',x:.30,y:.86,d:'1926',txt:'EFTERLYST. Märta Lind, 19 år, telefonist. Sågs senast sittande på en bänk på Stora Torget vid midnatt. Kom hem klockan 00.20.\n\nFamiljen anmälde henne saknad ändå.'},
+  {id:'e3',node:'kung_vast',x:.66,y:.86,d:'1944',txt:'EFTERLYST av sin mor: Gösta, 8 år.\n\nPojken sover i sin säng. Modern har satt upp den här lappen varje vinter i fyrtio år.'},
+  {id:'e4',node:'vt1',x:.28,y:.86,d:'1958',txt:'SAKNAD. Ingenjör Bertil Ek. Han kom hem som vanligt den natten och har gått till arbetet varje dag sedan dess.\n\nHan har inte sovit en enda natt.'},
+  {id:'e5',node:'biskop',x:.70,y:.84,d:'1971',txt:'SAKNAD sedan den 13 december: Annika S., 23 år.\n\nOm ni ser henne, tala inte med henne. Hon kommer att be er räkna.'},
+  {id:'e6',node:'bro_start',x:.36,y:.86,d:'1987',txt:'EFTERLYSNING. Lärare, 34 år. Eleverna säger att han har slutat blinka. Han säger att han har väntat länge på sin tur.'},
+  {id:'e7',node:'strand',x:.64,y:.86,d:'2003',txt:'Har du sett vår pappa? Han står i trädgården varje natt och tittar mot torget.\n\nNej, inte han. Den RIKTIGA.'},
+  {id:'e8',node:'park1',x:.34,y:.86,d:'2019',txt:'SAKNAD. Ung kvinna, försvann från en bänk på Stora Torget vid midnatt. Hon kom aldrig hem. Ingen kom hem i hennes ställe.\n\nI år står det någon och väntar på torget.'},
+  {id:'e9',node:'park2',x:.64,y:.86,d:'I natt',txt:'EFTERLYST. Okänd. Mörk jacka. Försvann från en bänk på Stora Torget i natt klockan 00.00.\n\nFotot är taget i natt. Det är du, på bänken, med slutna ögon. Någon stod alldeles bredvid och höll i kameran.'}
+];
+
+// Radioapparater och högtalare i bilderna som sprakar till när ett meddelande kommer. Saknas en sådan på platsen tjuter telefonen i fickan.
+export const RINGERS={
+  stadshotellet:{x:.37,y:.66,label:'Radion i receptionen'},
+  ol_bar:{x:.50,y:.30,label:'Skärmen ovanför baren'},
+  kungsgatan:{x:.82,y:.62,label:'Högtalaren i busskuren'},
+  museum:{x:.375,y:.60,label:'Högtalaren i entrén'},
+  bibl:{x:.66,y:.61,label:'Radion på lånedisken'},
+  mall_gang:{x:.50,y:.40,label:'Högtalarna i taket'}
 };
 
 // Ekon från den riktiga staden: ljud (namn i audio.js) och undertext. Väljs efter platsens område.
@@ -35,15 +59,15 @@ export const ECHOES={
   gata:[['bell','(dörrklockan i en butik plingar)'],['laugh','(två röster, mitt i ett skämt)'],['walk','(klackar på trottoaren, i takt med dina)'],['buzz','(ett sms-ljud, alldeles nära)'],['radio','(musik ur ett öppet fönster, som stängs)']],
   kyrka:[['organ','(orgeln: ett enda ackord, som tar slut för tidigt)'],['walk','(någon går uppför tornets trappa)'],['laugh','(ett barn fnissar under psalmen)']],
   alv:[['ice','(isen knakar, som om någon gick på den)'],['radio','(en båtradio: »…ingen har sett henne sedan midnatt…«)'],['walk','(steg på bron, åt andra hållet)']],
-  park:[['dog','(en hund skäller, långt bort)'],['laugh','(någon ropar ett namn som nästan låter som ditt)'],['ice','(det knäpper i träden)']],
+  park:[['dog','(en hund skäller, långt bort)'],['laugh','(någon ropar ett namn. Ditt.)'],['ice','(det knäpper i träden)']],
   mall:[['hum','(rulltrappan stannar, och startar igen)'],['bell','(en kassa piper)'],['radio','(högtalarna: »…ombeds komma till informationsdisken…«)'],['walk','(en vagn som rullar, utan någon som skjuter)']],
   ol:[['pins','(ett klot rullar längs banan och slår ut käglorna)'],['cheer','(jubel, som när någon gör mål)'],['glass','(glas som skålar)'],['laugh','(skratt vid baren)']]
 };
 
 // Målraden under platsnamnet, efter steget i gåtkedjan.
 export const GOALS=[
-  'Gå fram till gestalten mitt på torget',
-  'Se vad gestalten lämnade kvar på bänken',
+  'Gå fram till den som står stilla mitt på torget',
+  'Se vad den lämnade kvar på bänken',
   'Fråga den som aldrig vänder sig om, vid Rådhuset',
   'Pröva bronsnyckeln på Domkyrkans port',
   'Titta i Klarälven, under Stadshotellet',
@@ -52,26 +76,3 @@ export const GOALS=[
   'Gå till Sandgrund och svara när det ringer',
   'Natten är slut, för den här gången'
 ];
-
-// Blad i snön: urmakaren Elof Tornbergs anteckningar från 1913. Hittas utspridda i stan.
-export const PAGES=[
-  {id:'b1',node:'torg_ost',x:.30,y:.86,d:'3 oktober 1913',txt:'Domkapitlet har godkänt mitt förslag. Stadens alla ur ska byggas om, av mig. De skrattade när jag sade att jag kan ge Karlstad mer sol.'},
-  {id:'b2',node:'freds',x:.30,y:.86,d:'19 oktober 1913',txt:'Det trettonde kugghjulet. Jag har inte ritat det. Det låg på verkstadsbänken i morse, varmt, som om någon nyss hade hållit det.'},
-  {id:'b3',node:'kung_vast',x:.66,y:.86,d:'2 november 1913',txt:'En timme går inte att skapa. Den måste lånas. Jag har räknat ut från vem. Jag skriver det inte här.'},
-  {id:'b4',node:'vt1',x:.28,y:.86,d:'13 november 1913',txt:'Provslaget i natt. Bara jag hörde det, och jag räknade. När jag kom ut var gatan tom. Men jag hörde min hustru ropa på mig från andra sidan, alldeles nära.'},
-  {id:'b5',node:'biskop',x:.70,y:.84,d:'14 november 1913',txt:'Jag kom tillbaka när det ringde i växelns telefon. Fröken Vera kopplade samtalet. I dag säger hon att hon aldrig ringde. Hon har slutat sova.'},
-  {id:'b6',node:'bro_start',x:.36,y:.86,d:'1 december 1913',txt:'Solen stannar en timme längre över stan. Folk är lyckliga. Ingen märker att någon saknas, en varje vinter. Bara jag håller räkningen.'},
-  {id:'b7',node:'strand',x:.64,y:.86,d:'Julafton 1913',txt:'Jag har sett honom nu. Den utan ansikte. Han står där jag stod. Han bär min rock.'},
-  {id:'b8',node:'park1',x:.34,y:.86,d:'Odaterat',txt:'Regeln: Den som räknar slagen betalar timmen. Den som svarar i telefonen kan komma hem, men då måste någon annan svara nästa gång.'},
-  {id:'b9',node:'park2',x:.64,y:.86,d:'Sista bladet',txt:'Jag har slutat räkna. Jag står kvar på torget, mitt i snön, och väntar på nästa.\n\nOm du läser det här: <em>blinka inte</em>.'}
-];
-
-// Saker i bilderna som kan ringa när Vera har något att säga. Saknas en sådan på platsen vibrerar telefonen i fickan.
-export const RINGERS={
-  stadshotellet:{x:.37,y:.66,label:'Receptionens telefon'},
-  ol_bar:{x:.62,y:.52,label:'Telefonen bakom baren'},
-  kungsgatan:{x:.82,y:.66,label:'Telefonen i busskuren'},
-  museum:{x:.375,y:.60,label:'Telefonen i entrén'},
-  bibl:{x:.66,y:.61,label:'Telefonen på lånedisken'},
-  dom_port:{x:.5,y:.62,label:'Telefonen i vapenhuset'}
-};

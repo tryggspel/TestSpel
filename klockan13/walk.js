@@ -264,44 +264,50 @@ const INDOOR=z=>z==='mall'||z==='ol';
 function spotsAt(id){
   const z=W0.nodes[id].zone,out=[...(SPOTS[id]||[]),...(NODE_SPOTS[id]||[])];
   for(const p of POSTS)if(p.node===id&&!S.posts[p.id])out.push({id:'post-'+p.id,x:p.x,y:p.y,cls:'post',label:INDOOR(z)?'En telefon på golvet':'En telefon i snön',act:()=>readPost(p)});
-  for(const p of PAGES)if(p.node===id&&!S.pages[p.id])out.push({id:'page-'+p.id,x:p.x,y:p.y,cls:'page',label:'Ett blad i snön',act:()=>readPage(p)});
-  if(S.pend!=null&&RINGERS[id]){const r=RINGERS[id];out.push({id:'ring',x:r.x,y:r.y,cls:'ring',label:r.label+' ringer',act:()=>answerCall()});}
+  for(const p of PAGES)if(p.node===id&&!S.pages[p.id])out.push({id:'page-'+p.id,x:p.x,y:p.y,cls:'page',label:'En efterlysning',act:()=>readPage(p)});
+  if(S.pend!=null&&RINGERS[id]){const r=RINGERS[id];out.push({id:'ring',x:r.x,y:r.y,cls:'ring',label:r.label+' sprakar',act:()=>answerCall()});}
   return out;
 }
 const nPosts=()=>Object.keys(S.posts).length,nPages=()=>Object.keys(S.pages).length;
 function postHtml(p){return `<span class="feed${p.me?' me':''}"><b>${p.who}</b> · ${p.t}</span>\n${p.txt}`;}
 function readPost(p){S.posts[p.id]=1;save();AUDIO.play('buzz');
-  showCard(`Skärmen är sprucken men lyser fortfarande. Det sista som skrevs:\n\n${postHtml(p)}`+(p.me?'\n\n<em>Kontot är ditt. Du minns inte att du skrev det.</em>':''));
+  showCard(`Skärmen är sprucken men lyser fortfarande. Det sista som skrevs:\n\n${postHtml(p)}`+(p.me?'\n\n<em>Kontot är ditt. Du har inte skrivit det. Inlägget har tretton gilla-markeringar.</em>':''));
   toast(`Flödet ${nPosts()}/${POSTS.length}`);phoneBadge();}
 function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
-  showCard(`Ett fuktigt blad ur en anteckningsbok. Handstilen lutar hårt.\n\n<span class="page">Elof Tornberg, ${p.d}</span>\n<em>${p.txt}</em>`);toast(`Blad ${nPages()}/${PAGES.length}`);phoneBadge();}
-// Vera ringer: en telefon i bilden om platsen har en, annars den i fickan. Man måste själv svara.
+  showCard(`En efterlysning som har blåst ner från en lyktstolpe. Ansiktet på fotot är bortskrapat${p.d==='I natt'?', nästan':''}.\n\n<span class="page">${p.d}</span>\n<em>${p.txt}</em>`);toast(`Efterlysningar ${nPages()}/${PAGES.length}`);phoneBadge();}
+// VMA: en radio eller högtalare i bilden sprakar till om platsen har en, annars tjuter telefonen i fickan. Man måste själv lyssna.
 let ringT=0;
 function dueCall(){if(S.done)return null;const st=stage(S);if(CALLS[st]&&!S.calls[st])return st;if(nPosts()>=POSTS.length&&!S.calls.posts)return 'posts';return null;}
 function checkCall(){if(!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
 function startRing(){clearInterval(ringT);let first=true;
   const tick=()=>{if(S.pend==null){clearInterval(ringT);$('btnPhone').classList.remove('ringing');return;}if(busy)return;
-    const r=RINGERS[S.node];if(r)AUDIO.ring(1);else AUDIO.play('buzz');if(first){toast(r?r.label+' ringer':'Det vibrerar i fickan');first=false;}};
+    const r=RINGERS[S.node];AUDIO.play(r?'static':'vma');if(first){toast(r?r.label+' sprakar till':'Telefonen tjuter: VIKTIGT MEDDELANDE');first=false;}};
   $('btnPhone').classList.add('ringing');if(!busy)hud();tick();ringT=setInterval(tick,4200);}
 function answerCall(){const c=S.pend;if(c==null)return;S.pend=null;S.calls[c]=1;S.log.push(c);save();clearInterval(ringT);$('btnPhone').classList.remove('ringing');AUDIO.play('tick');
-  const r=RINGERS[S.node];if(!busy)hud();showCard((r?'Du lyfter luren. Den är varm.':'Inget nummer på skärmen. Bara ett ord: <em>VÄXELN</em>.')+'\n\n'+CALLS[c]);}
+  const r=RINGERS[S.node];if(!busy)hud();AUDIO.play('siren');showCard((r?'Du vrider upp ljudet. Först tjuter Hesa Fredrik, långt bort. Sedan en röst.':'Skärmen lyser rött: <em>VMA</em>. Ingen avsändare.')+'\n\n'+CALLS[c]);}
 function phoneBadge(){const b=$('btnPhone');if(b)b.querySelector('small').textContent=`${nPosts()}/${POSTS.length}`;}
 // Telefonen: mål, samtal, flödet och bladen
 function openPhone(){
-  const st=stage(S),calls=S.log.map(c=>`<details><summary>Vera · samtal ${S.log.indexOf(c)+1}</summary><p>${CALLS[c].replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga samtal än.</p>';
+  const st=stage(S),calls=S.log.map(c=>`<details><summary>VMA · meddelande ${S.log.indexOf(c)+1}</summary><p>${CALLS[c].replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga meddelanden än.</p>';
   const posts=POSTS.filter(p=>S.posts[p.id]).map(p=>`<p>${postHtml(p).replace(/\n/g,'<br>')}</p>`).join('')||'<p class="none">Telefonerna ligger kvar där folk tappade dem. Leta i snön.</p>';
-  const pages=PAGES.filter(p=>S.pages[p.id]).map(p=>`<details><summary>${p.d}</summary><p><em>${p.txt.replace(/\n/g,'<br>')}</em></p></details>`).join('')||'<p class="none">Inga blad än.</p>';
-  $('phoneBody').innerHTML=`<h3>Mål</h3><p>${GOALS[st]||''}</p><h3>Samtal</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Bladen · ${nPages()}/${PAGES.length}</h3>${pages}`;
+  const pages=PAGES.filter(p=>S.pages[p.id]).map(p=>`<details><summary>${p.d}</summary><p><em>${p.txt.replace(/\n/g,'<br>')}</em></p></details>`).join('')||'<p class="none">Inga efterlysningar än. De sitter på lyktstolparna, eller ligger i snön.</p>';
+  $('phoneBody').innerHTML=`<h3>Mål</h3><p>${GOALS[st]||''}</p><h3>Meddelanden</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}`;
   $('phone').hidden=false;
 }
-$('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy&&!RINGERS[S.node])answerCall();else if(S.pend!=null&&RINGERS[S.node])toast('Det är inte i fickan. Det är '+RINGERS[S.node].label.toLowerCase()+' som ringer.');else openPhone();});
+$('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy)answerCall();else openPhone();});
 $('phoneClose').addEventListener('click',()=>{$('phone').hidden=true;});
 // Ekon: den riktiga staden som läcker igenom
 let echoT=0;function echo(){const z=W0.nodes[S.node].zone,list=ECHOES[z];if(!list)return false;const [snd,txt]=list[Math.floor(Math.random()*list.length)];AUDIO.play(snd);
   const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),4200);return true;}
 
+// iPhonens säkra marginaler (skåran och de rundade hörnen i liggande läge): pilarna får aldrig hamna där under
+const SAFE={l:0,r:0,t:0,b:0};
+function readSafe(){const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.append(p);const c=getComputedStyle(p);
+  SAFE.t=parseFloat(c.paddingTop)||0;SAFE.r=parseFloat(c.paddingRight)||0;SAFE.b=parseFloat(c.paddingBottom)||0;SAFE.l=parseFloat(c.paddingLeft)||0;p.remove();}
+readSafe();addEventListener('resize',()=>setTimeout(()=>{readSafe();if(!busy)placeSpots();},250));addEventListener('orientationchange',()=>setTimeout(()=>{readSafe();if(!busy)placeSpots();},400));
 function placeSpots(){
-  for(const [b,ex] of exitEls){let [x,y]=toScreen(ex.u,ex.v);x=Math.min(W-34,Math.max(34,x));y=Math.min(H-140,Math.max(90,y));b.classList.toggle('edgeL',x<130);b.classList.toggle('edgeR',x>W-130); // utgångar utanför bilden (t.ex. stående mobil) hamnar vid kanten
+  const short=H<500,x0=SAFE.l+38,x1=W-SAFE.r-38,y0=SAFE.t+(short?70:90),y1=H-SAFE.b-(short?110:140);
+  for(const [b,ex] of exitEls){let [x,y]=toScreen(ex.u,ex.v);x=Math.min(x1,Math.max(x0,x));y=Math.min(y1,Math.max(y0,y));b.classList.toggle('edgeL',x<x0+100);b.classList.toggle('edgeR',x>x1-100); // utgångar utanför bilden (t.ex. stående mobil) hamnar vid kanten
     b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;}
   for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
 }
@@ -422,7 +428,7 @@ async function begin(){
 }
 function finish(){
   AUDIO.ring(3,()=>{cam.fadeT=1;setTimeout(()=>{const mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));S.done=true;save();
-    $('endText').innerHTML=`Du svarar. En röst som låter precis som din egen säger:<br><br><em>”Hej. Det är du. En timme senare.<br>Du är inte ensam. Du är bara på fel sida. Alla står kvar på torget och letar efter dig.<br>Nästa natt saknas en timme till. Räkna inte slagen.”</em><br><br><span style="font-size:.8em;color:var(--dim)">${mins} min i natten · ${Object.keys(S.visited).length} platser · flödet ${nPosts()}/${POSTS.length} · blad ${nPages()}/${PAGES.length} · ${S.hints} ledtrådar</span><br><span style="font-size:.75em;letter-spacing:.2em;color:var(--amber)">KAPITEL 2 · DEN SAKNADE TIMMEN · KOMMER</span>`;clearInterval(ringT);
+    $('endText').innerHTML=`Du svarar. Det är din egen röst, fast den ler:<br><br><em>”Tack. Jag har väntat sedan förra vintern.<br>De där hemma tror att jag är du. De märker ingenting förrän i morgon, när jag inte blinkar.<br>Sov gott på bänken.”</em><br><br>Klick. Klockan är 00:14. Någonstans slår en enda klocka, och du räknar inte.<br><br><span style="font-size:.8em;color:var(--dim)">${mins} min i natten · ${Object.keys(S.visited).length} platser · flödet ${nPosts()}/${POSTS.length} · efterlysningar ${nPages()}/${PAGES.length} · ${S.hints} ledtrådar</span><br><span style="font-size:.75em;letter-spacing:.2em;color:var(--amber)">KAPITEL 2 · BORTBYTINGEN · KOMMER</span>`;clearInterval(ringT);
     $('end').hidden=false;$('hud').hidden=true;$('inv').hidden=true;$('mapBox').hidden=true;clearSpots();},1600);});
 }
 $('btnAgain').addEventListener('click',()=>{S=blank();save();location.reload();});
