@@ -36,7 +36,7 @@ Skriven 2 december 2026 när arbetet flyttades till en lokal session. Grenen `cl
 - En genomspelning (alla 32 platser, gåtkedjan, alla VMA i ordning) passerar med testskriptet `tools/k13/scripts/test-t2.mjs`.
 
 ## Återstår
-1. **De 16 sista stigbilderna från steg 1.** Färdiga anrop finns i `tools/k13/prompts/kvar-16-stigbilder.json`.
+1. ~~**De 16 sista stigbilderna från steg 1.**~~ **Klart 2026-12-02** (lokal session, gren `klockan13-lokal`): genererade, kodade, `paths` ombyggda (16 vägar fick `_2`), `walk.js?v=11`, `world.json?v=6`. Lokal server utan Python: `node tools/k13/scripts/serve.mjs` (port 8813). Färdiga anrop fanns i `tools/k13/prompts/kvar-16-stigbilder.json`.
    - Referenserna hämtas från `raw.githubusercontent.com/.../751dc44.../tools/k13-ref/`, och den commiten finns på GitHub.
    - Efter genereringen: koda bilderna (se *Bildmetoden*) och lägg dem i `klockan13/img/`.
    - Bygg sedan om `paths` i `world.json` med samma regel: `p_<från>_<till>` och `p_<från>_<till>_2` om filen finns.
