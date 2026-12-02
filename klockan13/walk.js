@@ -8,10 +8,13 @@ import {createAudio} from './audio.js?v=8';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
-const SAVE='klockan13:walk:1';
+// ?steg2 = provstycket för steg 2 (en bild per riktning var 25:e meter längs Kungsgatan). Egen värld och egen sparplats; spelet i övrigt är orört.
+const STEG2=/[?&]steg2\b/.test(location.search);
+const SAVE=STEG2?'klockan13:steg2:1':'klockan13:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
-const blank=()=>({v:1,node:'torget',f:{},inv:[],seen:{},visited:{},hints:0,t0:Date.now(),done:false,posts:{},pages:{},calls:{},log:[],pend:null});
+let blankStart='torget';
+const blank=()=>({v:1,node:blankStart,f:{},inv:[],seen:{},visited:{},hints:0,t0:Date.now(),done:false,posts:{},pages:{},calls:{},log:[],pend:null});
 let S=blank();
 function load(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');if(o&&o.v===1&&W0.nodes[o.node])return Object.assign(blank(),o);}catch{}return blank();}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));}catch{}}
@@ -131,9 +134,12 @@ function project(cam3,X,Y,Z){
 // Utgångarna från en plats: riktning (framåt/vänster/höger/bakåt) och var markören ska stå i bilden.
 function exitsOf(id){
   const n=W0.nodes[id];
-  return n.exits.map(e=>{const to=W0.nodes[e.to];let p=project(n.cam,to.cam.x,to.cam.y,to.cam.z);
+  return n.exits.map(e=>{const to=W0.nodes[e.to];
+    // vändning på samma punkt (steg 2): riktningen står i utgången, projektionen går inte att räkna
+    const same=Math.hypot(to.cam.x-n.cam.x,to.cam.z-n.cam.z)<.5;
+    let p=same?{u:.5,v:.9,z:1,ang:e.rel==='left'?-90:e.rel==='right'?90:180,dist:0}:project(n.cam,to.cam.x,to.cam.y,to.cam.z);
     if(e.door)p={...p,...e.door};
-    const a=p.ang,abs=Math.abs(a),rel=p.z>0&&abs<28?'ahead':abs>140?'back':a<0?'left':'right';
+    const a=p.ang,abs=Math.abs(a),rel=e.rel||(p.z>0&&abs<28?'ahead':abs>140?'back':a<0?'left':'right');
     // markören: på marken mot grannen, men aldrig utanför bilden eller uppe i himlen
     let mu=p.z>0?p.u:(a<0?.06:.94),mv=p.z>0?Math.min(.92,Math.max(.58,p.v+.04)):.9;
     if(rel==='left'&&mu>.3)mu=Math.max(.04,Math.min(mu,.18));if(rel==='right'&&mu<.7)mu=Math.min(.96,Math.max(mu,.82));
@@ -278,7 +284,7 @@ function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
 // VMA: en radio eller högtalare i bilden sprakar till om platsen har en, annars tjuter telefonen i fickan. Man måste själv lyssna.
 let ringT=0;
 function dueCall(){if(S.done)return null;const st=stage(S);if(CALLS[st]&&!S.calls[st])return st;if(nPosts()>=POSTS.length&&!S.calls.posts)return 'posts';return null;}
-function checkCall(){if(!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
+function checkCall(){if(STEG2||!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
 function startRing(){clearInterval(ringT);let first=true;
   const tick=()=>{if(S.pend==null){clearInterval(ringT);$('btnPhone').classList.remove('ringing');return;}if(busy)return;
     const r=RINGERS[S.node];AUDIO.play(r?'static':'vma');if(first){toast(r?r.label+' sprakar till':'Telefonen tjuter: VIKTIGT MEDDELANDE');first=false;}};
@@ -445,7 +451,8 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch('world.json?v=6')).json();
+  W0=await (await fetch(STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
+  if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   S=load();
   try{await Promise.all([loadImg(srcOf(nodeImg(S.node))),loadImg(depthOf(nodeImg(S.node)))]);$('btnStart').disabled=false;$('btnStart').textContent=Object.keys(S.visited).length?'Fortsätt natten':'Gå ut i natten';}

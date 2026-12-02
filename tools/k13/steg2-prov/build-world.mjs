@@ -29,7 +29,7 @@ for (const n of plan.nodes) {
   const ahead = (() => {
     if (n.key === 'f') return n.i === CORNER ? null : n.i === last ? null : (n.i + 1 === CORNER ? id(CORNER, 'f') : id(n.i + 1, 'f'));
     if (n.key === 'w') return id(CORNER + 1, 'f');
-    if (n.key === 'b') return n.i === 0 ? null : n.i === CORNER + 1 ? id(CORNER, 'e') : id(n.i - 1, 'b');
+    if (n.key === 'r') return n.i === 0 ? null : n.i === CORNER + 1 ? id(CORNER, 'e') : id(n.i - 1, 'r');
     return null; // e (österut, utanför provet) och h (hotellets fasad)
   })();
   if (ahead) ex.push({ to: ahead });

@@ -37,7 +37,7 @@ pts.forEach((p, i) => {
     nodes.push({ id, i, key, x: p.x, z: p.z, yaw: yawOf(dx, dz) });
   };
   add('f', d[0], d[1]);            // framåt (mot Stadshotellet)
-  add('b', -d[0], -d[1]);          // bakåt (mot Torget)
+  add('r', -d[0], -d[1]);          // bakåt (mot Torget); inte '_b', som motorn läser som händelsebild
   if (p.vert?.corner) {            // hörnet vid Kungsgatan: också längs Kungsgatan åt öster och väster
     const w = dirOf(1);            // nästa sträcka (västerut)
     add('w', w[0], w[1]); add('e', -w[0], -w[1]);

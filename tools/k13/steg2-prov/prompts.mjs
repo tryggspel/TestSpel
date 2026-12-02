@@ -3,10 +3,10 @@
 // Kedjans första bild får i stället spelets befintliga platsbild som stilankare.
 export const CHAINS = {
   A: ['s2_00_f', 's2_01_f', 's2_02_f', 's2_02_w', 's2_03_f', 's2_04_f', 's2_05_f', 's2_06_f', 's2_07_f', 's2_08_f', 's2_09_f', 's2_09_h'],
-  B: ['s2_09_b', 's2_08_b', 's2_07_b', 's2_06_b', 's2_05_b', 's2_04_b', 's2_03_b', 's2_02_e', 's2_02_b', 's2_01_b', 's2_00_b'],
+  B: ['s2_09_r', 's2_08_r', 's2_07_r', 's2_06_r', 's2_05_r', 's2_04_r', 's2_03_r', 's2_02_e', 's2_02_r', 's2_01_r', 's2_00_r'],
 };
 // Stilankare för kedjornas första bild (spelets platsbilder, mobilstorlek).
-export const ANCHOR = { s2_00_f: 'torget', s2_09_b: 'stadshotellet' };
+export const ANCHOR = { s2_00_f: 'torget', s2_09_r: 'stadshotellet' };
 
 const SCENE = {
   torg: 'the wide snowy Stora Torget square in central Karlstad, Sweden, with the pale town hall, low stone buildings and bare trees',
