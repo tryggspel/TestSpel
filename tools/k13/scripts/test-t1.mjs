@@ -1,0 +1,10 @@
+import {chromium} from '/opt/node-tools/node_modules/playwright/index.mjs';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:1280,height:720}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.goto('http://localhost:8813/?lite');
+await p.waitForFunction(()=>!document.getElementById('btnStart').disabled,null,{timeout:30000});
+console.log('btn',await p.textContent('#btnStart'));
+const all=await p.evaluate(async()=>{const out={};const w=await (await fetch('world.json')).json();for(const id of Object.keys(w.nodes)){await K13.teleport(id);out[id]=K13.exits();}return out;});
+for(const [id,ex] of Object.entries(all))console.log(id.padEnd(14),ex.map(e=>`${e.to}:${e.rel}(${e.ang}° u${e.u} v${e.v})`).join('  '));
+console.log('errors',errs);await b.close();

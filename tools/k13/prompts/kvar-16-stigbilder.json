@@ -1,0 +1,226 @@
+[
+ {
+  "index": 32,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_kung_vast_kungsgatan_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_kung_vast_kungsgatan_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a city street of old stone and plaster facades and shop windows in Karlstad, Sweden, seen while walking from Kungsgatan mot väster toward Kungsgatan. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 33,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_kungsgatan_kung_vast_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_kungsgatan_kung_vast_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a city street of old stone and plaster facades and shop windows in Karlstad, Sweden, seen while walking from Kungsgatan toward Kungsgatan mot väster. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 34,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_mall_ute_freds_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_mall_ute_freds_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of the wide snowy Stora Torget square in Karlstad, Sweden, seen while walking from Mitt i City toward Rådhuset och Fredsmonumentet. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 35,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_museum_sandgrund_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_museum_sandgrund_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Värmlands Museum toward Sandgrund. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 36,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_museum_strand_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_museum_strand_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Värmlands Museum toward Älvstranden. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 37,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_park0_park1_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_park0_park1_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Bakom museet toward Sandgrundsparken. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 38,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_park0_strand_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_park0_strand_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Bakom museet toward Älvstranden. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 39,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_park1_park0_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_park1_park0_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Sandgrundsparken toward Bakom museet. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 40,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_park1_park2_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_park1_park2_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Sandgrundsparken toward Stigen mot udden. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 41,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_park2_park1_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_park2_park1_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Stigen mot udden toward Sandgrundsparken. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 42,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_park2_udden_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_park2_udden_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Stigen mot udden toward Sandgrundsudden. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 43,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_sandgrund_museum_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_sandgrund_museum_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Sandgrund toward Värmlands Museum. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 44,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_stadshotellet_bro_start_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_stadshotellet_bro_start_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of the riverside by the dark Klarälven river with drifting ice floes in Karlstad, Sweden, seen while walking from Stadshotellet toward Västra bron. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 45,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_strand_museum_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_strand_museum_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Älvstranden toward Värmlands Museum. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 46,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_strand_park0_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_strand_park0_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Älvstranden toward Bakom museet. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ },
+ {
+  "index": 47,
+  "endpoint_id": "google/nano-banana-2.1/edit",
+  "submission_key": "k13p2-p_udden_park2_2",
+  "input": {
+   "image_urls": [
+    "https://raw.githubusercontent.com/tryggspel/TestSpel/751dc4438f2a0fc5cec4a57cb0e9171a22f7df30/tools/k13-ref/p_udden_park2_2.jpg"
+   ],
+   "aspect_ratio": "16:9",
+   "resolution": "2K",
+   "output_format": "jpeg",
+   "prompt": "Re-render this exact scene as a photorealistic, razor-sharp cinematic night photograph of a snowy riverside park with bare black trees and lamp posts in Karlstad, Sweden, seen while walking from Sandgrundsudden toward Stigen mot udden. Keep the exact camera angle, layout, buildings, water and proportions of the reference; replace the low-poly game look with real materials. Remove every UI element, minimap, all people, characters, Santa figures, Christmas trees, market stalls and decorations. Deep winter night, thick low fog, thin fresh snow, sodium streetlights with soft halos, absolutely no people. 24mm, f/8, crisp detail, subtle film grain, muted teal and amber palette, quiet and unsettling."
+  }
+ }
+]

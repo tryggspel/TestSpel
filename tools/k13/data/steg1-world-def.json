@@ -1,0 +1,660 @@
+{
+"nodes": {
+"torget": {
+"id": "torget",
+"title": "Stora Torget",
+"zone": "torg",
+"x": 25,
+"z": 15,
+"y": 0,
+"yaw": 78.92,
+"pitch": 5,
+"look": [
+-72,
+-4
+],
+"img": "torget",
+"reuse": true
+},
+"freds": {
+"id": "freds",
+"title": "R\u00e5dhuset och Fredsmonumentet",
+"zone": "torg",
+"x": -18,
+"z": 8,
+"y": 0,
+"yaw": 52.53,
+"pitch": 10,
+"look": [
+-31.75,
+-2.54
+],
+"img": "freds",
+"reuse": true
+},
+"olearys_ute": {
+"id": "olearys_ute",
+"title": "O'Learys",
+"zone": "torg",
+"x": 48,
+"z": 26,
+"y": 0,
+"yaw": -178.64,
+"pitch": 6,
+"look": [
+48.5,
+47
+],
+"img": "olearys_ute",
+"reuse": false
+},
+"torg_ost": {
+"id": "torg_ost",
+"title": "Torgets \u00f6stra h\u00f6rn",
+"zone": "torg",
+"x": 62,
+"z": -18,
+"y": 0,
+"yaw": -69.23,
+"pitch": 4,
+"look": [
+120,
+-40
+],
+"img": "torg_ost",
+"reuse": false
+},
+"kungsgatan": {
+"id": "kungsgatan",
+"title": "Kungsgatan",
+"zone": "gata",
+"x": 30,
+"z": -31,
+"y": 0,
+"yaw": 89.03,
+"pitch": 3,
+"look": [
+-88,
+-33
+],
+"img": "kungsgatan",
+"reuse": true
+},
+"kung_ost": {
+"id": "kung_ost",
+"title": "Kungsgatan, \u00f6stra delen",
+"zone": "gata",
+"x": 110,
+"z": -40,
+"y": 0,
+"yaw": -86.19,
+"pitch": 4,
+"look": [
+170,
+-44
+],
+"img": "kung_ost",
+"reuse": false
+},
+"domkyrkan": {
+"id": "domkyrkan",
+"title": "Domkyrkan",
+"zone": "kyrka",
+"x": 150,
+"z": -31,
+"y": 0,
+"yaw": -26.13,
+"pitch": 16,
+"look": [
+176,
+-84
+],
+"img": "domkyrkan",
+"reuse": true
+},
+"dom_port": {
+"id": "dom_port",
+"title": "Domkyrkans v\u00e4stportal",
+"zone": "kyrka",
+"x": 146,
+"z": -84,
+"y": 0,
+"yaw": -90.0,
+"pitch": 18,
+"look": [
+169,
+-84
+],
+"img": "dom_port",
+"reuse": false
+},
+"kung_vast": {
+"id": "kung_vast",
+"title": "Kungsgatan mot v\u00e4ster",
+"zone": "gata",
+"x": -60,
+"z": -40,
+"y": 0,
+"yaw": 88.09,
+"pitch": 4,
+"look": [
+-120,
+-42
+],
+"img": "kung_vast",
+"reuse": false
+},
+"stadshotellet": {
+"id": "stadshotellet",
+"title": "Stadshotellet",
+"zone": "gata",
+"x": -123,
+"z": -34,
+"y": 0,
+"yaw": 0.0,
+"pitch": 12,
+"look": [
+-123,
+-60
+],
+"img": "stadshotellet",
+"reuse": false
+},
+"residenset": {
+"id": "residenset",
+"title": "Residenset",
+"zone": "gata",
+"x": -138,
+"z": 9,
+"y": 0,
+"yaw": 87.71,
+"pitch": 10,
+"look": [
+-163,
+8
+],
+"img": "residenset",
+"reuse": false
+},
+"mall_ute": {
+"id": "mall_ute",
+"title": "Mitt i City",
+"zone": "gata",
+"x": -117,
+"z": 26,
+"y": 0,
+"yaw": 180.0,
+"pitch": 6,
+"look": [
+-117,
+40
+],
+"img": "mall_ute",
+"reuse": false
+},
+"mall_gang": {
+"id": "mall_gang",
+"title": "G\u00e5ngen in i Mitt i City",
+"zone": "mall",
+"x": -117,
+"z": 48,
+"y": 0,
+"yaw": 180.0,
+"pitch": 2,
+"look": [
+-117,
+86
+],
+"img": "mall_gang",
+"reuse": false
+},
+"mall_atrium": {
+"id": "mall_atrium",
+"title": "Atriet",
+"zone": "mall",
+"x": -117,
+"z": 90,
+"y": 0,
+"yaw": 118.61,
+"pitch": 4,
+"look": [
+-150,
+108
+],
+"img": "mall_atrium",
+"reuse": false
+},
+"mall_plan1": {
+"id": "mall_plan1",
+"title": "\u00d6verv\u00e5ningen",
+"zone": "mall",
+"x": -104,
+"z": 94,
+"y": 5.4,
+"yaw": 111.37,
+"pitch": -6,
+"look": [
+-150,
+112
+],
+"img": "mall_plan1",
+"reuse": false
+},
+"bro_start": {
+"id": "bro_start",
+"title": "V\u00e4stra bron",
+"zone": "alv",
+"x": -196,
+"z": -40,
+"y": 0,
+"yaw": 38.29,
+"pitch": 3,
+"look": [
+-256,
+-116
+],
+"img": "bro_start",
+"reuse": false
+},
+"alven": {
+"id": "alven",
+"title": "Klar\u00e4lven",
+"zone": "alv",
+"x": -207,
+"z": -88,
+"y": 0,
+"yaw": -90.0,
+"pitch": 4,
+"look": [
+-158,
+-88
+],
+"img": "alven",
+"reuse": true
+},
+"bro_mitt": {
+"id": "bro_mitt",
+"title": "Mitt p\u00e5 bron",
+"zone": "alv",
+"x": -236,
+"z": -92,
+"y": 0,
+"yaw": 53.13,
+"pitch": 4,
+"look": [
+-300,
+-140
+],
+"img": "bro_mitt",
+"reuse": false
+},
+"operan": {
+"id": "operan",
+"title": "V\u00e4rmlandsoperan",
+"zone": "alv",
+"x": -276,
+"z": -122,
+"y": 0,
+"yaw": 52.82,
+"pitch": 12,
+"look": [
+-305,
+-144
+],
+"img": "operan",
+"reuse": false
+},
+"vt1": {
+"id": "vt1",
+"title": "V\u00e4stra Torggatan",
+"zone": "gata",
+"x": -28,
+"z": -70,
+"y": 0,
+"yaw": 1.27,
+"pitch": 4,
+"look": [
+-30,
+-160
+],
+"img": "vt1",
+"reuse": false
+},
+"biskop": {
+"id": "biskop",
+"title": "Biskopsg\u00e5rden",
+"zone": "gata",
+"x": -50,
+"z": -210,
+"y": 0,
+"yaw": 63.43,
+"pitch": 8,
+"look": [
+-76,
+-223
+],
+"img": "biskop",
+"reuse": false
+},
+"bibl": {
+"id": "bibl",
+"title": "Stadsbiblioteket",
+"zone": "gata",
+"x": -58,
+"z": -318,
+"y": 0,
+"yaw": -90.0,
+"pitch": 8,
+"look": [
+-37,
+-318
+],
+"img": "bibl",
+"reuse": false
+},
+"sandgrund": {
+"id": "sandgrund",
+"title": "Sandgrund",
+"zone": "park",
+"x": -16,
+"z": -372,
+"y": 0,
+"yaw": -2.42,
+"pitch": 4,
+"look": [
+-14.7,
+-402.8
+],
+"img": "sandgrund",
+"reuse": true
+},
+"museum": {
+"id": "museum",
+"title": "V\u00e4rmlands Museum",
+"zone": "park",
+"x": -95,
+"z": -425,
+"y": 0,
+"yaw": 6.34,
+"pitch": 10,
+"look": [
+-100,
+-470
+],
+"img": "museum",
+"reuse": false
+},
+"strand": {
+"id": "strand",
+"title": "\u00c4lvstranden",
+"zone": "park",
+"x": -45,
+"z": -480,
+"y": 0,
+"yaw": -76.76,
+"pitch": 2,
+"look": [
+40,
+-500
+],
+"img": "strand",
+"reuse": false
+},
+"park0": {
+"id": "park0",
+"title": "Bakom museet",
+"zone": "park",
+"x": -50,
+"z": -555,
+"y": 0,
+"yaw": 55.49,
+"pitch": 2,
+"look": [
+-130,
+-610
+],
+"img": "park0",
+"reuse": false
+},
+"park1": {
+"id": "park1",
+"title": "Sandgrundsparken",
+"zone": "park",
+"x": -130,
+"z": -600,
+"y": 0,
+"yaw": 26.57,
+"pitch": 2,
+"look": [
+-180,
+-700
+],
+"img": "park1",
+"reuse": false
+},
+"park2": {
+"id": "park2",
+"title": "Stigen mot udden",
+"zone": "park",
+"x": -182,
+"z": -720,
+"y": 0,
+"yaw": 9.23,
+"pitch": 2,
+"look": [
+-195,
+-800
+],
+"img": "park2",
+"reuse": false
+},
+"udden": {
+"id": "udden",
+"title": "Sandgrundsudden",
+"zone": "park",
+"x": -198,
+"z": -812,
+"y": 0,
+"yaw": 2.6,
+"pitch": 1,
+"look": [
+-202,
+-900
+],
+"img": "udden",
+"reuse": false
+},
+"ol_in": {
+"id": "ol_in",
+"title": "O'Learys, entr\u00e9n",
+"zone": "ol",
+"x": 2400,
+"z": -2402,
+"y": 0,
+"yaw": 0.0,
+"pitch": 0,
+"look": [
+2400,
+-2430
+],
+"img": "ol_in",
+"reuse": false
+},
+"ol_bar": {
+"id": "ol_bar",
+"title": "Baren",
+"zone": "ol",
+"x": 2396,
+"z": -2409,
+"y": 0,
+"yaw": 63.43,
+"pitch": 0,
+"look": [
+2386,
+-2414
+],
+"img": "ol_bar",
+"reuse": false
+},
+"ol_bowl": {
+"id": "ol_bowl",
+"title": "Bowlinghallen",
+"zone": "ol",
+"x": 2400,
+"z": -2428,
+"y": 0,
+"yaw": 12.53,
+"pitch": -2,
+"look": [
+2396,
+-2446
+],
+"img": "ol_bowl",
+"reuse": false
+}
+},
+"edges": [
+[
+"torget",
+"freds"
+],
+[
+"torget",
+"olearys_ute"
+],
+[
+"torget",
+"torg_ost"
+],
+[
+"torget",
+"kungsgatan"
+],
+[
+"olearys_ute",
+"ol_in"
+],
+[
+"ol_in",
+"ol_bar"
+],
+[
+"ol_in",
+"ol_bowl"
+],
+[
+"ol_bar",
+"ol_bowl"
+],
+[
+"torg_ost",
+"kung_ost"
+],
+[
+"kung_ost",
+"domkyrkan"
+],
+[
+"domkyrkan",
+"dom_port"
+],
+[
+"kungsgatan",
+"kung_vast"
+],
+[
+"kungsgatan",
+"vt1"
+],
+[
+"kung_vast",
+"stadshotellet"
+],
+[
+"stadshotellet",
+"bro_start"
+],
+[
+"stadshotellet",
+"residenset"
+],
+[
+"residenset",
+"mall_ute"
+],
+[
+"mall_ute",
+"freds"
+],
+[
+"mall_ute",
+"mall_gang"
+],
+[
+"mall_gang",
+"mall_atrium"
+],
+[
+"mall_atrium",
+"mall_plan1"
+],
+[
+"bro_start",
+"alven"
+],
+[
+"alven",
+"bro_mitt"
+],
+[
+"bro_mitt",
+"operan"
+],
+[
+"vt1",
+"biskop"
+],
+[
+"biskop",
+"bibl"
+],
+[
+"bibl",
+"sandgrund"
+],
+[
+"sandgrund",
+"museum"
+],
+[
+"museum",
+"strand"
+],
+[
+"strand",
+"park0"
+],
+[
+"park0",
+"park1"
+],
+[
+"park1",
+"park2"
+],
+[
+"park2",
+"udden"
+]
+],
+"doors": [
+[
+"mall_atrium",
+"mall_plan1"
+],
+[
+"olearys_ute",
+"ol_in"
+]
+]
+}
