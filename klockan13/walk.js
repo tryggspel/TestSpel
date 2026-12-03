@@ -6,7 +6,7 @@ import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
 import {createAudio} from './audio.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
-import {FLOWS} from './flows.js?v=2';
+import {FLOWS} from './flows.js?v=4';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -34,7 +34,7 @@ precision highp float;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform float t,mixv,org,glitch,fog,flick,grain,fade,shake;
 uniform vec3 look,mot;uniform float life;
-uniform mat3 FH0[3],FI0[3],FH1[3],FI1[3];uniform vec4 FP0[3],FP1[3];uniform int FN0,FN1;
+uniform mat3 FH0[6],FI0[6],FH1[6],FI1[6];uniform vec4 FP0[6],FP1[6];uniform int FN0,FN1;
 out vec4 outC;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -50,25 +50,39 @@ vec3 march(sampler2D D,vec2 p,vec2 c,vec4 P){
     zp=z;}
   vec2 q0=inv(p,c,0.,P);return vec3(q0,dep(D,q0));
 }
-vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[3],mat3 FI[3],vec4 FP[3],int FN){
+vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6],mat3 FI[6],vec4 FP[6],int FN){
   vec2 c=V.xy,p=c+(s-.5)*V.zw;vec3 m;
   if(abs(P.w)<1e-5){float d=dep(D,p);vec2 q=p-P.xy*(d-P.z);d=dep(D,q);q=p-P.xy*(d-P.z);m=vec3(q,dep(D,q));}
   else m=march(D,p,c,P);
   vec2 q=m.xy;float d=m.z;
   // rörliga ytor (flows.js): punkten räknas om till ytans egna koordinater (perspektivriktigt), flyttas där och räknas tillbaka.
   // steg: exakt ett steg per varv, så att varvet aldrig syns. vatten: strömmande brus som vrider bildpunkterna lite.
-  vec2 qb=q;float wb=0.;
-  for(int i=0;i<3;i++){if(i>=FN)break;vec3 h=FI[i]*vec3(q,1.);vec2 w=h.xy/h.z;vec4 Q=FP[i];
+  // snödrev: ljusa slöjor av snö som blåser över ytan (läggs ovanpå bilden). Vatten och drev kan begränsas till det som ligger
+  // längre bort än ett djup (Q.y), så att broräcken och annat framför vattnet står still.
+  vec2 qb=q;float wb=0.,dr=0.,fk=0.;
+  for(int i=0;i<6;i++){if(i>=FN)break;vec3 h=FI[i]*vec3(q,1.);vec2 w=h.xy/h.z;vec4 Q=FP[i];
     float mk=smoothstep(0.,.05,w.x)*smoothstep(1.,.95,w.x)*smoothstep(1.,.97,w.y)*smoothstep(0.,.03,w.y);
+    if(Q.x>1.5&&Q.y>0.)mk*=smoothstep(Q.y+.03,Q.y-.03,d);
     if(mk>0.&&h.z>0.){vec2 w2=w;
       // steg: två lägen av trappan, ett steg isär, tonas mot varandra under varvet, så att varvet aldrig syns
       if(Q.x<1.5){float ph=fract(t*Q.z);w2.y-=ph/Q.y;if(w2.y<0.)w2.y+=1./Q.y;vec2 wq=vec2(w.x,w.y+(1.-ph)/Q.y);if(wq.y>1.)wq.y-=1./Q.y;vec3 gb=FH[i]*vec3(wq,1.);qb=gb.xy/gb.z;wb=ph*mk;}
+      // fladder: ljuset i ytan (stearinljus, neon, skärmar) pulserar och slocknar ibland, med lite värmedaller
+      else if(Q.x>5.5){float fi=float(i);fk+=mk*Q.w*((noise(vec2(t*Q.z,fi*7.3))-.5)+.6*(noise(vec2(t*Q.z*2.7,fi*3.1))-.5)-.9*step(.93,noise(vec2(t*Q.z*.6,fi*11.))));w2.y+=(noise(vec2(w.x*8.,w.y*12.-t*3.))-.5)*.012*Q.w;}
+      // gunga: en hängande lampa svänger kring upphängningen mitt i övre kanten
+      else if(Q.x>4.5){float a=Q.w*(sin(t*Q.z+float(i)*1.7)+.25*sin(t*Q.z*2.3+1.));w2.x-=a*w.y;w2.y+=abs(a)*.12*w.y;}
+      // skärm: TV-sändning. Bilden på skärmen är inzoomad och panorerar, och var femte sekund klipper sändningen till en ny kamera (blixt)
+      else if(Q.x>3.5){float fi=float(i),ct=t/5.3+fi*.37,seg=floor(ct),z=Q.y*(1.+.2*hash(vec2(seg+3.,fi))),r=1.-1./z;
+        vec2 c0=.5+(vec2(hash(vec2(seg,7.+fi)),hash(vec2(seg,9.+fi)))-.5)*r*.8+vec2(sin(t*.23+seg),sin(t*.17+seg*2.)*.4)*r*.18;
+        w2=clamp(c0+(w-.5)/z,.02,.98);if(hash(vec2(seg,fi+1.))>.72)w2.x=1.-w2.x;fk+=mk*(.07*(noise(vec2(t*8.,fi))-.5)+.35*(1.-smoothstep(0.,.03,fract(ct))));}
+      else if(Q.x>2.5){float ph=t*Q.z;dr+=mk*Q.w*smoothstep(.5,.85,fbm(vec2(w.x*2.2-ph*.35,w.y*9.+sin(w.x*3.+ph*.2))))*(.5+.5*noise(vec2(w.x*1.3-ph*.5,t*.2)));}
       else{float a=Q.w*(.35+.65*w.y),ph=t*Q.z;w2+=vec2(noise(vec2(w.x*5.,w.y*70.-ph))-.5+.5*(noise(vec2(w.x*11.+3.,w.y*140.-ph*1.7))-.5),.3*(noise(vec2(w.x*4.+7.,w.y*50.-ph*.8))-.5))*a;}
       vec3 g=FH[i]*vec3(w2,1.);q=mix(q,g.xy/g.z,mk);}}
   float lod=max(0.,log2(float(textureSize(C,0).x)*V.z/res.x));lod+=min(4.,X.y*abs(d-X.z)*7.);
   float ca=.0016*glitch;
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
   if(wb>.001)col=mix(col,textureLod(C,qb,lod).rgb,wb);
+  if(dr>.001)col=mix(col,col*1.2+vec3(.09,.1,.12),min(1.,dr));
+  if(abs(fk)>.001)col*=max(0.,1.+fk*smoothstep(.2,.55,dot(col,vec3(.3,.55,.15))));
   // rörelseoskärpa: utåt från mitten när kameran åker framåt (mot.x), i sidled när den svänger (mot.yz)
   vec2 mv=((s-.5)*mot.x+mot.yz)*V.zw;
   if(dot(mv,mv)>1e-9){vec3 a=vec3(0);for(int i=0;i<7;i++)a+=textureLod(C,q+mv*(float(i)/6.-.5),lod).rgb;col=a/7.;}
@@ -140,15 +154,15 @@ async function tex(src,isDepth){
 const pinned=new Set();
 const plate=async n=>{const [tx,dp]=await Promise.all([tex(srcOf(n)),tex(depthOf(n),true)]);return {img:n,tex:tx,dep:dp,F:fogOf.get(srcOf(n))||[.36,.41,.45],fl:flowsOf(n)};};
 // Rörliga ytor (flows.js): för varje yta en avbildning från enhetskvadraten till fyrhörningen i bilden (perspektiv, Heckbert) och dess invers.
-const flowCache=new Map(),NOFLOW={n:0,H:new Float32Array(27),I:new Float32Array(27),P:new Float32Array(12)};
+const flowCache=new Map(),NOFLOW={n:0,H:new Float32Array(54),I:new Float32Array(54),P:new Float32Array(24)};
 function homog(q){const [[x0,y0],[x1,y1],[x3,y3],[x2,y2]]=q,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
   const g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den,a=x1-x0+g*x1,b=x3-x0+h*x3,d=y1-y0+g*y1,e=y3-y0+h*y3;
   const M=[a,b,x0,d,e,y0,g,h,1],det=M[0]*(M[4]*M[8]-M[5]*M[7])-M[1]*(M[3]*M[8]-M[5]*M[6])+M[2]*(M[3]*M[7]-M[4]*M[6]);
   const I=[M[4]*M[8]-M[5]*M[7],M[2]*M[7]-M[1]*M[8],M[1]*M[5]-M[2]*M[4],M[5]*M[6]-M[3]*M[8],M[0]*M[8]-M[2]*M[6],M[2]*M[3]-M[0]*M[5],M[3]*M[7]-M[4]*M[6],M[1]*M[6]-M[0]*M[7],M[0]*M[4]-M[1]*M[3]].map(v=>v/det);
   const col=R=>[R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]];return [col(M),col(I)];}
 function flowsOf(n){const list=FLOWS[n];if(!list||NOFLOWS)return NOFLOW;if(flowCache.has(n))return flowCache.get(n);
-  const f={n:Math.min(3,list.length),H:new Float32Array(27),I:new Float32Array(27),P:new Float32Array(12)};
-  list.slice(0,3).forEach((s,i)=>{const [H,I]=homog(s.q);f.H.set(H,i*9);f.I.set(I,i*9);f.P.set([s.mode==='steps'?1:2,s.n||1,s.speed||0,s.amp||0],i*4);});flowCache.set(n,f);return f;}
+  const f={n:Math.min(6,list.length),H:new Float32Array(54),I:new Float32Array(54),P:new Float32Array(24)};
+  list.slice(0,6).forEach((s,i)=>{const [H,I]=homog(s.q);f.H.set(H,i*9);f.I.set(I,i*9);f.P.set([{steps:1,water:2,drift:3,screen:4,sway:5,flicker:6}[s.mode]||2,s.mode==='steps'?s.n||1:s.mode==='screen'?s.zoom||1.15:s.dmax||0,s.speed||0,s.amp||0],i*4);});flowCache.set(n,f);return f;}
 const NOFLOWS=/[?&]noflow\b/.test(location.search);
 function upFlows(L,k){const f=L.fl||NOFLOW;gl.uniform1i(U['FN'+k],f.n);if(!f.n)return;gl.uniformMatrix3fv(U['FH'+k],false,f.H);gl.uniformMatrix3fv(U['FI'+k],false,f.I);gl.uniform4fv(U['FP'+k],f.P);}
 const preload=n=>{if(n){loadImg(srcOf(n)).catch(()=>{});loadImg(depthOf(n)).catch(()=>{});}};
