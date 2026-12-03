@@ -49,7 +49,7 @@ export function createAudio(){
   function crunch(){if(crunchBufs.length<6){const sr=ctx.sampleRate,len=Math.floor(sr*.26),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);let g=0;
     for(let i=0;i<len;i++){const tt=i/sr,e=Math.min(1,tt/.018)*Math.exp(-tt/.075);if(Math.random()<.012)g=.6+Math.random()*.6;g*=.93;d[i]=(Math.random()*2-1)*(g+.12)*e;}crunchBufs.push(b);return b;}
     return crunchBufs[Math.floor(Math.random()*crunchBufs.length)];}
-  function step(o={}){if(!ctx)return;const kind=o.kind||'snow',t=now(),out=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
+  function step(o={}){if(!ctx)return;const kind=o.kind||'snow',t=now(),out=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;out.gain.value=o.vol??1;
     if(pan){pan.pan.value=(o.side||0)*.14;out.connect(pan);pan.connect(master);}else out.connect(master);
     if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=crunch();n.playbackRate.value=.85+Math.random()*.3;
       const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:1500+Math.random()*600;bp.Q.value=.8;const g=ctx.createGain();g.gain.value=br?.14:.26;n.connect(bp);bp.connect(g);g.connect(out);n.start(t);

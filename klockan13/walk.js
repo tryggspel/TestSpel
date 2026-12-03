@@ -4,7 +4,7 @@
 import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=5';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
-import {createAudio} from './audio.js?v=9';
+import {createAudio} from './audio.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
 
 const $=id=>document.getElementById(id);
@@ -32,7 +32,7 @@ const FS=`#version 300 es
 precision highp float;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform float t,mixv,org,glitch,fog,flick,grain,fade,shake;
-uniform vec3 look,mot;
+uniform vec3 look,mot;uniform float life;
 out vec4 outC;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -59,6 +59,17 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s){
   // rörelseoskärpa: utåt från mitten när kameran åker framåt (mot.x), i sidled när den svänger (mot.yz)
   vec2 mv=((s-.5)*mot.x+mot.yz)*V.zw;
   if(dot(mv,mv)>1e-9){vec3 a=vec3(0);for(int i=0;i<7;i++)a+=textureLod(C,q+mv*(float(i)/6.-.5),lod).rgb;col=a/7.;}
+  // levande ljus: det som lyser i bilden (lyktor, fönster, skyltar) får glöd och ett svagt horisontellt linsblänk, och några lyktor fladdrar.
+  // Allt räknas ur bildens egna ljuspunkter, så bilden förblir skarp och samma ljus lever på alla platser.
+  if(life>.001){float L0=float(textureSize(C,0).x);float sp=1./L0;
+    vec3 g1=textureLod(C,q,lod+3.5).rgb,g2=textureLod(C,q,lod+5.5).rgb;
+    vec3 st=textureLod(C,q+vec2(sp*48.,0),lod+4.).rgb+textureLod(C,q-vec2(sp*48.,0),lod+4.).rgb+textureLod(C,q+vec2(sp*120.,0),lod+5.).rgb+textureLod(C,q-vec2(sp*120.,0),lod+5.).rgb;
+    float bright=max(0.,dot(col,vec3(.3,.55,.15))-.72);
+    vec2 cell=floor(q*vec2(26.,15.));float hc=hash(cell+7.3),fl=1.;
+    if(hc>.955){float ph=t*(9.+hc*14.)+hc*50.;fl=step(.18,noise(vec2(ph,hc*9.)))*(.75+.25*sin(ph*3.));}
+    col-=col*bright*1.6*(1.-fl);
+    vec3 glow=max(g1-.66,0.)*.5+max(g2-.56,0.)*.5+max(st*.25-.6,0.)*vec3(.55,.7,1.)*.45;
+    col+=glow*life*mix(1.,fl,.7)*vec3(1.,.93,.82);}
   vec3 fc=F.rgb;
   float n=fbm(q*vec2(2.2,4.6)+vec2(t*.022,t*.003)),far=pow(1.-d,1.35);
   col=mix(col,fc*(.85+.3*n),clamp(fog*far*(.06+.28*n),0.,.32));
@@ -90,7 +101,7 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -125,6 +136,8 @@ const cam={pan:0,panT:0,par:[0,0],parT:[0,0],mix:0,org:0,glitch:0,flick:0,fade:1
 // Gången (som kameran i GTA och Red Dead): en rytm som styr gungningen, lutningen och fotstegen samtidigt, så att ljud och bild går i takt.
 // Varje fotisättning: kameran sjunker lite, väger åt sidan, och ett steg hörs med underlaget där du går (snö, bro, sten, eko).
 const gait={ph:0,amp:0,n:0,rate:1.85};
+// levande ljus i bilderna (glöd, linsblänk, fladdrande lyktor), ?nolife stänger av
+const LIFE=/[?&]nolife\b/.test(location.search)?0:1;
 function surface(id){const n=W0&&W0.nodes[id];if(!n)return 'snow';if(INDOOR(n.zone))return 'hard';if(/Vikenpassagen/.test(n.title))return 'echo';if(/bron\b|^Mitt på bron/i.test(n.title))return 'bridge';return 'snow';}
 function body(dt,t){
   const on=walkV!==0&&!filmOn;gait.amp+=((on?1:0)-gait.amp)*Math.min(1,dt*(on?9:5));
@@ -182,8 +195,29 @@ const sprite=(()=>{const c=document.createElement('canvas');c.width=c.height=32;
 const SNOW={torg:{n:170,dir:1,speed:.55,size:1},gata:{n:150,dir:1,speed:.5,size:1},kyrka:{n:110,dir:1,speed:.45,size:.9},alv:{n:90,dir:1,speed:.3,size:.8},park:{n:150,dir:1,speed:.5,size:1},mall:null,ol:null,up:{n:260,dir:-1,speed:.8,size:1.1}};
 function setSnow(cfg){snow=cfg;flakes=cfg?Array.from({length:Math.round(cfg.n*(W*H>900000?1:.6))},()=>newFlake(true)):[];}
 function newFlake(any){const z=Math.random();return {x:Math.random(),y:any?Math.random():(snow.dir>0?-.05:1.05),z,s:(1.2+z*z*5.5)*snow.size,v:(.025+z*.11)*snow.speed,ph:Math.random()*6.28,w:.3+Math.random()*.9};}
+// Fotspår i snön (som vinden i Ghost of Tsushima, en vägvisare i världen i stället för på skärmen): när du stått still en stund
+// trampas spår fram i snön framför dig, ett i taget, av någon du inte ser, mot gatan du ska ta (samma väg som den blå pilen).
+// Varje spår knarrar tyst första gången. Spåren bleknar och kommer igen.
+let prints=null;
+function drawPrints(t){
+  if(!prints||!INNER||busy||filmOn||!$('card').hidden||document.body.classList.contains('sky'))return;
+  const gb=exitEls.find(([b])=>b.classList.contains('guide'));if(!gb||gb[1].rel==='back'||gb[1].rev||gb[1].flip)return;const q=gb[0].getBoundingClientRect();if(!q.width)return;
+  const k=fx.width/W,x1=q.left+q.width/2,y1=q.top+q.height/2+6,x0=W*.5+(x1-W*.5)*.12,y0=H*1.02,cx=W*.5+(x1-W*.5)*.25,cy=(y0+y1)/2+H*.06;
+  if(y1<H*.45||y1>H*.86||Math.hypot(x1-x0,y1-y0)<150)return;
+  const N=9,gap=.55,el=t-prints.t0;if(el<0)return;const cyc=N*gap+4.5,ph=el%(cyc+2.5),round=Math.floor(el/(cyc+2.5));
+  const fadeAll=1-sstep(cyc-1.2,cyc,ph);
+  for(let i=0;i<N;i++){const appear=ph-i*gap;if(appear<0)break;
+    if(round===0&&prints.n<=i){prints.n=i+1;AUDIO.play('step',{kind:'snow',side:i%2?1:-1,vol:.35});}
+    const s=.08+i/(N-1)*.86,u=1-s,px=u*u*x0+2*u*s*cx+s*s*x1,py=u*u*y0+2*u*s*cy+s*s*y1,tx=2*u*(cx-x0)+2*s*(x1-cx),ty=2*u*(cy-y0)+2*s*(y1-cy),ang=Math.atan2(ty,tx),
+      sc=lerp(1.5,.45,Math.pow(s,.8)),side=(i%2?1:-1)*10*sc,nx=-Math.sin(ang),ny=Math.cos(ang),fx0=(px+nx*side)*k,fy0=(py+ny*side*.5)*k,a=.7*Math.min(1,appear/.35)*fadeAll;
+    if(a<=.005)continue;fc.save();fc.translate(fx0,fy0);fc.rotate(ang+Math.PI/2);fc.scale(1,.7);fc.globalAlpha=a;
+    // sulan och hälen, mörka i snön med en ljus kant där snön tryckts upp
+    const r=10*sc*k;fc.fillStyle='rgba(58,72,92,.62)';fc.beginPath();fc.ellipse(0,-r*.55,r*.5,r*1.05,0,0,7);fc.fill();fc.beginPath();fc.ellipse(0,r*1.25,r*.42,r*.5,0,0,7);fc.fill();
+    fc.strokeStyle='rgba(240,244,252,.4)';fc.lineWidth=Math.max(.6,1.4*sc*k);fc.beginPath();fc.ellipse(0,-r*.5,r*.58,r*1.12,0,0,7);fc.stroke();fc.restore();}
+  fc.globalAlpha=1;
+}
 function drawSnow(dt,t,walkV){
-  fc.clearRect(0,0,fx.width,fx.height);if(!snow)return;const k=fx.width/W;
+  fc.clearRect(0,0,fx.width,fx.height);drawPrints(t);if(!snow)return;const k=fx.width/W;
   for(const f of flakes){f.y+=f.v*dt*snow.dir+walkV*f.z*dt*.25;f.x+=Math.sin(t*.6*f.w+f.ph)*.0009*f.w+(f.x-.5)*walkV*f.z*dt*.5;
     if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(false),{x:Math.random()});
     const px=(f.x+cam.par[0]*f.z*.012)*W*k,py=(f.y+cam.par[1]*f.z*.008)*H*k,s=f.s*k;fc.globalAlpha=.25+f.z*.6;fc.drawImage(sprite,px-s,py-s,s*2,s*2);}
@@ -241,7 +275,7 @@ async function travel(ex){
     route=[];routeGoal=null;routeBar();hud();toast('Bilden kom inte fram. Försök igen.');}
 }
 async function travel0(ex){
-  busy=true;hideCard();clearSpots();AUDIO.play('tick');
+  busy=true;prints=null;hideCard();clearSpots();AUDIO.play('tick');
   // på väg till ett ställe du valt på kartan: inga omvägsbilder eller berättelsetexter förrän du är framme
   const passing=!!routeGoal&&ex.to!==routeGoal;
   const fromId=S.node,to=W0.nodes[ex.to],quick=(!!S.visited[ex.to]&&!ex.door)||passing,rel=ex.rel,sg=rel==='left'?-1:rel==='right'?1:0;
@@ -385,6 +419,7 @@ function hud(){
     setTimeout(()=>b.classList.add('on'),400+Math.random()*900);
   }
   placeSpots();drawMap();guideMark();setTimeout(checkFilm,1200);
+  prints=INNER&&!INDOOR(W0.nodes[id].zone)?{t0:(performance.now()-T0)/1000+1.8,n:0}:null;
 }
 // Den blå guiden (som i Sutherland i regn): pilen i bilden som leder mot målet lyser blått, så att du ser vart du ska utan kartan.
 // Målet är platsen du valt på kartan, annars berättelsens nästa plats.
@@ -726,7 +761,7 @@ function frame(now){
   cam.fade+=(cam.fadeT-cam.fade)*Math.min(1,dt*(cam.fadeT>cam.fade?5:1.6));
   if(now>nextEvent)weirdEvent();
   const look=body(dt,t);
-  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);const A=layer.A,B=layer.B.tex?layer.B:layer.A;
+  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE);const A=layer.A,B=layer.B.tex?layer.B:layer.A;
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,layer.B.tex?cam.mix:0);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
