@@ -179,7 +179,7 @@ function stepAnims(dt){const done=[];for(const a of anims){a.t=Math.min(1,a.t+dt
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lerp=(a,b,k)=>a+(b-a)*k,lerpA=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
-let busy=false,walkV=0;
+let busy=false,walkV=0,jFrom=null;
 
 // Lagret B blir det nya A (efter en övertoning).
 function swapLayers(){const a=layer.A;layer.A=layer.B;layer.B=a;cam.mix=0;cam.org=0;}
@@ -211,7 +211,7 @@ function arrive(id){
 async function travel(ex){
   if(busy)return;
   try{await travel0(ex);}
-  catch(err){console.error(err);busy=false;walkV=0;cam.mix=0;cam.shake=0;hideSub();loading(false);
+  catch(err){console.error(err);if(jFrom!=null){S.node=jFrom;jFrom=null;drawMap();}busy=false;walkV=0;cam.mix=0;cam.shake=0;hideSub();loading(false);
     layer.A.P=[0,0,.35,0];layer.A.X=[0,0,.5,0];layer.B.img=null;layer.B.tex=null;layer.B.dep=null;
     route=[];routeGoal=null;routeBar();hud();toast('Bilden kom inte fram. Försök igen.');}
 }
@@ -228,7 +228,32 @@ async function travel0(ex){
   // Gatusteg i innerstaden (25 m framåt): ingen dimvägg. Kameran åker på riktigt in i bilden (djupkartan: det nära kommer emot dig),
   // och mitt i rörelsen glider nästa bild in, som själv fortsätter framåt den sista biten. Gången gungar lätt.
   const STREET=INNER&&rel==='ahead'&&!vias.length&&/^inner\//.test(nodeImg(fromId))&&/^inner\//.test(nodeImg(ex.to));
-  if(STREET){
+  if(ex.jour){
+    // Resan på kartan (som i Sutherland i regn): hela vägen är en enda film. Kameran går in mot gatan du börjar på, sedan glimtar du
+    // gatorna du svänger in på, med gatans namn, och landar på målet. Pricken på kartan följer med. Stanna: du blir stående vid glimten du ser.
+    const J=ex.jour,N=W0.nodes;jFrom=fromId;
+    const GP=J.gl.map(id=>plate(nodeImg(id)).catch(()=>null)),slowG=setTimeout(()=>loading(true),450);
+    await Promise.race([Promise.all(GP),wait(3000)]);clearTimeout(slowG);loading(false);
+    const P0=A.P.slice();steps(3);walkV=1;
+    await anim(.75,k=>{const e=ease.in(k);A.V=lerpA(R0,zoomAt(R0,eu,ev,1.32),e);A.P=[P0[0]*(1-e),P0[1]*(1-e),0,.4*e];A.X[0]=.28*sstep(.3,1,k);cam.shake=.1;});
+    let landAt=ex.to,last=null;
+    for(let i=0;i<J.gl.length;i++){
+      if(!routeGoal&&last)break;                                        // du tryckte Stanna: du blir stående här
+      const G=await Promise.race([GP[i],wait(1500).then(()=>null)]);if(!G)continue;
+      const id=J.gl[i],B=layer.B;put(B,G);cam.pan=cam.panT=0;const Rg=homeRect();B.V=Rg;
+      S.node=id;drawMap();routeBar();showSub(N[id].title);$("placeName").textContent=N[id].title;steps(3);
+      const run=anim(1.55,k=>{const e=ease.lin(k);B.V=lerpA(Rg,zoomAt(Rg,.5,.53,1.13),e);B.P=[0,Math.sin(k*Math.PI*4)*.002,0,lerp(-.06,.24,e)];
+        B.X[0]=.25*(1-sstep(0,.3,k))+.28*sstep(.75,1,k);cam.shake=.08;});
+      await anim(.35,k=>{cam.mix=k;});swapLayers();await run;last=id;}
+    if(!routeGoal&&last)landAt=last;
+    const D=landAt===ex.to?await loadDest:await plate(nodeImg(landAt)),B=layer.B,PA=layer.A.P.slice();put(B,D);cam.pan=cam.panT=0;
+    const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.9),Ab=layer.A,RA=Ab.V.slice();B.V=Rb;S.node=landAt;drawMap();
+    await anim(1.1,k=>{const ea=ease.out(Math.min(1,k/.6)),kb=sstep(.25,1,k),eb=ease.out(kb);Ab.V=lerpA(RA,zoomAt(RA,.5,.5,1.12),ea);Ab.P=[PA[0],PA[1],0,PA[3]+.15*ea];
+      cam.mix=sstep(.0,.4,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(-.22,0,eb)];B.X[0]=.35*(1-kb);B.X[2]=.5;cam.shake=.06*(1-k);});
+    swapLayers();walkV=0;hideSub();
+    for(const id of J.path){S.visited[id]=1;if(id===landAt)break;}          // gatorna du gick är gångna, också de du inte såg
+    ex.to=landAt;
+  }else if(STREET){
     const D=await loadDest,B=layer.B,P0=A.P.slice(),Rz=zoomAt(R0,eu,ev,1.45);put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.92);B.V=Rb;
     // snabbt som ett klick i Street View: drygt en sekund, rörelsen sätter fart direkt och nästa bild tar över tidigt
     steps(3);walkV=1;
@@ -275,7 +300,7 @@ async function travel0(ex){
   }
   layer.A.P=[0,0,.35,0];layer.A.X=[0,0,.5,0];cam.shake=0;
   // händelsebilden ligger redo i B
-  const n=W0.nodes[ex.to];S.node=ex.to;S.visited[ex.to]=1;save();
+  const n=W0.nodes[ex.to];S.node=ex.to;S.visited[ex.to]=1;jFrom=null;save();
   if(n.after&&!S.f[n.after.flag]){put(layer.B,await plate(n.after.img));layer.B.V=layer.A.V;}else{layer.B.img=null;layer.B.tex=null;layer.B.dep=null;}
   arrive(ex.to);busy=false;hideSub();
   // ett steg som beställdes medan du gick (tangent eller tryck på gatan) tas direkt, så att man kan gå i ett svep
@@ -387,7 +412,17 @@ function routeTo(target,from=S.node){const N=W0.nodes,dist={[from]:0},prev={},do
 function startRoute(target){const p=routeTo(target);if(!p){toast('Dit hittar du ingen väg härifrån');return false;}if(!p.length){toast('Du är redan här');return false;}
   route=p;routeGoal=target;toast('Går till '+W0.nodes[target].title);p.slice(0,4).forEach(id=>preload(nodeImg(id)));routeBar();
   const e=exitsOf(S.node).find(x=>x.to===route[0]);if(!e){route=[];routeGoal=null;routeBar();toast('Dit hittar du ingen väg härifrån');return false;}
+  // längre vägar blir en resa i ett svep (som i Sutherland i regn); ett eller två steg går du som vanligt
+  if(INNER&&p.length>=3&&!INDOOR(W0.nodes[S.node].zone)){const gl=glimpses(p,matchMedia('(pointer:coarse)').matches?2:3);route=[];
+    go({...e,to:target,rel:'ahead',jour:{path:p,gl},door:0,enter:0,turn:0,rev:0,flip:0,paths:null,path:null,needs:null});return true;}
   route.shift();go(e);return true;}
+// glimtarna på en resa: första bilden på varje ny gata du svänger in på (med gatans namn), högst max stycken jämnt fördelade
+function glimpses(p,max){const N=W0.nodes,mid=p.slice(0,-1).filter(id=>/^v\d/.test(id)&&/^inner\//.test(nodeImg(id)));if(!mid.length)return [];
+  let pick=[],t=N[S.node].title;for(const id of mid){if(N[id].title!==t){pick.push(id);t=N[id].title;}}
+  if(N[p[p.length-1]].title===t&&pick.length&&pick[pick.length-1]===mid[mid.length-1]&&pick.length>1)pick.pop();
+  if(!pick.length)pick=[mid[Math.floor(mid.length/2)]];
+  if(pick.length>max){const k=[];for(let i=0;i<max;i++)k.push(pick[Math.round(i*(pick.length-1)/(max-1||1))]);pick=[...new Set(k)];}
+  return pick;}
 // flera gatupunkter på samma ställe (en åt varje håll): välj den som går snabbast att nå
 function pickRoute(ids){let best=null;for(const id of ids){const p=routeTo(id);if(p&&(!best||p.cost<best.p.cost))best={id,p};}if(!best){toast('Dit hittar du ingen väg härifrån');return false;}return startRoute(best.id);}
 function stopRoute(){if(!routeGoal&&!pendingPick)return false;route=[];routeGoal=null;pendingPick=null;routeBar();toast('Du stannar');return true;}
