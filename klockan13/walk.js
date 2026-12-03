@@ -4,7 +4,7 @@
 import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=5';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
-import {createAudio} from './audio.js?v=8';
+import {createAudio} from './audio.js?v=9';
 import {STREET_TEXT} from './gator.js?v=1';
 
 const $=id=>document.getElementById(id);
@@ -32,6 +32,7 @@ const FS=`#version 300 es
 precision highp float;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform float t,mixv,org,glitch,fog,flick,grain,fade,shake;
+uniform vec3 look,mot;
 out vec4 outC;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -55,6 +56,9 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s){
   float lod=max(0.,log2(float(textureSize(C,0).x)*V.z/res.x));lod+=min(4.,X.y*abs(d-X.z)*7.);
   float ca=.0016*glitch;
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
+  // rörelseoskärpa: utåt från mitten när kameran åker framåt (mot.x), i sidled när den svänger (mot.yz)
+  vec2 mv=((s-.5)*mot.x+mot.yz)*V.zw;
+  if(dot(mv,mv)>1e-9){vec3 a=vec3(0);for(int i=0;i<7;i++)a+=textureLod(C,q+mv*(float(i)/6.-.5),lod).rgb;col=a/7.;}
   vec3 fc=F.rgb;
   float n=fbm(q*vec2(2.2,4.6)+vec2(t*.022,t*.003)),far=pow(1.-d,1.35);
   col=mix(col,fc*(.85+.3*n),clamp(fog*far*(.06+.28*n),0.,.32));
@@ -66,6 +70,8 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s){
 }
 void main(){
   vec2 s=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
+  // kroppen: gången gungar (höjd, sidled, lutning) och handkameran andas när du står still
+  {float ar=res.x/res.y,cr=cos(look.z),sr=sin(look.z);vec2 d=(s-.5)*vec2(ar,1.);d=vec2(cr*d.x-sr*d.y,sr*d.x+cr*d.y);s=.5+d/vec2(ar,1.)+look.xy;}
   s+=vec2(noise(vec2(t*7.,1.))-.5,noise(vec2(2.,t*6.))-.5)*shake*.004;
   float row=floor(s.y*48.),gg=glitch*step(.62,hash(vec2(row,floor(t*24.))));s.x+=(hash(vec2(row*3.1,floor(t*30.)))-.5)*.06*gg;
   vec3 col=shade(C0,D0,V0,P0,X0,F0,s);
@@ -84,7 +90,7 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -115,7 +121,21 @@ const preload=n=>{if(n){loadImg(srcOf(n)).catch(()=>{});loadImg(depthOf(n)).catc
 // En vy är en rektangel i bilden: [mitt u, mitt v, bredd, höjd] i bildens mått (v uppifrån). Rektangeln har alltid skärmens form.
 let W=0,H=0,DPR=1;
 const layer={A:{img:null,tex:null,dep:null,F:[.36,.41,.45],V:[.5,.5,1,1],P:[0,0,.35,0],X:[0,0,.5,0]},B:{img:null,tex:null,dep:null,F:[.36,.41,.45],V:[.5,.5,1,1],P:[0,0,.35,0],X:[0,0,.5,0]}};
-const cam={pan:0,panT:0,par:[0,0],parT:[0,0],mix:0,org:0,glitch:0,flick:0,fade:1,fadeT:1,fog:1,shake:0};
+const cam={pan:0,panT:0,par:[0,0],parT:[0,0],mix:0,org:0,glitch:0,flick:0,fade:1,fadeT:1,fog:1,shake:0,mot:[0,0,0],lean:0};
+// Gången (som kameran i GTA och Red Dead): en rytm som styr gungningen, lutningen och fotstegen samtidigt, så att ljud och bild går i takt.
+// Varje fotisättning: kameran sjunker lite, väger åt sidan, och ett steg hörs med underlaget där du går (snö, bro, sten, eko).
+const gait={ph:0,amp:0,n:0,rate:1.85};
+function surface(id){const n=W0&&W0.nodes[id];if(!n)return 'snow';if(INDOOR(n.zone))return 'hard';if(/Vikenpassagen/.test(n.title))return 'echo';if(/bron\b|^Mitt på bron/i.test(n.title))return 'bridge';return 'snow';}
+function body(dt,t){
+  const on=walkV!==0&&!filmOn;gait.amp+=((on?1:0)-gait.amp)*Math.min(1,dt*(on?9:5));
+  if(gait.amp>.02){gait.ph+=dt*gait.rate*(walkV<0?.8:1);const k=Math.floor(gait.ph);if(k!==gait.n){gait.n=k;if(gait.amp>.5)AUDIO.play('step',{kind:surface(S.node),side:k%2?1:-1});}}
+  else{gait.ph=Math.ceil(gait.ph)-.15;gait.n=Math.floor(gait.ph);}
+  // höjden går upp och ner en gång per steg, sidled och lutning en gång per två steg (vänster fot, höger fot)
+  const p=gait.ph*Math.PI,up=Math.abs(Math.sin(p)),a=gait.amp;
+  // handkameran: långsam, oregelbunden andning (flera vågor som aldrig går i takt)
+  const h=1-a,hx=(Math.sin(t*.61)+Math.sin(t*.37+2)*.7+Math.sin(t*1.13+4)*.25)*.0011,hy=(Math.sin(t*.47+1)+Math.sin(t*.83+3)*.6)*.0009+Math.sin(t*.25)*.0006,hr=(Math.sin(t*.29+5)+Math.sin(t*.71)*.5)*.0012;
+  return [a*Math.sin(p)*.0026+h*hx,a*(.5-up)*.0052+h*hy,a*Math.sin(p)*.0042+h*hr+cam.lean];
+}
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function fitRect(r){const k=Math.min(1,1/Math.max(r[2],1e-3),1/Math.max(r[3],1e-3)),vx=r[2]*k,vy=r[3]*k;return [clamp(r[0],vx/2,1-vx/2),clamp(r[1],vy/2,1-vy/2),vx,vy];}
 function zoomAt(r,u,v,Z){return fitRect([u+(r[0]-u)/Z,v+(r[1]-v)/Z,r[2]/Z,r[3]/Z]);}
@@ -176,7 +196,8 @@ const ease={in:t=>t*t,out:t=>1-(1-t)*(1-t),io:t=>t<.5?2*t*t:1-2*(1-t)*(1-t),lin:
 // anim: kör fn(k) varje ruta i dur sekunder (k går från 0 till 1)
 function anim(dur,fn){return new Promise(res=>{anims.push({dur:Math.max(.001,dur),t:0,fn,res});fn(0);});}
 function tween(obj,to,dur,e='io'){const from={};for(const k in to)from[k]=obj[k];return anim(dur,k=>{const q=ease[e](k);for(const p in to)obj[p]=from[p]+(to[p]-from[p])*q;});}
-function stepAnims(dt){const done=[];for(const a of anims){a.t=Math.min(1,a.t+dt/a.dur);a.fn(a.t);if(a.t>=1)done.push(a);}if(done.length){anims=anims.filter(a=>!done.includes(a));done.forEach(a=>a.res());}}
+// fn kan svara true för att avsluta rörelsen i förtid (t.ex. när du trycker Stanna mitt i resan)
+function stepAnims(dt){const done=[];for(const a of anims){a.t=Math.min(1,a.t+dt/a.dur);if(a.fn(a.t)===true)a.t=1;if(a.t>=1)done.push(a);}if(done.length){anims=anims.filter(a=>!done.includes(a));done.forEach(a=>a.res());}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lerp=(a,b,k)=>a+(b-a)*k,lerpA=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -199,8 +220,10 @@ async function show(id){
   if(n.after&&!S.f[n.after.flag]){put(layer.B,await plate(n.after.img));layer.B.V=layer.A.V;}else{layer.B.img=null;layer.B.tex=null;layer.B.dep=null;}
   cam.mix=0;cam.org=0;arrive(id);
 }
+// Ljudet byter plats en stund innan bilden gör det (som en J-klippning i film): det du ska se hör du först.
+let audioAt=null;function sceneTo(id){if(audioAt!==id){audioAt=id;AUDIO.setScene(id);}}
 function arrive(id){
-  const n=W0.nodes[id];AUDIO.setScene(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
+  const n=W0.nodes[id];sceneTo(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
   hud();for(const e of n.exits){preload(nodeImg(e.to));if(!S.visited[e.to])viasOf(e).forEach(preload);}
   nextEvent=performance.now()+rand(9000,16000);
 }
@@ -212,7 +235,8 @@ function arrive(id){
 async function travel(ex){
   if(busy)return;
   try{await travel0(ex);}
-  catch(err){console.error(err);if(jFrom!=null){S.node=jFrom;jFrom=null;drawMap();}busy=false;walkV=0;cam.mix=0;cam.shake=0;hideSub();loading(false);
+  catch(err){console.error(err);if(jFrom!=null){S.node=jFrom;jFrom=null;drawMap();}busy=false;walkV=0;cam.mix=0;cam.shake=0;cam.mot=[0,0,0];cam.lean=0;hideSub();loading(false);
+    if(skyC&&!skyC.hidden){skyC.hidden=true;document.body.classList.remove('sky');cam.fadeT=0;}
     layer.A.P=[0,0,.35,0];layer.A.X=[0,0,.5,0];layer.B.img=null;layer.B.tex=null;layer.B.dep=null;
     route=[];routeGoal=null;routeBar();hud();toast('Bilden kom inte fram. Försök igen.');}
 }
@@ -229,56 +253,75 @@ async function travel0(ex){
   // Gatusteg i innerstaden (25 m framåt): ingen dimvägg. Kameran åker på riktigt in i bilden (djupkartan: det nära kommer emot dig),
   // och mitt i rörelsen glider nästa bild in, som själv fortsätter framåt den sista biten. Gången gungar lätt.
   const STREET=INNER&&rel==='ahead'&&!vias.length&&/^inner\//.test(nodeImg(fromId))&&/^inner\//.test(nodeImg(ex.to));
-  if(ex.jour){
+  if(ex.jour&&ex.jour.sky){
+    // långa resor: över staden, som när GTA byter person (se skyFly)
+    jFrom=fromId;const landAt=await skyFly(ex.jour,fromId,ex.to,loadDest);
+    for(const id of ex.jour.path){S.visited[id]=1;if(id===landAt)break;}
+    ex.to=landAt;
+  }else if(ex.jour){
     // Resan på kartan (som i Sutherland i regn): hela vägen är en enda film. Kameran går in mot gatan du börjar på, sedan glimtar du
     // gatorna du svänger in på, med gatans namn, och landar på målet. Pricken på kartan följer med. Stanna: du blir stående vid glimten du ser.
     const J=ex.jour,N=W0.nodes;jFrom=fromId;
     const GP=J.gl.map(id=>plate(nodeImg(id)).catch(()=>null)),slowG=setTimeout(()=>loading(true),450);
     await Promise.race([Promise.all(GP),wait(3000)]);clearTimeout(slowG);loading(false);
-    const P0=A.P.slice();steps(3);walkV=1;
-    await anim(.75,k=>{const e=ease.in(k);A.V=lerpA(R0,zoomAt(R0,eu,ev,1.32),e);A.P=[P0[0]*(1-e),P0[1]*(1-e),0,.4*e];A.X[0]=.28*sstep(.3,1,k);cam.shake=.1;});
+    const P0=A.P.slice();walkV=1;
+    await anim(.75,k=>{const e=ease.in(k);A.V=lerpA(R0,zoomAt(R0,eu,ev,1.32),e);A.P=[P0[0]*(1-e),P0[1]*(1-e),0,.4*e];A.X[0]=.28*sstep(.3,1,k);cam.shake=.1;cam.mot=[.04*e,0,0];});
     let landAt=ex.to,last=null;
     for(let i=0;i<J.gl.length;i++){
       if(!routeGoal&&last)break;                                        // du tryckte Stanna: du blir stående här
       const G=await Promise.race([GP[i],wait(1500).then(()=>null)]);if(!G)continue;
       const id=J.gl[i],B=layer.B;put(B,G);cam.pan=cam.panT=0;const Rg=homeRect();B.V=Rg;
-      S.node=id;drawMap();routeBar();showSub(N[id].title);$("placeName").textContent=N[id].title;steps(3);
+      S.node=id;drawMap();routeBar();showSub(N[id].title);$("placeName").textContent=N[id].title;
       const run=anim(1.55,k=>{const e=ease.lin(k);B.V=lerpA(Rg,zoomAt(Rg,.5,.53,1.13),e);B.P=[0,Math.sin(k*Math.PI*4)*.002,0,lerp(-.06,.24,e)];
-        B.X[0]=.25*(1-sstep(0,.3,k))+.28*sstep(.75,1,k);cam.shake=.08;});
+        B.X[0]=.25*(1-sstep(0,.3,k))+.28*sstep(.75,1,k);cam.shake=.08;cam.mot=[.02+.02*Math.abs(Math.cos(Math.PI*k)),0,0];});
       await anim(.35,k=>{cam.mix=k;});swapLayers();await run;last=id;}
     if(!routeGoal&&last)landAt=last;
     const D=landAt===ex.to?await loadDest:await plate(nodeImg(landAt)),B=layer.B,PA=layer.A.P.slice();put(B,D);cam.pan=cam.panT=0;
-    const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.9),Ab=layer.A,RA=Ab.V.slice();B.V=Rb;S.node=landAt;drawMap();
+    const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.9),Ab=layer.A,RA=Ab.V.slice();B.V=Rb;S.node=landAt;drawMap();sceneTo(landAt);
     await anim(1.1,k=>{const ea=ease.out(Math.min(1,k/.6)),kb=sstep(.25,1,k),eb=ease.out(kb);Ab.V=lerpA(RA,zoomAt(RA,.5,.5,1.12),ea);Ab.P=[PA[0],PA[1],0,PA[3]+.15*ea];
-      cam.mix=sstep(.0,.4,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(-.22,0,eb)];B.X[0]=.35*(1-kb);B.X[2]=.5;cam.shake=.06*(1-k);});
+      cam.mix=sstep(.0,.4,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(-.22,0,eb)];B.X[0]=.35*(1-kb);B.X[1]=.45*(1-kb);B.X[2]=lerp(.85,.5,kb);cam.shake=.06*(1-k);cam.mot=[.04*(1-eb),0,0];});
     swapLayers();walkV=0;hideSub();
     for(const id of J.path){S.visited[id]=1;if(id===landAt)break;}          // gatorna du gick är gångna, också de du inte såg
     ex.to=landAt;
   }else if(STREET){
     const D=await loadDest,B=layer.B,P0=A.P.slice(),Rz=zoomAt(R0,eu,ev,1.45);put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.92);B.V=Rb;
     // snabbt som ett klick i Street View: drygt en sekund, rörelsen sätter fart direkt och nästa bild tar över tidigt
-    steps(3);walkV=1;
-    await anim(1.15,k=>{const ea=ease.out(Math.min(1,k/.7)),kb=sstep(.3,1,k),eb=ease.out(kb),bob=Math.sin(k*Math.PI*3)*.002*(1-kb);
-      A.V=lerpA(R0,Rz,ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea)+bob,0,.46*ea];A.X[0]=.1*sstep(.2,.6,k);
-      cam.mix=sstep(.32,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,bob,0,lerp(-.2,0,eb)];B.X[0]=.12*(1-kb);B.X[2]=.5;cam.shake=.06;});
+    // Kameran har en kropp: gången gungar i takt med fotstegen (body), skärpan glider ut mot där gatan fortsätter (du tittar dit du går),
+    // det nära blir lite suddigt av farten, och nästa bild landar med skärpan tillbaka. Ljudet från nästa plats börjar innan bilden är framme.
+    walkV=1;sceneTo(ex.to);
+    await anim(1.15,k=>{const ea=ease.out(Math.min(1,k/.7)),kb=sstep(.3,1,k),eb=ease.out(kb);
+      A.V=lerpA(R0,Rz,ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea),0,.46*ea];A.X[0]=.1*sstep(.2,.6,k);A.X[1]=.38*sstep(.05,.45,k);A.X[2]=lerp(.5,.2,sstep(0,.5,k));
+      cam.mix=sstep(.32,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(-.2,0,eb)];B.X[0]=.12*(1-kb);B.X[1]=.38*(1-sstep(.4,1,k));B.X[2]=lerp(.2,.5,kb);
+      cam.mot=[.032*Math.sin(Math.PI*Math.min(1,k/.85)),0,0];cam.shake=.04;});
     swapLayers();walkV=0;
   }else if(INNER&&ex.rev){
     // backa: kameran glider bakåt ur bilden, och förra bilden kommer in från nära håll och drar sig tillbaka till vila
     const D=await loadDest,B=layer.B,P0=A.P.slice();put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),Rb=zoomAt(R1,.5,.56,1.4);B.V=Rb;
-    steps(3);walkV=-.6;
+    walkV=-.6;sceneTo(ex.to);
     await anim(1.25,k=>{const ea=ease.out(Math.min(1,k/.7)),kb=sstep(.3,1,k),eb=ease.out(kb);
       A.V=lerpA(R0,zoomAt(R0,.5,.5,.9),ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea),0,-.18*ea];A.X[0]=.1*sstep(.2,.6,k);
-      cam.mix=sstep(.3,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(.4,0,eb)];B.X[0]=.1*(1-kb);B.X[2]=.5;cam.shake=.05;});
+      cam.mix=sstep(.3,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(.4,0,eb)];B.X[0]=.1*(1-kb);B.X[2]=.5;cam.shake=.05;cam.mot=[-.03*Math.sin(Math.PI*k),0,0];});
     swapLayers();walkV=0;
+  }else if(INNER&&(sg||rel==='back')&&!vias.length&&!ex.door&&!ex.enter){
+    // Sväng (som när man vrider på huvudet, filmens snabba panorering): bilden drar iväg åt sidan med rörelseoskärpa och kameran lutar lite in i svängen,
+    // den nya gatan glider in från samma håll och landar. Vända om är samma rörelse, längre.
+    const dir=sg||1,D=await loadDest,B=layer.B,P0=A.P.slice();put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),sw=sg?.36:.55,off=(R,x)=>[R[0]+x*R[2],R[1],R[2],R[3]];
+    walkV=.7;sceneTo(ex.to);
+    await anim(sg?.85:1.05,k=>{const ka=ease.in(Math.min(1,k/.55)),kb=ease.out(sstep(.3,1,k)),bell=Math.sin(Math.PI*k);
+      A.V=off(zoomAt(R0,.5,.5,1+.04*ka),dir*sw*ka);A.P=[P0[0]*(1-ka),P0[1]*(1-ka),0,.06*ka];
+      B.V=off(zoomAt(R1,.5,.5,1.05-.05*kb),-dir*sw*(1-kb));B.P=[0,0,0,lerp(-.06,0,kb)];B.X[0]=0;B.X[2]=.5;
+      cam.mix=sstep(.3,.6,k);cam.mot=[0,dir*.055*bell*bell,0];cam.lean=-dir*.007*bell;cam.shake=.03;});
+    swapLayers();walkV=0;cam.mot=[0,0,0];cam.lean=0;
   }else{
   let shot;
   if(rel==='ahead')shot={dur:quick?.85:1.05,R1:zoomAt(R0,eu,ev,1.14),P1:[0,0,0,.12],fog:quick?.5:.6};
   else if(sg)shot={dur:.7,R1:zoomAt(R0,eu,ev,1.08),P1:[-sg*.022,0,0,.04],fog:.42,pan:1};
   else shot={dur:.55,R1:zoomAt(R0,R0[0]+R0[2]*.3,R0[1],1.06),P1:[-.02,0,0,0],fog:.34,pan:1.5};
-  steps(quick?3:vias.length?6:4);walkV=1;
+  walkV=1;
   // 1. in i bilden du står i
   const P0=A.P.slice();
-  await anim(shot.dur,k=>{const e=ease.in(k);A.V=lerpA(R0,shot.R1,e);A.P=[lerp(P0[0],shot.P1[0],e),lerp(P0[1],shot.P1[1],e),0,lerp(0,shot.P1[3],e)];A.X[0]=shot.fog*sstep(.25,1,k);cam.shake=.2;});
+  await anim(shot.dur,k=>{const e=ease.in(k);A.V=lerpA(R0,shot.R1,e);A.P=[lerp(P0[0],shot.P1[0],e),lerp(P0[1],shot.P1[1],e),0,lerp(0,shot.P1[3],e)];A.X[0]=shot.fog*sstep(.25,1,k);cam.shake=.2;if(rel==='ahead')cam.mot=[.03*e,0,0];});
+  cam.mot=[0,0,0];
   // 2. stigbilderna
   const VP=(await loadVias).filter(Boolean);
   for(let i=0;i<VP.length;i++){
@@ -290,7 +333,7 @@ async function travel0(ex){
     await anim(.3,k=>{cam.mix=k;});swapLayers();await run;
   }
   // 3. nästa plats ur dimman
-  const D=await loadDest,B=layer.B;put(B,D);cam.pan=cam.panT=0;const R1=homeRect();
+  const D=await loadDest,B=layer.B;put(B,D);cam.pan=cam.panT=0;const R1=homeRect();sceneTo(ex.to);
   let Bs;
   if(rel==='ahead')Bs={dur:quick?.95:1.15,V0:R1,P0:[0,0,0,-.07],fog:quick?.7:.85,dof:1};
   else if(sg)Bs={dur:.9,V0:zoomAt(R1,R1[0]-sg*R1[2]*.3,R1[1],1.05),P0:[sg*.02,0,0,0],fog:.62};
@@ -299,7 +342,7 @@ async function travel0(ex){
     B.X[1]=Bs.dof?.9*(1-sstep(.2,1,k)):0;B.X[2]=lerp(.9,.5,sstep(0,.9,k));cam.shake=.15*(1-k);});
   await anim(.3,k=>{cam.mix=k;});swapLayers();walkV=.4;await land;walkV=0;
   }
-  layer.A.P=[0,0,.35,0];layer.A.X=[0,0,.5,0];cam.shake=0;
+  layer.A.P=[0,0,.35,0];layer.A.X=[0,0,.5,0];cam.shake=0;cam.mot=[0,0,0];cam.lean=0;
   // händelsebilden ligger redo i B
   const n=W0.nodes[ex.to];S.node=ex.to;S.visited[ex.to]=1;jFrom=null;save();
   if(n.after&&!S.f[n.after.flag]){put(layer.B,await plate(n.after.img));layer.B.V=layer.A.V;}else{layer.B.img=null;layer.B.tex=null;layer.B.dep=null;}
@@ -320,7 +363,6 @@ async function travel0(ex){
     const st=STREET_TEXT[n.title];if(INNER&&st&&!S.seen['gata:'+n.title]&&W0.nodes[fromId].title!==n.title){S.seen['gata:'+n.title]=1;save();setTimeout(()=>{if(S.node===ex.to&&!busy)showSub(st,7500);},500);}}
   setTimeout(checkCall,2600);
 }
-function steps(n){for(let i=0;i<n;i++)setTimeout(()=>AUDIO.play('step'),120+i*360);}
 
 // ---------- utgångsmarkörer och interaktionspunkter ----------
 let exitEls=[],spotEls=[];
@@ -432,8 +474,9 @@ function startRoute(target){const p=routeTo(target);if(!p){toast('Dit hittar du 
   route=p;routeGoal=target;toast('Går till '+W0.nodes[target].title);p.slice(0,4).forEach(id=>preload(nodeImg(id)));routeBar();
   const e=exitsOf(S.node).find(x=>x.to===route[0]);if(!e){route=[];routeGoal=null;routeBar();toast('Dit hittar du ingen väg härifrån');return false;}
   // längre vägar blir en resa i ett svep (som i Sutherland i regn); ett eller två steg går du som vanligt
+  // riktigt långa vägar: kameran lyfter och flyger över staden i stället (skyFly)
   if(INNER&&p.length>=3&&!INDOOR(W0.nodes[S.node].zone)){const gl=glimpses(p,matchMedia('(pointer:coarse)').matches?2:3);route=[];
-    go({...e,to:target,rel:'ahead',jour:{path:p,gl},door:0,enter:0,turn:0,rev:0,flip:0,paths:null,path:null,needs:null});return true;}
+    go({...e,to:target,rel:'ahead',jour:{path:p,gl,sky:p.length>=SKY_MIN&&!/[?&]nosky\b/.test(location.search)},door:0,enter:0,turn:0,rev:0,flip:0,paths:null,path:null,needs:null});return true;}
   route.shift();go(e);return true;}
 // glimtarna på en resa: första bilden på varje ny gata du svänger in på (med gatans namn), högst max stycken jämnt fördelade
 function glimpses(p,max){const N=W0.nodes,mid=p.slice(0,-1).filter(id=>/^v\d/.test(id)&&/^inner\//.test(nodeImg(id)));if(!mid.length)return [];
@@ -442,6 +485,80 @@ function glimpses(p,max){const N=W0.nodes,mid=p.slice(0,-1).filter(id=>/^v\d/.te
   if(!pick.length)pick=[mid[Math.floor(mid.length/2)]];
   if(pick.length>max){const k=[];for(let i=0;i<max;i++)k.push(pick[Math.round(i*(pick.length-1)/(max-1||1))]);pick=[...new Set(k)];}
   return pick;}
+
+// ---------- resan över staden (som när GTA byter person) ----------
+// Kameran tittar upp och lyfter ur gatan, rycker uppåt i två steg tills hela vägen syns i natten under dig (gatorna glöder, lyktorna lyser),
+// glider längs vägen medan en blå linje ritas fram, och dyker ner i två ryck på målet, där bilden tar över. Inläsningen av målet döljs av flygningen.
+// Stanna: kameran dyker ner där linjen är just då.
+const SKY_MIN=9;
+let skyC=null,skyG=null,lamps=null;
+function skyInit(){if(skyC)return;skyC=document.createElement('canvas');skyC.id='sky';skyC.hidden=true;fx.before(skyC);skyG=skyC.getContext('2d');
+  const st=document.createElement('style');st.textContent='#sky{left:-35vw!important;top:-60vh!important;width:170vw!important;height:220vh!important;right:auto!important;bottom:auto!important;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity}body.sky #mapBox,body.sky #spots,body.sky #goal{visibility:hidden}';document.head.append(st);}
+// lyktorna längs gatorna: på samma ställen varje gång
+function lampsOf(){if(lamps)return lamps;lamps=[];for(const st of W0.map.streets){if(st[5])continue;const dx=st[2]-st[0],dz=st[3]-st[1],len=Math.hypot(dx,dz)||1,n=Math.floor(len/18),nx=-dz/len,nz=dx/len;
+  for(let i=0;i<=n;i++){const k=n?i/n:.5,h=Math.abs(Math.sin(st[0]*12.9898+st[1]*78.233+i*37.7)),side=(i%2?1:-1)*(5+h*6);lamps.push([st[0]+dx*k+nx*side,st[1]+dz*k+nz*side,h]);}}return lamps;}
+function along(pts,cum,d){const L=cum[cum.length-1];d=clamp(d,0,L);let i=1;while(i<cum.length-1&&cum[i]<d)i++;const a=pts[i-1],b=pts[i],k=(d-cum[i-1])/((cum[i]-cum[i-1])||1);return [lerp(a[0],b[0],k),lerp(a[1],b[1],k),k<.5?i-1:i];}
+function drawSky(cx,cz,R,rt,t){
+  const g=skyG,w=skyC.width,h=skyC.height,s=w/(2*R),P=(x,z)=>[w/2+(x-cx)*s,h/2+(z-cz)*s],M=W0.map,u=w/900;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  const bg=g.createRadialGradient(w/2,h*.55,0,w/2,h*.55,Math.max(w,h)*.75);bg.addColorStop(0,'#101b26');bg.addColorStop(.6,'#070c12');bg.addColorStop(1,'#020405');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.lineCap='round';g.globalCompositeOperation='lighter';
+  const lines=(water,wd,col)=>{g.lineWidth=Math.max(.8*u,wd*s);g.strokeStyle=col;g.beginPath();for(const st of M.streets){if(!!st[5]!==water)continue;const [ax,ay]=P(st[0],st[1]),[bx,by]=P(st[2],st[3]);g.moveTo(ax,ay);g.lineTo(bx,by);}g.stroke();};
+  // älven och kanalerna kallt blå, gatorna varmt glödande (bred svag glöd, smal klar kärna)
+  lines(true,34,'rgba(70,120,170,.10)');lines(true,10,'rgba(110,160,210,.22)');
+  lines(false,20,'rgba(255,190,120,.045)');lines(false,8,'rgba(255,205,150,.09)');lines(false,2.4,'rgba(255,226,190,.42)');
+  // gatlyktorna, några fladdrar
+  g.fillStyle='rgba(255,205,140,.85)';const ls=Math.max(1.1*u,1.6*s);g.beginPath();
+  for(const [x,z,hh] of lampsOf()){const [px,py]=P(x,z);if(px<-9||py<-9||px>w+9||py>h+9)continue;if(hh>.93&&Math.sin(t*9+hh*90)>.3)continue;g.rect(px-ls/2,py-ls/2,ls,ls);}g.fill();
+  g.globalCompositeOperation='source-over';
+  // berättelsens platser
+  for(const m of Object.values(W0.nodes)){if(!isStory(m))continue;const [x,y]=P(m.cam.x,m.cam.z);if(x<0||y<0||x>w||y>h)continue;g.strokeStyle='rgba(232,182,106,.75)';g.lineWidth=1.6*u;g.beginPath();g.arc(x,y,4*u,0,7);g.stroke();}
+  // vägen: hela sträckan svagt streckad, det du flugit klart blå med glöd, och en pulserande punkt längst fram
+  const pp=rt.pts.map(([x,z])=>P(x,z)),hd=along(rt.pts,rt.cum,rt.d),[hx,hy]=P(hd[0],hd[1]);
+  g.setLineDash([6*u,6*u]);g.lineWidth=2*u;g.strokeStyle='rgba(169,216,255,.35)';g.beginPath();pp.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.setLineDash([]);
+  const drawn=()=>{g.beginPath();g.moveTo(...pp[0]);for(let i=1;i<pp.length&&rt.cum[i]<=rt.d;i++)g.lineTo(...pp[i]);g.lineTo(hx,hy);g.stroke();};
+  g.lineWidth=11*u;g.strokeStyle='rgba(124,196,255,.18)';drawn();g.lineWidth=3.2*u;g.strokeStyle='#8fd0ff';drawn();
+  // målet: en guldring som andas, med namnet
+  const [gx,gy]=P(...rt.pts[rt.pts.length-1]),pulse=.5+.5*Math.sin(t*4);
+  g.strokeStyle=`rgba(232,182,106,${.5+.4*pulse})`;g.lineWidth=2.4*u;g.beginPath();g.arc(gx,gy,(9+5*pulse)*u,0,7);g.stroke();g.fillStyle='#e8b66a';g.beginPath();g.arc(gx,gy,4.5*u,0,7);g.fill();
+  if(rt.goal){g.font=`italic ${16*u}px Georgia,serif`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=4*u;g.strokeStyle='rgba(2,4,6,.9)';g.strokeText(rt.goal,gx+16*u,gy);g.fillStyle='rgba(240,205,150,.95)';g.fillText(rt.goal,gx+16*u,gy);}
+  g.fillStyle='#fff';g.beginPath();g.arc(hx,hy,(4+1.5*pulse)*u,0,7);g.fill();g.strokeStyle='rgba(143,208,255,.6)';g.lineWidth=2*u;g.beginPath();g.arc(hx,hy,(10+8*(t*1.4%1))*u,0,7);g.stroke();
+  // vinjett
+  const vg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.25,w/2,h/2,Math.max(w,h)*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.7)');g.fillStyle=vg;g.fillRect(0,0,w,h);
+}
+async function skyFly(J,fromId,target,loadDest){
+  skyInit();const d=Math.min(devicePixelRatio||1,1.25),sw=Math.round(W*1.7*d),sh=Math.round(H*2.2*d);if(skyC.width!==sw||skyC.height!==sh){skyC.width=sw;skyC.height=sh;}
+  const N=W0.nodes,ids=[fromId,...J.path],pts=ids.map(id=>[N[id].cam.x,N[id].cam.z]),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const L=cum[cum.length-1],st={cx:pts[0][0],cz:pts[0][1],R:30,tilt:50,d:0},rt={pts,cum,d:0,goal:N[target].title};
+  const draw=()=>{rt.d=st.d;skyC.style.transform=`perspective(${Math.round(H*1.7)}px) rotateX(${st.tilt.toFixed(2)}deg)`;drawSky(st.cx,st.cz,st.R,rt,performance.now()/1000);};
+  const A=layer.A,R0=A.V.slice(),P0=A.P.slice();document.body.classList.add('sky');skyC.style.opacity=0;skyC.hidden=false;draw();hideSub();
+  // 1. blicken upp och ut ur gatan
+  AUDIO.play('rise');walkV=0;
+  await anim(.7,k=>{const e=ease.in(k);A.V=lerpA(R0,zoomAt(R0,.5,.28,1.3),e);A.P=[P0[0]*(1-e),P0[1]*(1-e),0,.3*e];cam.mot=[.06*e,0,0];
+    skyC.style.opacity=sstep(.45,1,k);st.R=lerp(28,60,sstep(.45,1,k));draw();});
+  cam.mot=[0,0,0];cam.fadeT=1;cam.fade=1;
+  // 2. två ryck uppåt tills vägen syns
+  const Rp=clamp(L*.55,200,520);
+  for(const [r,tl] of [[Rp*.45,44],[Rp,36]]){AUDIO.play('rise');const r0=st.R,t0=st.tilt;await anim(.36,k=>{const e=1-Math.pow(1-k,3);st.R=lerp(r0,r,e);st.tilt=lerp(t0,tl,e);draw();});await anim(.12,()=>{draw();});}
+  // 3. längs vägen. Kameran ligger lite före punkten så att man ser vart den är på väg.
+  let stopI=-1;const c0=[st.cx,st.cz];
+  await anim(clamp(L/420,1.1,2.4),k=>{const e=ease.io(k);st.d=e*L;const [x,z,i]=along(pts,cum,st.d),[lx,lz]=along(pts,cum,st.d+Rp*.3),m=sstep(0,.25,k);
+    st.cx=lerp(c0[0],x*.55+lx*.45,m);st.cz=lerp(c0[1],z*.55+lz*.45,m);const id=ids[i];if(S.node!==id&&N[id].cam.x<1000){S.node=id;$('placeName').textContent=N[id].title;routeBar();}
+    draw();if(!routeGoal){stopI=i;return true;}});
+  // var du landar: målet, eller (Stanna) närmaste gatubild framåt längs vägen
+  let land=target;if(stopI>=0){for(let j=Math.max(1,stopI);j<ids.length;j++)if(/^v\d/.test(ids[j])&&/^inner\//.test(nodeImg(ids[j]))){land=ids[j];break;}}
+  const li=ids.indexOf(land),Dp=land===target?loadDest:plate(nodeImg(land));S.node=land;$('placeName').textContent=N[land].title;sceneTo(land);
+  const tx=pts[li][0],tz=pts[li][1],d0=st.d,d1=cum[li];
+  // 4. två ryck nedåt mot platsen
+  for(const [r,tl] of [[Rp*.42,44],[95,52]]){AUDIO.play('dive');const r0=st.R,t0=st.tilt,x0=st.cx,z0=st.cz,dd=st.d;
+    await anim(.38,k=>{const e=1-Math.pow(1-k,3);st.R=lerp(r0,r,e);st.tilt=lerp(t0,tl,e);st.cx=lerp(x0,tx,e);st.cz=lerp(z0,tz,e);st.d=lerp(dd,d1,e);draw();});await anim(.1,()=>{draw();});}
+  // 5. ner i gatan: bilden tar över och kameran åker in den sista biten
+  const D=await Dp,R1=homeRect(),Rb=zoomAt(R1,.5,.5,.88);put(layer.A,D);cam.pan=cam.panT=0;const A2=layer.A;A2.V=Rb;layer.B.img=null;layer.B.tex=null;layer.B.dep=null;cam.mix=0;
+  cam.fadeT=0;cam.fade=0;walkV=.6;
+  await anim(1.05,k=>{const e=ease.out(k),q=sstep(.0,.45,k);st.R=lerp(95,22,ease.in(Math.min(1,k/.45)));st.tilt=lerp(52,56,q);skyC.style.opacity=1-q;if(q<1)draw();
+    A2.V=lerpA(Rb,R1,e);A2.P=[0,0,0,lerp(-.32,0,e)];A2.X[1]=.6*(1-sstep(.15,.9,k));A2.X[2]=lerp(.85,.5,k);cam.mot=[.05*(1-e),0,0];});
+  skyC.hidden=true;document.body.classList.remove('sky');cam.mot=[0,0,0];walkV=0;
+  return land;}
 // flera gatupunkter på samma ställe (en åt varje håll): välj den som går snabbast att nå
 function pickRoute(ids){let best=null;for(const id of ids){const p=routeTo(id);if(p&&(!best||p.cost<best.p.cost))best={id,p};}if(!best){toast('Dit hittar du ingen väg härifrån');return false;}return startRoute(best.id);}
 function stopRoute(){if(!routeGoal&&!pendingPick)return false;route=[];routeGoal=null;pendingPick=null;routeBar();toast('Du stannar');return true;}
@@ -608,7 +725,8 @@ function frame(now){
   cam.glitch=Math.max(0,cam.glitch-dt*1.6);cam.flick=Math.max(0,cam.flick-dt*2.5);
   cam.fade+=(cam.fadeT-cam.fade)*Math.min(1,dt*(cam.fadeT>cam.fade?5:1.6));
   if(now>nextEvent)weirdEvent();
-  if(gl&&layer.A.tex){const A=layer.A,B=layer.B.tex?layer.B:layer.A;
+  const look=body(dt,t);
+  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);const A=layer.A,B=layer.B.tex?layer.B:layer.A;
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,layer.B.tex?cam.mix:0);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);

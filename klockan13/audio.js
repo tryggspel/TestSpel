@@ -44,8 +44,23 @@ export function createAudio(){
   }
   function thump(t,vol=.5){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(32,t+.35);o.connect(g);g.connect(master);env(g,t,.004,vol,.45);o.start(t);o.stop(t+.5);
     const n=ctx.createBufferSource();n.buffer=noise();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;const ng=ctx.createGain();n.connect(lp);lp.connect(ng);ng.connect(master);env(ng,t,.002,vol*.6,.2);n.start(t);n.stop(t+.3);}
-  // ett enda steg i snön: kort, mjukt knarr
-  function step(){if(!ctx)return;const t=now(),n=ctx.createBufferSource();n.buffer=noise();const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+Math.random()*500;bp.Q.value=1.4;const g=ctx.createGain();n.connect(bp);bp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);n.start(t,Math.random()*2);n.stop(t+.22);}
+  // fotsteg med underlag: snön knarrar (korta korn av brus), bron låter ihåligt, sten och golv klickar, och i passagen ekar det
+  const crunchBufs=[];
+  function crunch(){if(crunchBufs.length<6){const sr=ctx.sampleRate,len=Math.floor(sr*.26),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);let g=0;
+    for(let i=0;i<len;i++){const tt=i/sr,e=Math.min(1,tt/.018)*Math.exp(-tt/.075);if(Math.random()<.012)g=.6+Math.random()*.6;g*=.93;d[i]=(Math.random()*2-1)*(g+.12)*e;}crunchBufs.push(b);return b;}
+    return crunchBufs[Math.floor(Math.random()*crunchBufs.length)];}
+  function step(o={}){if(!ctx)return;const kind=o.kind||'snow',t=now(),out=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
+    if(pan){pan.pan.value=(o.side||0)*.14;out.connect(pan);pan.connect(master);}else out.connect(master);
+    if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=crunch();n.playbackRate.value=.85+Math.random()*.3;
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:1500+Math.random()*600;bp.Q.value=.8;const g=ctx.createGain();g.gain.value=br?.14:.26;n.connect(bp);bp.connect(g);g.connect(out);n.start(t);
+      // tyngden i steget: ett mjukt dovt ljud i marken (på bron ett ihåligt dunk i plankor och järn)
+      const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(br?110:80,t);o2.frequency.exponentialRampToValueAtTime(45,t+.12);o2.connect(g2);g2.connect(out);env(g2,t,.004,br?.13:.05,br?.22:.1);o2.start(t);o2.stop(t+.3);
+      if(br){const r=ctx.createBufferSource();r.buffer=noise();const rb=ctx.createBiquadFilter();rb.type='bandpass';rb.frequency.value=240+Math.random()*40;rb.Q.value=9;const rg=ctx.createGain();r.connect(rb);rb.connect(rg);rg.connect(out);env(rg,t,.003,.2,.16);r.start(t,Math.random()*2);r.stop(t+.25);}}
+    else{const n=ctx.createBufferSource();n.buffer=noise();const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2600+Math.random()*900;hp.Q.value=1.2;const g=ctx.createGain();n.connect(hp);hp.connect(g);g.connect(out);env(g,t,.001,.12,.035);n.start(t,Math.random()*2);n.stop(t+.08);
+      const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(150,t);o2.frequency.exponentialRampToValueAtTime(70,t+.06);o2.connect(g2);g2.connect(out);env(g2,t,.002,.08,.07);o2.start(t);o2.stop(t+.12);
+      const ec=kind==='echo',d=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),eg=ctx.createGain();d.delayTime.value=ec?.19:.07;fb.gain.value=ec?.42:.2;lp.type='lowpass';lp.frequency.value=1800;eg.gain.value=ec?.5:.22;
+      out.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(eg);eg.connect(master);setTimeout(()=>{try{d.disconnect();fb.disconnect();lp.disconnect();eg.disconnect();}catch{}},2500);}
+  }
   function steps(){if(!ctx)return;const t=now()+.2;for(let i=0;i<5;i++)thump(t+i*.62,.55+i*.1);}
   function door(){if(!ctx)return;const t=now();const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(48,t);for(let i=1;i<14;i++)o.frequency.setValueAtTime(40+Math.random()*30,t+i*.12);f.type='bandpass';f.frequency.value=700;f.Q.value=6;o.connect(f);f.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.3);g.gain.linearRampToValueAtTime(.0001,t+1.8);o.start(t);o.stop(t+1.9);thump(t+1.9,.6);}
   function lantern(){if(!ctx)return;const t=now();for(const [f,d] of [[880,1.6],[1318,1.2],[1760,.9]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(master);env(g,t,.01,.05,d);o.start(t);o.stop(t+d+.1);}}
@@ -65,6 +80,9 @@ export function createAudio(){
   function nz(t,dur,f,q,vol,dst,type='bandpass'){const n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(dst);env(g,t,.01,vol,dur);n.start(t,Math.random()*2);n.stop(t+dur+.1);return b;}
   function tone(t,f,dur,vol,dst,type='sine'){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(dst);env(g,t,.005,vol,dur);o.start(t);o.stop(t+dur+.05);return o;}
   const SFX={
+    // resan över staden: ett sus som stiger när kameran lyfter och sjunker när den dyker, med ett dovt ryck
+    rise(){const t=now(),d=out(0,.9),n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=1.1;b.frequency.setValueAtTime(260,t);b.frequency.exponentialRampToValueAtTime(2600,t+.42);const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+.55);n.start(t,Math.random()*2);n.stop(t+.6);thump(t,.22);},
+    dive(){const t=now(),d=out(0,.9),n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=1.1;b.frequency.setValueAtTime(2400,t);b.frequency.exponentialRampToValueAtTime(240,t+.4);const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.5);n.start(t,Math.random()*2);n.stop(t+.55);thump(t+.32,.3);},
     buzz(){const t=now(),d=out(0,.9);for(const k of [0,.45]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=150;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;o.connect(lp);lp.connect(g);g.connect(d);g.gain.setValueAtTime(0,t+k);g.gain.linearRampToValueAtTime(.12,t+k+.02);g.gain.setValueAtTime(.12,t+k+.3);g.gain.linearRampToValueAtTime(0,t+k+.33);o.start(t+k);o.stop(t+k+.35);}},
     laugh(){const t=now()+.05,d=out(side(),.8);for(let i=0;i<5;i++){const tt=t+i*.17,b=nz(tt,.12,700+Math.random()*300,6,.12,d);b.frequency.setValueAtTime(900+Math.random()*400,tt);b.frequency.linearRampToValueAtTime(600,tt+.12);}},
     slam(){thump(now()+.05,.35);nz(now()+.05,.15,1800,1,.05,out(side(),.7));},
@@ -85,7 +103,7 @@ export function createAudio(){
     vma(){const t=now(),d=out(0,.7);for(let i=0;i<3;i++){tone(t+i*.5,853,.22,.06,d,'square');tone(t+i*.5+.22,960,.22,.06,d,'square');}},
     page(){const t=now(),d=out(0,.8);nz(t,.25,3500,.8,.06,d,'highpass');nz(t+.18,.2,2500,.8,.04,d,'highpass');}
   };
-  function play(name){try{if(!ctx)return;if(SFX[name])return SFX[name]();({glitch,steps,door,lantern,whisper,tick,step}[name]||(()=>{}))();}catch{}}
+  function play(name,arg){try{if(!ctx)return;if(SFX[name])return SFX[name]();({glitch,steps,door,lantern,whisper,tick,step}[name]||(()=>{}))(arg);}catch{}}
   // ---------- Mitt i City: gallerians musik, baklänges ----------
   let mall=null,mallP=null,scene=null,mallT=0,onSay=null;
   function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,master,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}
