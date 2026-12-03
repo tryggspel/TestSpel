@@ -104,6 +104,23 @@ for (const n of Object.values(story.nodes)) {
     nodes[v.id].exits.push({ to: n.id, rel: relIn, turn: 1 }); edges.push([v.id, n.id]); links++; // in till platsen
   }
   for (const rel in pick) { nodes[n.id].exits.push({ to: pick[rel].id, rel, turn: 1 }); edges.push([n.id, pick[rel].id]); }
+  // syns också från gatuvyerna runt omkring (inom 40 m, framför eller åt sidan): en pil in till platsen, "Gå in" där det finns en dörr
+  const enter = n.exits.some(e => e.door || ['mall', 'ol'].includes(story.nodes[e.to]?.zone)) ? 1 : 0;
+  for (const v of views) { if (v.at === best) continue; const dx = s.x - v.x, dz = s.z - v.z, d = Math.hypot(dx, dz); if (d > 40) continue;
+    const f = fwd(v), b = Math.atan2(f[0] * dz - f[1] * dx, f[0] * dx + f[1] * dz) * 180 / Math.PI; if (Math.abs(b) > 120) continue;
+    if (nodes[v.id].exits.some(e => e.to === n.id)) continue;
+    nodes[v.id].exits.push({ to: n.id, rel: Math.abs(b) < 35 ? 'ahead' : b > 0 ? 'right' : 'left', turn: 1, ...(enter ? { enter } : {}) }); edges.push([v.id, n.id]); links++; }
+  if (enter) for (const v of at[best]) for (const e of nodes[v.id].exits) if (e.to === n.id) e.enter = 1;
+}
+// Fler ingångar än berättelsens: Mitt i City har en ingång från Drottninggatan, som leder in i atriet (och ut samma väg).
+const EXTRA = [{ inside: 'mall_atrium', label: 'Mitt i City', x: -112, z: 166, out: 'back' }];
+for (const X of EXTRA) {
+  let outBest = null, od = 1e9;
+  for (const v of views) { const dx = X.x - v.x, dz = X.z - v.z, d = Math.hypot(dx, dz); if (d > 75) continue;
+    const f = fwd(v), b = Math.atan2(f[0] * dz - f[1] * dx, f[0] * dx + f[1] * dz) * 180 / Math.PI; if (Math.abs(b) > 120 || (d > 45 && Math.abs(b) > 35)) continue;
+    nodes[v.id].exits.push({ to: X.inside, rel: Math.abs(b) < 35 ? 'ahead' : b > 0 ? 'right' : 'left', turn: 1, enter: 1, label: X.label }); edges.push([v.id, X.inside]); links++;
+    if (d < od) { od = d; outBest = v.id; } }
+  if (outBest) { nodes[X.inside].exits.push({ to: outBest, rel: X.out, turn: 1, door: 1 }); edges.push([X.inside, outBest]); }
 }
 const start = 'torget';
 // gatukartan till vägvisaren: varje gatstump i gångnätet med sitt gatunamn (det namn båda ändarna har)

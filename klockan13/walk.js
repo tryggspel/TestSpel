@@ -148,7 +148,7 @@ function exitsOf(id){
     if(rel==='back'){mu=.5;mv=.93;}
     // vända om på gatan heter "Vänd om", annars ser den ut som en väg framåt längs samma gata
     // flip: vända om till grannpunkten, rev: backa längs gatan (bilden åt andra hållet finns inte än)
-    const title=(same&&!e.turn&&rel==='back')||e.flip?'Vänd om':e.rev?'Tillbaka':to.title;
+    const title=e.label||((same&&!e.turn&&rel==='back')||e.flip?'Vänd om':e.rev?'Tillbaka':to.title);
     return {...e,rel,ang:a,u:Math.min(.97,Math.max(.03,mu)),v:mv,title,dist:p.dist};}).map((e,i,all)=>{
     // två utgångar på nästan samma ställe (t.ex. två vägar åt höger): lägg dem bredvid varandra i stället för på varandra
     const k=all.slice(0,i).filter(o=>Math.abs(o.u-e.u)<.07&&Math.abs(o.v-e.v)<.09).length;if(!k)return e;
@@ -273,7 +273,7 @@ async function travel(ex){
     if(e&&$('card').hidden&&!caption){route.shift();setTimeout(()=>go(e),90);return;}
     if(!(e&&caption)){route=[];routeGoal=null;}} // vid en berättelsetext väntar vägen tills kortet stängs
   else if(routeGoal){toast('Framme: '+W0.nodes[routeGoal].title);routeGoal=null;setTimeout(checkCall,2600);return;}
-  if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if(!busy&&$('card').hidden)showCard(NODE_TEXT[ex.to]);},700);}
+  if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if(!busy&&$('card').hidden&&S.node===ex.to)showCard(NODE_TEXT[ex.to]);},700);}
   else toast(n.title);
   setTimeout(checkCall,2600);
 }
@@ -286,7 +286,10 @@ function hud(){
   clearSpots();const box=$('spots'),id=S.node;
   for(const ex of exitsOf(id)){
     const b=document.createElement('button');b.type='button';b.className='exit '+ex.rel;b.setAttribute('aria-label','Gå till '+ex.title);
-    b.innerHTML=`<i></i><span>${ex.door?'Gå in · ':''}${ex.title}</span>`;
+    // dörrar: "Gå in" utifrån, "Gå ut" inifrån; långa namn kortas så att pilarnas namn inte går in i varandra
+    const out=ex.door&&!INDOOR(W0.nodes[ex.to].zone)&&INDOOR(W0.nodes[id].zone),pre=out?'Gå ut · ':ex.door||ex.enter?'Gå in · ':'';
+    const t=ex.title.length<=20?ex.title:ex.title.includes(' och ')?ex.title.split(' och ')[0]:ex.title.replace(/ i Mitt i City$/,'');
+    b.innerHTML=`<i></i><span>${pre}${t}</span>`;
     b.addEventListener('click',e=>{e.stopPropagation();if(!dragged)go(ex);});box.append(b);exitEls.push([b,ex]);
   }
   const spots=spotsAt(id);$('goal').textContent=S.done?'':GOALS[stage(S)]||'';phoneBadge();
@@ -551,7 +554,7 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch(INNER?'world-inner.json?v=5':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
+  W0=await (await fetch(INNER?'world-inner.json?v=8':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   S=load();
