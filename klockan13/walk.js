@@ -217,10 +217,11 @@ async function travel(ex){
   const STREET=INNER&&rel==='ahead'&&!vias.length&&/^inner\//.test(nodeImg(fromId))&&/^inner\//.test(nodeImg(ex.to));
   if(STREET){
     const D=await loadDest,B=layer.B,P0=A.P.slice(),Rz=zoomAt(R0,eu,ev,1.45);put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.92);B.V=Rb;
-    steps(5);walkV=1;
-    await anim(2.1,k=>{const ea=ease.io(Math.min(1,k/.75)),kb=sstep(.42,1,k),eb=ease.out(kb),bob=Math.sin(k*Math.PI*5)*.0028*(1-kb*.7);
-      A.V=lerpA(R0,Rz,ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea)+bob,0,.46*ea];A.X[0]=.12*sstep(.3,.7,k);
-      cam.mix=sstep(.46,.66,k);B.V=lerpA(Rb,R1,eb);B.P=[0,bob,0,lerp(-.2,0,eb)];B.X[0]=.12*(1-kb);B.X[2]=.5;cam.shake=.06;});
+    // snabbt som ett klick i Street View: drygt en sekund, rörelsen sätter fart direkt och nästa bild tar över tidigt
+    steps(3);walkV=1;
+    await anim(1.15,k=>{const ea=ease.out(Math.min(1,k/.7)),kb=sstep(.3,1,k),eb=ease.out(kb),bob=Math.sin(k*Math.PI*3)*.002*(1-kb);
+      A.V=lerpA(R0,Rz,ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea)+bob,0,.46*ea];A.X[0]=.1*sstep(.2,.6,k);
+      cam.mix=sstep(.32,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,bob,0,lerp(-.2,0,eb)];B.X[0]=.12*(1-kb);B.X[2]=.5;cam.shake=.06;});
     swapLayers();walkV=0;
   }else{
   let shot;
@@ -256,6 +257,8 @@ async function travel(ex){
   const n=W0.nodes[ex.to];S.node=ex.to;S.visited[ex.to]=1;save();
   if(n.after&&!S.f[n.after.flag]){put(layer.B,await plate(n.after.img));layer.B.V=layer.A.V;}else{layer.B.img=null;layer.B.tex=null;layer.B.dep=null;}
   arrive(ex.to);busy=false;hideSub();
+  // ett steg som beställdes medan du gick (tangent eller tryck på gatan) tas direkt, så att man kan gå i ett svep
+  if(queued){const q=queued;queued=null;if($('card').hidden&&/^v\d/.test(ex.to)){setTimeout(()=>goRel(q),40);return;}}
   if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if(!busy&&$('card').hidden)showCard(NODE_TEXT[ex.to]);},700);}
   else toast(n.title);
   setTimeout(checkCall,2600);
@@ -340,7 +343,8 @@ function placeSpots(){
   for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
 }
 function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}travel(ex);}
-function goRel(rel){if(busy||!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
+let queued=null;
+function goRel(rel){if(busy){if(rel==='ahead'&&INNER)queued='ahead';return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
 
 // ---------- karta ----------
 function drawMap(){
@@ -458,7 +462,9 @@ addEventListener('pointermove',e=>{
   if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;dsum+=Math.abs(dx)+Math.abs(dy);if(dsum>8)dragged=true;
   const r=homeRect(1.05,0),ox=(1-r[2])*W/r[2];if(ox>1)cam.panT=Math.max(-1,Math.min(1,cam.panT-dx/ox*2));
   if(e.pointerType!=='mouse')cam.parT=[Math.max(-1,Math.min(1,cam.parT[0]+dx*.004)),Math.max(-1,Math.min(1,cam.parT[1]+dy*.004))];});
-addEventListener('pointerup',()=>{dragging=false;setTimeout(()=>dragged=false,0);});
+// innerstaden: tryck på gatan (nedre delen av bilden) för att gå framåt, som i Street View
+addEventListener('pointerup',e=>{const tap=INNER&&dragging&&!dragged&&performance.now()-downAt<450&&e.clientY>H*.55&&$('intro').classList.contains('out')&&$('card').hidden&&$('end').hidden&&$('bigMap')?.hidden!==false;
+  dragging=false;setTimeout(()=>dragged=false,0);if(tap)goRel('ahead');});
 addEventListener('pointercancel',()=>{dragging=false;});
 addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key.toLowerCase();
   const rel={arrowup:'ahead',w:'ahead',arrowdown:'back',s:'back',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(rel&&$('intro').classList.contains('out')&&$('end').hidden){e.preventDefault();goRel(rel);}
