@@ -259,6 +259,11 @@ async function travel(ex){
   arrive(ex.to);busy=false;hideSub();
   // ett steg som beställdes medan du gick (tangent eller tryck på gatan) tas direkt, så att man kan gå i ett svep
   if(queued){const q=queued;queued=null;if($('card').hidden&&/^v\d/.test(ex.to)){setTimeout(()=>goRel(q),40);return;}}
+  // vägen du valde på kartan: nästa steg direkt, tills du är framme, något händer (ett kort) eller du trycker för att stanna
+  if(route.length){const nx=route[0],e=exitsOf(S.node).find(x=>x.to===nx),caption=NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to];
+    if(e&&$('card').hidden&&!caption){route.shift();setTimeout(()=>go(e),90);return;}
+    if(!(e&&caption)){route=[];routeGoal=null;}} // vid en berättelsetext väntar vägen tills kortet stängs
+  else if(routeGoal){toast('Framme: '+W0.nodes[routeGoal].title);routeGoal=null;setTimeout(checkCall,2600);return;}
   if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if(!busy&&$('card').hidden)showCard(NODE_TEXT[ex.to]);},700);}
   else toast(n.title);
   setTimeout(checkCall,2600);
@@ -343,7 +348,14 @@ function placeSpots(){
   for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
 }
 function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}travel(ex);}
-let queued=null;
+let queued=null,route=[],routeGoal=null;
+// kortaste vägen (antal steg) genom platserna till target; null om den inte går att nå
+function routeTo(target){const prev={[S.node]:null},q=[S.node];
+  while(q.length){const id=q.shift();if(id===target)break;for(const e of W0.nodes[id].exits){if(e.to in prev||e.needs)continue;prev[e.to]=id;q.push(e.to);}}
+  if(!(target in prev))return null;const p=[];for(let id=target;id!==S.node;id=prev[id])p.unshift(id);return p;}
+function startRoute(target){const p=routeTo(target);if(!p){toast('Dit hittar du ingen väg härifrån');return false;}if(!p.length){toast('Du är redan här');return false;}
+  route=p;routeGoal=target;toast(`Går till ${W0.nodes[target].title} · ${p.length} steg`);const e=exitsOf(S.node).find(x=>x.to===route.shift());if(e)go(e);return true;}
+function stopRoute(){if(!route.length)return false;route=[];routeGoal=null;toast('Du stannar');return true;}
 function goRel(rel){if(busy){if(rel==='ahead'&&INNER)queued='ahead';return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
 
 // ---------- karta ----------
@@ -367,7 +379,7 @@ const GOAL_NODE=['torget','torget','freds','domkyrkan','alven','alven','kungsgat
 const isStory=m=>!/^v\d/.test(m.id)&&m.cam.x<1000&&m.zone!=='mall';
 function drawCity(c,R,big){
   const g=c.getContext('2d'),n=W0.nodes[S.node],w=c.width,h=c.height,s=w/R,k=w/240,cx=n.cam.x,cz=n.cam.z;
-  const P=(x,z)=>[w/2+(x-cx)*s,h/2+(z-cz)*s],inside=(x,y,m=0)=>x>=m&&y>=m&&x<=w-m&&y<=h-m;
+  const P=(x,z)=>[w/2+(x-cx)*s,h/2+(z-cz)*s],inside=(x,y,m=0)=>x>=m&&y>=m&&x<=w-m&&y<=h-m;if(big)bigT={cx,cz,s,w,h};
   g.clearRect(0,0,w,h);g.fillStyle='rgba(8,12,16,.62)';g.fillRect(0,0,w,h);g.lineCap='round';
   const M=W0.map;
   for(const st of M.streets){const [ax,ay]=P(st[0],st[1]),[bx,by]=P(st[2],st[3]);if(!inside(ax,ay,-40)&&!inside(bx,by,-40))continue;
@@ -393,13 +405,24 @@ function drawCity(c,R,big){
       g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(8*k,0);g.lineTo(-5*k,-6*k);g.lineTo(-5*k,6*k);g.closePath();g.fill();g.restore();}
     if(dist>0){g.font=`700 ${(big?9:13)*k*(big?.8:1)}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';const tx=Math.min(w-24*k,Math.max(24*k,x)),ty=Math.min(h-10*k,Math.max(10*k,y+(y>h/2?-14:14)*k));
       g.lineWidth=3*k;g.strokeStyle='rgba(8,12,16,.9)';g.strokeText(dist+' m',tx,ty);g.fillText(dist+' m',tx,ty);}}
+  // vägen du har valt på kartan
+  if(routeGoal){const pts=[S.node,...route].map(id=>W0.nodes[id]).filter(m=>m&&m.cam.x<1000).map(m=>P(m.cam.x,m.cam.z));
+    g.strokeStyle='rgba(232,182,106,.9)';g.lineWidth=(big?2.4:3)*k;g.setLineDash([5*k,4*k]);g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.setLineDash([]);
+    const T=W0.nodes[routeGoal],[tx,ty]=P(T.cam.x,T.cam.z);g.fillStyle='#e8b66a';g.beginPath();g.arc(tx,ty,4*k*(big?.7:1),0,7);g.fill();}
   // du: en pil åt det håll du tittar
   const [x,y]=P(cx,cz),a=n.cam.yaw*Math.PI/180,fx=-Math.sin(a),fz=-Math.cos(a),L=(big?7:9)*k;
   g.fillStyle='#fff';g.strokeStyle='rgba(8,12,16,.9)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x+fx*L,y+fz*L);g.lineTo(x-fx*L*.6-fz*L*.6,y-fz*L*.6+fx*L*.6);g.lineTo(x-fx*L*.25,y-fz*L*.25);g.lineTo(x-fx*L*.6+fz*L*.6,y-fz*L*.6-fx*L*.6);g.closePath();g.stroke();g.fill();
 }
 function drawBig(){const c=$('bigMapC'),cs=Math.min(innerWidth,innerHeight)*.92,px=Math.round(cs*Math.min(2,devicePixelRatio||1));c.style.width=c.style.height=cs+'px';if(c.width!==px)c.width=c.height=px;drawCity(c,700,true);}
-if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.innerHTML='<canvas id="bigMapC"></canvas><small>Norr uppåt · tryck för att stänga</small>';document.body.append(b);
-  b.addEventListener('click',()=>{b.hidden=true;});$('mapBox').style.pointerEvents='auto';$('mapBox').style.cursor='pointer';
+let bigT=null;
+// tryck på den stora kartan: gå dit. Närmast en av berättelsens platser (inom 16 px) går du dit, annars till närmaste gatupunkt.
+function pickOnMap(px,py){const T=bigT;if(!T)return null;const x=T.cx+(px-T.w/2)/T.s,z=T.cz+(py-T.h/2)/T.s,all=Object.values(W0.nodes).filter(m=>m.cam.x<1000&&m.zone!=='mall');
+  const d=m=>Math.hypot(m.cam.x-x,m.cam.z-z),story=all.filter(isStory).sort((a,b)=>d(a)-d(b))[0];if(story&&d(story)*T.s<16*(T.w/400))return [story.id];
+  const near=all.filter(m=>/^v\d/.test(m.id)).sort((a,b)=>d(a)-d(b));if(!near.length||d(near[0])>45)return null;return near.filter(m=>d(m)<d(near[0])+2).map(m=>m.id);}
+if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.innerHTML='<canvas id="bigMapC"></canvas><small>Tryck på en gata eller plats för att gå dit · tryck utanför för att stänga</small>';document.body.append(b);
+  b.addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),k=c.width/(r.width||1);b.hidden=true;if(c.id!=='bigMapC'||busy)return;
+    const ids=pickOnMap((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(!ids){toast('Ingen gata där');return;}
+    let best=null;for(const id of ids){const p=routeTo(id);if(p&&(!best||p.length<best.p.length))best={id,p};}if(!best){toast('Dit hittar du ingen väg härifrån');return;}startRoute(best.id);});$('mapBox').style.pointerEvents='auto';$('mapBox').style.cursor='pointer';
   $('mapBox').addEventListener('click',e=>{e.stopPropagation();if(busy)return;b.hidden=false;drawBig();});
   const st=document.createElement('style');st.textContent='#bigMap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,6,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#bigMap[hidden]{display:none}#bigMapC{position:static;border-radius:14px;border:1px solid rgba(233,228,216,.18)}#bigMap small{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}@media (max-width:640px){#map{width:110px!important;height:110px!important}}';document.head.append(st);}
 
@@ -413,7 +436,9 @@ function showCard(txt,{after=null,answers=null,ok=null,wrong=null}={}){
 }
 function finishTyping(){const p=$('cardText');if(typing){clearInterval(typing);typing=0;p.innerHTML=cardHtml;}return p;}
 function hideCard(){$('card').hidden=true;clearInterval(typing);typing=0;cardAsk=null;}
-$('cardOk').addEventListener('click',()=>{const f=cardAfter;hideCard();if(!busy)hud();f?.();setTimeout(checkCall,900);});
+$('cardOk').addEventListener('click',()=>{const f=cardAfter;hideCard();if(!busy)hud();f?.();
+  if(route.length&&!busy){setTimeout(()=>{const e=!busy&&$('card').hidden&&exitsOf(S.node).find(x=>x.to===route[0]);if(e){route.shift();go(e);}else stopRoute();},300);return;}
+  setTimeout(checkCall,900);});
 $('card').addEventListener('click',e=>{if(e.target.closest('#cardText'))finishTyping();});
 $('answer').addEventListener('submit',e=>{e.preventDefault();if(!cardAsk)return;const v=norm($('answerIn').value);if(!v)return;
   if(cardAsk.answers.includes(v)||cardAsk.answers.includes(v.replace(/^(en|ett|den|det)(?=.)/,''))){const ok=cardAsk.ok;hideCard();ok();if(!busy)hud();return;}
@@ -464,7 +489,7 @@ addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse')cam.parT=[Math.max(-1,Math.min(1,cam.parT[0]+dx*.004)),Math.max(-1,Math.min(1,cam.parT[1]+dy*.004))];});
 // innerstaden: tryck på gatan (nedre delen av bilden) för att gå framåt, som i Street View
 addEventListener('pointerup',e=>{const tap=INNER&&dragging&&!dragged&&performance.now()-downAt<450&&e.clientY>H*.55&&$('intro').classList.contains('out')&&$('card').hidden&&$('end').hidden&&$('bigMap')?.hidden!==false;
-  dragging=false;setTimeout(()=>dragged=false,0);if(tap)goRel('ahead');});
+  dragging=false;setTimeout(()=>dragged=false,0);if(tap&&!stopRoute())goRel('ahead');});
 addEventListener('pointercancel',()=>{dragging=false;});
 addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key.toLowerCase();
   const rel={arrowup:'ahead',w:'ahead',arrowdown:'back',s:'back',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(rel&&$('intro').classList.contains('out')&&$('end').hidden){e.preventDefault();goRel(rel);}
@@ -517,14 +542,15 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch(INNER?'world-inner.json?v=3':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
+  W0=await (await fetch(INNER?'world-inner.json?v=4':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   S=load();
   try{await Promise.all([loadImg(srcOf(nodeImg(S.node))),loadImg(depthOf(nodeImg(S.node)))]);$('btnStart').disabled=false;$('btnStart').textContent=Object.keys(S.visited).length?'Fortsätt natten':'Gå ut i natten';}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get state(){return S;},get node(){return S.node;},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
+window.K13={get state(){return S;},get node(){return S.node;},get route(){return route;},
+  mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},teleport:id=>show(id),
   answerCall:()=>answerCall(),echo:()=>echo(),mallEvent:ev=>AUDIO.mallEvent(ev),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),
   use:id=>{const sp=spotsAt(S.node).find(s=>s.id===id&&(!s.when||s.when(S)));if(sp){S.seen[S.node+':'+id]=1;sp.act(S,api);}return !!sp;},

@@ -40,6 +40,14 @@ for (const v of views) {
     if (best) { ahead = best.id; break; }
     cur = V[cur.ahead];
   }
+  // fortfarande ingen väg: närmaste klara vy framför dig (inom 80 m, högst 50 grader åt sidan) som tittar ungefär samma håll,
+  // så att man aldrig står i en återvändsgränd där bara "Vänd om" finns
+  for (const [R, SIDE, YAW] of [[80, 50, 70], [130, 80, 110]]) { if (ahead) break;
+    const f = fwd(v); let best = null, bd = R;
+    for (const o of views) { if (o.at === v.at) continue; const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz); if (d < 8 || d > bd) continue;
+      const side = Math.abs(Math.atan2(f[0] * dz - f[1] * dx, f[0] * dx + f[1] * dz) * 180 / Math.PI); if (side > SIDE || ang(v, o) > YAW) continue; bd = d; best = o; }
+    ahead = best && best.id;
+  }
   if (ahead) { ex.push({ to: ahead }); edges.push([v.id, ahead]); } else dead++;
   // vändningar på samma punkt: bakåt (>115 grader), annars vänster/höger närmast 90 grader
   const pick = {};
