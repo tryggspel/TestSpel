@@ -10,7 +10,9 @@ const plan = JSON.parse(fs.readFileSync(path.join(here, 'plan.json'), 'utf8'));
 const S = JSON.parse(fs.readFileSync(path.join(here, 'state.json'), 'utf8'));
 const out = path.resolve(here, '../../../klockan13/world-inner.json');
 const V = Object.fromEntries(plan.views.map(v => [v.id, v]));
-const ok = id => !!S.done[id];
+// copies.json (copies.mjs): bilder som bara är kopior av en grannbild visar inte sin plats och hoppas över tills de är omgjorda
+const CP = path.join(here, 'copies.json'), copies = fs.existsSync(CP) ? JSON.parse(fs.readFileSync(CP, 'utf8')) : {};
+const ok = id => !!S.done[id] && !copies[id];
 const views = plan.views.filter(v => ok(v.id));
 const at = {}; for (const v of views) (at[v.at] = at[v.at] || []).push(v);
 const fwd = v => { const a = v.yaw * Math.PI / 180; return [-Math.sin(a), -Math.cos(a)]; };
@@ -28,11 +30,15 @@ const nodes = {}, edges = [];
 let dead = 0;
 for (const v of views) {
   const ex = [];
-  let ahead = ok(v.ahead) ? v.ahead : null;
-  if (!ahead) { // planens framåtvy saknar bild: ta den klara vyn vid nästa punkt som fortsätter rakast
+  // framåt: planens vy vid nästa punkt; saknas den (ingen bild eller kopia), den klara vyn där som fortsätter rakast;
+  // finns ingen alls, vidare längs gatan (högst fyra punkter) så att steget ändå går framåt på kartan
+  let ahead = null;
+  for (let cur = v, h = 0; cur && h < 4 && !ahead; h++) {
+    if (ok(cur.ahead)) { ahead = cur.ahead; break; }
     let best = null, ba = 60;
-    for (const o of at[v.to] || []) { if (o.to === v.at) continue; const a = ang(v, o); if (a < ba) { ba = a; best = o; } }
-    ahead = best && best.id;
+    for (const o of at[cur.to] || []) { if (o.to === cur.at) continue; const a = ang(cur, o); if (a < ba) { ba = a; best = o; } }
+    if (best) { ahead = best.id; break; }
+    cur = V[cur.ahead];
   }
   if (ahead) { ex.push({ to: ahead }); edges.push([v.id, ahead]); } else dead++;
   // vändningar på samma punkt: bakåt (>115 grader), annars vänster/höger närmast 90 grader
@@ -76,7 +82,11 @@ for (const n of Object.values(story.nodes)) {
   for (const rel in pick) { nodes[n.id].exits.push({ to: pick[rel].id, rel, turn: 1 }); edges.push([n.id, pick[rel].id]); }
 }
 const start = 'torget';
-fs.writeFileSync(out, JSON.stringify({ start, nodes, edges }));
+// gatukartan till vägvisaren: varje gatstump i gångnätet med sitt gatunamn (det namn båda ändarna har)
+const names = [], ni = s => { let i = names.indexOf(s); if (i < 0) { i = names.length; names.push(s); } return i; };
+const streets = net.edges.map(([a, b]) => { const A = net.nodes[a], B = net.nodes[b], nm = (A.names || []).filter(clean).find(n => (B.names || []).includes(n));
+  return [Math.round(A.x), Math.round(A.z), Math.round(B.x), Math.round(B.z), nm ? ni(nm) : -1, A.bridge && B.bridge ? 1 : 0]; });
+fs.writeFileSync(out, JSON.stringify({ start, nodes, edges, map: { names, streets } }));
 console.log('berättelsens platser', Object.keys(story.nodes).length, '| kopplingar in från gatorna', links);
 const noTurn = Object.values(nodes).filter(n => !n.exits.some(e => e.rel)).length;
 console.log('platser', views.length, 'av', plan.views.length, '| start', start, '| utan framåt', dead, '| utan vändning', noTurn, '| ->', path.relative(process.cwd(), out));
