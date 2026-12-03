@@ -147,7 +147,8 @@ function exitsOf(id){
     if(rel==='left'&&mu>.3)mu=Math.max(.04,Math.min(mu,.18));if(rel==='right'&&mu<.7)mu=Math.min(.96,Math.max(mu,.82));
     if(rel==='back'){mu=.5;mv=.93;}
     // vända om på gatan heter "Vänd om", annars ser den ut som en väg framåt längs samma gata
-    const title=same&&!e.turn&&rel==='back'?'Vänd om':to.title;
+    // flip: vända om till grannpunkten, rev: backa längs gatan (bilden åt andra hållet finns inte än)
+    const title=(same&&!e.turn&&rel==='back')||e.flip?'Vänd om':e.rev?'Tillbaka':to.title;
     return {...e,rel,ang:a,u:Math.min(.97,Math.max(.03,mu)),v:mv,title,dist:p.dist};}).map((e,i,all)=>{
     // två utgångar på nästan samma ställe (t.ex. två vägar åt höger): lägg dem bredvid varandra i stället för på varandra
     const k=all.slice(0,i).filter(o=>Math.abs(o.u-e.u)<.07&&Math.abs(o.v-e.v)<.09).length;if(!k)return e;
@@ -222,6 +223,14 @@ async function travel(ex){
     await anim(1.15,k=>{const ea=ease.out(Math.min(1,k/.7)),kb=sstep(.3,1,k),eb=ease.out(kb),bob=Math.sin(k*Math.PI*3)*.002*(1-kb);
       A.V=lerpA(R0,Rz,ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea)+bob,0,.46*ea];A.X[0]=.1*sstep(.2,.6,k);
       cam.mix=sstep(.32,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,bob,0,lerp(-.2,0,eb)];B.X[0]=.12*(1-kb);B.X[2]=.5;cam.shake=.06;});
+    swapLayers();walkV=0;
+  }else if(INNER&&ex.rev){
+    // backa: kameran glider bakåt ur bilden, och förra bilden kommer in från nära håll och drar sig tillbaka till vila
+    const D=await loadDest,B=layer.B,P0=A.P.slice();put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),Rb=zoomAt(R1,.5,.56,1.4);B.V=Rb;
+    steps(3);walkV=-.6;
+    await anim(1.25,k=>{const ea=ease.out(Math.min(1,k/.7)),kb=sstep(.3,1,k),eb=ease.out(kb);
+      A.V=lerpA(R0,zoomAt(R0,.5,.5,.9),ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea),0,-.18*ea];A.X[0]=.1*sstep(.2,.6,k);
+      cam.mix=sstep(.3,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(.4,0,eb)];B.X[0]=.1*(1-kb);B.X[2]=.5;cam.shake=.05;});
     swapLayers();walkV=0;
   }else{
   let shot;
@@ -542,7 +551,7 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch(INNER?'world-inner.json?v=4':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
+  W0=await (await fetch(INNER?'world-inner.json?v=5':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   S=load();

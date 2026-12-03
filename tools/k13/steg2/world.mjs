@@ -59,8 +59,24 @@ for (const v of views) {
     const score = Math.abs(a - (rel === 'back' ? 180 : 90));
     if (!pick[rel] || score < pick[rel].score) pick[rel] = { id: o.id, score };
   }
+  // saknas bilden bakåt på samma punkt: vänd om till närmaste vy bakom dig som tittar åt andra hållet (högst 60 m bort),
+  // så att man alltid kan gå åt båda hållen
+  if (!pick.back) { const f = fwd(v); let best = null, bd = 60;
+    for (const o of views) { if (o.at === v.at || ang(v, o) < 135) continue; const dx = o.x - v.x, dz = o.z - v.z, d = Math.hypot(dx, dz); if (d > bd) continue;
+      if (d > 3 && f[0] * dx + f[1] * dz > 0) continue; bd = d; best = o; }
+    if (best) { ex.push({ to: best.id, rel: 'back', flip: 1 }); edges.push([v.id, best.id]); } }
   for (const rel of ['left', 'right', 'back']) if (pick[rel]) ex.push({ to: pick[rel].id, rel });
   nodes[v.id] = { id: v.id, title: title(v), zone: zone(v), img: 'inner/' + v.id, cam: { x: v.x, y: 0, z: v.z, yaw: v.yaw, pitch: plan.pitch }, exits: ex };
+}
+// Finns ingen bild åt andra hållet alls (gatan är bara gjord åt ett håll än): backa till förra bilden längs gatan (rev),
+// så att man alltid kan gå åt båda hållen. Spelet visar det som "Tillbaka" med en rörelse bakåt.
+for (const id in nodes) {
+  const n = nodes[id]; if (n.exits.some(e => e.rel === 'back')) continue;
+  let best = null, bd = 1e9;
+  for (const strict of [true, false]) { if (best) break; // först den som går rakt hit, annars den du kom ifrån på annat sätt
+    for (const pid in nodes) { const p = nodes[pid]; if (pid === id || !p.exits.some(e => e.to === id && (!strict || !e.rel))) continue;
+      const d = Math.hypot(p.cam.x - n.cam.x, p.cam.z - n.cam.z); if (d < bd) { bd = d; best = pid; } } }
+  if (best) { n.exits.push({ to: best, rel: 'back', rev: 1 }); edges.push([id, best]); }
 }
 // Berättelsens platser (world.json: torget, Rådhuset, Domkyrkan, älven, Sandgrund …) läggs in oförändrade, med sina bilder,
 // händelsebilder, stigar och utgångar. Varje plats utomhus kopplas till närmaste gångpunkt (högst 45 m): därifrån kan man
