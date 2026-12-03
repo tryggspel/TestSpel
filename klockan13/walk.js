@@ -6,6 +6,7 @@ import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
 import {createAudio} from './audio.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
+import {FLOWS} from './flows.js?v=2';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -33,6 +34,7 @@ precision highp float;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform float t,mixv,org,glitch,fog,flick,grain,fade,shake;
 uniform vec3 look,mot;uniform float life;
+uniform mat3 FH0[3],FI0[3],FH1[3],FI1[3];uniform vec4 FP0[3],FP1[3];uniform int FN0,FN1;
 out vec4 outC;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -48,14 +50,25 @@ vec3 march(sampler2D D,vec2 p,vec2 c,vec4 P){
     zp=z;}
   vec2 q0=inv(p,c,0.,P);return vec3(q0,dep(D,q0));
 }
-vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s){
+vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[3],mat3 FI[3],vec4 FP[3],int FN){
   vec2 c=V.xy,p=c+(s-.5)*V.zw;vec3 m;
   if(abs(P.w)<1e-5){float d=dep(D,p);vec2 q=p-P.xy*(d-P.z);d=dep(D,q);q=p-P.xy*(d-P.z);m=vec3(q,dep(D,q));}
   else m=march(D,p,c,P);
   vec2 q=m.xy;float d=m.z;
+  // rörliga ytor (flows.js): punkten räknas om till ytans egna koordinater (perspektivriktigt), flyttas där och räknas tillbaka.
+  // steg: exakt ett steg per varv, så att varvet aldrig syns. vatten: strömmande brus som vrider bildpunkterna lite.
+  vec2 qb=q;float wb=0.;
+  for(int i=0;i<3;i++){if(i>=FN)break;vec3 h=FI[i]*vec3(q,1.);vec2 w=h.xy/h.z;vec4 Q=FP[i];
+    float mk=smoothstep(0.,.05,w.x)*smoothstep(1.,.95,w.x)*smoothstep(1.,.97,w.y)*smoothstep(0.,.03,w.y);
+    if(mk>0.&&h.z>0.){vec2 w2=w;
+      // steg: två lägen av trappan, ett steg isär, tonas mot varandra under varvet, så att varvet aldrig syns
+      if(Q.x<1.5){float ph=fract(t*Q.z);w2.y-=ph/Q.y;if(w2.y<0.)w2.y+=1./Q.y;vec2 wq=vec2(w.x,w.y+(1.-ph)/Q.y);if(wq.y>1.)wq.y-=1./Q.y;vec3 gb=FH[i]*vec3(wq,1.);qb=gb.xy/gb.z;wb=ph*mk;}
+      else{float a=Q.w*(.35+.65*w.y),ph=t*Q.z;w2+=vec2(noise(vec2(w.x*5.,w.y*70.-ph))-.5+.5*(noise(vec2(w.x*11.+3.,w.y*140.-ph*1.7))-.5),.3*(noise(vec2(w.x*4.+7.,w.y*50.-ph*.8))-.5))*a;}
+      vec3 g=FH[i]*vec3(w2,1.);q=mix(q,g.xy/g.z,mk);}}
   float lod=max(0.,log2(float(textureSize(C,0).x)*V.z/res.x));lod+=min(4.,X.y*abs(d-X.z)*7.);
   float ca=.0016*glitch;
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
+  if(wb>.001)col=mix(col,textureLod(C,qb,lod).rgb,wb);
   // rörelseoskärpa: utåt från mitten när kameran åker framåt (mot.x), i sidled när den svänger (mot.yz)
   vec2 mv=((s-.5)*mot.x+mot.yz)*V.zw;
   if(dot(mv,mv)>1e-9){vec3 a=vec3(0);for(int i=0;i<7;i++)a+=textureLod(C,q+mv*(float(i)/6.-.5),lod).rgb;col=a/7.;}
@@ -85,8 +98,8 @@ void main(){
   {float ar=res.x/res.y,cr=cos(look.z),sr=sin(look.z);vec2 d=(s-.5)*vec2(ar,1.);d=vec2(cr*d.x-sr*d.y,sr*d.x+cr*d.y);s=.5+d/vec2(ar,1.)+look.xy;}
   s+=vec2(noise(vec2(t*7.,1.))-.5,noise(vec2(2.,t*6.))-.5)*shake*.004;
   float row=floor(s.y*48.),gg=glitch*step(.62,hash(vec2(row,floor(t*24.))));s.x+=(hash(vec2(row*3.1,floor(t*30.)))-.5)*.06*gg;
-  vec3 col=shade(C0,D0,V0,P0,X0,F0,s);
-  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s);float m=mixv;
+  vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0);
+  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s,FH1,FI1,FP1,FN1);float m=mixv;
     if(org>.5){float nz=fbm(s*vec2(9.,5.)+vec2(t*.05,0.));m=smoothstep(nz-.18,nz+.18,mixv*1.36-.18);}
     col=mix(col,b,m);}
   col*=1.-flick*.55;
@@ -101,7 +114,7 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -125,7 +138,19 @@ async function tex(src,isDepth){
   return t;
 }
 const pinned=new Set();
-const plate=async n=>{const [tx,dp]=await Promise.all([tex(srcOf(n)),tex(depthOf(n),true)]);return {img:n,tex:tx,dep:dp,F:fogOf.get(srcOf(n))||[.36,.41,.45]};};
+const plate=async n=>{const [tx,dp]=await Promise.all([tex(srcOf(n)),tex(depthOf(n),true)]);return {img:n,tex:tx,dep:dp,F:fogOf.get(srcOf(n))||[.36,.41,.45],fl:flowsOf(n)};};
+// Rörliga ytor (flows.js): för varje yta en avbildning från enhetskvadraten till fyrhörningen i bilden (perspektiv, Heckbert) och dess invers.
+const flowCache=new Map(),NOFLOW={n:0,H:new Float32Array(27),I:new Float32Array(27),P:new Float32Array(12)};
+function homog(q){const [[x0,y0],[x1,y1],[x3,y3],[x2,y2]]=q,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
+  const g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den,a=x1-x0+g*x1,b=x3-x0+h*x3,d=y1-y0+g*y1,e=y3-y0+h*y3;
+  const M=[a,b,x0,d,e,y0,g,h,1],det=M[0]*(M[4]*M[8]-M[5]*M[7])-M[1]*(M[3]*M[8]-M[5]*M[6])+M[2]*(M[3]*M[7]-M[4]*M[6]);
+  const I=[M[4]*M[8]-M[5]*M[7],M[2]*M[7]-M[1]*M[8],M[1]*M[5]-M[2]*M[4],M[5]*M[6]-M[3]*M[8],M[0]*M[8]-M[2]*M[6],M[2]*M[3]-M[0]*M[5],M[3]*M[7]-M[4]*M[6],M[1]*M[6]-M[0]*M[7],M[0]*M[4]-M[1]*M[3]].map(v=>v/det);
+  const col=R=>[R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]];return [col(M),col(I)];}
+function flowsOf(n){const list=FLOWS[n];if(!list||NOFLOWS)return NOFLOW;if(flowCache.has(n))return flowCache.get(n);
+  const f={n:Math.min(3,list.length),H:new Float32Array(27),I:new Float32Array(27),P:new Float32Array(12)};
+  list.slice(0,3).forEach((s,i)=>{const [H,I]=homog(s.q);f.H.set(H,i*9);f.I.set(I,i*9);f.P.set([s.mode==='steps'?1:2,s.n||1,s.speed||0,s.amp||0],i*4);});flowCache.set(n,f);return f;}
+const NOFLOWS=/[?&]noflow\b/.test(location.search);
+function upFlows(L,k){const f=L.fl||NOFLOW;gl.uniform1i(U['FN'+k],f.n);if(!f.n)return;gl.uniformMatrix3fv(U['FH'+k],false,f.H);gl.uniformMatrix3fv(U['FI'+k],false,f.I);gl.uniform4fv(U['FP'+k],f.P);}
 const preload=n=>{if(n){loadImg(srcOf(n)).catch(()=>{});loadImg(depthOf(n)).catch(()=>{});}};
 
 // ---------- vyer och lager ----------
@@ -761,7 +786,7 @@ function frame(now){
   cam.fade+=(cam.fadeT-cam.fade)*Math.min(1,dt*(cam.fadeT>cam.fade?5:1.6));
   if(now>nextEvent)weirdEvent();
   const look=body(dt,t);
-  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE);const A=layer.A,B=layer.B.tex?layer.B:layer.A;
+  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE);const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,layer.B.tex?cam.mix:0);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
