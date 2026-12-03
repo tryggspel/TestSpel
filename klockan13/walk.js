@@ -342,7 +342,7 @@ function hud(){
     b.addEventListener('click',e=>{e.stopPropagation();if(dragged)return;S.seen[id+':'+sp.id]=1;save();sp.act(S,api);});box.append(b);spotEls.push([b,sp]);
     setTimeout(()=>b.classList.add('on'),400+Math.random()*900);
   }
-  placeSpots();drawMap();guideMark();
+  placeSpots();drawMap();guideMark();setTimeout(checkFilm,1200);
 }
 // Den blå guiden (som i Sutherland i regn): pilen i bilden som leder mot målet lyser blått, så att du ser vart du ska utan kartan.
 // Målet är platsen du valt på kartan, annars berättelsens nästa plats.
@@ -449,7 +449,7 @@ function stopRoute(){if(!routeGoal&&!pendingPick)return false;route=[];routeGoal
 function routeBar(){const b=$('routeBar');if(!b)return;if(!routeGoal){b.hidden=true;return;}const G=W0.nodes[routeGoal],n=W0.nodes[S.node],m=Math.round(Math.hypot(G.cam.x-n.cam.x,G.cam.z-n.cam.z)/10)*10;
   b.querySelector('b').textContent=G.title;b.querySelector('em').textContent=m>=10?`${m} m kvar`:'strax framme';b.hidden=false;}
 function loading(on){const l=$('loadDot');if(l)l.hidden=!on;}
-function goRel(rel){if(routeGoal||pendingPick){stopRoute();return;}if(busy){if(rel==='ahead'&&INNER)queued='ahead';return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
+function goRel(rel){if(filmOn)return;if(routeGoal||pendingPick){stopRoute();return;}if(busy){if(rel==='ahead'&&INNER)queued='ahead';return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
 
 // ---------- karta ----------
 function drawMap(){
@@ -536,7 +536,7 @@ function showCard(txt,{after=null,answers=null,ok=null,wrong=null}={}){
 }
 function finishTyping(){const p=$('cardText');if(typing){clearInterval(typing);typing=0;p.innerHTML=cardHtml;}return p;}
 function hideCard(){$('card').hidden=true;clearInterval(typing);typing=0;cardAsk=null;}
-$('cardOk').addEventListener('click',()=>{const f=cardAfter;hideCard();if(!busy)hud();f?.();
+$('cardOk').addEventListener('click',()=>{const f=cardAfter;hideCard();if(!busy)hud();f?.();setTimeout(checkFilm,1500);
   if(route.length&&!busy){setTimeout(()=>{const e=!busy&&$('card').hidden&&exitsOf(S.node).find(x=>x.to===route[0]);if(e){route.shift();go(e);}else stopRoute();},300);return;}
   setTimeout(checkCall,900);});
 $('card').addEventListener('click',e=>{if(e.target.closest('#cardText'))finishTyping();});
@@ -559,7 +559,7 @@ const PLACE_NODE={torget:'torget',freds:'freds',domkyrkan:'domkyrkan',alven:'alv
 const api={
   say:(txt,after)=>showCard(txt,{after}),
   ask:(txt,answers,ok,wrong)=>showCard(txt,{answers:answers.map(norm),ok,wrong}),
-  reveal:(ms=2400)=>{if(!layer.B.tex)return;cam.glitch=1;cam.org=1;layer.B.V=layer.A.V;tween(cam,{mix:1},ms/1000,'io').then(()=>{swapLayers();layer.B.tex=null;layer.B.img=null;});},
+  reveal:(ms=2400)=>{if(!layer.B.tex)return;revealing=true;cam.glitch=1;cam.org=1;layer.B.V=layer.A.V;tween(cam,{mix:1},ms/1000,'io').then(()=>{swapLayers();layer.B.tex=null;layer.B.img=null;revealing=false;});},
   give:(item)=>{if(!S.inv.includes(item)){S.inv.push(item);save();renderInv(item);}},
   unlock:(p)=>{const id=PLACE_NODE[p];if(id&&!S.visited[id])setTimeout(()=>toast('Någonstans i stan har något förändrats: '+W0.nodes[id].title+'.'),2500);},
   sfx:(n)=>AUDIO.play(n),
@@ -582,7 +582,7 @@ function weirdEvent(){
 // ---------- styrning ----------
 let dragging=false,dragged=false,lx=0,ly=0,dsum=0,downAt=0;
 // tryck på kartan, telefonen, sakerna eller vägrutan räknas aldrig som ett tryck på gatan
-addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,input,#mapBox,#bigMap,#phone,#inv,#routeBar'))return;dragging=true;dragged=false;dsum=0;lx=e.clientX;ly=e.clientY;downAt=performance.now();});
+addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,input,#mapBox,#bigMap,#phone,#inv,#routeBar,#filmBox'))return;dragging=true;dragged=false;dsum=0;lx=e.clientX;ly=e.clientY;downAt=performance.now();});
 addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse')cam.parT=[(e.clientX/W-.5)*2,(e.clientY/H-.5)*2];
   if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;dsum+=Math.abs(dx)+Math.abs(dy);if(dsum>8)dragged=true;
@@ -617,13 +617,71 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+// ---------- filmer (som i Sutherland i regn) ----------
+// En film är några av spelets egna bilder där kameran åker med äkta djup (djupkartan), med svarta filmband, textrader och en titel.
+// Bilderna går över i varandra. Tryck var som helst (eller "Hoppa över") för att hoppa över. Efteråt står du där du stod.
+// skott: {img, dur, a:[u,v,zoom], b:[u,v,zoom], d:[in från, in till], x:[sidled från, till], fog, sub, title:{k,h,p,at,len}}
+let filmOn=false,filmSkip=false,filmGen=0,revealing=false;
+const sleepA=s=>anim(s,()=>{});
+async function playFilm(F){
+  if(filmOn)return;filmOn=true;filmSkip=false;const g=++filmGen;busy=true;hideCard();clearSpots();hideSub();loading(false);
+  document.body.classList.add('filming');const fb=$('filmBox');fb.hidden=false;void fb.offsetWidth;fb.classList.add('in');
+  const plates=F.shots.map(s=>plate(s.img).catch(()=>null));
+  cam.fadeT=1;await sleepA(.6);
+  let first=true;const n=F.shots.length;
+  for(let i=0;i<n&&!filmSkip;i++){
+    const s=F.shots[i],P=await Promise.race([plates[i],wait(4000).then(()=>null)]);if(!P||filmSkip)continue;
+    const L=first?layer.A:layer.B;put(L,P);cam.pan=cam.panT=0;const H=homeRect(),ra=zoomAt(H,...s.a),rb=zoomAt(H,...s.b),d=s.d||[0,.12],x=s.x||[0,0];
+    L.V=ra;L.P=[x[0],0,.35,d[0]];L.X[0]=s.fog||0;setSnow(s.snow===0?null:SNOW.gata);
+    anim(s.dur,k=>{if(g!==filmGen)return;const e=ease.sin(k);L.V=lerpA(ra,rb,e);L.P=[lerp(x[0],x[1],e),0,.35,lerp(d[0],d[1],e)];cam.shake=.03;});
+    if(s.sub)setTimeout(()=>{if(g===filmGen&&!filmSkip)showSub(s.sub,(s.dur-.6)*1000);},(s.subAt||.5)*1000);
+    if(s.title)setTimeout(()=>{if(g===filmGen&&!filmSkip)filmTitle(s.title);},(s.title.at||1)*1000);
+    if(first){cam.mix=0;cam.fadeT=0;first=false;await sleepA(s.dur-(i<n-1?.9:0));}
+    else{await anim(.9,k=>{cam.mix=ease.io(k);});swapLayers();await sleepA(Math.max(.2,s.dur-.9-(i<n-1?.9:0)));}
+  }
+  cam.fadeT=1;await sleepA(filmSkip?.35:.9);hideSub();filmTitle(null);
+  filmGen++;fb.classList.remove('in');setTimeout(()=>{if(!filmOn)fb.hidden=true;},700);document.body.classList.remove('filming');
+  cam.shake=0;layer.B.img=null;layer.B.tex=null;layer.B.dep=null;
+  await show(S.node);filmOn=false;busy=false;cam.fadeT=0;
+  F.after?.();
+}
+function filmTitle(t){const e=$('filmTitle');if(!t){e.classList.remove('in');return;}
+  e.innerHTML=(t.k?`<small>${t.k}</small>`:'')+`<b>${t.h}</b>`+(t.p?`<em>${t.p}</em>`:'');e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
+  setTimeout(()=>e.classList.remove('in'),(t.len||4)*1000);}
+// Prologen: Karlstad i natt medan alla klockor slår, tretton gånger. Sedan vaknar du på torget.
+const PROLOG={shots:[
+  {img:'bro_mitt',dur:6.2,a:[.5,.5,1.0],b:[.5,.52,1.1],d:[0,.14],fog:.15,sub:'Karlstad. Snön har fallit sedan i eftermiddags.',subAt:.8},
+  {img:'domkyrkan',dur:6,a:[.5,.42,1.12],b:[.5,.5,1.0],d:[.1,-.04],sub:'Vid midnatt börjar alla klockor i stan slå. Samtidigt.',subAt:.6},
+  {img:'kungsgatan',dur:5.4,a:[.46,.5,1.0],b:[.54,.5,1.08],x:[-.012,.012],d:[0,.1],sub:'Du räknar slagen. Du kan inte låta bli.',subAt:.5},
+  {img:'torget',dur:7.4,a:[.5,.55,1.18],b:[.5,.5,1.0],d:[.16,0],title:{h:'Klockan 13',p:'Karlstad',at:3.2,len:3.8}}]};
+// När en del av natten är klar: en kort film om vart du ska. Gatan du ska ta dit (med namnet) och sedan platsen, med uppgiften.
+const FILM_STAGES={2:1,3:1,4:1,6:1,7:1};
+function chapterFilm(st){const gid=GOAL_NODE[st],G=gid&&W0.nodes[gid];if(!G||gid===S.node)return null;
+  const p=routeTo(gid),shots=[];
+  if(p&&p.length>2){const gl=glimpses(p,2),id=gl[Math.floor((gl.length-1)/2)];
+    if(id){const T=W0.nodes[id];shots.push({img:nodeImg(id),dur:4.6,a:[.5,.5,1.0],b:[.5,.52,1.12],d:[-.04,.2],sub:'Vägen går via '+T.title+'.',subAt:.4});}}
+  shots.push({img:nodeImg(gid),dur:6.4,a:[.5,.5,1.14],b:[.5,.5,1.0],d:[.14,0],title:{k:'Del '+(st+1)+' av 8',h:G.title,p:GOALS[st],at:.9,len:5}});
+  return {shots};}
+// en ny del av natten börjar: visa filmen en gång, när inget annat pågår
+function checkFilm(){if(!INNER||!W0)return;const st=stage(S);if(S.fs==null){S.fs=st;save();return;}if(st<=S.fs)return;
+  if(filmOn||busy||revealing||!$('card').hidden||S.pend!=null&&$('btnPhone')?.classList.contains('ringing')){setTimeout(checkFilm,1500);return;}
+  S.fs=st;save();const F=FILM_STAGES[st]&&chapterFilm(st);if(F)setTimeout(()=>{if(!busy&&!filmOn&&$('card').hidden)playFilm(F);},700);}
+if(INNER){const fb=document.createElement('div');fb.id='filmBox';fb.hidden=true;fb.innerHTML='<i class="barT"></i><i class="barB"></i><div id="filmTitle"></div><button type="button" id="filmSkip">Hoppa över</button>';document.body.append(fb);
+  fb.addEventListener('click',e=>{e.stopPropagation();if(filmOn)filmSkip=true;});
+  const st=document.createElement('style');st.textContent='#filmBox{position:fixed;inset:0;z-index:45;pointer-events:auto}#filmBox[hidden]{display:none}#filmBox i{position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform .7s ease}#filmBox .barT{top:0;transform:translateY(-100%)}#filmBox .barB{bottom:0;transform:translateY(100%)}#filmBox.in .barT,#filmBox.in .barB{transform:none}#filmTitle{position:absolute;left:0;right:0;top:40%;text-align:center;opacity:0;transition:opacity 1.2s;text-shadow:0 2px 20px #000,0 0 4px #000}#filmTitle.in{opacity:1}#filmTitle small{display:block;font:600 10px/1 system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#e8b66a;margin-bottom:12px}#filmTitle b{display:block;font:400 clamp(34px,8vw,64px)/1.05 Georgia,serif;letter-spacing:.02em;color:#f1ece2}#filmTitle em{display:block;margin:12px auto 0;max-width:min(520px,84vw);font:italic 400 clamp(15px,2.2vw,20px)/1.35 Georgia,serif;color:rgba(233,228,216,.85)}#filmSkip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(11vh + 12px);font:600 10px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,228,216,.7);background:rgba(0,0,0,.35);border:1px solid rgba(233,228,216,.25);border-radius:999px;padding:9px 13px}body.filming #hud,body.filming #mapBox,body.filming #spots,body.filming #routeBar,body.filming #inv,body.filming #toast{visibility:hidden}body.filming #sub{z-index:46;bottom:calc(11vh + 54px)}';document.head.append(st);}
+
 // ---------- start och slut ----------
 async function begin(){
   const intro=$('intro');$('btnStart').disabled=true;AUDIO.start();
   try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r==='granted')addEventListener('deviceorientation',onTilt);}else addEventListener('deviceorientation',onTilt);}catch{}
   intro.classList.add('out');const fresh=!Object.keys(S.visited).length;
   await show(S.node);cam.fadeT=fresh?.25:0;$('hud').hidden=false;$('mapBox').hidden=false;renderInv();
-  if(fresh){$('placeTime').textContent='00:00';
+  if(fresh&&INNER){$('placeTime').textContent='00:00';S.fs=0;save();
+    // prologen: klockorna slår tretton medan filmen går genom stan
+    AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';if(filmOn&&i===13)cam.glitch=.8;});
+    await playFilm(PROLOG);
+    showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
+  }else if(fresh){$('placeTime').textContent='00:00';
     const ms=AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';cam.flick=.25;if(i===13){cam.glitch=.8;cam.fadeT=0;}});
     await wait(Math.max(ms,800)+400);
     showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
@@ -650,7 +708,7 @@ $('btnStart').addEventListener('click',begin);
   try{await Promise.all([loadImg(srcOf(nodeImg(S.node))),loadImg(depthOf(nodeImg(S.node)))]);$('btnStart').disabled=false;$('btnStart').textContent=Object.keys(S.visited).length?'Fortsätt natten':'Gå ut i natten';}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get state(){return S;},get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},routeTo:id=>routeTo(id),goTo:id=>startRoute(id),
+window.K13={get state(){return S;},get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},film:n=>n==='prolog'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;},routeTo:id=>routeTo(id),goTo:id=>startRoute(id),
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},teleport:id=>show(id),
   answerCall:()=>answerCall(),echo:()=>echo(),mallEvent:ev=>AUDIO.mallEvent(ev),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),
