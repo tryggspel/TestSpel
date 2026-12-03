@@ -5,6 +5,7 @@ import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=5';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
 import {createAudio} from './audio.js?v=8';
+import {STREET_TEXT} from './gator.js?v=1';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -314,7 +315,9 @@ async function travel0(ex){
     route=[];routeGoal=null;routeBar();toast('Vägen tog slut här');}
   else if(routeGoal){const g=routeGoal;routeGoal=null;routeBar();if(g===ex.to&&!(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to])){toast('Framme: '+n.title);setTimeout(checkCall,2600);return;}}
   if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if(!busy&&$('card').hidden&&S.node===ex.to)showCard(NODE_TEXT[ex.to]);},700);}
-  else toast(n.title);
+  else{toast(n.title);
+    // första gången du svänger in på en gata: en rad om gatan (som stigarnas berättarrader i Sutherland i regn)
+    const st=STREET_TEXT[n.title];if(INNER&&st&&!S.seen['gata:'+n.title]&&W0.nodes[fromId].title!==n.title){S.seen['gata:'+n.title]=1;save();setTimeout(()=>{if(S.node===ex.to&&!busy)showSub(st,7500);},500);}}
   setTimeout(checkCall,2600);
 }
 function steps(n){for(let i=0;i<n;i++)setTimeout(()=>AUDIO.play('step'),120+i*360);}
@@ -339,8 +342,24 @@ function hud(){
     b.addEventListener('click',e=>{e.stopPropagation();if(dragged)return;S.seen[id+':'+sp.id]=1;save();sp.act(S,api);});box.append(b);spotEls.push([b,sp]);
     setTimeout(()=>b.classList.add('on'),400+Math.random()*900);
   }
-  placeSpots();drawMap();
+  placeSpots();drawMap();guideMark();
 }
+// Den blå guiden (som i Sutherland i regn): pilen i bilden som leder mot målet lyser blått, så att du ser vart du ska utan kartan.
+// Målet är platsen du valt på kartan, annars berättelsens nästa plats.
+function guideMark(){if(!INNER||!W0.map)return;const gid=routeGoal||(S.done?null:GOAL_NODE[stage(S)]);
+  for(const [b] of exitEls)b.classList.remove('guide');if(!gid||gid===S.node||!W0.nodes[gid])return;
+  const p=routeTo(gid);if(!p||!p.length)return;const hit=exitEls.find(([,ex])=>ex.to===p[0]);if(hit)hit[0].classList.add('guide');}
+// Tryck i bilden (som i Sutherland i regn): mot en pil eller en sidogata går du dit, mitt på gatan går du rakt fram. En ring visar var du tryckte.
+function tapGo(x,y){
+  const r=document.createElement('div');r.className='tapRing';r.style.left=x+'px';r.style.top=y+'px';document.body.append(r);setTimeout(()=>r.remove(),650);
+  if(busy){goRel('ahead');return;}
+  const xs=exitEls.filter(([,ex])=>ex.rel!=='back').map(([b,ex])=>{const q=b.getBoundingClientRect();return {ex,x:q.left+q.width/2,y:q.top+q.height/2};});
+  const mid=x>W*.3&&x<W*.7&&y>H*.55,R=Math.max(90,W*.22);
+  let best=null,bd=1e9;for(const p of xs){const d=Math.hypot(p.x-x,(p.y-y)*.7);if(d<bd){bd=d;best=p;}}
+  if(best&&bd<R&&!(mid&&best.ex.rel!=='ahead')){go(best.ex);return;}
+  if(y<H*.5)return;
+  const rel=x<W*.3?'left':x>W*.7?'right':'ahead',c=xs.filter(p=>p.ex.rel===rel).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
+  if(c.length){go(c[0].ex);return;}goRel('ahead');}
 // ---------- berättelsens saker: telefoner i snön, blad, telefoner som ringer ----------
 const INDOOR=z=>z==='mall'||z==='ol';
 function spotsAt(id){
@@ -505,7 +524,7 @@ if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.in
   const rb=document.createElement('div');rb.id='routeBar';rb.hidden=true;rb.innerHTML='<span>Går till</span><b></b><em></em><button type="button">Stanna</button>';document.body.append(rb);
   rb.querySelector('button').addEventListener('click',e=>{e.stopPropagation();stopRoute();});
   const ld=document.createElement('div');ld.id='loadDot';ld.hidden=true;ld.textContent='Laddar bilden …';document.body.append(ld);
-  const st=document.createElement('style');st.textContent='#bigMap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,6,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#bigMap[hidden]{display:none}#bigMapC{position:static;border-radius:14px;border:1px solid rgba(233,228,216,.18)}#bigMap small{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 100px);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(6,9,12,.78);border:1px solid rgba(232,182,106,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 12px/1.2 system-ui,sans-serif;color:#e9e4d8;max-width:calc(100% - 32px);white-space:nowrap}#routeBar[hidden],#loadDot[hidden]{display:none}#routeBar span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar b{color:#e8b66a;overflow:hidden;text-overflow:ellipsis}#routeBar em{font-style:normal;color:rgba(233,228,216,.75)}#routeBar button{font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9e4d8;background:rgba(233,228,216,.12);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:9px 12px;cursor:pointer}#loadDot{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 90px);transform:translateX(-50%);z-index:30;font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8b66a;text-shadow:0 1px 8px #000;animation:k13blink 1s ease-in-out infinite alternate}@keyframes k13blink{from{opacity:.35}to{opacity:1}}@media (max-width:640px){#routeBar{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;top:calc(max(14px,env(safe-area-inset-top)) + 150px);max-width:calc(100% - 150px)}#routeBar span{display:none}}@media (max-width:640px){#map{width:110px!important;height:110px!important}}';document.head.append(st);}
+  const st=document.createElement('style');st.textContent='#bigMap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,6,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#bigMap[hidden]{display:none}#bigMapC{position:static;border-radius:14px;border:1px solid rgba(233,228,216,.18)}#bigMap small{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 100px);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(6,9,12,.78);border:1px solid rgba(232,182,106,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 12px/1.2 system-ui,sans-serif;color:#e9e4d8;max-width:calc(100% - 32px);white-space:nowrap}#routeBar[hidden],#loadDot[hidden]{display:none}#routeBar span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar b{color:#e8b66a;overflow:hidden;text-overflow:ellipsis}#routeBar em{font-style:normal;color:rgba(233,228,216,.75)}#routeBar button{font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9e4d8;background:rgba(233,228,216,.12);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:9px 12px;cursor:pointer}#loadDot{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 90px);transform:translateX(-50%);z-index:30;font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8b66a;text-shadow:0 1px 8px #000;animation:k13blink 1s ease-in-out infinite alternate}.exit.guide i{border-color:#7cc4ff!important;box-shadow:0 0 0 3px rgba(124,196,255,.28),0 0 22px rgba(124,196,255,.85);animation:k13guide 1.6s ease-in-out infinite}.exit.guide span{color:#a9d8ff;opacity:1!important}@keyframes k13guide{50%{box-shadow:0 0 0 7px rgba(124,196,255,.12),0 0 30px rgba(124,196,255,1)}}.tapRing{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(255,255,255,.85);pointer-events:none;z-index:25;animation:k13ring .6s ease-out forwards}@keyframes k13ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}@keyframes k13blink{from{opacity:.35}to{opacity:1}}@media (max-width:640px){#routeBar{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;top:calc(max(14px,env(safe-area-inset-top)) + 150px);max-width:calc(100% - 150px)}#routeBar span{display:none}}@media (max-width:640px){#map{width:110px!important;height:110px!important}}';document.head.append(st);}
 
 // ---------- kort, undertexter, ledtrådar ----------
 let typing=0,cardAfter=null,cardAsk=null,wrongN=0,cardHtml='';
@@ -526,7 +545,7 @@ $('answer').addEventListener('submit',e=>{e.preventDefault();if(!cardAsk)return;
   const form=$('answer');form.classList.remove('bad');void form.offsetWidth;form.classList.add('bad');AUDIO.play('whisper');cam.flick=.8;
   const lines=cardAsk.wrong||['Nej.'];const ln=lines[Math.min(wrongN,lines.length-1)];wrongN++;
   const p=finishTyping();p.innerHTML=cardHtml+'<br><br><i class="wr">'+ln+'</i>';$('answerIn').select();});
-let subT=0;function showSub(t){const s=$('sub');if(!t){s.hidden=true;return;}s.textContent=t;s.hidden=false;s.classList.remove('in');void s.offsetWidth;s.classList.add('in');clearTimeout(subT);subT=setTimeout(hideSub,4200);}
+let subT=0;function showSub(t,ms=4200){const s=$('sub');if(!t){s.hidden=true;return;}s.textContent=t;s.hidden=false;s.classList.remove('in');void s.offsetWidth;s.classList.add('in');clearTimeout(subT);subT=setTimeout(hideSub,ms);}
 function hideSub(){$('sub').classList.remove('in');}
 let toastT=0;function toast(t){const s=$('toast');s.textContent=t;s.classList.add('in');clearTimeout(toastT);toastT=setTimeout(()=>s.classList.remove('in'),2600);}
 function renderInv(fresh){const box=$('inv');box.replaceChildren();for(const it of S.inv){const i=document.createElement('i');i.textContent=it;if(it===fresh)i.className='new';box.append(i);}box.hidden=!S.inv.length;}
@@ -570,8 +589,8 @@ addEventListener('pointermove',e=>{
   const r=homeRect(1.05,0),ox=(1-r[2])*W/r[2];if(ox>1)cam.panT=Math.max(-1,Math.min(1,cam.panT-dx/ox*2));
   if(e.pointerType!=='mouse')cam.parT=[Math.max(-1,Math.min(1,cam.parT[0]+dx*.004)),Math.max(-1,Math.min(1,cam.parT[1]+dy*.004))];});
 // innerstaden: tryck på gatan (nedre delen av bilden) för att gå framåt, som i Street View
-addEventListener('pointerup',e=>{const tap=INNER&&dragging&&!dragged&&performance.now()-downAt<450&&e.clientY>H*.55&&$('intro').classList.contains('out')&&$('card').hidden&&$('end').hidden&&$('bigMap')?.hidden!==false;
-  dragging=false;setTimeout(()=>dragged=false,0);if(tap&&!stopRoute())goRel('ahead');});
+addEventListener('pointerup',e=>{const tap=INNER&&dragging&&!dragged&&performance.now()-downAt<450&&e.clientY>H*.2&&$('intro').classList.contains('out')&&$('card').hidden&&$('end').hidden&&$('bigMap')?.hidden!==false;
+  dragging=false;setTimeout(()=>dragged=false,0);if(tap&&!stopRoute())tapGo(e.clientX,e.clientY);});
 addEventListener('pointercancel',()=>{dragging=false;});
 addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key.toLowerCase();
   const rel={arrowup:'ahead',w:'ahead',arrowdown:'back',s:'back',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(rel&&$('intro').classList.contains('out')&&$('end').hidden){e.preventDefault();goRel(rel);}
