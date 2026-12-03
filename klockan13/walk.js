@@ -137,8 +137,9 @@ function exitsOf(id){
   const n=W0.nodes[id];
   return n.exits.map(e=>{const to=W0.nodes[e.to];
     // vändning på samma punkt (steg 2): riktningen står i utgången, projektionen går inte att räkna
-    const same=Math.hypot(to.cam.x-n.cam.x,to.cam.z-n.cam.z)<.5;
-    let p=same?{u:.5,v:.9,z:1,ang:e.rel==='left'?-90:e.rel==='right'?90:180,dist:0}:project(n.cam,to.cam.x,to.cam.y,to.cam.z);
+    // turn: berättelsens plats och gatan intill (innerstaden), markören står som vid en vändning
+    const same=e.turn||Math.hypot(to.cam.x-n.cam.x,to.cam.z-n.cam.z)<.5;
+    let p=same?(e.rel==='ahead'?{u:.5,v:.8,z:1,ang:0,dist:0}:{u:.5,v:.9,z:1,ang:e.rel==='left'?-90:e.rel==='right'?90:180,dist:0}):project(n.cam,to.cam.x,to.cam.y,to.cam.z);
     if(e.door)p={...p,...e.door};
     const a=p.ang,abs=Math.abs(a),rel=e.rel||(p.z>0&&abs<28?'ahead':abs>140?'back':a<0?'left':'right');
     // markören: på marken mot grannen, men aldrig utanför bilden eller uppe i himlen
@@ -209,6 +210,17 @@ async function travel(ex){
   const vias=quick?[]:viasOf(ex);
   const loadVias=Promise.all(vias.map(v=>plate(v).catch(()=>null))),loadDest=plate(nodeImg(ex.to));
   const A=layer.A,R0=A.V.slice(),eu=rel==='back'?R0[0]:ex.u,ev=rel==='back'?R0[1]:ex.v;
+  // Gatusteg i innerstaden (25 m framåt): ingen dimvägg. Kameran åker på riktigt in i bilden (djupkartan: det nära kommer emot dig),
+  // och mitt i rörelsen glider nästa bild in, som själv fortsätter framåt den sista biten. Gången gungar lätt.
+  const STREET=INNER&&rel==='ahead'&&!vias.length&&/^inner\//.test(nodeImg(fromId))&&/^inner\//.test(nodeImg(ex.to));
+  if(STREET){
+    const D=await loadDest,B=layer.B,P0=A.P.slice(),Rz=zoomAt(R0,eu,ev,1.45);put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.92);B.V=Rb;
+    steps(5);walkV=1;
+    await anim(2.1,k=>{const ea=ease.io(Math.min(1,k/.75)),kb=sstep(.42,1,k),eb=ease.out(kb),bob=Math.sin(k*Math.PI*5)*.0028*(1-kb*.7);
+      A.V=lerpA(R0,Rz,ea);A.P=[P0[0]*(1-ea),P0[1]*(1-ea)+bob,0,.46*ea];A.X[0]=.12*sstep(.3,.7,k);
+      cam.mix=sstep(.46,.66,k);B.V=lerpA(Rb,R1,eb);B.P=[0,bob,0,lerp(-.2,0,eb)];B.X[0]=.12*(1-kb);B.X[2]=.5;cam.shake=.06;});
+    swapLayers();walkV=0;
+  }else{
   let shot;
   if(rel==='ahead')shot={dur:quick?.85:1.05,R1:zoomAt(R0,eu,ev,1.14),P1:[0,0,0,.12],fog:quick?.5:.6};
   else if(sg)shot={dur:.7,R1:zoomAt(R0,eu,ev,1.08),P1:[-sg*.022,0,0,.04],fog:.42,pan:1};
@@ -236,6 +248,7 @@ async function travel(ex){
   const land=anim(Bs.dur,k=>{const e=ease.out(k);B.V=lerpA(Bs.V0,R1,e);B.P=[lerp(Bs.P0[0],0,e),0,0,lerp(Bs.P0[3],0,e)];B.X[0]=Bs.fog*(1-sstep(0,.8,k));
     B.X[1]=Bs.dof?.9*(1-sstep(.2,1,k)):0;B.X[2]=lerp(.9,.5,sstep(0,.9,k));cam.shake=.15*(1-k);});
   await anim(.3,k=>{cam.mix=k;});swapLayers();walkV=.4;await land;walkV=0;
+  }
   layer.A.P=[0,0,.35,0];layer.A.X=[0,0,.5,0];cam.shake=0;
   // händelsebilden ligger redo i B
   const n=W0.nodes[ex.to];S.node=ex.to;S.visited[ex.to]=1;save();
@@ -285,7 +298,7 @@ function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
 // VMA: en radio eller högtalare i bilden sprakar till om platsen har en, annars tjuter telefonen i fickan. Man måste själv lyssna.
 let ringT=0;
 function dueCall(){if(S.done)return null;const st=stage(S);if(CALLS[st]&&!S.calls[st])return st;if(nPosts()>=POSTS.length&&!S.calls.posts)return 'posts';return null;}
-function checkCall(){if(STEG2||!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
+function checkCall(){if((STEG2&&!INNER)||!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
 function startRing(){clearInterval(ringT);let first=true;
   const tick=()=>{if(S.pend==null){clearInterval(ringT);$('btnPhone').classList.remove('ringing');return;}if(busy)return;
     const r=RINGERS[S.node];AUDIO.play(r?'static':'vma');if(first){toast(r?r.label+' sprakar till':'Telefonen tjuter: VIKTIGT MEDDELANDE');first=false;}};
@@ -325,14 +338,16 @@ function placeSpots(){
   for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
 }
 function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}travel(ex);}
-function goRel(rel){if(busy||!$('card').hidden&&cardAsk)return;const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>Math.abs(Math.abs(a.ang)-(rel==='ahead'?0:rel==='back'?180:90))-Math.abs(Math.abs(b.ang)-(rel==='ahead'?0:rel==='back'?180:90)));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
+function goRel(rel){if(busy||!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
 
 // ---------- karta ----------
 function drawMap(){
   const c=$('map');if(!c)return;const g=c.getContext('2d'),n=W0.nodes[S.node],outdoor=!(n.zone==='ol'||n.zone==='mall');
   const list=Object.values(W0.nodes).filter(m=>(m.zone==='ol')===(n.zone==='ol'));
   const xs=list.map(m=>m.cam.x),zs=list.map(m=>m.cam.z),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
-  const s=Math.min((c.width-24)/(x1-x0||1),(c.height-24)/(z1-z0||1)),P=m=>[12+(m.cam.x-x0)*s+((c.width-24)-(x1-x0)*s)/2,12+(m.cam.z-z0)*s+((c.height-24)-(z1-z0)*s)/2];
+  let s=Math.min((c.width-24)/(x1-x0||1),(c.height-24)/(z1-z0||1)),P=m=>[12+(m.cam.x-x0)*s+((c.width-24)-(x1-x0)*s)/2,12+(m.cam.z-z0)*s+((c.height-24)-(z1-z0)*s)/2];
+  // innerstaden är för stor för hela kartan: visa 320 m runt där du står
+  if(INNER&&outdoor){s=c.width/320;P=m=>[c.width/2+(m.cam.x-n.cam.x)*s,c.height/2+(m.cam.z-n.cam.z)*s];}
   g.clearRect(0,0,c.width,c.height);g.lineWidth=1.5;
   for(const [a,b] of W0.edges){const A=W0.nodes[a],B=W0.nodes[b];if(!list.includes(A)||!list.includes(B))continue;if(!S.visited[a]&&!S.visited[b])continue;
     g.strokeStyle=S.visited[a]&&S.visited[b]?'rgba(233,228,216,.45)':'rgba(233,228,216,.15)';const [ax,ay]=P(A),[bx,by]=P(B);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();}
@@ -452,7 +467,7 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch(INNER?'world-inner.json?v=1':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
+  W0=await (await fetch(INNER?'world-inner.json?v=2':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   S=load();

@@ -16,8 +16,12 @@ const at = {}; for (const v of views) (at[v.at] = at[v.at] || []).push(v);
 const fwd = v => { const a = v.yaw * Math.PI / 180; return [-Math.sin(a), -Math.cos(a)]; };
 const ang = (a, b) => { const d = Math.abs(((b.yaw - a.yaw) % 360 + 540) % 360 - 180); return d; };
 const right = (a, b) => { const f = fwd(a), g = fwd(b); return f[0] * g[1] - f[1] * g[0] > 0; }; // samma konvention som plan.mjs (z nedåt)
+const net = JSON.parse(fs.readFileSync(path.join(here, 'net-inner.json'), 'utf8'));
+const story = JSON.parse(fs.readFileSync(path.resolve(here, '../../../klockan13/world.json'), 'utf8'));
 const clean = s => s && !/tillf.llig|^Rondell$/i.test(s);
-const title = v => (v.names.filter(clean)[0]) || (v.bridge ? 'Bron' : 'Innerstaden');
+// namnet på gatan man går längs: det namn som både punkten och nästa punkt har, annars punktens första
+const title = v => { const a = (net.nodes[v.at]?.names || v.names).filter(clean), b = (net.nodes[v.to]?.names || []).filter(clean);
+  return a.find(n => b.includes(n)) || b[0] || a[0] || (v.bridge ? 'Bron' : 'Innerstaden'); };
 const zone = v => v.bridge ? 'alv' : v.names.some(n => /Torget/.test(n)) ? 'torg' : 'gata';
 
 const nodes = {}, edges = [];
@@ -44,11 +48,35 @@ for (const v of views) {
   for (const rel of ['left', 'right', 'back']) if (pick[rel]) ex.push({ to: pick[rel].id, rel });
   nodes[v.id] = { id: v.id, title: title(v), zone: zone(v), img: 'inner/' + v.id, cam: { x: v.x, y: 0, z: v.z, yaw: v.yaw, pitch: plan.pitch }, exits: ex };
 }
-// start: vyn närmast Stora Torget (25, 15) som tittar norrut mot Kungsgatan
-const start = views.filter(v => nodes[v.id].exits.length >= 3).reduce((b, v) => {
-  const s = Math.hypot(v.x - 25, v.z - 15) + Math.abs(((v.yaw + 540) % 360) - 180) * 0.2;
-  return !b || s < b.s ? { id: v.id, s } : b;
-}, null).id;
+// Berättelsens platser (world.json: torget, Rådhuset, Domkyrkan, älven, Sandgrund …) läggs in oförändrade, med sina bilder,
+// händelsebilder, stigar och utgångar. Varje plats utomhus kopplas till närmaste gångpunkt (högst 45 m): därifrån kan man
+// svänga ut på gatorna, och från gatorna vid den punkten kan man svänga in till platsen. Sådana utgångar har turn: markören
+// står som vid en vändning på stället. Spelet startar på Stora Torget, som vanliga spelet.
+const relOf = (from, to) => { const a = ang(from, to); return a < 45 ? 'ahead' : a > 135 ? 'back' : right(from, to) ? 'right' : 'left'; };
+let links = 0;
+for (const n of Object.values(story.nodes)) {
+  nodes[n.id] = JSON.parse(JSON.stringify(n));
+  for (const e of n.exits) edges.push([n.id, e.to]);
+}
+for (const n of Object.values(story.nodes)) {
+  if (n.cam.x > 1000 || n.zone === 'mall' || n.zone === 'ol') continue;
+  const s = { x: n.cam.x, z: n.cam.z, yaw: n.cam.yaw };
+  let best = null, bd = 45;
+  for (const p in at) { const v = at[p][0], d = Math.hypot(v.x - s.x, v.z - s.z); if (d < bd) { bd = d; best = p; } }
+  if (!best) continue;
+  const pick = {};
+  for (const v of at[best]) { // ut från platsen: en gata per riktning, närmast rak vinkel
+    const rel = relOf(s, v), a = ang(s, v), score = Math.abs(a - ({ ahead: 0, back: 180 }[rel] ?? 90));
+    if (!pick[rel] || score < pick[rel].score) pick[rel] = { id: v.id, score };
+    // riktningen in mot platsen räknas på bäringen dit, inte på åt vilket håll platsens bild tittar
+    const f = fwd(v), dx = s.x - v.x, dz = s.z - v.z, b = Math.atan2(f[0] * dz - f[1] * dx, f[0] * dx + f[1] * dz) * 180 / Math.PI;
+    const relIn = Math.abs(b) < 45 ? 'ahead' : Math.abs(b) > 135 ? 'back' : b > 0 ? 'right' : 'left';
+    nodes[v.id].exits.push({ to: n.id, rel: relIn, turn: 1 }); edges.push([v.id, n.id]); links++; // in till platsen
+  }
+  for (const rel in pick) { nodes[n.id].exits.push({ to: pick[rel].id, rel, turn: 1 }); edges.push([n.id, pick[rel].id]); }
+}
+const start = 'torget';
 fs.writeFileSync(out, JSON.stringify({ start, nodes, edges }));
+console.log('berättelsens platser', Object.keys(story.nodes).length, '| kopplingar in från gatorna', links);
 const noTurn = Object.values(nodes).filter(n => !n.exits.some(e => e.rel)).length;
 console.log('platser', views.length, 'av', plan.views.length, '| start', start, '| utan framåt', dead, '| utan vändning', noTurn, '| ->', path.relative(process.cwd(), out));
