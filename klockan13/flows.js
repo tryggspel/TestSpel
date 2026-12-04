@@ -47,6 +47,8 @@ export const FLOWS={
   // Stora Torget: kaffekoppen på bänken bredvid dig, den ångar fortfarande (som i texten när du vaknar)
   torget:[{mode:'steam',q:[[.2563,.6485],[.2903,.6485],[.2563,.6965],[.2903,.6965]],speed:.7,amp:1.1}],
   torget_b:[{mode:'steam',q:[[.2563,.6485],[.2903,.6485],[.2563,.6965],[.2903,.6965]],speed:.7,amp:1.1}],
+  // Gången in i Mitt i City: kundvagnen rullar några centimeter mot dig och stannar (at = var hjulen står i ytan)
+  mall_gang:[{mode:'nudge',q:[[.44,.555],[.57,.555],[.44,.765],[.57,.765]],at:.7,amp:1}],
   // Fler skyltar som lever: en lysande skylt som håller på att gå sönder är det mest kusliga ljuset i en tom stad.
   // Sandgrund: neonskylten där en bokstav redan har ramlat av. Resten surrar, och ibland tänds den saknade bokstaven av sig själv.
   sandgrund:[{mode:'flicker',q:[[.553,.405],[.728,.405],[.553,.47],[.728,.47]],speed:6,amp:.75},{mode:'flicker',q:[[.728,.41],[.75,.41],[.728,.47],[.75,.47]],speed:2.2,amp:1.6}],
@@ -69,7 +71,8 @@ export const FLOWS={
 };
 
 // Klot som rullar av sig själva. q: banan (övre kant = käglorna, undre = där klotet börjar), still: klotet som ligger på banan i bilden.
-// Klotet börjar rulla av sig självt, blir mindre mot käglorna (perspektivet räknas ur banan), slår in, och ligger sedan där igen.
+// Klotet är bortretuscherat ur bilden och ritas av spelet: det ligger still, börjar rulla av sig självt, blir mindre mot käglorna
+// (perspektivet räknas ur banan), slår in, och ligger sedan där igen.
 export const BALLS={
-  ol_bowl:{q:[[.521,.545],[.559,.545],[.452,.605],[.530,.605]],still:[.516,.575,.0098],every:[11,19],dur:3.1}
+  ol_bowl:{q:[[.521,.545],[.559,.545],[.452,.605],[.530,.605]],still:[.5174,.5776,.0089],every:[11,19],dur:3.1}
 };

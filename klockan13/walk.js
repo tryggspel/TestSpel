@@ -2,11 +2,11 @@
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=7';
-import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
+import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS,SMS} from './lore.js?v=6';
-import {createAudio} from './audio.js?v=11';
+import {createAudio} from './audio.js?v=12';
 import {STREET_TEXT} from './gator.js?v=1';
-import {FLOWS,BALLS} from './flows.js?v=7';
+import {FLOWS,BALLS} from './flows.js?v=8';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -36,6 +36,8 @@ uniform float t,mixv,org,glitch,fog,flick,grain,fade,shake;
 uniform vec3 look,mot;uniform float life;
 // de stora ögonblicken: ljusstrålar från en punkt i bilden (ray: u, v, styrka, hur snabbt de avtar), deras färg, och en vit blixt
 uniform vec4 ray;uniform vec3 rayc;uniform float flash;
+// knuff: hur långt saker som rullar av sig själva (kundvagnen) har hunnit rulla, 0–1
+uniform float nudge;
 // bowlingklotet: BL rullande klot (u, v, radie, synlighet), BS klotet som ligger still i bilden (u, v, radie, dolt), BD (förskjutning för att måla bort det, rotation, bildens bredd/höjd); BLI = lagret
 uniform vec4 BL,BS,BD;uniform int BLI;
 uniform mat3 FH0[6],FI0[6],FH1[6],FI1[6];uniform vec4 FP0[6],FP1[6];uniform int FN0,FN1;
@@ -72,6 +74,9 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
       if(Q.x<1.5){float ph=fract(t*Q.z);w2.y-=ph/Q.y;if(w2.y<0.)w2.y+=1./Q.y;vec2 wq=vec2(w.x,w.y+(1.-ph)/Q.y);if(wq.y>1.)wq.y-=1./Q.y;vec3 gb=FH[i]*vec3(wq,1.);qb=gb.xy/gb.z;wb=ph*mk;}
       // ånga: en kopp (ritad, nederst mitt i ytan) och ånga som stiger ur den, slingrar sig och dras ut av luften.
       // Koppen är en femtedel av ytans höjd och en tiondel av bredden; ångan fyller resten. Q.z = hur fort den stiger, Q.w = hur tät den är.
+      // knuff: saken i ytan (kundvagnen med sin skugga) rullar en liten bit mot dig: den blir större och kommer närmare, med mittpunkten vid hjulen.
+      // Q.y = var hjulen står i ytan (0 överst, 1 nederst), Q.w = hur långt den rullar. Kanterna tonar ut brett så att golvet runt om står still.
+      else if(Q.x>7.5){vec2 A=vec2(.5,Q.y);float sN=1.+.09*Q.w*nudge;w2=A+(w-A)/sN-vec2(0.,.045*Q.w*nudge);mk*=smoothstep(0.,.22,w.x)*smoothstep(1.,.78,w.x)*smoothstep(0.,.12,w.y)*smoothstep(1.,.86,w.y);}
       else if(Q.x>6.5){float ch=.2,ty=1.-ch,ph=t*Q.z,rise=1.-clamp(w.y/ty,0.,1.);
         float cx=.5+sin(rise*5.-ph*1.3)*.08*rise+sin(rise*12.-ph*2.3)*.03*rise,wid=.03+.24*rise;
         float n=fbm(vec2((w.x-cx)*5./(.25+rise)+ph*.15,rise*4.5-ph*1.7));
@@ -101,6 +106,7 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   if(abs(fk)>.001)col*=max(0.,1.+fk*smoothstep(.2,.55,dot(col,vec3(.3,.55,.15))));
   // bowlingklotet: det som låg still på banan målas bort (med banan strax bakom), och ett klot rullar mot käglorna.
   // Klotet är ett klot på riktigt: ljus uppifrån, glans, speglingar av hallen och tre fingerhål som snurrar när det rullar.
+  vec3 bc=vec3(0);float ba=0.;
   if(li==BLI){vec2 ar=vec2(BD.w,1.);
     if(BS.w>.001){float e=smoothstep(BS.z*1.6,BS.z*.9,length((q-BS.xy)*ar))*BS.w;if(e>.001)col=mix(col,.5*(textureLod(C,q+BD.xy,lod).rgb+textureLod(C,q-BD.xy,lod).rgb),e);}
     if(BL.w>.001){vec2 o=(q-BL.xy)*ar;float r=BL.z,dd=length(o);
@@ -108,10 +114,10 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
       if(dd<r*1.05){vec2 n2=o/r;float nz=sqrt(max(0.,1.-dot(n2,n2)));vec3 N=vec3(n2.x,-n2.y,nz);
         float ca=cos(BD.z),sa=sin(BD.z);vec3 Pq=vec3(N.x,N.y*ca-N.z*sa,N.y*sa+N.z*ca);
         float ho=smoothstep(.984,.993,dot(Pq,normalize(vec3(-.13,.24,.96))))+smoothstep(.984,.993,dot(Pq,normalize(vec3(.13,.24,.96))))+smoothstep(.98,.99,dot(Pq,normalize(vec3(0.,-.17,.98))));
-        float sw=fbm(Pq.xy*2.6+Pq.z*1.7+3.);vec3 base=mix(vec3(.015,.04,.07),vec3(.05,.12,.19),sw);
+        float sw=fbm(Pq.xy*2.6+Pq.z*1.7+3.);vec3 base=mix(vec3(.035,.09,.09),vec3(.08,.18,.18),sw);
         float l=max(0.,dot(N,normalize(vec3(-.3,.62,.72))));vec3 env=textureLod(C,clamp(BL.xy+vec2(n2.x/BD.w,n2.y)*r*3.-vec2(0.,r*4.),.001,.999),lod+2.5).rgb;
-        vec3 b=base*(.35+1.2*l)+env*(.25+.6*pow(1.-nz,2.))+vec3(1.,.92,.8)*pow(max(0.,dot(N,normalize(vec3(-.25,.55,.8)))),60.)*1.1;
-        b*=1.-.85*min(1.,ho);col=mix(col,b,smoothstep(r*1.04,r*.96,dd)*BL.w);}}}
+        vec3 env2=mix(vec3(dot(env,vec3(.3,.55,.15))),env,.25);vec3 b=base*(.45+.9*l)+env2*(.06+.3*pow(1.-nz,2.))+vec3(.3,.34,.34)*pow(max(0.,dot(N,normalize(vec3(-.1,.85,.5)))),7.)+vec3(1.,.95,.88)*pow(max(0.,dot(N,normalize(vec3(-.2,.6,.78)))),70.)*.7;
+        b*=1.-.85*min(1.,ho)*BD.x;bc=b;ba=smoothstep(r*1.04,r*.96,dd)*BL.w;}}}
   // rörelseoskärpa: utåt från mitten när kameran åker framåt (mot.x), i sidled när den svänger (mot.yz)
   vec2 mv=((s-.5)*mot.x+mot.yz)*V.zw;
   if(dot(mv,mv)>1e-9){vec3 a=vec3(0);for(int i=0;i<7;i++)a+=textureLod(C,q+mv*(float(i)/6.-.5),lod).rgb;col=a/7.;}
@@ -129,6 +135,8 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
     col-=col*bright*1.6*(1.-fl);
     vec3 glow=max(g1-.66,0.)*.5+max(g2-.56,0.)*.5+max(st*.25-.6,0.)*vec3(.55,.7,1.)*.45;
     col+=glow*life*mix(1.,fl,.7*hl)*vec3(1.,.93,.82);}
+  // klotet ritas efter glöden, så att lampornas sken från banan inte färgar det
+  if(ba>.001)col=mix(col,bc,ba);
   vec3 fc=F.rgb;
   float n=fbm(q*vec2(2.2,4.6)+vec2(t*.022,t*.003)),far=pow(1.-d,1.35);
   col=mix(col,fc*(.85+.3*n),clamp(fog*far*(.06+.28*n),0.,.32));
@@ -168,7 +176,7 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -202,7 +210,7 @@ function homog(q){const [[x0,y0],[x1,y1],[x3,y3],[x2,y2]]=q,dx1=x1-x2,dx2=x3-x2,
   const col=R=>[R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]];return [col(M),col(I)];}
 function flowsOf(n){const list=FLOWS[n];if(!list||NOFLOWS)return NOFLOW;if(flowCache.has(n))return flowCache.get(n);
   const f={n:Math.min(6,list.length),H:new Float32Array(54),I:new Float32Array(54),P:new Float32Array(24)};
-  list.slice(0,6).forEach((s,i)=>{const [H,I]=homog(s.q);f.H.set(H,i*9);f.I.set(I,i*9);f.P.set([{steps:1,water:2,drift:3,screen:4,sway:5,flicker:6,steam:7}[s.mode]||2,s.mode==='steps'?s.n||1:s.mode==='screen'?s.zoom||1.15:s.dmax||0,s.speed||0,s.amp||0],i*4);});flowCache.set(n,f);return f;}
+  list.slice(0,6).forEach((s,i)=>{const [H,I]=homog(s.q);f.H.set(H,i*9);f.I.set(I,i*9);f.P.set([{steps:1,water:2,drift:3,screen:4,sway:5,flicker:6,steam:7,nudge:8}[s.mode]||2,s.mode==='steps'?s.n||1:s.mode==='screen'?s.zoom||1.15:s.mode==='nudge'?s.at||.7:s.dmax||0,s.speed||0,s.amp||0],i*4);});flowCache.set(n,f);return f;}
 const NOFLOWS=/[?&]noflow\b/.test(location.search);
 function upFlows(L,k){const f=L.fl||NOFLOW;gl.uniform1i(U['FN'+k],f.n);if(!f.n)return;gl.uniformMatrix3fv(U['FH'+k],false,f.H);gl.uniformMatrix3fv(U['FI'+k],false,f.I);gl.uniform4fv(U['FP'+k],f.P);}
 const preload=n=>{if(n){loadImg(srcOf(n)).catch(()=>{});loadImg(depthOf(n)).catch(()=>{});}};
@@ -213,7 +221,7 @@ let W=0,H=0,DPR=1;
 const layer={A:{img:null,tex:null,dep:null,F:[.36,.41,.45],V:[.5,.5,1,1],P:[0,0,.35,0],X:[0,0,.5,0]},B:{img:null,tex:null,dep:null,F:[.36,.41,.45],V:[.5,.5,1,1],P:[0,0,.35,0],X:[0,0,.5,0]}};
 const cam={pan:0,panT:0,par:[0,0],parT:[0,0],mix:0,org:0,glitch:0,flick:0,fade:1,fadeT:1,fog:1,shake:0,mot:[0,0,0],lean:0};
 // de stora ögonblicken: ljusstrålar (källa i bilden, styrka, avtagande, färg), vit blixt, extra glöd i alla ljus, filmkorn, snön som stannar eller faller uppåt
-const FX={ray:[.5,.5],rs:0,rf:2.4,rc:[1,.82,.55],flash:0,boost:0,grain:.04,freeze:0,freezeT:0,up:0};
+const FX={nudge:0,ray:[.5,.5],rs:0,rf:2.4,rc:[1,.82,.55],flash:0,boost:0,grain:.04,freeze:0,freezeT:0,up:0};
 // Gången (som kameran i GTA och Red Dead): en rytm som styr gungningen, lutningen och fotstegen samtidigt, så att ljud och bild går i takt.
 // Varje fotisättning: kameran sjunker lite, väger åt sidan, och ett steg hörs med underlaget där du går (snö, bro, sten, eko).
 const gait={ph:0,amp:0,n:0,rate:1.85};
@@ -340,7 +348,7 @@ async function show(id){
 // Ljudet byter plats en stund innan bilden gör det (som en J-klippning i film): det du ska se hör du först.
 let audioAt=null;function sceneTo(id){if(audioAt!==id){audioAt=id;AUDIO.setScene(id);}}
 function arrive(id){
-  const n=W0.nodes[id];sceneTo(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
+  const n=W0.nodes[id];FX.nudge=0;clearTimeout(cartT);if(FLOWS[nodeImg(id)]?.some(f=>f.mode==='nudge'))cartT=setTimeout(()=>{if(S.node===id&&!busy)cartRoll();},6500+Math.random()*4000);sceneTo(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
   hud();for(const e of n.exits){preload(nodeImg(e.to));if(!S.visited[e.to])viasOf(e).forEach(preload);}
   nextEvent=performance.now()+rand(9000,16000);
 }
@@ -928,6 +936,8 @@ try{if(localStorage.getItem('klockan13:mute')==='1'){AUDIO.setMuted(true);$('btn
 
 // Gåtornas verktyg (samma som i story.js), med en enda skillnad: unlock behövs inte, man går dit själv.
 const PLACE_NODE={torget:'torget',freds:'freds',domkyrkan:'domkyrkan',alven:'alven',kungsgatan:'kungsgatan',sandgrund:'sandgrund'};
+// kundvagnen rullar några centimeter mot dig och stannar (det finns ingen lutning här)
+let cartT=0;function cartRoll(){if(FX.nudge>0)return;AUDIO.play('cart');tween(FX,{nudge:1},1.1,'out');}
 function doReveal(ms=2400){if(!layer.B.tex)return;revealing=true;cam.glitch=1;cam.org=1;layer.B.V=layer.A.V;tween(cam,{mix:1},ms/1000,'io').then(()=>{swapLayers();layer.B.tex=null;layer.B.img=null;revealing=false;});}
 const api={
   say:(txt,after)=>showCard(txt,{after}),
@@ -937,7 +947,7 @@ const api={
   give:(item)=>{if(!S.inv.includes(item)){S.inv.push(item);save();renderInv(item);}},
   unlock:(p)=>{const id=PLACE_NODE[p];if(id&&!S.visited[id])setTimeout(()=>toast('Någonstans i stan har något förändrats: '+W0.nodes[id].title+'.'),2500);},
   sfx:(n)=>AUDIO.play(n),
-  big:(k)=>big(k),
+  big:(k)=>k==='vagn'?cartRoll():big(k),
   end:()=>finish()
 };
 
@@ -981,20 +991,21 @@ function mapH(c,u,v){const w=c[2]*u+c[5]*v+c[8];return [(c[0]*u+c[3]*v+c[6])/w,(
 function ballTick(now){
   const L=layer.A.img&&BALLS[layer.A.img]?0:(layer.B.tex&&layer.B.img&&BALLS[layer.B.img]?1:-1);
   if(L<0||filmOn){ballS.img=null;return null;}
-  const img=(L?layer.B:layer.A).img,cfg=BALLS[img],ar=IMG_AR;
-  if(ballS.img!==img){ballS.img=img;[ballS.H,ballS.I]=homog(cfg.q);const w=mapH(ballS.I,cfg.still[0],cfg.still[1]);ballS.u0=w[0];ballS.v0=w[1];ballS.t0=-1;ballS.back=0;ballS.next=now+4000+Math.random()*4000;}
-  const st=cfg.still;let BL=[0,0,0,0],BS=[st[0],st[1],st[2],0],rot=0;
-  // målningen som döljer det stilla klotet: banan lite närmare kameran, längs banans riktning
-  const a=mapH(ballS.H,ballS.u0,ballS.v0),b=mapH(ballS.H,ballS.u0,Math.min(1,ballS.v0+.12)),dx=(b[0]-a[0])*ar,dy=b[1]-a[1],dl=Math.hypot(dx,dy)||1,off=st[2]*2.9;
-  const BD=[dx/dl*off/ar,dy/dl*off,0,ar];
+  const img=(L?layer.B:layer.A).img,cfg=BALLS[img],ar=IMG_AR,st=cfg.still;
+  // banans fyrhörning ger perspektivet: var klotet står (u0, v0) och hur stort det är på varje ställe (kr gör att storleken stämmer med bilden)
+  if(ballS.img!==img){ballS.img=img;[ballS.H,ballS.I]=homog(cfg.q);const w=mapH(ballS.I,st[0],st[1]);ballS.u0=w[0];ballS.v0=w[1];
+    const l=mapH(ballS.H,0,ballS.v0),r=mapH(ballS.H,1,ballS.v0);ballS.kr=st[2]/((r[0]-l[0])*ar);ballS.t0=-1;ballS.back=0;ballS.next=now+5000+Math.random()*5000;}
+  const at=(u,v)=>{const c=mapH(ballS.H,u,v),l=mapH(ballS.H,0,v),r=mapH(ballS.H,1,v);return [c[0],c[1],(r[0]-l[0])*ballS.kr*ar];};
+  // bilden har inget klot (det är bortretuscherat), så klotet ritas alltid: still på sin plats, rullande, borta en stund, och sedan tillbaka
+  let BL=[...at(ballS.u0,ballS.v0),1],rot=0;
   if(ballS.t0<0&&now>ballS.next&&$('card').hidden){ballS.t0=now;AUDIO.play('roll',cfg.dur);}
   if(ballS.t0>=0){const k=(now-ballS.t0)/1000/cfg.dur;
-    if(k>=1){ballS.t0=-1;ballS.back=now+3500+Math.random()*3000;ballS.next=ballS.back+(cfg.every[0]+Math.random()*(cfg.every[1]-cfg.every[0]))*1000;cam.shake=Math.max(cam.shake,.12);BS[3]=1;}
-    else{const p=Math.pow(k,1.35),v=ballS.v0*(1-p),u=lerp(ballS.u0,.5,Math.pow(p,2)),c=mapH(ballS.H,u,v),l=mapH(ballS.H,0,v),r=mapH(ballS.H,1,v);
-      BL=[c[0],c[1],(r[0]-l[0])*.09*ar,Math.min(1,k*40)*(1-sstep(.9,1,k))];BS[3]=1;rot=p*26;}}
-  else if(now<ballS.back)BS[3]=1;
-  else if(now<ballS.back+900)BS[3]=1-(now-ballS.back)/900;
-  BD[2]=rot;return {L,BL,BS,BD};
+    if(k>=1){ballS.t0=-1;ballS.back=now+3500+Math.random()*3000;ballS.next=ballS.back+(cfg.every[0]+Math.random()*(cfg.every[1]-cfg.every[0]))*1000;cam.shake=Math.max(cam.shake,.12);BL[3]=0;}
+    else{const p=Math.pow(k,1.35),v=ballS.v0*(1-p),u=lerp(ballS.u0,.5,Math.pow(p,2));BL=[...at(u,v),1-sstep(.9,1,k)];rot=p*26;}}
+  else if(now<ballS.back)BL[3]=0;
+  else if(now<ballS.back+900)BL[3]=(now-ballS.back)/900;
+  // BD.x: fingerhålen syns bara när klotet rullar (i bilden ligger det med hålen bortvända)
+  return {L,BL,BS:[0,0,0,0],BD:[ballS.t0>=0?Math.min(1,(now-ballS.t0)/400):0,0,rot,ar]};
 }
 
 // ---------- de stora ögonblicken ----------
@@ -1117,7 +1128,7 @@ function frame(now){
   if(now>nextEvent)weirdEvent();
   FX.flash=Math.max(0,FX.flash-dt*1.6);FX.freeze+=(FX.freezeT-FX.freeze)*Math.min(1,dt*4);const bl=ballTick(now);
   const look=STILL?[0,0,0]:body(dt,t);
-  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);gl.uniform1f(U.flash,FX.flash);
+  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);
     gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
