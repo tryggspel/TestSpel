@@ -44,6 +44,9 @@ export const FLOWS={
   // utanför: neonskylten över dörren surrar och slocknar ibland
   olearys_ute:[{mode:'flicker',q:[[.49,.533],[.527,.533],[.49,.562],[.527,.562]],speed:7,amp:.9}],
 
+  // Stora Torget: kaffekoppen på bänken bredvid dig, den ångar fortfarande (som i texten när du vaknar)
+  torget:[{mode:'steam',q:[[.2563,.6485],[.2903,.6485],[.2563,.6965],[.2903,.6965]],speed:.7,amp:1.1}],
+  torget_b:[{mode:'steam',q:[[.2563,.6485],[.2903,.6485],[.2563,.6965],[.2903,.6965]],speed:.7,amp:1.1}],
   // Fler skyltar som lever: en lysande skylt som håller på att gå sönder är det mest kusliga ljuset i en tom stad.
   // Sandgrund: neonskylten där en bokstav redan har ramlat av. Resten surrar, och ibland tänds den saknade bokstaven av sig själv.
   sandgrund:[{mode:'flicker',q:[[.553,.405],[.728,.405],[.553,.47],[.728,.47]],speed:6,amp:.75},{mode:'flicker',q:[[.728,.41],[.75,.41],[.728,.47],[.75,.47]],speed:2.2,amp:1.6}],

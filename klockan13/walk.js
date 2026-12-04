@@ -6,7 +6,7 @@ import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS,SMS} from './lore.js?v=6';
 import {createAudio} from './audio.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
-import {FLOWS,BALLS} from './flows.js?v=5';
+import {FLOWS,BALLS} from './flows.js?v=6';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -63,13 +63,23 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   // steg: exakt ett steg per varv, så att varvet aldrig syns. vatten: strömmande brus som vrider bildpunkterna lite.
   // snödrev: ljusa slöjor av snö som blåser över ytan (läggs ovanpå bilden). Vatten och drev kan begränsas till det som ligger
   // längre bort än ett djup (Q.y), så att broräcken och annat framför vattnet står still.
-  vec2 qb=q;float wb=0.,dr=0.,fk=0.;
+  vec2 qb=q;float wb=0.,dr=0.,fk=0.,stm=0.;vec4 cup=vec4(0);
   for(int i=0;i<6;i++){if(i>=FN)break;vec3 h=FI[i]*vec3(q,1.);vec2 w=h.xy/h.z;vec4 Q=FP[i];
     float mk=smoothstep(0.,.05,w.x)*smoothstep(1.,.95,w.x)*smoothstep(1.,.97,w.y)*smoothstep(0.,.03,w.y);
     if(Q.x>1.5&&Q.y>0.)mk*=smoothstep(Q.y+.03,Q.y-.03,d);
     if(mk>0.&&h.z>0.){vec2 w2=w;
       // steg: två lägen av trappan, ett steg isär, tonas mot varandra under varvet, så att varvet aldrig syns
       if(Q.x<1.5){float ph=fract(t*Q.z);w2.y-=ph/Q.y;if(w2.y<0.)w2.y+=1./Q.y;vec2 wq=vec2(w.x,w.y+(1.-ph)/Q.y);if(wq.y>1.)wq.y-=1./Q.y;vec3 gb=FH[i]*vec3(wq,1.);qb=gb.xy/gb.z;wb=ph*mk;}
+      // ånga: en kopp (ritad, nederst mitt i ytan) och ånga som stiger ur den, slingrar sig och dras ut av luften.
+      // Koppen är en femtedel av ytans höjd och en tiondel av bredden; ångan fyller resten. Q.z = hur fort den stiger, Q.w = hur tät den är.
+      else if(Q.x>6.5){float ch=.2,ty=1.-ch,ph=t*Q.z,rise=1.-clamp(w.y/ty,0.,1.);
+        float cx=.5+sin(rise*5.-ph*1.3)*.08*rise+sin(rise*12.-ph*2.3)*.03*rise,wid=.03+.24*rise;
+        float n=fbm(vec2((w.x-cx)*5./(.25+rise)+ph*.15,rise*4.5-ph*1.7));
+        stm+=mk*Q.w*exp(-pow((w.x-cx)/wid,2.))*smoothstep(.32,.72,n)*smoothstep(1.,.6,rise)*smoothstep(0.,.08,rise)*step(w.y,ty);
+        float yy=(w.y-ty)/ch;if(yy>0.&&yy<1.){float hw=.05*(.8+.2*(1.-yy)),ax=abs(w.x-.5),e=smoothstep(hw,hw-.007,ax);
+          float nx=clamp((w.x-.5)/hw,-1.,1.),sh=.3+.7*sqrt(1.-nx*nx)*(.8-.2*nx);vec3 c=vec3(.84,.8,.74)*sh*.55;
+          if(yy<.15)c=vec3(.09,.07,.06)*(.7+.6*sqrt(1.-nx*nx));else if(yy>.4&&yy<.74)c=vec3(.4,.27,.16)*sh*.6;if(abs(yy-.15)<.03)c+=.06;
+          cup=vec4(c,e*mk*smoothstep(1.,.96,yy));}}
       // fladder: ljuset i ytan (stearinljus, neon, skärmar) pulserar och slocknar ibland, med lite värmedaller
       else if(Q.x>5.5){float fi=float(i);fk+=mk*Q.w*((noise(vec2(t*Q.z,fi*7.3))-.5)+.6*(noise(vec2(t*Q.z*2.7,fi*3.1))-.5)-.9*step(.93,noise(vec2(t*Q.z*.6,fi*11.))));w2.y+=(noise(vec2(w.x*8.,w.y*12.-t*3.))-.5)*.012*Q.w;}
       // gunga: en hängande lampa svänger kring upphängningen mitt i övre kanten
@@ -86,6 +96,8 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
   if(wb>.001)col=mix(col,textureLod(C,qb,lod).rgb,wb);
   if(dr>.001)col=mix(col,col*1.2+vec3(.09,.1,.12),min(1.,dr));
+  if(cup.a>.001)col=mix(col,cup.rgb,cup.a);
+  if(stm>.001)col=mix(col,max(col*1.15,vec3(.93,.9,.86)),min(.9,stm));
   if(abs(fk)>.001)col*=max(0.,1.+fk*smoothstep(.2,.55,dot(col,vec3(.3,.55,.15))));
   // bowlingklotet: det som låg still på banan målas bort (med banan strax bakom), och ett klot rullar mot käglorna.
   // Klotet är ett klot på riktigt: ljus uppifrån, glans, speglingar av hallen och tre fingerhål som snurrar när det rullar.
@@ -108,12 +120,13 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   if(life>.001){float L0=float(textureSize(C,0).x);float sp=1./L0;
     vec3 g1=textureLod(C,q,lod+3.5).rgb,g2=textureLod(C,q,lod+5.5).rgb;
     vec3 st=textureLod(C,q+vec2(sp*48.,0),lod+4.).rgb+textureLod(C,q-vec2(sp*48.,0),lod+4.).rgb+textureLod(C,q+vec2(sp*120.,0),lod+5.).rgb+textureLod(C,q-vec2(sp*120.,0),lod+5.).rgb;
-    float bright=max(0.,dot(col,vec3(.3,.55,.15))-.72);
+    // bara riktiga ljuspunkter (mycket ljusare än omgivningen) fladdrar, inte ljus snö, annars syns rutnätet som fyrkanter
+    float hl=smoothstep(.1,.28,dot(col-g2,vec3(.3,.55,.15))),bright=max(0.,dot(col,vec3(.3,.55,.15))-.72)*hl;
     vec2 cell=floor(q*vec2(26.,15.));float hc=hash(cell+7.3),fl=1.;
     if(hc>.955){float ph=t*(9.+hc*14.)+hc*50.;fl=step(.18,noise(vec2(ph,hc*9.)))*(.75+.25*sin(ph*3.));}
     col-=col*bright*1.6*(1.-fl);
     vec3 glow=max(g1-.66,0.)*.5+max(g2-.56,0.)*.5+max(st*.25-.6,0.)*vec3(.55,.7,1.)*.45;
-    col+=glow*life*mix(1.,fl,.7)*vec3(1.,.93,.82);}
+    col+=glow*life*mix(1.,fl,.7*hl)*vec3(1.,.93,.82);}
   vec3 fc=F.rgb;
   float n=fbm(q*vec2(2.2,4.6)+vec2(t*.022,t*.003)),far=pow(1.-d,1.35);
   col=mix(col,fc*(.85+.3*n),clamp(fog*far*(.06+.28*n),0.,.32));
@@ -187,7 +200,7 @@ function homog(q){const [[x0,y0],[x1,y1],[x3,y3],[x2,y2]]=q,dx1=x1-x2,dx2=x3-x2,
   const col=R=>[R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]];return [col(M),col(I)];}
 function flowsOf(n){const list=FLOWS[n];if(!list||NOFLOWS)return NOFLOW;if(flowCache.has(n))return flowCache.get(n);
   const f={n:Math.min(6,list.length),H:new Float32Array(54),I:new Float32Array(54),P:new Float32Array(24)};
-  list.slice(0,6).forEach((s,i)=>{const [H,I]=homog(s.q);f.H.set(H,i*9);f.I.set(I,i*9);f.P.set([{steps:1,water:2,drift:3,screen:4,sway:5,flicker:6}[s.mode]||2,s.mode==='steps'?s.n||1:s.mode==='screen'?s.zoom||1.15:s.dmax||0,s.speed||0,s.amp||0],i*4);});flowCache.set(n,f);return f;}
+  list.slice(0,6).forEach((s,i)=>{const [H,I]=homog(s.q);f.H.set(H,i*9);f.I.set(I,i*9);f.P.set([{steps:1,water:2,drift:3,screen:4,sway:5,flicker:6,steam:7}[s.mode]||2,s.mode==='steps'?s.n||1:s.mode==='screen'?s.zoom||1.15:s.dmax||0,s.speed||0,s.amp||0],i*4);});flowCache.set(n,f);return f;}
 const NOFLOWS=/[?&]noflow\b/.test(location.search);
 function upFlows(L,k){const f=L.fl||NOFLOW;gl.uniform1i(U['FN'+k],f.n);if(!f.n)return;gl.uniformMatrix3fv(U['FH'+k],false,f.H);gl.uniformMatrix3fv(U['FI'+k],false,f.I);gl.uniform4fv(U['FP'+k],f.P);}
 const preload=n=>{if(n){loadImg(srcOf(n)).catch(()=>{});loadImg(depthOf(n)).catch(()=>{});}};
@@ -1156,11 +1169,11 @@ async function begin(){
   if(fresh&&INNER){$('placeTime').textContent='00:00';S.fs=0;save();
     // prologen: skräck i hårda klipp, i takt med klockslagen
     await playHorror();
-    showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
+    DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
   }else if(fresh){$('placeTime').textContent='00:00';
     const ms=AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';cam.flick=.25;if(i===13){cam.glitch=.8;cam.fadeT=0;}});
     await wait(Math.max(ms,800)+400);
-    showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
+    DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
   }else{$('placeTime').textContent='00:13';setTimeout(()=>{if(S.pend!=null)startRing();else checkCall();},2500);}
   setTimeout(()=>intro.hidden=true,2300);
 }
