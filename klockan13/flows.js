@@ -6,11 +6,11 @@
 // Hörnen: [övre vänstra, övre högra, undre vänstra, undre högra]. Ytan ska ligga på en plan yta (trappan, vattnet) för att perspektivet ska stämma.
 export const FLOWS={
   // Övervåningen: rulltrappan rakt framifrån, stegen kommer ner mot dig
-  mall_plan1:[{mode:'steps',q:[[.6693,.2949],[.6917,.2921],[.6130,.5609],[.6500,.5656]],n:21.2,speed:1.05}],
+  mall_plan1:[{mode:'steps',q:[[.6693,.2949],[.6917,.2921],[.6130,.5609],[.6500,.5656]],n:21.2,speed:1.05,amp:.22}],
   // Atriet: den främre av de tre trapporna, från sidan, stegen går uppåt
-  mall_atrium:[{mode:'steps',q:[[.5620,.4214],[.5719,.4214],[.5059,.5511],[.5197,.5511]],n:15.1,speed:-1.1},
+  mall_atrium:[{mode:'steps',q:[[.5620,.4214],[.5719,.4214],[.5059,.5511],[.5197,.5511]],n:15.1,speed:-1.1,amp:.1},
     // den mittersta trappan: stegen som syns genom glaset längst ner går nedåt, mot dig
-    {mode:'steps',q:[[.4505,.5647],[.4818,.5647],[.4297,.6136],[.4609,.6136]],n:3.9,speed:1.0}],
+    {mode:'steps',q:[[.4505,.5647],[.4818,.5647],[.4297,.6136],[.4609,.6136]],n:3.9,speed:1.0,amp:.1}],
   // Klarälven vid Stadshotellet: det öppna vattnet under båten, speglingen och ljusen skälver
   alven:[{mode:'water',q:[[0,.665],[1,.665],[0,1],[1,1]],speed:.9,amp:.006}],
   // Broarna: det öppna vattnet med isflak på båda sidor. dmax: bara det som ligger längre bort än räcket (djupkartan), så att räcket står still.

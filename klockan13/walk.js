@@ -6,7 +6,7 @@ import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS,SMS} from './lore.js?v=6';
 import {createAudio} from './audio.js?v=12';
 import {STREET_TEXT} from './gator.js?v=1';
-import {FLOWS,BALLS} from './flows.js?v=8';
+import {FLOWS,BALLS} from './flows.js?v=10';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -65,13 +65,16 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   // steg: exakt ett steg per varv, så att varvet aldrig syns. vatten: strömmande brus som vrider bildpunkterna lite.
   // snödrev: ljusa slöjor av snö som blåser över ytan (läggs ovanpå bilden). Vatten och drev kan begränsas till det som ligger
   // längre bort än ett djup (Q.y), så att broräcken och annat framför vattnet står still.
-  vec2 qb=q;float wb=0.,dr=0.,fk=0.,stm=0.;vec4 cup=vec4(0);
+  vec2 qb=q;float wb=0.,dr=0.,fk=0.,stm=0.,sg=0.;vec4 cup=vec4(0);
   for(int i=0;i<6;i++){if(i>=FN)break;vec3 h=FI[i]*vec3(q,1.);vec2 w=h.xy/h.z;vec4 Q=FP[i];
     float mk=smoothstep(0.,.05,w.x)*smoothstep(1.,.95,w.x)*smoothstep(1.,.97,w.y)*smoothstep(0.,.03,w.y);
     if(Q.x>1.5&&Q.y>0.)mk*=smoothstep(Q.y+.03,Q.y-.03,d);
     if(mk>0.&&h.z>0.){vec2 w2=w;
       // steg: två lägen av trappan, ett steg isär, tonas mot varandra under varvet, så att varvet aldrig syns
-      if(Q.x<1.5){float ph=fract(t*Q.z);w2.y-=ph/Q.y;if(w2.y<0.)w2.y+=1./Q.y;vec2 wq=vec2(w.x,w.y+(1.-ph)/Q.y);if(wq.y>1.)wq.y-=1./Q.y;vec3 gb=FH[i]*vec3(wq,1.);qb=gb.xy/gb.z;wb=ph*mk;}
+      if(Q.x<1.5){float ph=fract(t*Q.z);w2.y-=ph/Q.y;if(w2.y<0.)w2.y+=1./Q.y;vec2 wq=vec2(w.x,w.y+(1.-ph)/Q.y);if(wq.y>1.)wq.y-=1./Q.y;vec3 gb=FH[i]*vec3(wq,1.);qb=gb.xy/gb.z;wb=ph*mk;
+        // glimt: takljuset fångas i stegens framkant och följer med stegen, så att rörelsen syns även när trappan är liten i bild
+        // (liggande läge visar hela hallen och trappan blir en smal remsa). Q.w = hur stark glimten är.
+        float gp=fract(w.y*Q.y-ph);sg+=mk*Q.w*mix(1.,1.7,step(res.y,res.x))*smoothstep(0.,.08,gp)*smoothstep(.34,.12,gp)*(.6+.4*smoothstep(.15,.5,w.x)*smoothstep(.85,.5,w.x));}
       // ånga: en kopp (ritad, nederst mitt i ytan) och ånga som stiger ur den, slingrar sig och dras ut av luften.
       // Koppen är en femtedel av ytans höjd och en tiondel av bredden; ångan fyller resten. Q.z = hur fort den stiger, Q.w = hur tät den är.
       // knuff: saken i ytan (kundvagnen med sin skugga) rullar en liten bit mot dig: den blir större och kommer närmare, med mittpunkten vid hjulen.
@@ -100,6 +103,7 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   float ca=.0016*glitch;
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
   if(wb>.001)col=mix(col,textureLod(C,qb,lod).rgb,wb);
+  if(sg>.001)col+=min(.5,sg)*vec3(.62,.66,.74);
   if(dr>.001)col=mix(col,col*1.2+vec3(.09,.1,.12),min(1.,dr));
   if(cup.a>.001)col=mix(col,cup.rgb,cup.a);
   if(stm>.001)col=mix(col,max(col*1.15,vec3(.93,.9,.86)),min(.9,stm));
