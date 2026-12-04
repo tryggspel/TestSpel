@@ -11,8 +11,9 @@ import {FLOWS,BALLS} from './flows.js?v=10';
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
 // ?steg2 = provstycket för steg 2 (en bild per riktning var 25:e meter längs Kungsgatan). Egen värld och egen sparplats; spelet i övrigt är orört.
-// ?inner = hela innerstaden i steg 2 (world-inner.json, bilder i img/inner). Egen sparplats, samma regler som ?steg2.
-const INNER=/[?&]inner\b/.test(location.search), STEG2=INNER||/[?&]steg2\b/.test(location.search);
+// Standard = hela innerstaden (world-inner.json, bilder i img/inner). ?inner ger samma sak (gamla länkar fungerar).
+// ?klassisk = den första versionen (world.json). Egen sparplats per version.
+const INNER=!/[?&](klassisk|steg2)\b/.test(location.search), STEG2=INNER||/[?&]steg2\b/.test(location.search);
 const SAVE=INNER?'klockan13:inner:1':STEG2?'klockan13:steg2:1':'klockan13:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
