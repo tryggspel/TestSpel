@@ -1221,7 +1221,7 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch(INNER?'world-inner.json?v=8':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
+  W0=await (await fetch(INNER?'world-inner.json?v=9':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   S=load();
