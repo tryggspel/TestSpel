@@ -55,8 +55,8 @@ export const FLOWS={
   mall_ute:[{mode:'flicker',q:[[.31,.155],[.73,.155],[.31,.345],[.73,.345]],speed:3.2,amp:.4}],
   // Stadsbiblioteket: bokstäverna surrar, en och en
   bibl:[{mode:'flicker',q:[[.29,.403],[.515,.403],[.29,.442],[.515,.442]],speed:5,amp:.55},{mode:'flicker',q:[[.515,.403],[.745,.403],[.515,.442],[.745,.442]],speed:4.3,amp:.55}],
-  // Stadshotellet: skylten över entrén, och ljuskronorna i lobbyn som andas
-  stadshotellet:[{mode:'flicker',q:[[.275,.562],[.53,.562],[.275,.598],[.53,.598]],speed:4.5,amp:.6},{mode:'flicker',q:[[.33,.6],[.48,.6],[.33,.7],[.48,.7]],speed:1.6,amp:.18}],
+  // Stadshotellet: skylten över entrén
+  stadshotellet:[{mode:'flicker',q:[[.275,.562],[.53,.562],[.275,.598],[.53,.598]],speed:4.5,amp:.6}],
 
   // Domkyrkan: levande ljus i porten och fönstren, dimma som driver förbi tornet
   dom_port:[{mode:'flicker',q:[[.487,.575],[.517,.575],[.487,.76],[.517,.76]],speed:4,amp:.45},

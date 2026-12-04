@@ -6,7 +6,7 @@ import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS,SMS} from './lore.js?v=6';
 import {createAudio} from './audio.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
-import {FLOWS,BALLS} from './flows.js?v=6';
+import {FLOWS,BALLS} from './flows.js?v=7';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -121,9 +121,11 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
     vec3 g1=textureLod(C,q,lod+3.5).rgb,g2=textureLod(C,q,lod+5.5).rgb;
     vec3 st=textureLod(C,q+vec2(sp*48.,0),lod+4.).rgb+textureLod(C,q-vec2(sp*48.,0),lod+4.).rgb+textureLod(C,q+vec2(sp*120.,0),lod+5.).rgb+textureLod(C,q-vec2(sp*120.,0),lod+5.).rgb;
     // bara riktiga ljuspunkter (mycket ljusare än omgivningen) fladdrar, inte ljus snö, annars syns rutnätet som fyrkanter
-    float hl=smoothstep(.1,.28,dot(col-g2,vec3(.3,.55,.15))),bright=max(0.,dot(col,vec3(.3,.55,.15))-.72)*hl;
+    float lum=dot(col,vec3(.3,.55,.15)),hl=smoothstep(.12,.3,lum-dot(g2,vec3(.3,.55,.15)))*smoothstep(.1,.22,lum-dot(g1,vec3(.3,.55,.15)))*smoothstep(.8,.9,lum),bright=max(0.,lum-.72)*hl;
     vec2 cell=floor(q*vec2(26.,15.));float hc=hash(cell+7.3),fl=1.;
-    if(hc>.955){float ph=t*(9.+hc*14.)+hc*50.;fl=step(.18,noise(vec2(ph,hc*9.)))*(.75+.25*sin(ph*3.));}
+    if(hc>.955){float ph=t*(9.+hc*14.)+hc*50.;fl=step(.18,noise(vec2(ph,hc*9.)))*(.75+.25*sin(ph*3.));
+      // mjuka kanter: fladdret tonar ut mot rutans kant, så att rutnätet aldrig syns som fyrkanter
+      vec2 cf=fract(q*vec2(26.,15.));fl=mix(1.,fl,smoothstep(0.,.3,cf.x)*smoothstep(1.,.7,cf.x)*smoothstep(0.,.3,cf.y)*smoothstep(1.,.7,cf.y));}
     col-=col*bright*1.6*(1.-fl);
     vec3 glow=max(g1-.66,0.)*.5+max(g2-.56,0.)*.5+max(st*.25-.6,0.)*vec3(.55,.7,1.)*.45;
     col+=glow*life*mix(1.,fl,.7*hl)*vec3(1.,.93,.82);}
@@ -217,6 +219,8 @@ const FX={ray:[.5,.5],rs:0,rf:2.4,rc:[1,.82,.55],flash:0,boost:0,grain:.04,freez
 const gait={ph:0,amp:0,n:0,rate:1.85};
 // levande ljus i bilderna (glöd, linsblänk, fladdrande lyktor), ?nolife stänger av
 const LIFE=/[?&]nolife\b/.test(location.search)?0:1;
+// ?still: kameran står helt stilla (för att leta efter det som rör sig fel i bilderna)
+const STILL=/[?&]still/.test(location.search);
 function surface(id){const n=W0&&W0.nodes[id];if(!n)return 'snow';if(INDOOR(n.zone))return 'hard';if(/Vikenpassagen/.test(n.title))return 'echo';if(/bron\b|^Mitt på bron/i.test(n.title))return 'bridge';return 'snow';}
 function body(dt,t){
   const on=walkV!==0&&!filmOn;gait.amp+=((on?1:0)-gait.amp)*Math.min(1,dt*(on?9:5));
@@ -704,6 +708,9 @@ function drawMap(){
 // Ligger målet utanför kartan pekar en pil mot det vid kanten, med avståndet. Tryck på kartan för den stora kartan med gatunamn.
 const GOAL_NODE=['torget','torget','freds','domkyrkan','alven','alven','kungsgatan','sandgrund',null];
 const isStory=m=>!/^v\d/.test(m.id)&&m.cam.x<1000&&m.zone!=='mall';
+// Viktiga platser: alltid utmärkta på kartan, med namn, och som knappar under den stora kartan (tryck för att gå dit)
+const LANDMARKS=[['torget','Stora Torget'],['olearys_ute',"O'Learys"],['mall_ute','Mitt i City'],['domkyrkan','Domkyrkan'],['freds','Rådhuset'],['stadshotellet','Stadshotellet'],['residenset','Residenset'],['alven','Klarälven'],['operan','Värmlandsoperan'],['bibl','Stadsbiblioteket'],['sandgrund','Sandgrund'],['museum','Värmlands Museum'],['udden','Sandgrundsudden']];
+const isLmk=id=>LANDMARKS.some(l=>l[0]===id);
 function drawCity(c,R,big){
   const g=c.getContext('2d'),n=W0.nodes[S.node],w=c.width,h=c.height,s=w/R,k=w/240,cx=n.cam.x,cz=n.cam.z;
   const P=(x,z)=>[w/2+(x-cx)*s,h/2+(z-cz)*s],inside=(x,y,m=0)=>x>=m&&y>=m&&x<=w-m&&y<=h-m;if(big)bigT={cx,cz,s,w,h};
@@ -719,8 +726,16 @@ function drawCity(c,R,big){
     for(const i in best){const st=best[i].st,[ax,ay]=P(st[0],st[1]),[bx,by]=P(st[2],st[3]),x=(ax+bx)/2,y=(ay+by)/2;if(!inside(x,y,20))continue;let a=Math.atan2(by-ay,bx-ax);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;
       g.save();g.translate(x,y);g.rotate(a);g.lineWidth=3*k*.6;g.strokeStyle='rgba(8,12,16,.9)';g.strokeText(M.names[i],0,0);g.fillStyle='rgba(233,228,216,.85)';g.fillText(M.names[i],0,0);g.restore();}}
   // berättelsens platser (namnen bara där de får plats)
-  const placed=[];
-  for(const m of Object.values(W0.nodes)){if(!isStory(m))continue;const [x,y]=P(m.cam.x,m.cam.z);if(!inside(x,y,4))continue;
+  const placed=[],lab=[];
+  for(const [id,name] of LANDMARKS){const m=W0.nodes[id];if(!m)continue;const [x,y]=P(m.cam.x,m.cam.z);if(!inside(x,y,4))continue;const r=(big?4.2:3.6)*k*(big?.75:1);
+    g.fillStyle='#e8b66a';g.strokeStyle='rgba(8,12,16,.95)';g.lineWidth=1.6*k*(big?.6:1);g.beginPath();g.moveTo(x,y-r*1.5);g.lineTo(x+r,y);g.lineTo(x,y+r*1.5);g.lineTo(x-r,y);g.closePath();g.fill();g.stroke();
+    if(big){placed.push([x,y]);g.font=`700 ${11*k*.62}px system-ui,sans-serif`;const tw=g.measureText(name).width,d=7*k*.6,bh=13*k*.62;
+      // namnen får inte hamna på varandra: prova höger, vänster, ovanför och under. Får det ändå inte plats står platsen bara som en romb (och finns i knapparna)
+      const opts=[[x+d,y,'left'],[x-d,y,'right'],[x,y-bh*1.1,'center'],[x,y+bh*1.1,'center']];
+      for(const [tx,ty,al] of opts){const x0=al==='left'?tx:al==='right'?tx-tw:tx-tw/2,box=[x0-2,ty-bh/2,x0+tw+2,ty+bh/2];
+        if(box[0]<2||box[2]>w-2||lab.some(r=>box[0]<r[2]&&box[2]>r[0]&&box[1]<r[3]&&box[3]>r[1]))continue;
+        lab.push(box);g.textAlign=al;g.textBaseline='middle';g.lineWidth=3.4*k*.6;g.strokeStyle='rgba(8,12,16,.95)';g.strokeText(name,tx,ty);g.fillStyle='#f3d9a8';g.fillText(name,tx,ty);break;}}}
+  for(const m of Object.values(W0.nodes)){if(!isStory(m)||isLmk(m.id))continue;const [x,y]=P(m.cam.x,m.cam.z);if(!inside(x,y,4))continue;
     g.strokeStyle='rgba(232,182,106,.8)';g.lineWidth=1.6*k*(big?.6:1);g.beginPath();g.arc(x,y,(big?3.4:3.2)*k,0,7);g.stroke();
     if(big&&!placed.some(([px,py])=>Math.abs(px-x)<70*k*.6&&Math.abs(py-y)<14*k*.6)){placed.push([x,y]);g.font=`italic ${10*k*.6}px Georgia,serif`;g.textAlign='left';g.textBaseline='middle';
       g.lineWidth=3*k*.6;g.strokeStyle='rgba(8,12,16,.9)';g.strokeText(m.title,x+6*k*.6,y-6*k*.6);g.fillStyle='rgba(232,182,106,.95)';g.fillText(m.title,x+6*k*.6,y-6*k*.6);}}
@@ -742,23 +757,28 @@ function drawCity(c,R,big){
   const [x,y]=P(cx,cz),a=n.cam.yaw*Math.PI/180,fx=-Math.sin(a),fz=-Math.cos(a),L=(big?7:9)*k;
   g.fillStyle='#fff';g.strokeStyle='rgba(8,12,16,.9)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x+fx*L,y+fz*L);g.lineTo(x-fx*L*.6-fz*L*.6,y-fz*L*.6+fx*L*.6);g.lineTo(x-fx*L*.25,y-fz*L*.25);g.lineTo(x-fx*L*.6+fz*L*.6,y-fz*L*.6-fx*L*.6);g.closePath();g.stroke();g.fill();
 }
+function renderLmk(){const box=$('lmk');if(!box)return;const n=W0.nodes[S.node],far=n.cam.x>1000;
+  box.innerHTML=LANDMARKS.filter(([id])=>W0.nodes[id]).map(([id,name])=>{const m=W0.nodes[id],d=far?null:Math.round(Math.hypot(m.cam.x-n.cam.x,m.cam.z-n.cam.z)/10)*10;
+    return `<button type="button" data-id="${id}"${id===S.node?' class="here"':''}><b>${name}</b>${d!=null&&id!==S.node?`<i>${d} m</i>`:id===S.node?'<i>här</i>':''}</button>`;}).join('');}
 function drawBig(){const c=$('bigMapC'),cs=Math.min(innerWidth,innerHeight)*.92,px=Math.round(cs*Math.min(2,devicePixelRatio||1));c.style.width=c.style.height=cs+'px';if(c.width!==px)c.width=c.height=px;drawCity(c,700,true);}
 let bigT=null;
 // tryck på den stora kartan: gå dit. Närmast en av berättelsens platser (inom 16 px) går du dit, annars till närmaste gatupunkt.
 function pickOnMap(px,py){const T=bigT;if(!T)return null;const x=T.cx+(px-T.w/2)/T.s,z=T.cz+(py-T.h/2)/T.s,all=Object.values(W0.nodes).filter(m=>m.cam.x<1000&&m.zone!=='mall');
   const d=m=>Math.hypot(m.cam.x-x,m.cam.z-z),story=all.filter(isStory).sort((a,b)=>d(a)-d(b))[0];if(story&&d(story)*T.s<16*(T.w/400))return [story.id];
   const near=all.filter(m=>/^v\d/.test(m.id)).sort((a,b)=>d(a)-d(b));if(!near.length||d(near[0])>45)return null;return near.filter(m=>d(m)<d(near[0])+2).map(m=>m.id);}
-if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.innerHTML='<canvas id="bigMapC"></canvas><small>Tryck på en gata eller plats för att gå dit · tryck utanför för att stänga</small>';document.body.append(b);
+if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.innerHTML='<canvas id="bigMapC"></canvas><div id="lmk"></div><small>Tryck på en plats eller gata för att gå dit · tryck utanför för att stänga</small>';document.body.append(b);
+  b.querySelector('#lmk').addEventListener('click',e=>{const t=e.target.closest('button[data-id]');e.stopPropagation();if(!t)return;b.hidden=true;const id=t.dataset.id;
+    if(id===S.node){toast('Du är redan här');return;}if(busy){route=[];pendingPick=[id];toast('Går till '+W0.nodes[id].title);return;}pickRoute([id]);});
   b.addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),k=c.width/(r.width||1);b.hidden=true;if(c.id!=='bigMapC')return;
     const ids=pickOnMap((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(!ids){toast('Ingen gata där');return;}
     // går du redan: det nya målet tar över när du kommer fram till nästa bild
     if(busy){route=[];pendingPick=ids;const t=W0.nodes[ids[0]];toast('Går till '+t.title);return;}pickRoute(ids);});$('mapBox').style.pointerEvents='auto';$('mapBox').style.cursor='pointer';
   // kartan går alltid att öppna, också mitt i ett steg
-  $('mapBox').addEventListener('click',e=>{e.stopPropagation();b.hidden=false;drawBig();});
+  $('mapBox').addEventListener('click',e=>{e.stopPropagation();b.hidden=false;drawBig();renderLmk();});
   const rb=document.createElement('div');rb.id='routeBar';rb.hidden=true;rb.innerHTML='<span>Går till</span><b></b><em></em><button type="button">Stanna</button>';document.body.append(rb);
   rb.querySelector('button').addEventListener('click',e=>{e.stopPropagation();stopRoute();});
   const ld=document.createElement('div');ld.id='loadDot';ld.hidden=true;ld.textContent='Laddar bilden …';document.body.append(ld);
-  const st=document.createElement('style');st.textContent='#bigMap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,6,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#bigMap[hidden]{display:none}#bigMapC{position:static;border-radius:14px;border:1px solid rgba(233,228,216,.18)}#bigMap small{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 100px);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(6,9,12,.78);border:1px solid rgba(232,182,106,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 12px/1.2 system-ui,sans-serif;color:#e9e4d8;max-width:calc(100% - 32px);white-space:nowrap}#routeBar[hidden],#loadDot[hidden]{display:none}#routeBar span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar b{color:#e8b66a;overflow:hidden;text-overflow:ellipsis}#routeBar em{font-style:normal;color:rgba(233,228,216,.75)}#routeBar button{font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9e4d8;background:rgba(233,228,216,.12);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:9px 12px;cursor:pointer}#loadDot{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 90px);transform:translateX(-50%);z-index:30;font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8b66a;text-shadow:0 1px 8px #000;animation:k13blink 1s ease-in-out infinite alternate}.exit.guide i{border-color:#7cc4ff!important;box-shadow:0 0 0 3px rgba(124,196,255,.28),0 0 22px rgba(124,196,255,.85);animation:k13guide 1.6s ease-in-out infinite}.exit.guide span{color:#a9d8ff;opacity:1!important}@keyframes k13guide{50%{box-shadow:0 0 0 7px rgba(124,196,255,.12),0 0 30px rgba(124,196,255,1)}}.tapRing{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(255,255,255,.85);pointer-events:none;z-index:25;animation:k13ring .6s ease-out forwards}@keyframes k13ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}@keyframes k13blink{from{opacity:.35}to{opacity:1}}@media (max-width:640px){#routeBar{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;top:calc(max(14px,env(safe-area-inset-top)) + 150px);max-width:calc(100% - 150px)}#routeBar span{display:none}}@media (max-width:640px){#map{width:110px!important;height:110px!important}}';document.head.append(st);}
+  const st=document.createElement('style');st.textContent='#bigMap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,6,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#bigMap[hidden]{display:none}#bigMapC{position:static;border-radius:14px;border:1px solid rgba(233,228,216,.18)}#lmk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(94vw,760px);padding:0 8px}#lmk button{display:flex;align-items:baseline;gap:6px;font:600 12px/1 system-ui,sans-serif;color:#f3d9a8;background:rgba(232,182,106,.12);border:1px solid rgba(232,182,106,.45);border-radius:999px;padding:8px 11px;cursor:pointer}#lmk button i{font-style:normal;font-weight:500;font-size:10px;color:rgba(233,228,216,.6)}#lmk button.here{opacity:.5}#lmk button:before{content:"◆";font-size:8px;color:#e8b66a}#bigMap small{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 100px);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(6,9,12,.78);border:1px solid rgba(232,182,106,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 12px/1.2 system-ui,sans-serif;color:#e9e4d8;max-width:calc(100% - 32px);white-space:nowrap}#routeBar[hidden],#loadDot[hidden]{display:none}#routeBar span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar b{color:#e8b66a;overflow:hidden;text-overflow:ellipsis}#routeBar em{font-style:normal;color:rgba(233,228,216,.75)}#routeBar button{font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9e4d8;background:rgba(233,228,216,.12);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:9px 12px;cursor:pointer}#loadDot{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 90px);transform:translateX(-50%);z-index:30;font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8b66a;text-shadow:0 1px 8px #000;animation:k13blink 1s ease-in-out infinite alternate}.exit.guide i{border-color:#7cc4ff!important;box-shadow:0 0 0 3px rgba(124,196,255,.28),0 0 22px rgba(124,196,255,.85);animation:k13guide 1.6s ease-in-out infinite}.exit.guide span{color:#a9d8ff;opacity:1!important}@keyframes k13guide{50%{box-shadow:0 0 0 7px rgba(124,196,255,.12),0 0 30px rgba(124,196,255,1)}}.tapRing{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(255,255,255,.85);pointer-events:none;z-index:25;animation:k13ring .6s ease-out forwards}@keyframes k13ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}@keyframes k13blink{from{opacity:.35}to{opacity:1}}@media (max-width:640px){#routeBar{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;top:calc(max(14px,env(safe-area-inset-top)) + 150px);max-width:calc(100% - 150px)}#routeBar span{display:none}}@media (max-width:640px){#map{width:110px!important;height:110px!important}}';document.head.append(st);}
 
 // ---------- dialogen (som i filmspelen) ----------
 // Ingen ruta: filmband glider in, knapparna tonar bort och kameran går långsamt nära det som talar, med skärpan där (The Last of Us, GTA).
@@ -1089,14 +1109,14 @@ let last=performance.now(),T0=last;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-T0)/1000;stepAnims(dt);
   if(!busy){cam.pan+=(cam.panT-cam.pan)*Math.min(1,dt*6);layer.A.V=dlgCam(dt);if(layer.B.tex)layer.B.V=layer.A.V;}
-  if(!tiltOK&&!dragging){const br=[Math.sin(t*.13)*.25,Math.sin(t*.09+1)*.15];cam.parT[0]+=(br[0]-cam.parT[0])*dt*.15;cam.parT[1]+=(br[1]-cam.parT[1])*dt*.15;}
+  if(STILL)cam.parT=[0,0];else if(!tiltOK&&!dragging){const br=[Math.sin(t*.13)*.25,Math.sin(t*.09+1)*.15];cam.parT[0]+=(br[0]-cam.parT[0])*dt*.15;cam.parT[1]+=(br[1]-cam.parT[1])*dt*.15;}
   cam.par[0]+=(cam.parT[0]-cam.par[0])*Math.min(1,dt*3.5);cam.par[1]+=(cam.parT[1]-cam.par[1])*Math.min(1,dt*3.5);
   if(!busy){layer.A.P=[cam.par[0]*.012,cam.par[1]*.008,.35,0];if(layer.B.tex)layer.B.P=layer.A.P;}
   cam.glitch=Math.max(0,cam.glitch-dt*1.6);cam.flick=Math.max(0,cam.flick-dt*2.5);
   cam.fade+=(cam.fadeT-cam.fade)*Math.min(1,dt*(cam.fadeT>cam.fade?5:1.6));
   if(now>nextEvent)weirdEvent();
   FX.flash=Math.max(0,FX.flash-dt*1.6);FX.freeze+=(FX.freezeT-FX.freeze)*Math.min(1,dt*4);const bl=ballTick(now);
-  const look=body(dt,t);
+  const look=STILL?[0,0,0]:body(dt,t);
   if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);gl.uniform1f(U.flash,FX.flash);
     gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
