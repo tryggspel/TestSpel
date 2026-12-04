@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -54,26 +54,27 @@
 
 <section id="intro">
   <div class="introIn">
-    <p class="kick">ETT MYSTERIUM I KARLSTAD</p>
+    <p class="kick" id="introKick">ETT MYSTERIUM I KARLSTAD</p>
     <h1>Klockan 13</h1>
-    <p class="lead">Det är natt i Karlstad. Nyss var torget fullt av folk. Du hör dem fortfarande: skratten, stegen, telefonerna.</p>
+    <p class="lead" id="introLead">Det är natt i Karlstad. Nyss var torget fullt av folk. Du hör dem fortfarande: skratten, stegen, telefonerna.</p>
     <p class="lead small">Men det finns ingen här. Vart tog alla vägen?</p>
     <button id="btnStart" type="button" disabled>Laddar natten …</button>
+    <button id="btnCode" class="linkBtn" type="button">Har du en sparkod?</button>
     <p class="fine">Bäst med hörlurar. Gå med pilarna i bilden eller W A S D. Dra för att se dig omkring.</p>
   </div>
 </section>
 
 <section id="end" hidden>
   <div class="introIn">
-    <p class="kick">KAPITEL 1 · KLART</p>
-    <h1>13:00</h1>
+    <p class="kick">KAPITEL 1 ÄR KLART</p>
+    <h1>00:14</h1>
     <p class="lead" id="endText"></p>
-    <button id="btnAgain" type="button">Gå ut i natten igen</button>
+    <div class="endBtns"><button id="btnRoam" type="button">Gå runt fritt i natten</button><button id="btnAgain" class="ghost" type="button">Börja om från början</button></div>
   </div>
 </section>
 
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" src="walk.js?v=37"></script>
+<script type="module" src="walk.js?v=38"></script>
 </body>
 </html>
