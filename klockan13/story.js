@@ -34,7 +34,7 @@ export const SPOTS = {
     {id:'staty', x:.66, y:.27, label:'Statyn', key:true, when:s=>!s.f.fredsB,
       act:(s,a)=>a.ask('Statyn har vänt på huvudet och ser rakt på dig. Läpparna rör sig inte, men du hör den ändå:\n\n<em>”Hur många slag slog klockan i natt?”</em>',
         ['13','tretton','xiii'],
-        ()=>{a.sfx('steps');a.reveal(2600);s.f.fredsB=1;a.give('Bronsnyckeln');a.unlock('domkyrkan');
+        ()=>{a.sfx('steps');a.big?.('staty');a.reveal(2600);s.f.fredsB=1;a.give('Bronsnyckeln');a.unlock('domkyrkan');
           a.say('<em>”Tretton.”</em>\n\n<!--rv-->Sockeln är tom. Tunga fotspår leder genom snön, rakt mot dig, och slutar precis där du står.\n\nI snön ligger en nyckel av brons. Den är varm.');},
         ['Statyn blinkar inte. Du har inte räknat.','”Fel.” Snön runt sockeln smälter lite till.','Lyssna på klockan när natten börjar. Räkna slagen.'])},
     {id:'klocka', x:.325, y:.225, label:'Tornuret',
@@ -54,7 +54,7 @@ export const SPOTS = {
         if(!s.inv.includes('Bronsnyckeln'))return a.say('Porten är låst. Nyckelhålet är gammalt och grönt av ärg.\n\nNågon har nyss andats på det.');
         a.ask('Nyckeln passar. Men porten frågar först, med en röst som låter som trä:\n\n<em>”Jag har ett ansikte men inga ögon, visare men inga händer. Vad är jag?”</em>',
           ['klocka','klockan','ur','uret','urtavla','urtavlan','tornur','tornuret','klockor','väggklocka','armbandsur'],
-          ()=>{a.sfx('door');a.reveal(3000);s.f.domB=1;a.unlock('alven');
+          ()=>{a.big?.('dom');a.sfx('door');a.reveal(3000);s.f.domB=1;a.unlock('alven');
             a.say('Porten glider upp av sig själv. Varmt ljus väller ut i snön.\n\nAlla bänkar där inne är vända mot dörren, mot dig. På altaret ligger en psalmbok, uppslagen på nummer 13:\n\n<em>”Den som speglar fel visar rätt.”</em>');},
           ['Porten knarrar, som ett skratt.','”Nej.” Nyckeln blir kall i handen.','Tänk på det som har tretton streck i natt.']);}},
     {id:'fotspar', x:.51, y:.86, label:'Barfotaspåren',
@@ -66,7 +66,7 @@ export const SPOTS = {
   ],
   alven: [
     {id:'spegling', x:.55, y:.77, label:'Speglingen', key:true, when:s=>!s.f.alvenB,
-      act:(s,a)=>{a.sfx('glitch');a.reveal(3200);s.f.alvenB=1;
+      act:(s,a)=>{a.sfx('glitch');a.big?.('alven');a.reveal(3200);s.f.alvenB=1;
         a.say('I vattnet är alla fönster tända, fast huset ovanför är mörkt. I ett av fönstren står någon och vinkar.\n\nDu vinkar tillbaka.\n\nLjusen i vattnet flyttar sig tills de bildar ett tal. Och båten driver närmare. Ingen ror den.');}},
     {id:'bat', x:.505, y:.60, label:'Roddbåten', when:s=>!s.f.alvenB,
       act:(s,a)=>a.say('En tom roddbåt med en tänd lykta. Den driver mot strömmen.')},
@@ -82,7 +82,7 @@ export const SPOTS = {
     {id:'glas', x:.885, y:.57, label:'Glaset', key:true, when:s=>!s.f.kungB,
       act:(s,a)=>{
         if(!s.inv.includes('Lyktan'))return a.say('I busskurens glas står någon, lång och smal. Bara i glaset. På gatan finns ingen.\n\nDet är för mörkt för att se mer.');
-        a.sfx('glitch');a.reveal(2600);s.f.kungB=1;a.unlock('sandgrund');
+        a.sfx('glitch');a.big?.('kung');a.reveal(2600);s.f.kungB=1;a.unlock('sandgrund');
         a.say('Du håller upp lyktan mot glaset. Gestalten är borta ur speglingen.\n\nI imman står det, skrivet med ett finger från <em>insidan</em>:\n\n<em>SANDGRUND. SVARA NÄR DET RINGER.</em>\n\nLängre ner på gatan står den nu, under lampan.');}},
     {id:'sno', x:.42, y:.13, label:'Snön',
       act:(s,a)=>a.say('Snön faller uppåt. Du känner hur den lämnar dina axlar, flinga för flinga.')},
@@ -97,7 +97,7 @@ export const SPOTS = {
     {id:'telefon', x:.50, y:.70, label:'Telefonen', key:true, when:s=>!s.f.sandB,
       act:(s,a)=>a.ask('Luren ligger av. Någon andas i den.\n\nEn viskning: <em>”Något har fallit här i natt. Vilken bokstav saknas?”</em>',
         ['d','ett d','bokstavend','dd'],
-        ()=>{a.sfx('glitch');a.reveal(3400);s.f.sandB=1;a.say('Luren ligger på plats igen.\n\nStolarna står ute i snön, i raka rader, vända mot telefonen. Som en publik. Det finns inga spår.\n\nOch nu ringer det.',()=>a.end());},
+        ()=>{a.big?.('sand');a.sfx('glitch');a.reveal(3400);s.f.sandB=1;a.say('Luren ligger på plats igen.\n\nStolarna står ute i snön, i raka rader, vända mot telefonen. Som en publik. Det finns inga spår.\n\nOch nu ringer det.',()=>a.end());},
         ['Det klickar i luren. Andningen fortsätter.','”Nej.” Någonstans välter en stol.','Titta på skylten. Vad har ramlat ner i snön?'])},
     {id:'skylt', x:.655, y:.43, label:'Skylten',
       act:(s,a)=>a.say('SANDGRU…\nDen sista bokstaven har fallit.')},

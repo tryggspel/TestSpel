@@ -7,13 +7,13 @@ const MALL={mall_ute:[.32,1100,.3],mall_gang:[.6,3200,.45],mall_atrium:[.9,7000,
 const MALL_SAY={tapeStop:'(musiken saktar in, som ett band som tar slut. Sedan tystnad.)',chime:'(ding-dong i högtalarna. Ingen säger något. Någon står vid mikrofonen och väntar.)',forwards:'(låten spelar framlänges nu. Långsamt. Som om den har hittat rätt håll.)'};
 
 export function createAudio(){
-  let ctx=null,master=null,amb=null,muted=false,noiseBuf=null;
+  let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null;
   const now=()=>ctx.currentTime;
   function noise(){if(noiseBuf)return noiseBuf;const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf=b;}
   function start(){
     if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
     master=ctx.createGain();master.gain.value=muted?0:.9;
-    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp);comp.connect(ctx.destination);
+    comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp);comp.connect(ctx.destination);
     amb=ctx.createGain();amb.gain.value=0;amb.connect(master);amb.gain.linearRampToValueAtTime(1,now()+6);
     // drönare: två lågt stämda sågtänder genom lågpass, långsamt andande
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;lp.Q.value=.7;const dg=ctx.createGain();dg.gain.value=.06;lp.connect(dg);dg.connect(amb);
@@ -103,7 +103,57 @@ export function createAudio(){
     vma(){const t=now(),d=out(0,.7);for(let i=0;i<3;i++){tone(t+i*.5,853,.22,.06,d,'square');tone(t+i*.5+.22,960,.22,.06,d,'square');}},
     page(){const t=now(),d=out(0,.8);nz(t,.25,3500,.8,.06,d,'highpass');nz(t+.18,.2,2500,.8,.04,d,'highpass');}
   };
-  function play(name,arg){try{if(!ctx)return;if(SFX[name])return SFX[name]();({glitch,steps,door,lantern,whisper,tick,step}[name]||(()=>{}))(arg);}catch{}}
+  // ---------- de stora ögonblicken: egen buss förbi resten av ljudet (så att staden kan tystna medan detta hörs), med ett stort rum ----------
+  let fxb=null,room=null;
+  function bus(){if(fxb)return fxb;fxb=ctx.createGain();fxb.gain.value=muted?0:1;fxb.connect(comp);
+    // rummet: en lång efterklang (kyrka), räknad ur avklingande brus
+    const len=Math.floor(ctx.sampleRate*4.2),b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+    room=ctx.createConvolver();room.buffer=b;const wet=ctx.createGain();wet.gain.value=.55;room.connect(wet);wet.connect(fxb);return fxb;}
+  function dst(dry=1,wet=1){const g=ctx.createGain(),o=bus();g.gain.value=dry;g.connect(o);if(wet>0){const w=ctx.createGain();w.gain.value=wet;g.connect(w);w.connect(room);}return g;}
+  function saws(t0,t1,freqs,dest,det=5){for(const f of freqs)for(const dv of [-det,det]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dv;o.connect(dest);o.start(t0);o.stop(t1);}}
+  function boomAt(t,vol=1,dest){const d=dest||dst(1,.8);const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(24,t+1.4);o.connect(g);g.connect(d);env(g,t,.005,.9*vol,1.6);o.start(t);o.stop(t+1.8);
+    const n=ctx.createBufferSource();n.buffer=noise();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1800,t);lp.frequency.exponentialRampToValueAtTime(120,t+1.2);const ng=ctx.createGain();n.connect(lp);lp.connect(ng);ng.connect(d);env(ng,t,.002,.6*vol,1.3);n.start(t);n.stop(t+1.5);}
+  function bellTo(t,f,vol,d){const parts=[[.5,1,8],[1,.8,6],[1.19,.55,5],[1.56,.35,3.5],[2,.4,4],[2.51,.22,2.6],[3.01,.12,2]];for(const [m,a,dc] of parts){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*m;o.connect(g);g.connect(d);env(g,t,.004,a*vol,dc);o.start(t);o.stop(t+dc+.2);}}
+  const BIG={
+    // Domkyrkans port: orgel och kör i moll som växer i fem sekunder, en smäll, och sedan slår allt upp i dur med klockor (maxat)
+    swell(){const t=now(),d=dst(1,1),peak=t+5.2,end=t+14;
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(180,t);lp.frequency.exponentialRampToValueAtTime(4200,peak);lp.frequency.setValueAtTime(5200,peak+.05);lp.frequency.exponentialRampToValueAtTime(1600,end);lp.connect(d);
+      const g1=ctx.createGain();g1.gain.setValueAtTime(0,t);g1.gain.linearRampToValueAtTime(.075,peak-.05);g1.gain.setValueAtTime(0,peak);g1.connect(lp);
+      const g2=ctx.createGain();g2.gain.setValueAtTime(0,peak-.02);g2.gain.linearRampToValueAtTime(.095,peak+.08);g2.gain.setValueAtTime(.095,peak+3.5);g2.gain.exponentialRampToValueAtTime(.0001,end);g2.connect(lp);
+      saws(t,peak+.05,[73.4,110,146.8,174.6,220,293.7,349.2,440],g1);saws(peak-.02,end,[73.4,110,146.8,185,220,293.7,370,440,587.3],g2,7);
+      // kören: brus genom formanterna för ett öppet "aa"
+      for(const [f,q,v] of [[730,14,.5],[1090,16,.35],[2440,18,.15]]){const n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.9,peak);g.gain.linearRampToValueAtTime(v*1.4,peak+.4);g.gain.exponentialRampToValueAtTime(.0001,end);n.start(t);n.stop(end+.1);}
+      // marken mullrar: en djup ton som stiger mot smällen
+      const sub=ctx.createOscillator(),sg=ctx.createGain();sub.frequency.setValueAtTime(30,t);sub.frequency.linearRampToValueAtTime(46,peak);sub.connect(sg);sg.connect(d);sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.32,peak);sg.gain.setValueAtTime(0,peak+.02);sub.start(t);sub.stop(peak+.1);
+      // stigande sus in i smällen
+      const n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.Q.value=.9;hp.frequency.setValueAtTime(300,t+2);hp.frequency.exponentialRampToValueAtTime(7000,peak);const ng=ctx.createGain();n.connect(hp);hp.connect(ng);ng.connect(d);ng.gain.setValueAtTime(0,t+2);ng.gain.linearRampToValueAtTime(.12,peak-.03);ng.gain.setValueAtTime(0,peak);n.start(t+2);n.stop(peak+.1);
+      boomAt(peak,1.1,d);for(const [k,f,v] of [[0,146.8,.36],[.85,110,.3],[1.7,146.8,.26],[2.55,98,.3]])bellTo(peak+k,f,v,d);
+      // glitter högt uppe när ljuset väller ut
+      for(const [f,k] of [[1760,.3],[2217,.6],[2637,.9],[3520,1.4]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(d);env(g,peak+k,.6,.018,5);o.start(peak+k);o.stop(peak+k+6);}
+      return 5.2;},
+    boom(v){boomAt(now()+.02,v||1);},
+    // trettonde slaget: djupare och starkare än de andra, med smäll
+    bell13(){const t=now()+.02,d=dst(1,1.2);bellTo(t,130.8,.6,d);boomAt(t,.9,d);},
+    // ett sus som stiger i flera sekunder (prologen)
+    riser(dur){const t=now(),D=dur||12,d=dst(1,.6),n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=1.4;b.frequency.setValueAtTime(120,t);b.frequency.exponentialRampToValueAtTime(5200,t+D);const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+D);g.gain.setValueAtTime(0,t+D+.01);n.start(t);n.stop(t+D+.1);
+      const o=ctx.createOscillator(),og=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(55,t);o.frequency.exponentialRampToValueAtTime(220,t+D);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;o.connect(lp);lp.connect(og);og.connect(d);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.05,t+D);og.gain.setValueAtTime(0,t+D+.01);o.start(t);o.stop(t+D+.1);},
+    // bowlingklotet: mullret längs banan som tonar bort, och sedan käglorna
+    roll(dur){const t=now(),D=dur||3,d=dst(1,.5),n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(220,t);lp.frequency.linearRampToValueAtTime(420,t+D);const g=ctx.createGain();n.connect(lp);lp.connect(g);g.connect(d);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.5);g.gain.linearRampToValueAtTime(.09,t+D);g.gain.setValueAtTime(0,t+D+.02);n.start(t);n.stop(t+D+.1);
+      for(let i=0;i<11;i++){const tt=t+D+Math.random()*.32;const b=ctx.createBufferSource();b.buffer=noise();const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1600+Math.random()*1800;f.Q.value=5;const gg=ctx.createGain();b.connect(f);f.connect(gg);gg.connect(d);env(gg,tt,.001,.2,.09);b.start(tt,Math.random()*2);b.stop(tt+.15);}
+      const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.setValueAtTime(140,t+D);o.frequency.exponentialRampToValueAtTime(60,t+D+.2);o.connect(og);og.connect(d);env(og,t+D,.003,.25,.25);o.start(t+D);o.stop(t+D+.3);},
+    // hjärtslag: dubbelslag, långsamt
+    heart(n){const t=now()+.05,d=dst(1,.2);for(let i=0;i<(n||4);i++){for(const [k,v] of [[0,.7],[.22,.45]]){const tt=t+i*1.05+k,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(62,tt);o.frequency.exponentialRampToValueAtTime(34,tt+.18);o.connect(g);g.connect(d);env(g,tt,.006,v,.22);o.start(tt);o.stop(tt+.3);}}},
+    // glas som spricker: små klickar och en klingande ton
+    crack(){const t=now(),d=dst(1,.7);for(let i=0;i<14;i++){const tt=t+i*.018+Math.random()*.03,b=ctx.createBufferSource();b.buffer=noise();const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=3500+Math.random()*3000;const g=ctx.createGain();b.connect(f);f.connect(g);g.connect(d);env(g,tt,.001,.25,.04);b.start(tt,Math.random()*2);b.stop(tt+.06);}
+      for(const f of [2793,3322,4186]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(d);env(g,t+.02,.002,.03,1.6);o.start(t);o.stop(t+1.8);}},
+    // ett lågt, utdraget andetag, alldeles nära
+    breath(){const t=now()+.05,d=dst(1,.3),n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(500,t);b.frequency.linearRampToValueAtTime(900,t+1.2);b.Q.value=1.6;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.5);g.gain.linearRampToValueAtTime(0,t+1.7);n.start(t);n.stop(t+1.8);}
+  };
+  // tystnaden: hela staden (vind, drönare, ljudmiljöer) dör ut en stund, men de stora ljuden hörs ändå
+  function duck(sec=2.5,to=.02){if(!ctx||muted)return;const t=now();master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(.9*to,t,.08);master.gain.setTargetAtTime(.9,t+sec,.6);}
+  function play(name,arg){try{if(!ctx)return;if(BIG[name])return BIG[name](arg);if(SFX[name])return SFX[name](arg);({glitch,steps,door,lantern,whisper,tick,step}[name]||(()=>{}))(arg);}catch{}}
   // ---------- Mitt i City: gallerians musik, baklänges ----------
   let mall=null,mallP=null,scene=null,mallT=0,onSay=null;
   function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,master,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}
@@ -125,6 +175,6 @@ export function createAudio(){
     if(!p){if(mall)mall.setPlace(0,1000,.3);clearTimeout(mallT);return;}
     const m=await initMall();if(!m||scene!==id)return;m.setPlace(p[0],p[1],p[2]);
     clearTimeout(mallT);const next=()=>{mallT=setTimeout(()=>{if(!MALL[scene]||muted){next();return;}const ev=['tapeStop','chime','forwards'][Math.floor(Math.random()*3)];m[ev]();onSay?.(MALL_SAY[ev]);next();},22000+Math.random()*26000);};next();}
-  function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.9,now(),.1);}
-  return {start,toll,ring,play,setMuted,setScene,mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.9,now(),.1);if(fxb)fxb.gain.setTargetAtTime(m?0:1,now(),.1);}
+  return {start,toll,ring,play,duck,setMuted,setScene,mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

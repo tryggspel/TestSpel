@@ -8,7 +8,9 @@ export const FLOWS={
   // Övervåningen: rulltrappan rakt framifrån, stegen kommer ner mot dig
   mall_plan1:[{mode:'steps',q:[[.6693,.2949],[.6917,.2921],[.6130,.5609],[.6500,.5656]],n:21.2,speed:1.05}],
   // Atriet: den främre av de tre trapporna, från sidan, stegen går uppåt
-  mall_atrium:[{mode:'steps',q:[[.5620,.4214],[.5719,.4214],[.5059,.5511],[.5197,.5511]],n:15.1,speed:-1.1}],
+  mall_atrium:[{mode:'steps',q:[[.5620,.4214],[.5719,.4214],[.5059,.5511],[.5197,.5511]],n:15.1,speed:-1.1},
+    // den mittersta trappan: stegen som syns genom glaset längst ner går nedåt, mot dig
+    {mode:'steps',q:[[.4505,.5647],[.4818,.5647],[.4297,.6136],[.4609,.6136]],n:3.9,speed:1.0}],
   // Klarälven vid Stadshotellet: det öppna vattnet under båten, speglingen och ljusen skälver
   alven:[{mode:'water',q:[[0,.665],[1,.665],[0,1],[1,1]],speed:.9,amp:.006}],
   // Broarna: det öppna vattnet med isflak på båda sidor. dmax: bara det som ligger längre bort än räcket (djupkartan), så att räcket står still.
@@ -36,9 +38,22 @@ export const FLOWS={
     {mode:'screen',q:[[.6981,.3606],[.7281,.3494],[.7006,.4278],[.7325,.4166]],zoom:1.18},
     {mode:'screen',q:[[.2113,.3673],[.25,.383],[.2094,.4278],[.2469,.4423]],zoom:1.18}],
   // bowlinghallen: alla skärmar med 13 pulserar i takt
-  ol_bowl:[{mode:'flicker',q:[[.17,.355],[.63,.355],[.17,.41],[.63,.41]],speed:5,amp:.35}],
+  ol_bowl:[{mode:'flicker',q:[[.17,.355],[.63,.355],[.17,.41],[.63,.41]],speed:5,amp:.35},
+    // käglorna på bana 13 blinkar till när klotet slår in (se BALLS)
+    {mode:'flicker',q:[[.525,.515],[.565,.515],[.525,.545],[.565,.545]],speed:9,amp:.25}],
   // utanför: neonskylten över dörren surrar och slocknar ibland
   olearys_ute:[{mode:'flicker',q:[[.49,.533],[.527,.533],[.49,.562],[.527,.562]],speed:7,amp:.9}],
+
+  // Fler skyltar som lever: en lysande skylt som håller på att gå sönder är det mest kusliga ljuset i en tom stad.
+  // Sandgrund: neonskylten där en bokstav redan har ramlat av. Resten surrar, och ibland tänds den saknade bokstaven av sig själv.
+  sandgrund:[{mode:'flicker',q:[[.553,.405],[.728,.405],[.553,.47],[.728,.47]],speed:6,amp:.75},{mode:'flicker',q:[[.728,.41],[.75,.41],[.728,.47],[.75,.47]],speed:2.2,amp:1.6}],
+  sandgrund_b:[{mode:'flicker',q:[[.553,.405],[.728,.405],[.553,.47],[.728,.47]],speed:6,amp:.75},{mode:'flicker',q:[[.728,.41],[.75,.41],[.728,.47],[.75,.47]],speed:2.2,amp:1.6}],
+  // Mitt i City: lysrören i den stora skylten håller på att ge upp
+  mall_ute:[{mode:'flicker',q:[[.31,.155],[.73,.155],[.31,.345],[.73,.345]],speed:3.2,amp:.4}],
+  // Stadsbiblioteket: bokstäverna surrar, en och en
+  bibl:[{mode:'flicker',q:[[.29,.403],[.515,.403],[.29,.442],[.515,.442]],speed:5,amp:.55},{mode:'flicker',q:[[.515,.403],[.745,.403],[.515,.442],[.745,.442]],speed:4.3,amp:.55}],
+  // Stadshotellet: skylten över entrén, och ljuskronorna i lobbyn som andas
+  stadshotellet:[{mode:'flicker',q:[[.275,.562],[.53,.562],[.275,.598],[.53,.598]],speed:4.5,amp:.6},{mode:'flicker',q:[[.33,.6],[.48,.6],[.33,.7],[.48,.7]],speed:1.6,amp:.18}],
 
   // Domkyrkan: levande ljus i porten och fönstren, dimma som driver förbi tornet
   dom_port:[{mode:'flicker',q:[[.487,.575],[.517,.575],[.487,.76],[.517,.76]],speed:4,amp:.45},
@@ -48,4 +63,10 @@ export const FLOWS={
   domkyrkan_b:[{mode:'flicker',q:[[.44,.63],[.47,.63],[.44,.705],[.47,.705]],speed:4,amp:.45},
     {mode:'flicker',q:[[.505,.575],[.82,.575],[.505,.69],[.82,.69]],speed:3,amp:.3},
     {mode:'drift',q:[[0,0],[1,0],[0,.6],[1,.6]],speed:.35,amp:.35}]
+};
+
+// Klot som rullar av sig själva. q: banan (övre kant = käglorna, undre = där klotet börjar), still: klotet som ligger på banan i bilden.
+// Klotet börjar rulla av sig självt, blir mindre mot käglorna (perspektivet räknas ur banan), slår in, och ligger sedan där igen.
+export const BALLS={
+  ol_bowl:{q:[[.521,.545],[.559,.545],[.452,.605],[.530,.605]],still:[.516,.575,.0098],every:[11,19],dur:3.1}
 };

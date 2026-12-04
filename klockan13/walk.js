@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=6';
+import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=7';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
 import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS,SMS} from './lore.js?v=6';
-import {createAudio} from './audio.js?v=10';
+import {createAudio} from './audio.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
-import {FLOWS} from './flows.js?v=4';
+import {FLOWS,BALLS} from './flows.js?v=5';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
@@ -34,6 +34,10 @@ precision highp float;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform float t,mixv,org,glitch,fog,flick,grain,fade,shake;
 uniform vec3 look,mot;uniform float life;
+// de stora ögonblicken: ljusstrålar från en punkt i bilden (ray: u, v, styrka, hur snabbt de avtar), deras färg, och en vit blixt
+uniform vec4 ray;uniform vec3 rayc;uniform float flash;
+// bowlingklotet: BL rullande klot (u, v, radie, synlighet), BS klotet som ligger still i bilden (u, v, radie, dolt), BD (förskjutning för att måla bort det, rotation, bildens bredd/höjd); BLI = lagret
+uniform vec4 BL,BS,BD;uniform int BLI;
 uniform mat3 FH0[6],FI0[6],FH1[6],FI1[6];uniform vec4 FP0[6],FP1[6];uniform int FN0,FN1;
 out vec4 outC;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -50,7 +54,7 @@ vec3 march(sampler2D D,vec2 p,vec2 c,vec4 P){
     zp=z;}
   vec2 q0=inv(p,c,0.,P);return vec3(q0,dep(D,q0));
 }
-vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6],mat3 FI[6],vec4 FP[6],int FN){
+vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6],mat3 FI[6],vec4 FP[6],int FN,int li){
   vec2 c=V.xy,p=c+(s-.5)*V.zw;vec3 m;
   if(abs(P.w)<1e-5){float d=dep(D,p);vec2 q=p-P.xy*(d-P.z);d=dep(D,q);q=p-P.xy*(d-P.z);m=vec3(q,dep(D,q));}
   else m=march(D,p,c,P);
@@ -72,8 +76,8 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
       else if(Q.x>4.5){float a=Q.w*(sin(t*Q.z+float(i)*1.7)+.25*sin(t*Q.z*2.3+1.));w2.x-=a*w.y;w2.y+=abs(a)*.12*w.y;}
       // skärm: TV-sändning. Bilden på skärmen är inzoomad och panorerar, och var femte sekund klipper sändningen till en ny kamera (blixt)
       else if(Q.x>3.5){float fi=float(i),ct=t/5.3+fi*.37,seg=floor(ct),z=Q.y*(1.+.2*hash(vec2(seg+3.,fi))),r=1.-1./z;
-        vec2 c0=.5+(vec2(hash(vec2(seg,7.+fi)),hash(vec2(seg,9.+fi)))-.5)*r*.8+vec2(sin(t*.23+seg),sin(t*.17+seg*2.)*.4)*r*.18;
-        w2=clamp(c0+(w-.5)/z,.02,.98);if(hash(vec2(seg,fi+1.))>.72)w2.x=1.-w2.x;fk+=mk*(.07*(noise(vec2(t*8.,fi))-.5)+.35*(1.-smoothstep(0.,.03,fract(ct))));}
+        vec2 c0=.5+(vec2(hash(vec2(seg,7.+fi)),hash(vec2(seg,9.+fi)))-.5)*r*.8+vec2(sin(t*.55+seg),sin(t*.37+seg*2.)*.45)*r*.32;
+        w2=clamp(c0+(w-.5)/z,.02,.98);if(hash(vec2(seg,fi+1.))>.72)w2.x=1.-w2.x;fk+=mk*(.07*(noise(vec2(t*8.,fi))-.5)+.35*(1.-smoothstep(0.,.03,fract(ct)))+.12*smoothstep(.96,1.,sin(w.y*3.-t*1.7)));}
       else if(Q.x>2.5){float ph=t*Q.z;dr+=mk*Q.w*smoothstep(.5,.85,fbm(vec2(w.x*2.2-ph*.35,w.y*9.+sin(w.x*3.+ph*.2))))*(.5+.5*noise(vec2(w.x*1.3-ph*.5,t*.2)));}
       else{float a=Q.w*(.35+.65*w.y),ph=t*Q.z;w2+=vec2(noise(vec2(w.x*5.,w.y*70.-ph))-.5+.5*(noise(vec2(w.x*11.+3.,w.y*140.-ph*1.7))-.5),.3*(noise(vec2(w.x*4.+7.,w.y*50.-ph*.8))-.5))*a;}
       vec3 g=FH[i]*vec3(w2,1.);q=mix(q,g.xy/g.z,mk);}}
@@ -83,6 +87,19 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   if(wb>.001)col=mix(col,textureLod(C,qb,lod).rgb,wb);
   if(dr>.001)col=mix(col,col*1.2+vec3(.09,.1,.12),min(1.,dr));
   if(abs(fk)>.001)col*=max(0.,1.+fk*smoothstep(.2,.55,dot(col,vec3(.3,.55,.15))));
+  // bowlingklotet: det som låg still på banan målas bort (med banan strax bakom), och ett klot rullar mot käglorna.
+  // Klotet är ett klot på riktigt: ljus uppifrån, glans, speglingar av hallen och tre fingerhål som snurrar när det rullar.
+  if(li==BLI){vec2 ar=vec2(BD.w,1.);
+    if(BS.w>.001){float e=smoothstep(BS.z*1.6,BS.z*.9,length((q-BS.xy)*ar))*BS.w;if(e>.001)col=mix(col,.5*(textureLod(C,q+BD.xy,lod).rgb+textureLod(C,q-BD.xy,lod).rgb),e);}
+    if(BL.w>.001){vec2 o=(q-BL.xy)*ar;float r=BL.z,dd=length(o);
+      float sh=smoothstep(r*1.4,r*.2,length(vec2(o.x,(o.y-r*.85)*2.6)));col*=1.-.55*sh*BL.w;
+      if(dd<r*1.05){vec2 n2=o/r;float nz=sqrt(max(0.,1.-dot(n2,n2)));vec3 N=vec3(n2.x,-n2.y,nz);
+        float ca=cos(BD.z),sa=sin(BD.z);vec3 Pq=vec3(N.x,N.y*ca-N.z*sa,N.y*sa+N.z*ca);
+        float ho=smoothstep(.984,.993,dot(Pq,normalize(vec3(-.13,.24,.96))))+smoothstep(.984,.993,dot(Pq,normalize(vec3(.13,.24,.96))))+smoothstep(.98,.99,dot(Pq,normalize(vec3(0.,-.17,.98))));
+        float sw=fbm(Pq.xy*2.6+Pq.z*1.7+3.);vec3 base=mix(vec3(.015,.04,.07),vec3(.05,.12,.19),sw);
+        float l=max(0.,dot(N,normalize(vec3(-.3,.62,.72))));vec3 env=textureLod(C,clamp(BL.xy+vec2(n2.x/BD.w,n2.y)*r*3.-vec2(0.,r*4.),.001,.999),lod+2.5).rgb;
+        vec3 b=base*(.35+1.2*l)+env*(.25+.6*pow(1.-nz,2.))+vec3(1.,.92,.8)*pow(max(0.,dot(N,normalize(vec3(-.25,.55,.8)))),60.)*1.1;
+        b*=1.-.85*min(1.,ho);col=mix(col,b,smoothstep(r*1.04,r*.96,dd)*BL.w);}}}
   // rörelseoskärpa: utåt från mitten när kameran åker framåt (mot.x), i sidled när den svänger (mot.yz)
   vec2 mv=((s-.5)*mot.x+mot.yz)*V.zw;
   if(dot(mv,mv)>1e-9){vec3 a=vec3(0);for(int i=0;i<7;i++)a+=textureLod(C,q+mv*(float(i)/6.-.5),lod).rgb;col=a/7.;}
@@ -112,10 +129,18 @@ void main(){
   {float ar=res.x/res.y,cr=cos(look.z),sr=sin(look.z);vec2 d=(s-.5)*vec2(ar,1.);d=vec2(cr*d.x-sr*d.y,sr*d.x+cr*d.y);s=.5+d/vec2(ar,1.)+look.xy;}
   s+=vec2(noise(vec2(t*7.,1.))-.5,noise(vec2(2.,t*6.))-.5)*shake*.004;
   float row=floor(s.y*48.),gg=glitch*step(.62,hash(vec2(row,floor(t*24.))));s.x+=(hash(vec2(row*3.1,floor(t*30.)))-.5)*.06*gg;
-  vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0);
-  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s,FH1,FI1,FP1,FN1);float m=mixv;
+  vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0,0);
+  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s,FH1,FI1,FP1,FN1,1);float m=mixv;
     if(org>.5){float nz=fbm(s*vec2(9.,5.)+vec2(t*.05,0.));m=smoothstep(nz-.18,nz+.18,mixv*1.36-.18);}
     col=mix(col,b,m);}
+  // ljusstrålar (som solen genom ett kyrkfönster): bildens ljus samlas längs linjen mot källan och dras ut i strimmor
+  if(ray.z>.001){vec2 sr=(ray.xy-V0.xy)/V0.zw+.5,dl=s-sr;float acc=0.;
+    for(int i=0;i<22;i++){float k=float(i)/22.;vec2 sp=s-dl*k;vec3 c=textureLod(C0,clamp(V0.xy+(sp-.5)*V0.zw,.001,.999),3.).rgb;
+      if(mixv>.001)c=mix(c,textureLod(C1,clamp(V1.xy+(sp-.5)*V1.zw,.001,.999),3.).rgb,mixv);acc+=max(0.,dot(c,vec3(.3,.55,.15))-.33)*(1.-k*.5);}
+    acc/=22.;vec2 dv=dl*vec2(res.x/res.y,1.);float ang=atan(dv.y,dv.x),dist=length(dv);
+    float stk=.3+1.2*pow(noise(vec2(ang*6.,t*.22)),2.)+.55*noise(vec2(ang*17.+3.,t*.37));float fall=exp(-dist*ray.w);
+    col+=rayc*(acc*5.5*stk+fall*.5*stk*smoothstep(0.,.06,dist)+fall*fall*.35)*ray.z;}
+  col=mix(col,vec3(1.,.97,.9),clamp(flash,0.,1.));
   col*=1.-flick*.55;
   col+=(hash(gl_FragCoord.xy+fract(t*7.13)*311.)-.5)*grain;
   vec2 vq=(s-.5)*vec2(1.,.85);col*=1.-.42*pow(length(vq)*1.3,2.4);
@@ -128,7 +153,7 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -172,6 +197,8 @@ const preload=n=>{if(n){loadImg(srcOf(n)).catch(()=>{});loadImg(depthOf(n)).catc
 let W=0,H=0,DPR=1;
 const layer={A:{img:null,tex:null,dep:null,F:[.36,.41,.45],V:[.5,.5,1,1],P:[0,0,.35,0],X:[0,0,.5,0]},B:{img:null,tex:null,dep:null,F:[.36,.41,.45],V:[.5,.5,1,1],P:[0,0,.35,0],X:[0,0,.5,0]}};
 const cam={pan:0,panT:0,par:[0,0],parT:[0,0],mix:0,org:0,glitch:0,flick:0,fade:1,fadeT:1,fog:1,shake:0,mot:[0,0,0],lean:0};
+// de stora ögonblicken: ljusstrålar (källa i bilden, styrka, avtagande, färg), vit blixt, extra glöd i alla ljus, filmkorn, snön som stannar eller faller uppåt
+const FX={ray:[.5,.5],rs:0,rf:2.4,rc:[1,.82,.55],flash:0,boost:0,grain:.04,freeze:0,freezeT:0,up:0};
 // Gången (som kameran i GTA och Red Dead): en rytm som styr gungningen, lutningen och fotstegen samtidigt, så att ljud och bild går i takt.
 // Varje fotisättning: kameran sjunker lite, väger åt sidan, och ett steg hörs med underlaget där du går (snö, bro, sten, eko).
 const gait={ph:0,amp:0,n:0,rate:1.85};
@@ -233,7 +260,7 @@ const fx=$('fx'),fc=fx.getContext('2d');let flakes=[],snow=null;
 const sprite=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(.35,'rgba(240,245,255,.55)');r.addColorStop(1,'rgba(240,245,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return c;})();
 const SNOW={torg:{n:170,dir:1,speed:.55,size:1},gata:{n:150,dir:1,speed:.5,size:1},kyrka:{n:110,dir:1,speed:.45,size:.9},alv:{n:90,dir:1,speed:.3,size:.8},park:{n:150,dir:1,speed:.5,size:1},mall:null,ol:null,up:{n:260,dir:-1,speed:.8,size:1.1}};
 function setSnow(cfg){snow=cfg;flakes=cfg?Array.from({length:Math.round(cfg.n*(W*H>900000?1:.6))},()=>newFlake(true)):[];}
-function newFlake(any){const z=Math.random();return {x:Math.random(),y:any?Math.random():(snow.dir>0?-.05:1.05),z,s:(1.2+z*z*5.5)*snow.size,v:(.025+z*.11)*snow.speed,ph:Math.random()*6.28,w:.3+Math.random()*.9};}
+function newFlake(any){const z=Math.random();return {x:Math.random(),y:any?Math.random():(snow.dir*(FX.up?-1:1)>0?-.05:1.05),z,s:(1.2+z*z*5.5)*snow.size,v:(.025+z*.11)*snow.speed,ph:Math.random()*6.28,w:.3+Math.random()*.9};}
 // Fotspår i snön (som vinden i Ghost of Tsushima, en vägvisare i världen i stället för på skärmen): när du stått still en stund
 // trampas spår fram i snön framför dig, ett i taget, av någon du inte ser, mot gatan du ska ta (samma väg som den blå pilen).
 // Varje spår knarrar tyst första gången. Spåren bleknar och kommer igen.
@@ -257,7 +284,7 @@ function drawPrints(t){
 }
 function drawSnow(dt,t,walkV){
   fc.clearRect(0,0,fx.width,fx.height);drawPrints(t);if(!snow)return;const k=fx.width/W;
-  for(const f of flakes){f.y+=f.v*dt*snow.dir+walkV*f.z*dt*.25;f.x+=Math.sin(t*.6*f.w+f.ph)*.0009*f.w+(f.x-.5)*walkV*f.z*dt*.5;
+  const sd=dt*(1-FX.freeze),sdir=snow.dir*(FX.up?-1:1);for(const f of flakes){f.y+=f.v*sd*sdir*(FX.up?1.6:1)+walkV*f.z*dt*.25;f.x+=Math.sin(t*.6*f.w+f.ph)*.0009*f.w*(1-FX.freeze)+(f.x-.5)*walkV*f.z*dt*.5;
     if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(false),{x:Math.random()});
     const px=(f.x+cam.par[0]*f.z*.012)*W*k,py=(f.y+cam.par[1]*f.z*.008)*H*k,s=f.s*k;fc.globalAlpha=.25+f.z*.6;fc.drawImage(sprite,px-s,py-s,s*2,s*2);}
   fc.globalAlpha=1;
@@ -807,11 +834,13 @@ function showBeat(i){
   if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
   if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
   // korta slag får sitt eget ögonblick: "Du blinkar." blinkar, annars ett enda tick från klockorna
-  if(short&&i>0){if(/blink/i.test(pl))cam.fade=.02;else AUDIO.play('tick');}
+  if(short&&i>0){if(/blink/i.test(pl)){cam.fade=1;cam.fadeT=0;AUDIO.duck(2.6,.02);AUDIO.play('boom',.5);}else AUDIO.play('tick');}
+  // ett stort ögonblick pågår (porten, sista gåtan): texten väntar tills det har smällt
+  const hw=(DLG.holdUntil||0)-performance.now();box.style.opacity=hw>0?0:'';if(hw>0){clearTimeout(DLG.tHold);DLG.tHold=setTimeout(()=>{if(!$('card').hidden&&DLG.i===i){DLG.holdUntil=0;showBeat(i);}},hw);}
   placeDlg();
 }
 function dlgTap(){
-  if($('card').hidden)return;
+  if($('card').hidden||performance.now()<(DLG.holdUntil||0))return;
   if(performance.now()<DLG.end){$('cardText').classList.add('all');DLG.end=0;clearTimeout(DLG.tNext);$('dlgNext').classList.add('ready');return;}
   if(DLG.i<DLG.beats.length-1){showBeat(DLG.i+1);return;}
   if(!cardAsk)$('cardOk').click();
@@ -875,6 +904,7 @@ const api={
   give:(item)=>{if(!S.inv.includes(item)){S.inv.push(item);save();renderInv(item);}},
   unlock:(p)=>{const id=PLACE_NODE[p];if(id&&!S.visited[id])setTimeout(()=>toast('Någonstans i stan har något förändrats: '+W0.nodes[id].title+'.'),2500);},
   sfx:(n)=>AUDIO.play(n),
+  big:(k)=>big(k),
   end:()=>finish()
 };
 
@@ -882,6 +912,7 @@ const api={
 let nextEvent=Infinity;const rand=(a,b)=>a+Math.random()*(b-a);
 function weirdEvent(){
   if(busy||!$('card').hidden)return void(nextEvent=performance.now()+4000);
+  if(Math.random()<.22&&surprise()){nextEvent=performance.now()+rand(20000,34000);return;}
   const r=Math.random();
   if(r<.42&&echo()){}
   else if(r<.6&&layer.B.tex){cam.org=1;cam.mix=1;cam.glitch=.6;AUDIO.play('tick');setTimeout(()=>{cam.mix=0;},70+Math.random()*60);}
@@ -909,6 +940,137 @@ addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key
   if((k==='enter'||k===' ')&&!$('card').hidden&&!(cardAsk&&DLG.i===DLG.beats.length-1)){e.preventDefault();dlgTap();}});
 let tiltOK=false;function onTilt(e){if(e.gamma==null)return;tiltOK=true;cam.parT=[Math.max(-1,Math.min(1,e.gamma/25)),Math.max(-1,Math.min(1,(e.beta-45)/25))];}
 
+// ---------- bowlingklotet som rullar av sig självt ----------
+// Klotet som ligger på bana 13 i bilden börjar rulla, utan att någon har kastat det. Det blir mindre mot käglorna (banans perspektiv),
+// slår in med ett brak, och en stund senare ligger det där igen, som om inget hade hänt.
+const ballS={img:null,H:null,I:null,u0:.5,v0:.8,next:0,t0:-1,back:0};
+function mapH(c,u,v){const w=c[2]*u+c[5]*v+c[8];return [(c[0]*u+c[3]*v+c[6])/w,(c[1]*u+c[4]*v+c[7])/w];}
+function ballTick(now){
+  const L=layer.A.img&&BALLS[layer.A.img]?0:(layer.B.tex&&layer.B.img&&BALLS[layer.B.img]?1:-1);
+  if(L<0||filmOn){ballS.img=null;return null;}
+  const img=(L?layer.B:layer.A).img,cfg=BALLS[img],ar=IMG_AR;
+  if(ballS.img!==img){ballS.img=img;[ballS.H,ballS.I]=homog(cfg.q);const w=mapH(ballS.I,cfg.still[0],cfg.still[1]);ballS.u0=w[0];ballS.v0=w[1];ballS.t0=-1;ballS.back=0;ballS.next=now+4000+Math.random()*4000;}
+  const st=cfg.still;let BL=[0,0,0,0],BS=[st[0],st[1],st[2],0],rot=0;
+  // målningen som döljer det stilla klotet: banan lite närmare kameran, längs banans riktning
+  const a=mapH(ballS.H,ballS.u0,ballS.v0),b=mapH(ballS.H,ballS.u0,Math.min(1,ballS.v0+.12)),dx=(b[0]-a[0])*ar,dy=b[1]-a[1],dl=Math.hypot(dx,dy)||1,off=st[2]*2.9;
+  const BD=[dx/dl*off/ar,dy/dl*off,0,ar];
+  if(ballS.t0<0&&now>ballS.next&&$('card').hidden){ballS.t0=now;AUDIO.play('roll',cfg.dur);}
+  if(ballS.t0>=0){const k=(now-ballS.t0)/1000/cfg.dur;
+    if(k>=1){ballS.t0=-1;ballS.back=now+3500+Math.random()*3000;ballS.next=ballS.back+(cfg.every[0]+Math.random()*(cfg.every[1]-cfg.every[0]))*1000;cam.shake=Math.max(cam.shake,.12);BS[3]=1;}
+    else{const p=Math.pow(k,1.35),v=ballS.v0*(1-p),u=lerp(ballS.u0,.5,Math.pow(p,2)),c=mapH(ballS.H,u,v),l=mapH(ballS.H,0,v),r=mapH(ballS.H,1,v);
+      BL=[c[0],c[1],(r[0]-l[0])*.09*ar,Math.min(1,k*40)*(1-sstep(.9,1,k))];BS[3]=1;rot=p*26;}}
+  else if(now<ballS.back)BS[3]=1;
+  else if(now<ballS.back+900)BS[3]=1-(now-ballS.back)/900;
+  BD[2]=rot;return {L,BL,BS,BD};
+}
+
+// ---------- de stora ögonblicken ----------
+// När en gåta löses ska det kännas i hela kroppen (som när porten öppnas i ett filmspel): musiken slår upp, ljus strålar ut, marken skakar.
+// Varje gåta har sitt eget ögonblick, och natten har sina egna överraskningar som kommer när man minst anar det.
+function rayTo(u,v,str,sec,col,fall=2.4){FX.ray=[u,v];FX.rf=fall;if(col)FX.rc=col;return tween(FX,{rs:str},sec,'io');}
+function shakeFor(sec,amp){const e=performance.now()+sec*1000;const f=()=>{if(performance.now()>e)return;cam.shake=Math.max(cam.shake,amp*(.6+.4*Math.random()));setTimeout(f,60);};f();}
+function big(kind){
+  const W1=(ms,f)=>setTimeout(f,ms);
+  if(kind==='dom'){
+    // Domkyrkans port: allt växer i fem sekunder (mullret, kören, ljuset i porten), sedan smäller det och ljuset väller ut
+    DLG.holdUntil=performance.now()+5600;AUDIO.duck(14,.25);AUDIO.play('swell');
+    let n=0;const rumble=()=>{if(++n>50)return;cam.shake=Math.max(cam.shake,.05+n*.008);setTimeout(rumble,100);};rumble();
+    rayTo(.462,.66,.32,5,[1,.8,.52],2.2);FX.freezeT=1;
+    W1(5200,()=>{FX.flash=.9;cam.glitch=.5;FX.boost=2.2;FX.up=1;shakeFor(1.2,.9);rayTo(.462,.66,1.0,.25,null,1.7).then(()=>tween(FX,{rs:.4},6,'io'));FX.freezeT=0;});
+    W1(11000,()=>tween(FX,{boost:0},5,'io'));W1(16000,()=>{FX.up=0;rayTo(.462,.66,0,6);});
+  }
+  else if(kind==='staty'){
+    // statyn kliver ner: fem tunga steg som skakar bilden, ljuset slocknar vid det sista
+    for(let i=0;i<5;i++)W1(200+i*620,()=>{cam.shake=.55+i*.12;FX.flash=.05;});
+    W1(200+4*620,()=>{cam.flick=1;AUDIO.play('boom',.8);});
+  }
+  else if(kind==='alven'){
+    // speglingen: staden tystnar, hjärtat slår, och ett kallt ljus strålar upp ur vattnet
+    AUDIO.duck(6,.05);AUDIO.play('heart',5);rayTo(.55,.78,.7,3,[.6,.8,1],2.8).then(()=>W1(4000,()=>rayTo(.55,.78,0,4)));FX.freezeT=1;W1(6000,()=>{FX.freezeT=0;});
+  }
+  else if(kind==='kung'){
+    // lyktan mot glaset: glaset spricker, ett vitt sken, gestalten flyr ur speglingen
+    AUDIO.play('crack');FX.flash=.55;cam.glitch=1;rayTo(.885,.57,.8,.15,[.85,.92,1],3).then(()=>rayTo(.885,.57,0,3.5));shakeFor(.4,.5);
+  }
+  else if(kind==='sand'){
+    // sista gåtan: tretton snabba slag, ljuset pulserar med vartenda ett, och vid det trettonde blir allt vitt
+    DLG.holdUntil=performance.now()+6200;AUDIO.duck(12,.1);AUDIO.toll(12,.38,i=>{FX.flash=.12+i*.02;cam.shake=.2+i*.03;});
+    rayTo(.5,.7,.5,4.6,[1,.85,.6],2);W1(4900,()=>{AUDIO.play('bell13');FX.flash=1;cam.glitch=1;FX.boost=2;rayTo(.5,.7,1.2,.2).then(()=>tween(FX,{rs:.4},5,'io'));});
+    W1(12000,()=>{tween(FX,{boost:0},4,'io');rayTo(.5,.7,0,5);});
+  }
+}
+// Natten överraskar: sällsynta, stora händelser mitt i allt (aldrig två i rad, högst en åt gången)
+let lastBig=-1e9,bigN=0;const BIG_EV=['blackout','freeze','upsnow','strike','flashface','breath'];
+function surprise(force){
+  const now=performance.now();if(now-lastBig<70000||busy||filmOn||!$('card').hidden||!INNER)return false;
+  const out=!INDOOR(W0.nodes[S.node].zone),pool=BIG_EV.filter(e=>(out||(e!=='freeze'&&e!=='upsnow'))&&(e!=='flashface'||stage(S)>=1));
+  const e=pool.includes(force)?force:pool[(bigN+Math.floor(Math.random()*pool.length))%pool.length];bigN++;lastBig=now;
+  if(e==='blackout'){
+    // alla ljus dör. Två sekunder mörker och en viskning alldeles nära. Sedan tänds staden igen, ojämnt.
+    AUDIO.duck(3.2,.02);cam.fadeT=.92;setTimeout(()=>AUDIO.play('breath'),700);
+    setTimeout(()=>{let n=0;const f=()=>{cam.fadeT=n%2?.7:.15;cam.fade=cam.fadeT;if(++n<7)setTimeout(f,60+Math.random()*140);else cam.fadeT=0;};f();},2600);}
+  else if(e==='freeze'){
+    // snön stannar i luften. Allt ljud försvinner. Sedan ett enda tick, och den faller igen.
+    FX.freezeT=1;AUDIO.duck(4,.01);setTimeout(()=>{FX.freezeT=0;AUDIO.play('tick');say('(blinka inte)');},4000);}
+  else if(e==='upsnow'){FX.up=1;AUDIO.play('whisper');setTimeout(()=>{FX.up=0;},7500);}
+  else if(e==='strike'){
+    // klockorna slår igen, tre slag, och bilden pulserar med varje
+    AUDIO.toll(3,1.1,i=>{FX.flash=.1;cam.shake=.35;if(i===3)say('(tretton, igen)');});}
+  else if(e==='flashface'){
+    // en enda bildruta: ansiktet. Sedan är allt som vanligt.
+    const f=$('faceFlash');f.classList.add('in');AUDIO.play('glitch');cam.glitch=.9;setTimeout(()=>f.classList.remove('in'),90);}
+  else if(e==='breath'){AUDIO.duck(2.4,.05);AUDIO.play('breath');setTimeout(()=>{cam.shake=.25;},600);}
+  return true;
+}
+
+// ---------- prologen: skräck, inga svep ----------
+// Hårda klipp i takt med klockslagen. Varje slag är ett klipp till en ny tom plats i staden. Kameran står still och kryper närmare,
+// och mellan slagen syns något som inte borde finnas där, en enda bildruta. Efter det tolfte slaget blir det tyst. Det trettonde dröjer.
+// [bild, fokus u, v, zoom, undertext]
+const HORROR=[
+  ['bro_mitt',.5,.5,1.02,'Det har snöat sedan i eftermiddags.'],
+  ['kung_vast',.5,.5,1.06],
+  ['domkyrkan',.52,.33,1.7,'Vid midnatt börjar alla klockor slå.'],
+  ['residenset',.6,.42,1.3],
+  ['bibl',.5,.44,1.2,'Alla samtidigt.'],
+  ['ol_bar',.47,.45,1.1],
+  ['mall_atrium',.52,.5,1.12],
+  ['freds',.665,.29,2.1,'Du räknar slagen.'],
+  ['alven',.55,.76,1.5],
+  ['kungsgatan',.885,.56,2.2,'Du kan inte låta bli.'],
+  ['museum',.5,.6,1.2],
+  ['freds_b',.67,.52,1.7]];
+async function playHorror(){
+  if(filmOn)return;filmOn=true;filmSkip=false;const g=++filmGen;busy=true;hideCard();clearSpots();hideSub();
+  document.body.classList.add('filming');const fb=$('filmBox');fb.hidden=false;void fb.offsetWidth;fb.classList.add('in');
+  cam.fadeT=1;cam.fade=1;loading(true);
+  // bilderna laddas i förväg, men blir texturer först vid klippet (tretton på en gång får inte plats i minnet på en telefon)
+  const names=[...HORROR.map(h=>h[0]),'torget'],P={};await Promise.race([Promise.all(names.map(n=>Promise.all([loadImg(srcOf(n)),loadImg(depthOf(n))]).catch(e=>console.warn('[prolog]',n,e)))),wait(25000)]);
+  pinned.add('torget');P.torget=await plate('torget').catch(()=>null);loading(false);
+  const hold=async s=>{const e=performance.now()+s*1000;while(performance.now()<e&&!filmSkip&&g===filmGen)await sleepA(.05);};
+  let shot=null,face=0,curN=null;FX.grain=.11;layer.B.tex=null;layer.B.img=null;cam.mix=0;
+  const frameShot=()=>{if(!shot||face)return;const el=(performance.now()-shot.t0)/1000,Z=shot.z*(1+shot.creep*el)*(shot.crash?1+Math.pow(Math.min(1,el/1.25),3)*2.4:1);layer.A.V=zoomAt(homeRect(),shot.u,shot.v,Z);layer.A.P=[0,0,.35,0];};
+  const cut=async(n,u,v,z,crash)=>{if(curN&&curN!=='torget')pinned.delete(curN);pinned.add(n);const p=P[n]||(P[n]=await plate(n).catch(()=>null));if(!p||g!==filmGen){console.warn('[prolog] saknas',n);return false;}if(curN&&curN!=='torget'&&curN!==n)delete P[curN];put(layer.A,p);curN=n;shot={u,v,z,crash,t0:performance.now(),creep:.006+(shot?shot.creep*.6:0)+.004};frameShot();
+    setSnow(INDOOR(W0.nodes[n]?.zone)||/^(ol_|mall_a)/.test(n)?null:SNOW.gata);cam.fadeT=0;cam.fade=0;cam.flick=.6;cam.shake=.7;FX.flash=.16;return true;};
+  const loop=anim(120,()=>{if(g!==filmGen)return true;frameShot();cam.shake=Math.max(.035,cam.shake*.9);});
+  // en enda bildruta av ansiktet, inzoomat på gestalten på torget
+  const flashFace=()=>{if(filmSkip||g!==filmGen||!P.torget)return;const kp=P[curN];face=1;put(layer.A,P.torget);layer.A.V=zoomAt(homeRect(),.504,.54,3.6);cam.glitch=1;AUDIO.play('glitch');
+    setTimeout(()=>{if(kp)put(layer.A,kp);face=0;frameShot();},85);};
+  AUDIO.play('riser',19.5);$('placeTime').textContent='00:00';
+  AUDIO.toll(12,1.6,i=>{if(g!==filmGen||filmSkip)return;const h=HORROR[i-1];cut(h[0],h[1],h[2],h[3]);if(h[4])showSub(h[4],1450);});
+  for(const s of [8.9,12.3,15.6,17.7,18.9])setTimeout(flashFace,s*1000);
+  await hold(.4+12*1.6+.25);
+  // tystnad. Det trettonde slaget dröjer.
+  cam.fade=1;cam.fadeT=1;hideSub();setSnow(null);AUDIO.duck(2.6,.01);await hold(2.3);
+  if(!filmSkip&&g===filmGen){AUDIO.play('bell13');$('placeTime').textContent='00:13';cut('torget',.504,.56,1.04,true);FX.flash=.7;cam.glitch=1;await hold(1.35);
+    cam.glitch=1;AUDIO.play('glitch');cam.fade=1;cam.fadeT=1;await hold(.7);
+    filmTitle({k:'Alla klockor har slagit',h:'Klockan 13',p:'',len:3.4});await hold(3.6);}
+  $('placeTime').textContent='00:13';filmTitle(null);hideSub();FX.grain=.04;FX.flash=0;for(const n of names)pinned.delete(n);
+  filmGen++;fb.classList.remove('in');setTimeout(()=>{if(!filmOn)fb.hidden=true;},700);document.body.classList.remove('filming');
+  cam.shake=0;layer.B.img=null;layer.B.tex=null;layer.B.dep=null;
+  await show(S.node);filmOn=false;busy=false;cam.fadeT=0;
+}
+
 // ---------- huvudloop ----------
 let last=performance.now(),T0=last;
 function frame(now){
@@ -920,12 +1082,14 @@ function frame(now){
   cam.glitch=Math.max(0,cam.glitch-dt*1.6);cam.flick=Math.max(0,cam.flick-dt*2.5);
   cam.fade+=(cam.fadeT-cam.fade)*Math.min(1,dt*(cam.fadeT>cam.fade?5:1.6));
   if(now>nextEvent)weirdEvent();
+  FX.flash=Math.max(0,FX.flash-dt*1.6);FX.freeze+=(FX.freezeT-FX.freeze)*Math.min(1,dt*4);const bl=ballTick(now);
   const look=body(dt,t);
-  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE);const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
+  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);gl.uniform1f(U.flash,FX.flash);
+    gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,layer.B.tex?cam.mix:0);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
-    gl.uniform1f(U.grain,.04);gl.uniform1f(U.fade,cam.fade);gl.uniform1f(U.shake,cam.shake);bind();gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+    gl.uniform1f(U.grain,FX.grain);gl.uniform1f(U.fade,cam.fade);gl.uniform1f(U.shake,cam.shake);bind();gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
   drawSnow(dt,t,walkV);if(!busy)placeSpots();if(!$('card').hidden)placeDlg();
   requestAnimationFrame(frame);
 }
@@ -990,9 +1154,8 @@ async function begin(){
   intro.classList.add('out');const fresh=!Object.keys(S.visited).length;
   await show(S.node);cam.fadeT=fresh?.25:0;$('hud').hidden=false;$('mapBox').hidden=false;renderInv();
   if(fresh&&INNER){$('placeTime').textContent='00:00';S.fs=0;save();
-    // prologen: klockorna slår tretton medan filmen går genom stan
-    AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';if(filmOn&&i===13)cam.glitch=.8;});
-    await playFilm(PROLOG);
+    // prologen: skräck i hårda klipp, i takt med klockslagen
+    await playHorror();
     showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
   }else if(fresh){$('placeTime').textContent='00:00';
     const ms=AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';cam.flick=.25;if(i===13){cam.glitch=.8;cam.fadeT=0;}});
@@ -1021,7 +1184,7 @@ $('btnStart').addEventListener('click',begin);
   try{await Promise.all([loadImg(srcOf(nodeImg(S.node))),loadImg(depthOf(nodeImg(S.node)))]);$('btnStart').disabled=false;$('btnStart').textContent=Object.keys(S.visited).length?'Fortsätt natten':'Gå ut i natten';}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get state(){return S;},get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},film:n=>n==='prolog'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;},routeTo:id=>routeTo(id),goTo:id=>startRoute(id),
+window.K13={get state(){return S;},get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;},routeTo:id=>routeTo(id),goTo:id=>startRoute(id),
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},teleport:id=>show(id),
   answerCall:()=>answerCall(),echo:()=>echo(),mallEvent:ev=>AUDIO.mallEvent(ev),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),

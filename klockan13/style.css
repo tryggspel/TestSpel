@@ -268,3 +268,6 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 #sms{visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}
 #sms.in{visibility:visible;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 #dlgBox.voice #dlgNext{height:14px;margin-top:2px;line-height:14px;font-size:18px}
+/* en enda bildruta: ansiktet på gestalten, inzoomat och för hårt */
+#faceFlash{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;background:#000 url(img/torget_m.jpg) 50.4% 53% / 1500% auto no-repeat;filter:contrast(1.7) brightness(1.25) grayscale(.5)}
+#faceFlash.in{opacity:1}
