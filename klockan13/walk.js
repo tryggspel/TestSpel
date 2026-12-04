@@ -1,9 +1,9 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=5';
+import {SPOTS,HINTS,WHISPERS,stage,norm} from './story.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=5';
-import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS} from './lore.js?v=5';
+import {POSTS,CALLS,ECHOES,GOALS,PAGES,RINGERS,SMS} from './lore.js?v=6';
 import {createAudio} from './audio.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS} from './flows.js?v=4';
@@ -305,7 +305,7 @@ function arrive(id){
 // och en dimbank rullar in ur djupet, 2) stigbilderna (första gången du går vägen), 3) nästa plats kommer fram ur dimman, nära saker först,
 // medan kameran fortsätter framåt och stannar exakt där spelet tar över. Sidosteg vrider och glider, bakåt är en snabb vändning.
 // Kommer en bild inte fram (dåligt nät) får spelet aldrig låsa sig: du blir stående där du var och kan försöka igen.
-async function travel(ex){
+async function travel(ex){camReset();
   if(busy)return;
   try{await travel0(ex);}
   catch(err){console.error(err);if(jFrom!=null){S.node=jFrom;jFrom=null;drawMap();}busy=false;walkV=0;cam.mix=0;cam.shake=0;cam.mot=[0,0,0];cam.lean=0;hideSub();loading(false);
@@ -430,7 +430,7 @@ async function travel0(ex){
     if(e){if($('card').hidden)setTimeout(()=>{if(!busy&&routeGoal&&$('card').hidden&&route[0]===e.to){route.shift();go(e);}},60);return;}
     route=[];routeGoal=null;routeBar();toast('Vägen tog slut här');}
   else if(routeGoal){const g=routeGoal;routeGoal=null;routeBar();if(g===ex.to&&!(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to])){toast('Framme: '+n.title);setTimeout(checkCall,2600);return;}}
-  if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if(!busy&&$('card').hidden&&S.node===ex.to)showCard(NODE_TEXT[ex.to]);},700);}
+  if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if($('card').hidden&&S.node===ex.to)talk(NODE_TEXT[ex.to]);},700);}
   else{toast(n.title);
     // första gången du svänger in på en gata: en rad om gatan (som stigarnas berättarrader i Sutherland i regn)
     const st=STREET_TEXT[n.title];if(INNER&&st&&!S.seen['gata:'+n.title]&&W0.nodes[fromId].title!==n.title){S.seen['gata:'+n.title]=1;save();setTimeout(()=>{if(S.node===ex.to&&!busy)showSub(st,7500);},500);}}
@@ -438,7 +438,7 @@ async function travel0(ex){
 }
 
 // ---------- utgångsmarkörer och interaktionspunkter ----------
-let exitEls=[],spotEls=[];
+let exitEls=[],spotEls=[],lastGoal=null,goalT=0;
 function clearSpots(){$('spots').replaceChildren();exitEls=[];spotEls=[];}
 function hud(){
   clearSpots();const box=$('spots'),id=S.node;
@@ -450,11 +450,11 @@ function hud(){
     b.innerHTML=`<i></i><span>${pre}${t}</span>`;
     b.addEventListener('click',e=>{e.stopPropagation();if(!dragged)go(ex);});box.append(b);exitEls.push([b,ex]);
   }
-  const spots=spotsAt(id);$('goal').textContent=S.done?'':GOALS[stage(S)]||'';phoneBadge();
+  const spots=spotsAt(id),gl=S.done?'':GOALS[stage(S)]||'',ge=$('goal');if(lastGoal!=null&&gl&&gl!==lastGoal){ge.classList.remove('new');void ge.offsetWidth;ge.classList.add('new');clearTimeout(goalT);goalT=setTimeout(()=>ge.classList.remove('new'),9000);}lastGoal=gl;ge.textContent=gl;phoneBadge();checkSms();
   for(const sp of spots){if(sp.when&&!sp.when(S))continue;
     const b=document.createElement('button');b.type='button';b.className='spot'+(sp.key?' key':'')+(sp.cls?' '+sp.cls:'')+(S.seen[id+':'+sp.id]&&!sp.cls?' seen':'');b.setAttribute('aria-label',sp.label);
     const l=document.createElement('span');l.textContent=sp.label;b.append(l);
-    b.addEventListener('click',e=>{e.stopPropagation();if(dragged)return;S.seen[id+':'+sp.id]=1;save();sp.act(S,api);});box.append(b);spotEls.push([b,sp]);
+    b.addEventListener('click',e=>{e.stopPropagation();if(dragged)return;S.seen[id+':'+sp.id]=1;save();useSpot(sp);});box.append(b);spotEls.push([b,sp]);
     setTimeout(()=>b.classList.add('on'),400+Math.random()*900);
   }
   placeSpots();drawMap();guideMark();setTimeout(checkFilm,1200);
@@ -462,6 +462,7 @@ function hud(){
 }
 // Den blå guiden (som i Sutherland i regn): pilen i bilden som leder mot målet lyser blått, så att du ser vart du ska utan kartan.
 // Målet är platsen du valt på kartan, annars berättelsens nästa plats.
+function useSpot(sp){DLG.ancNext={u:sp.x,v:sp.y};DLG.kickNext=sp.cls?'':sp.label;sp.act(S,api);setTimeout(()=>{DLG.ancNext=null;DLG.kickNext='';},0);}
 function guideMark(){if(!INNER||!W0.map)return;const gid=routeGoal||(S.done?null:GOAL_NODE[stage(S)]);
   for(const [b] of exitEls)b.classList.remove('guide');if(!gid||gid===S.node||!W0.nodes[gid])return;
   const p=routeTo(gid);if(!p||!p.length)return;const hit=exitEls.find(([,ex])=>ex.to===p[0]);if(hit)hit[0].classList.add('guide');}
@@ -488,10 +489,11 @@ function spotsAt(id){
 const nPosts=()=>Object.keys(S.posts).length,nPages=()=>Object.keys(S.pages).length;
 function postHtml(p){return `<span class="feed${p.me?' me':''}"><b>${p.who}</b> · ${p.t}</span>\n${p.txt}`;}
 function readPost(p){S.posts[p.id]=1;save();AUDIO.play('buzz');
-  showCard(`Skärmen är sprucken men lyser fortfarande. Det sista som skrevs:\n\n${postHtml(p)}`+(p.me?'\n\n<em>Kontot är ditt. Du har inte skrivit det. Inlägget har tretton gilla-markeringar.</em>':''));
+  const av=(p.who.replace(/^@/,'')[0]||'?').toUpperCase();
+  showCard('',{beats:[{kind:'nar',html:'Skärmen är sprucken men lyser fortfarande. Det sista som skrevs:'},{kind:'post',html:`<span class="ph${p.me?' me':''}"><span class="sb"><i>00:13</i><i>Inget nätverk</i><i>3 %</i></span><span class="hd"><i class="av">${av}</i><b>${p.who}</b><small>${p.t}</small></span><span class="tx">${p.txt}</span>${p.me?'<span class="lk">♥ 13</span>':''}</span>`},...(p.me?[{kind:'nar',html:'Kontot är <em>ditt</em>. Du har inte skrivit det. Inlägget har tretton gilla-markeringar.'}]:[])]});
   toast(`Flödet ${nPosts()}/${POSTS.length}`);phoneBadge();}
 function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
-  showCard(`En efterlysning som har blåst ner från en lyktstolpe. Ansiktet på fotot är bortskrapat${p.d==='I natt'?', nästan':''}.\n\n<span class="page">${p.d}</span>\n<em>${p.txt}</em>`);toast(`Efterlysningar ${nPages()}/${PAGES.length}`);phoneBadge();}
+  showCard('',{beats:[{kind:'nar',html:`En efterlysning som har blåst ner från en lyktstolpe. Ansiktet på fotot är bortskrapat${p.d==='I natt'?', nästan':''}.`},{kind:'page',html:`<span class="pg"><b>Efterlyst</b><small>${p.d}</small><span class="pt">${p.txt.replace(/\n/g,'<br>')}</span></span>`}]});toast(`Efterlysningar ${nPages()}/${PAGES.length}`);phoneBadge();}
 // VMA: en radio eller högtalare i bilden sprakar till om platsen har en, annars tjuter telefonen i fickan. Man måste själv lyssna.
 let ringT=0;
 function dueCall(){if(S.done)return null;const st=stage(S);if(CALLS[st]&&!S.calls[st])return st;if(nPosts()>=POSTS.length&&!S.calls.posts)return 'posts';return null;}
@@ -501,14 +503,15 @@ function startRing(){clearInterval(ringT);let first=true;
     const r=RINGERS[S.node];AUDIO.play(r?'static':'vma');if(first){toast(r?r.label+' sprakar till':'Telefonen tjuter: VIKTIGT MEDDELANDE');first=false;}};
   $('btnPhone').classList.add('ringing');if(!busy)hud();tick();ringT=setInterval(tick,4200);}
 function answerCall(){const c=S.pend;if(c==null)return;S.pend=null;S.calls[c]=1;S.log.push(c);save();clearInterval(ringT);$('btnPhone').classList.remove('ringing');AUDIO.play('tick');
-  const r=RINGERS[S.node];if(!busy)hud();AUDIO.play('siren');showCard((r?'Du vrider upp ljudet. Först tjuter Hesa Fredrik, långt bort. Sedan en röst.':'Skärmen lyser rött: <em>VMA</em>. Ingen avsändare.')+'\n\n'+CALLS[c]);}
+  const r=RINGERS[S.node];if(!busy)hud();AUDIO.play('siren');showCard('',{beats:[{kind:'nar',html:r?'Du vrider upp ljudet. Först tjuter Hesa Fredrik, långt bort. Sedan en röst.':'Skärmen lyser rött: <em>VMA</em>. Ingen avsändare.'},...beatsOf(CALLS[c],'vma').filter(b=>!/^VIKTIGT MEDDELANDE TILL ALLMÄNHETEN\.?$/.test(plainOf(b.html)))]});}
 function phoneBadge(){const b=$('btnPhone');if(b)b.querySelector('small').textContent=`${nPosts()}/${POSTS.length}`;}
 // Telefonen: mål, samtal, flödet och bladen
 function openPhone(){
   const st=stage(S),calls=S.log.map(c=>`<details><summary>VMA · meddelande ${S.log.indexOf(c)+1}</summary><p>${CALLS[c].replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga meddelanden än.</p>';
   const posts=POSTS.filter(p=>S.posts[p.id]).map(p=>`<p>${postHtml(p).replace(/\n/g,'<br>')}</p>`).join('')||'<p class="none">Telefonerna ligger kvar där folk tappade dem. Leta i snön.</p>';
   const pages=PAGES.filter(p=>S.pages[p.id]).map(p=>`<details><summary>${p.d}</summary><p><em>${p.txt.replace(/\n/g,'<br>')}</em></p></details>`).join('')||'<p class="none">Inga efterlysningar än. De sitter på lyktstolparna, eller ligger i snön.</p>';
-  $('phoneBody').innerHTML=`<h3>Mål</h3><p>${GOALS[st]||''}</p><h3>Meddelanden</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}`;
+  const sms=Object.keys(S.sms||{}).sort((a,b)=>a-b).map(k=>`<p class="sms"><small>${S.sms[k].from}</small>${S.sms[k].t}</p>`).join('');
+  $('phoneBody').innerHTML=`<h3>Mål</h3><p>${GOALS[st]||''}</p>${sms?'<h3>Sms</h3>'+sms:''}<h3>Meddelanden</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}`;
   $('phone').hidden=false;
 }
 $('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy)answerCall();else openPhone();});
@@ -640,7 +643,7 @@ function stopRoute(){if(!routeGoal&&!pendingPick)return false;route=[];routeGoal
 function routeBar(){const b=$('routeBar');if(!b)return;if(!routeGoal){b.hidden=true;return;}const G=W0.nodes[routeGoal],n=W0.nodes[S.node],m=Math.round(Math.hypot(G.cam.x-n.cam.x,G.cam.z-n.cam.z)/10)*10;
   b.querySelector('b').textContent=G.title;b.querySelector('em').textContent=m>=10?`${m} m kvar`:'strax framme';b.hidden=false;}
 function loading(on){const l=$('loadDot');if(l)l.hidden=!on;}
-function goRel(rel){if(filmOn)return;if(routeGoal||pendingPick){stopRoute();return;}if(busy){if(rel==='ahead'&&INNER)queued='ahead';return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
+function goRel(rel){if(filmOn)return;if(!$('card').hidden){if(rel==='ahead'&&!(cardAsk&&DLG.i===DLG.beats.length-1))dlgTap();return;}if(routeGoal||pendingPick){stopRoute();return;}if(busy){if(rel==='ahead'&&INNER)queued='ahead';return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
 
 // ---------- karta ----------
 function drawMap(){
@@ -717,40 +720,158 @@ if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.in
   const ld=document.createElement('div');ld.id='loadDot';ld.hidden=true;ld.textContent='Laddar bilden …';document.body.append(ld);
   const st=document.createElement('style');st.textContent='#bigMap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,6,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#bigMap[hidden]{display:none}#bigMapC{position:static;border-radius:14px;border:1px solid rgba(233,228,216,.18)}#bigMap small{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 100px);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(6,9,12,.78);border:1px solid rgba(232,182,106,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 12px/1.2 system-ui,sans-serif;color:#e9e4d8;max-width:calc(100% - 32px);white-space:nowrap}#routeBar[hidden],#loadDot[hidden]{display:none}#routeBar span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,228,216,.6)}#routeBar b{color:#e8b66a;overflow:hidden;text-overflow:ellipsis}#routeBar em{font-style:normal;color:rgba(233,228,216,.75)}#routeBar button{font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9e4d8;background:rgba(233,228,216,.12);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:9px 12px;cursor:pointer}#loadDot{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 90px);transform:translateX(-50%);z-index:30;font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e8b66a;text-shadow:0 1px 8px #000;animation:k13blink 1s ease-in-out infinite alternate}.exit.guide i{border-color:#7cc4ff!important;box-shadow:0 0 0 3px rgba(124,196,255,.28),0 0 22px rgba(124,196,255,.85);animation:k13guide 1.6s ease-in-out infinite}.exit.guide span{color:#a9d8ff;opacity:1!important}@keyframes k13guide{50%{box-shadow:0 0 0 7px rgba(124,196,255,.12),0 0 30px rgba(124,196,255,1)}}.tapRing{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(255,255,255,.85);pointer-events:none;z-index:25;animation:k13ring .6s ease-out forwards}@keyframes k13ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}@keyframes k13blink{from{opacity:.35}to{opacity:1}}@media (max-width:640px){#routeBar{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;top:calc(max(14px,env(safe-area-inset-top)) + 150px);max-width:calc(100% - 150px)}#routeBar span{display:none}}@media (max-width:640px){#map{width:110px!important;height:110px!important}}';document.head.append(st);}
 
-// ---------- kort, undertexter, ledtrådar ----------
-let typing=0,cardAfter=null,cardAsk=null,wrongN=0,cardHtml='';
-function showCard(txt,{after=null,answers=null,ok=null,wrong=null}={}){
-  const card=$('card'),p=$('cardText'),form=$('answer');card.hidden=false;card.style.animation='none';void card.offsetWidth;card.style.animation='';
-  cardAfter=after;cardAsk=answers?{answers,ok,wrong}:null;wrongN=0;form.hidden=!answers;$('cardOk').textContent=answers?'Inte nu':'Fortsätt';$('answerIn').value='';
-  clearInterval(typing);const html=cardHtml=txt.replace(/\n/g,'<br>');let i=0;p.innerHTML='';
-  typing=setInterval(()=>{if(i>=html.length){clearInterval(typing);typing=0;if(answers)$('answerIn').focus({preventScroll:true});return;}if(html[i]==='<')i=html.indexOf('>',i)+1;else i++;p.innerHTML=html.slice(0,i);},18);
+// ---------- dialogen (som i filmspelen) ----------
+// Ingen ruta: filmband glider in, knapparna tonar bort och kameran går långsamt nära det som talar, med skärpan där (The Last of Us, GTA).
+// Allt som sägs kommer i korta slag, ett i taget, och orden tonar fram (Hades, Kentucky Route Zero). Varje röst har sin egen form:
+//   nar   berättaren: filmtext längst ner         voice  det som talar: texten står vid saken i bilden, med en linje dit (Alan Wake 2)
+//   vma   nödsändningen: rött band, rullande text  post   telefonerna i snön: själva mobilen          page  efterlysningen: pappret
+//   hint  natten viskar: kallt och långsamt
+// Ett slag kan bära bildbytet (<!--rv--> i texten), så att det händer i exakt rätt ögonblick ("Du blinkar.").
+const DLG={beats:[],i:0,anc:null,ancNext:null,kick:'',kickNext:'',rv:null,rvAt:-1,end:0,tAsk:0,tNext:0};
+const dcam={on:0,u:.5,v:.5,z:1,zT:1,zM:1.07,bl:0,blT:0,fz:.5,blOn:0};
+let cardAfter=null,cardAsk=null,wrongN=0;
+const RATE={nar:55,voice:90,vma:36,post:0,page:0,hint:120};
+const KICK={vma:'VMA · Viktigt meddelande till allmänheten',hint:'Natten viskar'};
+const plainOf=h=>String(h).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+function wrapWords(html){
+  const t=document.createElement('template');t.innerHTML=html;let i=0;
+  const walkN=n=>{for(const c of [...n.childNodes]){
+    if(c.nodeType===3){const f=document.createDocumentFragment();for(const p of c.textContent.split(/(\s+)/)){if(!p)continue;if(/^\s+$/.test(p)){f.append(p);continue;}const s=document.createElement('span');s.className='w';s.style.setProperty('--i',i++);s.textContent=p;f.append(s);}c.replaceWith(f);}
+    else if(c.nodeType===1&&c.tagName!=='BR')walkN(c);}};
+  walkN(t.content);
+  // korta ord om dig själv, eller tretton, glitchar
+  for(const e of t.content.querySelectorAll('em')){const s=e.textContent.replace(/[”"».,!?]/g,'').trim();if(s.length<=14&&/^(ditt|din|dig|du|xiii|13|tretton|inställd)$/i.test(s))e.classList.add('gl');}
+  return {html:t.innerHTML,n:i};
 }
-function finishTyping(){const p=$('cardText');if(typing){clearInterval(typing);typing=0;p.innerHTML=cardHtml;}return p;}
-function hideCard(){$('card').hidden=true;clearInterval(typing);typing=0;cardAsk=null;}
-$('cardOk').addEventListener('click',()=>{const f=cardAfter;hideCard();if(!busy)hud();f?.();setTimeout(checkFilm,1500);
+function beatsOf(txt,kind='nar'){
+  return String(txt||'').split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(h=>{const rv=h.includes('<!--rv-->');h=h.replace('<!--rv-->','').trim().replace(/\n/g,'<br>');
+    const p=plainOf(h);return {kind:kind==='nar'&&/^<em>\s*[”"»“]/.test(h)&&/[”"«]\s*$/.test(p)?'voice':kind,html:h,rv};});
+}
+// djupet där saken står, så att skärpan kan läggas just där
+const depC=new Map();
+function sampleDepth(a){const n=layer.A.img;if(!n)return;const src=depthOf(n);
+  const pick=c=>{const g=c.getContext('2d'),x=Math.round(clamp(a.u,0,1)*(c.width-1)),y=Math.round(clamp(a.v,0,1)*(c.height-1)),d=g.getImageData(Math.max(0,x-1),Math.max(0,y-1),3,3).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i];dcam.fz=s/(d.length/4)/255;};
+  if(depC.has(src))return pick(depC.get(src));
+  loadImg(src).then(im=>{const c=document.createElement('canvas');c.width=128;c.height=Math.max(1,Math.round(128*im.height/im.width));c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);depC.set(src,c);if(DLG.anc===a)pick(c);}).catch(()=>{});}
+function camIn(){const a=DLG.anc;dcam.on=1;
+  if(a){dcam.u=a.u;dcam.v=a.v;dcam.zT=1.22;dcam.blT=.5;dcam.fz=.5;sampleDepth(a);}
+  else{dcam.u=.5;dcam.v=.46;dcam.zT=1.07;dcam.blT=0;}
+  dcam.zM=dcam.zT;}
+function camOut(){dcam.on=0;dcam.zT=1;dcam.blT=0;}
+function camReset(){dcam.on=0;dcam.z=dcam.zT=1;dcam.bl=dcam.blT=0;if(dcam.blOn){dcam.blOn=0;for(const L of [layer.A,layer.B]){L.X[1]=0;L.X[2]=.5;}}}
+// varje bild i vila: hemvyn, eller (under ett samtal) en långsam åkning in mot det som talar, så att saken hamnar ovanför texten
+function dlgCam(dt){
+  if(dcam.on)dcam.zT+=dt*.004;
+  dcam.z+=(dcam.zT-dcam.z)*Math.min(1,dt*1.25);dcam.bl+=(dcam.blT-dcam.bl)*Math.min(1,dt*1.4);
+  const R=homeRect();
+  if(dcam.bl>.003){dcam.blOn=1;for(const L of [layer.A,layer.B]){L.X[1]=dcam.bl;L.X[2]=dcam.fz;}}
+  else if(dcam.blOn){dcam.blOn=0;for(const L of [layer.A,layer.B]){L.X[1]=0;L.X[2]=.5;}}
+  if(!dcam.on&&dcam.z<1.0008){dcam.z=1;return R;}
+  const Z=dcam.z,f=clamp((Z-1)/Math.max(.001,dcam.zM-1),0,1),w=R[2]/Z,h=R[3]/Z;
+  return fitRect([lerp(R[0],dcam.u,f*.7),lerp(R[1],dcam.v+h*.13,f*.7),w,h]);
+}
+// rösten står vid saken: lådan ovanför (eller under) punkten, linjen dit, punkten som pulserar
+function placeDlg(){
+  const box=$('dlgBox'),dot=$('dlgDot'),ln=$('dlgLine');
+  if(!(DLG.anc&&box.classList.contains('voice'))){dot.style.opacity=0;ln.style.opacity=0;return;}
+  const [x,y]=toScreen(DLG.anc.u,DLG.anc.v),bw=box.offsetWidth,bh=box.offsetHeight,m=16,top0=Math.max(SAFE.t+12,H*.09+8),bot=H-H*.09-12;
+  const bx=clamp(x-bw*.35,m,W-m-bw);let by=y-bh-54;if(by<top0)by=y+54;by=clamp(by,top0,bot-bh);
+  box.style.transform=`translate(${bx}px,${by}px)`;
+  const inside=y>by-6&&y<by+bh+6&&x>bx-6&&x<bx+bw+6;
+  dot.style.opacity=inside?0:1;dot.style.transform=`translate(${x}px,${y}px)`;
+  const lx=clamp(x,bx+14,bx+bw-14),ly=by+bh<y?by+bh:by,dx=x-lx,dy=y-ly,L=Math.hypot(dx,dy)-10;
+  ln.style.opacity=!inside&&L>8?1:0;ln.style.width=Math.max(0,L)+'px';ln.style.transform=`translate(${lx}px,${ly}px) rotate(${Math.atan2(dy,dx)}rad)`;
+}
+function showCard(txt,{after=null,answers=null,ok=null,wrong=null,kind='nar',kick='',beats=null}={}){
+  const card=$('card');$('phone').hidden=true;talkQ=[];clearTimeout(talkT);hideSub();
+  cardAfter=after;cardAsk=answers?{answers,ok,wrong}:null;wrongN=0;
+  DLG.beats=beats||beatsOf(txt,kind);if(!DLG.beats.length)DLG.beats=[{kind,html:''}];
+  DLG.anc=DLG.ancNext;DLG.kick=kick||DLG.kickNext||'';DLG.ancNext=null;DLG.kickNext='';
+  DLG.rvAt=-1;if(DLG.rv!=null){const m=DLG.beats.findIndex(b=>b.rv);DLG.rvAt=m>=0?m:0;}
+  $('cardOk').textContent=answers?'Inte nu':'Hoppa över';$('cardOk').hidden=!answers&&DLG.beats.length<2;$('answerIn').value='';
+  card.hidden=false;document.body.classList.add('talk');camIn();showBeat(0);
+}
+function showBeat(i){
+  DLG.i=i;const b=DLG.beats[i],box=$('dlgBox'),p=$('cardText'),last=i===DLG.beats.length-1,k=b.kind,pl=plainOf(b.html);
+  const short=pl.length<=16&&k!=='post'&&k!=='page'&&!(cardAsk&&last);
+  box.className=k+(k==='voice'&&!DLG.anc?' free':'')+(short?' short':'');box.style.transform='';
+  document.body.className=document.body.className.replace(/\bk-\w+/g,'').trim()+' k-'+k;
+  const prev=DLG.beats[i-1],kk=b.kick||(i===0?(KICK[k]||DLG.kick):(prev&&prev.kind!==k?(KICK[k]||(k==='voice'?DLG.kick:'')):''));
+  $('dlgKick').innerHTML=k==='vma'&&kk?`<span>${kk} · ${kk} · ${kk}</span>`:kk;
+  const w=wrapWords(b.html),rate=RATE[k]??55;p.innerHTML=w.html;p.style.setProperty('--r',rate+'ms');p.classList.toggle('all',!rate);
+  box.style.removeProperty('--tr');box.classList.remove('beat');void box.offsetWidth;box.classList.add('beat');
+  DLG.end=performance.now()+(rate?w.n*rate+500:250);
+  const nx=$('dlgNext');nx.classList.remove('ready');nx.textContent=cardAsk&&last?'':'›';clearTimeout(DLG.tNext);DLG.tNext=setTimeout(()=>nx.classList.add('ready'),DLG.end-performance.now());
+  $('dlgDots').innerHTML=DLG.beats.length>1?DLG.beats.map((_,j)=>`<i${j===i?' class="on"':''}></i>`).join(''):'';
+  const ask=!!(cardAsk&&last);$('answer').hidden=!ask;$('ansTime').hidden=!ask;stopAskTimer();
+  if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
+  if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
+  // korta slag får sitt eget ögonblick: "Du blinkar." blinkar, annars ett enda tick från klockorna
+  if(short&&i>0){if(/blink/i.test(pl))cam.fade=.02;else AUDIO.play('tick');}
+  placeDlg();
+}
+function dlgTap(){
+  if($('card').hidden)return;
+  if(performance.now()<DLG.end){$('cardText').classList.add('all');DLG.end=0;clearTimeout(DLG.tNext);$('dlgNext').classList.add('ready');return;}
+  if(DLG.i<DLG.beats.length-1){showBeat(DLG.i+1);return;}
+  if(!cardAsk)$('cardOk').click();
+}
+function finishTyping(){const p=$('cardText');p.classList.add('all');DLG.end=0;return p;}
+function hideCard(){$('card').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
+  if(DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
+  setTimeout(()=>{if(!$('card').hidden)return;const q=laterQ;laterQ=[];q.forEach((f,i)=>setTimeout(f,i*2800));},500);}
+// gåtorna: tiden rinner (Firewatch). Ingen straff, men när den är slut viskar natten ledtråden och rösten skakar mer.
+function startAskTimer(){const t=$('ansTime');t.classList.remove('run');void t.offsetWidth;t.classList.add('run');clearTimeout(DLG.tAsk);
+  DLG.tAsk=setTimeout(()=>{if(!cardAsk)return;AUDIO.play('whisper');cam.flick=.6;const lines=cardAsk.wrong||[];const ln=lines[lines.length-1];
+    const p=finishTyping();if(ln&&!p.querySelector('.wr'))p.insertAdjacentHTML('beforeend','<i class="wr">'+ln+'</i>');$('dlgBox').style.setProperty('--tr',1);placeDlg();},30000);}
+function stopAskTimer(){clearTimeout(DLG.tAsk);$('ansTime').classList.remove('run');}
+$('cardOk').addEventListener('click',e=>{e.stopPropagation();const f=cardAfter,left=!!cardAsk;hideCard();if(left)remember('left','Natten kommer ihåg att du gick därifrån');
+  if(!busy)hud();f?.();setTimeout(checkFilm,1500);
   if(route.length&&!busy){setTimeout(()=>{const e=!busy&&$('card').hidden&&exitsOf(S.node).find(x=>x.to===route[0]);if(e){route.shift();go(e);}else stopRoute();},300);return;}
   setTimeout(checkCall,900);});
-$('card').addEventListener('click',e=>{if(e.target.closest('#cardText'))finishTyping();});
-$('answer').addEventListener('submit',e=>{e.preventDefault();if(!cardAsk)return;const v=norm($('answerIn').value);if(!v)return;
-  if(cardAsk.answers.includes(v)||cardAsk.answers.includes(v.replace(/^(en|ett|den|det)(?=.)/,''))){const ok=cardAsk.ok;hideCard();ok();if(!busy)hud();return;}
+$('card').addEventListener('click',e=>{if(e.target.closest('#answer,#cardOk'))return;dlgTap();});
+$('answer').addEventListener('submit',e=>{e.preventDefault();if(!cardAsk)return;if(DLG.i<DLG.beats.length-1){const v0=$('answerIn').value;showBeat(DLG.beats.length-1);$('answerIn').value=v0;}const v=norm($('answerIn').value);if(!v)return;
+  if(cardAsk.answers.includes(v)||cardAsk.answers.includes(v.replace(/^(en|ett|den|det)(?=.)/,''))){const ok=cardAsk.ok,hes=wrongN>=2;DLG.ancNext=DLG.anc;DLG.kickNext=DLG.kick;hideCard();ok();if(!busy)hud();
+    setTimeout(()=>hes?remember('hes','Natten kommer ihåg att du tvekade'):remember('ok','Natten kommer ihåg det'),400);return;}
   const form=$('answer');form.classList.remove('bad');void form.offsetWidth;form.classList.add('bad');AUDIO.play('whisper');cam.flick=.8;
-  const lines=cardAsk.wrong||['Nej.'];const ln=lines[Math.min(wrongN,lines.length-1)];wrongN++;
-  const p=finishTyping();p.innerHTML=cardHtml+'<br><br><i class="wr">'+ln+'</i>';$('answerIn').select();});
-let subT=0;function showSub(t,ms=4200){const s=$('sub');if(!t){s.hidden=true;return;}s.textContent=t;s.hidden=false;s.classList.remove('in');void s.offsetWidth;s.classList.add('in');clearTimeout(subT);subT=setTimeout(hideSub,ms);}
+  const lines=cardAsk.wrong||['Nej.'];const ln=lines[Math.min(wrongN,lines.length-1)];wrongN++;S.mem=S.mem||{};S.mem.wrong=(S.mem.wrong||0)+1;save();
+  const p=finishTyping();p.querySelector('.wr')?.remove();p.insertAdjacentHTML('beforeend','<i class="wr">'+ln+'</i>');$('dlgBox').style.setProperty('--tr',Math.min(1,wrongN*.35));placeDlg();$('answerIn').select();});
+// Gå och prata (Firewatch, Oxenfree): platsernas berättarrader kommer som undertexter som går vidare av sig själva, och du kan gå medan de pratar.
+let talkQ=[],talkT=0;
+function talk(txt){talkQ=String(txt).split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);clearTimeout(talkT);nextTalk();}
+function nextTalk(){const s=$('sub');if(!talkQ.length){hideSub();return;}const h=talkQ.shift(),w=wrapWords(h.replace(/\n/g,'<br>'));
+  s.innerHTML=w.html;s.style.setProperty('--r','70ms');s.hidden=false;s.classList.remove('in','all');void s.offsetWidth;s.classList.add('in');clearTimeout(subT);
+  const ms=Math.max(3000,w.n*70+plainOf(h).length*48+900);talkT=setTimeout(()=>{s.classList.remove('in');talkT=setTimeout(nextTalk,800);},ms);}
+let subT=0;function showSub(t,ms=4200){talkQ=[];clearTimeout(talkT);const s=$('sub');if(!t){s.hidden=true;return;}s.textContent=t;s.hidden=false;s.classList.remove('in','all');void s.offsetWidth;s.classList.add('in');clearTimeout(subT);subT=setTimeout(hideSub,ms);}
 function hideSub(){$('sub').classList.remove('in');}
-let toastT=0;function toast(t){const s=$('toast');s.textContent=t;s.classList.add('in');clearTimeout(toastT);toastT=setTimeout(()=>s.classList.remove('in'),2600);}
+let toastT=0,laterQ=[];function later(f){if($('card').hidden)f();else laterQ.push(f);}
+function toast(t){if(!$('card').hidden){laterQ.push(()=>toast(t));return;}const s=$('toast');s.textContent=t;s.classList.add('in');clearTimeout(toastT);toastT=setTimeout(()=>s.classList.remove('in'),2600);}
+// Natten kommer ihåg det (som Telltale): en rad när du har gjort något som räknas. Det du gör färgar sms:en som kommer senare.
+let memoT=0;function remember(key,line){S.mem=S.mem||{};S.mem[key]=(S.mem[key]||0)+1;save();later(()=>showMemo(line));}
+function showMemo(line){const m=$('memo');m.textContent=line;m.classList.add('in');clearTimeout(memoT);memoT=setTimeout(()=>m.classList.remove('in'),3800);}
+// Sms från ett okänt nummer (som telefonen i GTA): kommer medan du går, en gång per vändpunkt, och hamnar i telefonen.
+let smsT=0,smsHide=0;
+function checkSms(){if(!INNER||!W0)return;const st=stage(S),m=SMS[st];S.sms=S.sms||{};if(!m||S.sms[st]||smsT)return;
+  smsT=setTimeout(function tryIt(){if(filmOn||!$('card').hidden||!$('intro').classList.contains('out')){smsT=setTimeout(tryIt,3000);return;}smsT=0;if(stage(S)!==st||S.sms[st]){checkSms();return;}
+    const mem=S.mem||{},txt=m.h&&(mem.hes||mem.left)?m.h:m.txt;S.sms[st]={t:txt,from:m.from};save();
+    const b=$('sms');b.innerHTML=`<i class="av">${m.from==='Du'?'Du':'?'}</i><div><small>nu</small><b>${m.from}</b><span>${txt}</span></div>`;
+    AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}b.classList.add('in');clearTimeout(smsHide);smsHide=setTimeout(()=>b.classList.remove('in'),7000);},9000);}
+$('sms').addEventListener('click',e=>{e.stopPropagation();$('sms').classList.remove('in');if($('card').hidden)openPhone();});
 function renderInv(fresh){const box=$('inv');box.replaceChildren();for(const it of S.inv){const i=document.createElement('i');i.textContent=it;if(it===fresh)i.className='new';box.append(i);}box.hidden=!S.inv.length;}
 $('btnHint').addEventListener('click',()=>{const st=stage(S),h=HINTS[st];S.hints++;AUDIO.play('whisper');
-  const k=(S.hk=S.hk||{})[st]=Math.min(((S.hk[st])||0)+1,2);save();showCard('<em>Natten viskar:</em>\n'+(h[k-1]||h[0])+(k===1&&h[1]?'\n\n(Fråga igen för en tydligare ledtråd.)':''));});
+  const k=(S.hk=S.hk||{})[st]=Math.min(((S.hk[st])||0)+1,2);save();
+  showCard('',{beats:[{kind:'hint',html:(h[k-1]||h[0])+(k===1&&h[1]?'<small>Fråga igen för en tydligare ledtråd.</small>':'')}]});});
 $('btnSound').addEventListener('click',()=>{AUDIO.setMuted(!AUDIO.muted);$('btnSound').classList.toggle('off',AUDIO.muted);try{localStorage.setItem('klockan13:mute',AUDIO.muted?'1':'0');}catch{}});
 try{if(localStorage.getItem('klockan13:mute')==='1'){AUDIO.setMuted(true);$('btnSound').classList.add('off');}}catch{}
 
 // Gåtornas verktyg (samma som i story.js), med en enda skillnad: unlock behövs inte, man går dit själv.
 const PLACE_NODE={torget:'torget',freds:'freds',domkyrkan:'domkyrkan',alven:'alven',kungsgatan:'kungsgatan',sandgrund:'sandgrund'};
+function doReveal(ms=2400){if(!layer.B.tex)return;revealing=true;cam.glitch=1;cam.org=1;layer.B.V=layer.A.V;tween(cam,{mix:1},ms/1000,'io').then(()=>{swapLayers();layer.B.tex=null;layer.B.img=null;revealing=false;});}
 const api={
   say:(txt,after)=>showCard(txt,{after}),
   ask:(txt,answers,ok,wrong)=>showCard(txt,{answers:answers.map(norm),ok,wrong}),
-  reveal:(ms=2400)=>{if(!layer.B.tex)return;revealing=true;cam.glitch=1;cam.org=1;layer.B.V=layer.A.V;tween(cam,{mix:1},ms/1000,'io').then(()=>{swapLayers();layer.B.tex=null;layer.B.img=null;revealing=false;});},
+  // bildbytet väntar på dialogen som kommer direkt efter, och sker på det slag som är märkt <!--rv--> (annars på första)
+  reveal:(ms=2400)=>{if(!layer.B.tex)return;DLG.rv=ms;setTimeout(()=>{if(DLG.rv!=null&&$('card').hidden){const m=DLG.rv;DLG.rv=null;doReveal(m);}},0);},
   give:(item)=>{if(!S.inv.includes(item)){S.inv.push(item);save();renderInv(item);}},
   unlock:(p)=>{const id=PLACE_NODE[p];if(id&&!S.visited[id])setTimeout(()=>toast('Någonstans i stan har något förändrats: '+W0.nodes[id].title+'.'),2500);},
   sfx:(n)=>AUDIO.play(n),
@@ -785,14 +906,14 @@ addEventListener('pointerup',e=>{const tap=INNER&&dragging&&!dragged&&performanc
 addEventListener('pointercancel',()=>{dragging=false;});
 addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key.toLowerCase();
   const rel={arrowup:'ahead',w:'ahead',arrowdown:'back',s:'back',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(rel&&$('intro').classList.contains('out')&&$('end').hidden){e.preventDefault();goRel(rel);}
-  if(k==='enter'&&!$('card').hidden&&!cardAsk)$('cardOk').click();});
+  if((k==='enter'||k===' ')&&!$('card').hidden&&!(cardAsk&&DLG.i===DLG.beats.length-1)){e.preventDefault();dlgTap();}});
 let tiltOK=false;function onTilt(e){if(e.gamma==null)return;tiltOK=true;cam.parT=[Math.max(-1,Math.min(1,e.gamma/25)),Math.max(-1,Math.min(1,(e.beta-45)/25))];}
 
 // ---------- huvudloop ----------
 let last=performance.now(),T0=last;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-T0)/1000;stepAnims(dt);
-  if(!busy){cam.pan+=(cam.panT-cam.pan)*Math.min(1,dt*6);layer.A.V=homeRect();if(layer.B.tex)layer.B.V=layer.A.V;}
+  if(!busy){cam.pan+=(cam.panT-cam.pan)*Math.min(1,dt*6);layer.A.V=dlgCam(dt);if(layer.B.tex)layer.B.V=layer.A.V;}
   if(!tiltOK&&!dragging){const br=[Math.sin(t*.13)*.25,Math.sin(t*.09+1)*.15];cam.parT[0]+=(br[0]-cam.parT[0])*dt*.15;cam.parT[1]+=(br[1]-cam.parT[1])*dt*.15;}
   cam.par[0]+=(cam.parT[0]-cam.par[0])*Math.min(1,dt*3.5);cam.par[1]+=(cam.parT[1]-cam.par[1])*Math.min(1,dt*3.5);
   if(!busy){layer.A.P=[cam.par[0]*.012,cam.par[1]*.008,.35,0];if(layer.B.tex)layer.B.P=layer.A.P;}
@@ -805,7 +926,7 @@ function frame(now){
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,layer.B.tex?cam.mix:0);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
     gl.uniform1f(U.grain,.04);gl.uniform1f(U.fade,cam.fade);gl.uniform1f(U.shake,cam.shake);bind();gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-  drawSnow(dt,t,walkV);if(!busy)placeSpots();
+  drawSnow(dt,t,walkV);if(!busy)placeSpots();if(!$('card').hidden)placeDlg();
   requestAnimationFrame(frame);
 }
 
@@ -904,5 +1025,5 @@ window.K13={get state(){return S;},get node(){return S.node;},get route(){return
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},teleport:id=>show(id),
   answerCall:()=>answerCall(),echo:()=>echo(),mallEvent:ev=>AUDIO.mallEvent(ev),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),
-  use:id=>{const sp=spotsAt(S.node).find(s=>s.id===id&&(!s.when||s.when(S)));if(sp){S.seen[S.node+':'+id]=1;sp.act(S,api);}return !!sp;},
-  answer:v=>{$('answerIn').value=v;$('answer').requestSubmit();},ok:()=>$('cardOk').click(),card:()=>$('card').hidden?null:$('cardText').textContent,reset:()=>{S=blank();save();},cam,big:BIG};
+  use:id=>{const sp=spotsAt(S.node).find(s=>s.id===id&&(!s.when||s.when(S)));if(sp){S.seen[S.node+':'+id]=1;useSpot(sp);}return !!sp;},
+  answer:v=>{$('answerIn').value=v;$('answer').requestSubmit();},ok:()=>$('cardOk').click(),card:()=>$('card').hidden?null:DLG.beats.map(b=>plainOf(b.html)).join('\n\n'),next:()=>dlgTap(),dlg:()=>({i:DLG.i,n:DLG.beats.length,kind:DLG.beats[DLG.i]?.kind,anc:DLG.anc,z:dcam.z}),reset:()=>{S=blank();save();},cam,big:BIG};

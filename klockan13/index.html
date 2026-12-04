@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -33,14 +33,24 @@
 <section id="phone" hidden role="dialog" aria-label="Telefonen"><div class="phoneTop"><span>00:13 · Inget nätverk</span><button id="phoneClose" type="button" aria-label="Stäng">✕</button></div><div id="phoneBody"></div></section>
 <div id="inv" hidden></div>
 
+<div id="dlgScrim"></div><div id="lbox"><i></i><i></i></div>
 <section id="card" hidden role="dialog" aria-live="polite">
-  <p id="cardText"></p>
-  <form id="answer" hidden autocomplete="off">
-    <input id="answerIn" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="Ditt svar">
-    <button type="submit">Svara</button>
-  </form>
+  <i id="dlgLine"></i><i id="dlgDot"></i>
+  <div id="dlgBox">
+    <small id="dlgKick"></small>
+    <p id="cardText"></p>
+    <form id="answer" hidden autocomplete="off">
+      <input id="answerIn" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="Ditt svar">
+      <button type="submit">Svara</button>
+    </form>
+    <i id="ansTime" hidden></i>
+    <span id="dlgNext" aria-hidden="true"></span>
+  </div>
+  <div id="dlgDots"></div>
   <button id="cardOk" type="button">Fortsätt</button>
 </section>
+<div id="sms" role="status" aria-live="polite"></div>
+<p id="memo" aria-live="polite"></p>
 
 <section id="intro">
   <div class="introIn">
@@ -63,6 +73,6 @@
 </section>
 
 <div id="veil"></div>
-<script type="module" src="walk.js?v=29"></script>
+<script type="module" src="walk.js?v=30"></script>
 </body>
 </html>

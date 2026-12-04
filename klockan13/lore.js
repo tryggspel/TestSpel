@@ -76,3 +76,18 @@ export const GOALS=[
   'Gå till Sandgrund och svara när det ringer',
   'Natten är slut, för den här gången'
 ];
+
+// Sms från ett okänt nummer: den som har ditt ansikte skriver till dig under natten, ett meddelande per vändpunkt (index = delen du just har nått).
+// h: skickas i stället om du har tvekat eller gått ifrån en gåta (natten kommer ihåg det). from: avsändaren, som byter namn när natten går.
+export const SMS=[
+  null,
+  {from:'Okänt nummer',txt:'Du blinkade. Det var allt jag behövde.'},
+  {from:'Okänt nummer',txt:'Läs lappen noga. Jag skrev den med din hand.'},
+  {from:'Okänt nummer',txt:'Statyn har räknat åt dig. Det har jag också. Tretton.',h:'Du tvekade vid statyn. Jag tvekar aldrig.'},
+  {from:'Okänt nummer',txt:'Nyckeln är varm för att jag höll i den först.',h:'Porten skrattade åt dig. Inte åt mig.'},
+  {from:'Okänt nummer',txt:'Alla bänkar vände sig mot dig. Jag satt längst fram.'},
+  {from:'Okänt nummer',txt:'Du vinkade tillbaka. Tack. Nu vet jag hur man gör.'},
+  {from:'Okänt nummer',txt:'Ta inte med ljuset hem. Där är det redan tänt.'},
+  {from:'Du',txt:'Det ringer snart. Svara med din egen röst, medan du har den kvar.',h:'Det ringer snart. Du har gått ifrån förut. Gör inte det nu.'},
+  {from:'Du',txt:'Jag är hemma nu. Skorna står i hallen. Godnatt.'}
+];

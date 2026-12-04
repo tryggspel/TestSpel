@@ -20,7 +20,7 @@ export const norm = s => String(s||'').toLowerCase().normalize('NFC').replace(/[
 export const SPOTS = {
   torget: [
     {id:'figur', x:.504, y:.565, label:'Gestalten', key:true, when:s=>!s.f.torgetB,
-      act:(s,a)=>{a.sfx('glitch');a.reveal();a.say('Du går närmare. Den har din jacka. Din hållning. Den vänder sig långsamt om, och ansiktet är <em>ditt</em>, fast ögonen är för stilla.\n\nDu blinkar.\n\nNär du tittar igen är den borta. Paraplyet ligger kvar i snön, uppochner. Det finns <em>inga spår</em>, varken dit eller därifrån.');s.f.torgetB=1;}},
+      act:(s,a)=>{a.sfx('glitch');a.reveal();a.say('Du går närmare. Den har din jacka. Din hållning. Den vänder sig långsamt om, och ansiktet är <em>ditt</em>, fast ögonen är för stilla.\n\n<!--rv-->Du blinkar.\n\nNär du tittar igen är den borta. Paraplyet ligger kvar i snön, uppochner. Det finns <em>inga spår</em>, varken dit eller därifrån.');s.f.torgetB=1;}},
     {id:'bank', x:.30, y:.69, label:'Bänken', when:s=>!s.f.torgetB,
       act:(s,a)=>a.say('Bänken är helt fri från snö. Träet är varmt, som om någon just har rest sig.')},
     {id:'paraply', x:.505, y:.595, label:'Paraplyet', when:s=>s.f.torgetB,
@@ -35,7 +35,7 @@ export const SPOTS = {
       act:(s,a)=>a.ask('Statyn har vänt på huvudet och ser rakt på dig. Läpparna rör sig inte, men du hör den ändå:\n\n<em>”Hur många slag slog klockan i natt?”</em>',
         ['13','tretton','xiii'],
         ()=>{a.sfx('steps');a.reveal(2600);s.f.fredsB=1;a.give('Bronsnyckeln');a.unlock('domkyrkan');
-          a.say('<em>”Tretton.”</em>\n\nSockeln är tom. Tunga fotspår leder genom snön, rakt mot dig, och slutar precis där du står.\n\nI snön ligger en nyckel av brons. Den är varm.');},
+          a.say('<em>”Tretton.”</em>\n\n<!--rv-->Sockeln är tom. Tunga fotspår leder genom snön, rakt mot dig, och slutar precis där du står.\n\nI snön ligger en nyckel av brons. Den är varm.');},
         ['Statyn blinkar inte. Du har inte räknat.','”Fel.” Snön runt sockeln smälter lite till.','Lyssna på klockan när natten börjar. Räkna slagen.'])},
     {id:'klocka', x:.325, y:.225, label:'Tornuret',
       act:(s,a)=>a.say('Urtavlan har tretton streck. Visarna står still på det sista.')},
