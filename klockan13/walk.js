@@ -1,7 +1,7 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END} from './story.js?v=10';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END} from './story.js?v=11';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -985,6 +985,8 @@ const api={
   choose:(txt,choices)=>showCard(txt,{choices}),
   note:t=>note(t),
   waitTo:t=>waitTo(t),
+  // tiden hoppar: man behöver aldrig vänta, klockan rycker fram till händelsen (och den tiden är förlorad i natt)
+  jump:t=>{if(S.t>=t||t>=NIGHT_LEN)return;S.t=t;cam.glitch=1;cam.flick=.8;FX.flash=.22;AUDIO.play('tick');showClock();save();toast('Tiden hoppar. Klockan är '+clock(S.t)+'.');},
   // spegeln: en annan bild av samma plats (den riktiga staden) tonar fram på slaget som är märkt <!--rv-->
   mirror:(img,ms=2800)=>{plate(img).then(p=>{put(layer.B,p);layer.B.V=layer.A.V;DLG.rv=ms;if($('card').hidden){DLG.rv=null;doReveal(ms);}else if(DLG.beats.length){const m=DLG.beats.findIndex(b=>b.rv);DLG.rvAt=m>=0?m:0;if(DLG.i>=DLG.rvAt){DLG.rv=null;doReveal(ms);}}}).catch(e=>console.warn('[spegel]',img,e));},
   // bildbytet väntar på dialogen som kommer direkt efter, och sker på det slag som är märkt <!--rv--> (annars på första)

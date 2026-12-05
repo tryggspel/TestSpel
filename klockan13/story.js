@@ -45,13 +45,13 @@ export const STEPS = [
    hint:['Radion sprakar på samma klockslag varje natt.','Svara när telefonen tjuter, eller vänta en stund.']},
   {id:'imma', goal:'Skriv något i köksfönstrets imma', node:WINDOW, done:s=>s.k.skrev,
    hint:['Rösten sa: det man skriver i imma står kvar när de vaknar.','Gå till köksfönstret på Älvgatan och rör vid imman.']},
-  {id:'spegling', goal:'Gå till Klarälven efter kvart i ett', node:'alven', done:s=>s.k.spegling,
-   hint:['Rösten sa: älven, efter kvart i ett.','Stå vid Klarälven efter 00:45 och rör vid speglingen.']},
+  {id:'spegling', goal:'Gå till Klarälven och titta i vattnet', node:'alven', done:s=>s.k.spegling,
+   hint:['Rösten sa: älven, efter kvart i ett. Tiden hoppar när du kommer dit.','Gå till Klarälven och rör vid speglingen.']},
   {id:'ett2', goal:'Klockan slår ett', node:'torget', done:s=>s.night>2,
    hint:['Natten tar slut när klockan slår ett.','Vänta, eller gå runt i staden.']},
   // AKT II · De försvunna. Natt 3: kiosken
   {id:'kiosk', goal:'Telefonkiosken på Tingvallagatan ringer 00:42', node:KIOSK, done:s=>s.k.kiosk,
-   hint:['Radion sa: kiosken på Tingvallagatan, tjugo i ett.','Gå till telefonkiosken på Tingvallagatan, vid torget. Vänta där till 00:42 och svara.']},
+   hint:['Radion sa: kiosken på Tingvallagatan, tjugo i ett.','Gå till telefonkiosken på Tingvallagatan, vid torget, och rör vid telefonen. Tiden hoppar till 00:42.']},
   {id:'marta', goal:'Gå in i Telegrafen', node:TELEGRAF, done:s=>s.k.marta,
    hint:['Samtalet kopplades härifrån.','Gå in i Telegrafen bredvid kiosken och rör vid stolen vid växeln.']},
   {id:'logg', goal:'Läs loggboken', node:TELEGRAF, done:s=>s.k.logg,
@@ -67,11 +67,11 @@ export const STEPS = [
    hint:['Du såg den. Det räcker för i natt.','Vänta, eller gå runt i staden.']},
   // Natt 5: spåren i snön, och frågan på spegeln
   {id:'g1', goal:'Västra Torggatan, 00:20', node:'vt1', done:s=>s.k.g1,
-   hint:['Radion sa: spår i snön, tjugo över tolv.','Gå till Västra Torggatan och rör vid fotspåren. Är du tidig kan du vänta där.']},
+   hint:['Radion sa: spår i snön, tjugo över tolv.','Gå till Västra Torggatan och rör vid fotspåren.']},
   {id:'g2', goal:'Följ spåren till Biskopsgården, 00:33', node:'biskop', done:s=>s.k.g2,
-   hint:['Spåren gick mot Biskopsgården.','Gå till Biskopsgården och rör vid snögubben efter 00:33.']},
+   hint:['Spåren gick mot Biskopsgården.','Gå till Biskopsgården och rör vid snögubben.']},
   {id:'g3', goal:'Följ spåren till Dalgrensgatan, 00:41', node:'v99_107', done:s=>s.k.g3,
-   hint:['Spåren fortsatte söderut.','Gå till Dalgrensgatan, söder om Biskopsgården, och rör vid kälken efter 00:41.']},
+   hint:['Spåren fortsatte söderut.','Gå till Dalgrensgatan, söder om Biskopsgården, och rör vid kälken.']},
   {id:'fraga', goal:'Någon har skrivit på en spegel. Titta i Klarälven', node:'alven', done:s=>s.k.fraga,
    hint:['Ellen skrev att hon har lämnat en fråga på badrumsspegeln. Speglar syns i älven.','Gå till Klarälven och rör vid speglingen.']},
   {id:'sang', goal:'Vad ritade du på källarväggen? Leta bland bilderna i telefonen', node:null, done:s=>s.k.sang,
@@ -235,8 +235,8 @@ const STAT = (s,a) => {
   a.choose('Statyn har vänt på huvudet. Det gjorde den inte nyss.\n\nLäpparna rör sig inte, men du hör den ändå, inifrån stenen:\n\n<em>”En.”</em>',
     opts.map(o=>[o.q,()=>{s.f.frågat=1;s.k['q_'+o.id]=1;s.k[o.k]=1;s.k.staty=1;a.sfx('steps');a.note('Jag frågade statyn: '+o.q);a.say(o.a);}]));
 };
-// Är du för tidig får du vänta på platsen (klockan hoppar fram till klockslaget, eller till nästa meddelande).
-const EARLY = (s,a,t,txt) => { if(s.t>=t) return false; a.choose(txt+'\n\n<span class="help">Klockan är '+clock(s.t)+'.</span>',[['Vänta här till '+clock(t),()=>a.waitTo(t)],['Gå härifrån',()=>{}]]); return true; };
+// Ingen väntan: kommer du för tidigt hoppar tiden fram till händelsen. Den tiden är förlorad i natt.
+const EARLY = (s,a,t) => { if(s.t<t) a.jump(t); return false; };
 const ANNIKA = (s,a) => {
   a.sfx('glitch');a.mirror('annika',3000);
   a.say('Snön på hennes axlar har frusit till is. Hon har stått här i många nätter.\n\n<!--rv-->När du kommer närmare ser du inte hennes ansikte. Gatlyktan står bakom henne. Men du hör att hon ler.\n\n<em>”Du är den trettonde.”</em>',
@@ -422,10 +422,10 @@ export const SPOTS = {
         if(s.night>=5&&!s.k.fraga){a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.fraga=1;a.note('Älven: på badrumsspegeln stod OM DU ÄR ROBIN: VAD RITADE DU PÅ KÄLLARVÄGGEN?');
           a.mirror('alven_ellen',3400);
           return a.say('Du böjer dig över vattnet.\n\n<!--rv-->Speglingen ändrar sig. Det är inte staden längre. Det är ett badrum. Ert badrum, med den spruckna kakelplattan.\n\nPå spegeln står det i imman, med stora bokstäver:\n\n<em>OM DU ÄR ROBIN: VAD RITADE DU PÅ KÄLLARVÄGGEN?</em>\n\nNågon står framför spegeln med ryggen mot dig. Det är inte Ellen. Den läser frågan, om och om igen, och huvudet lutar lite mer för varje gång.');}
-        if(s.night>=2&&s.t>=2700){a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.spegling=1;a.note('Älven 00:45: någon i min jacka stod vid hotellet och tittade ner i vattnet. På mig');
+        if(s.night>=2&&!s.k.spegling){a.jump(2700);a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.spegling=1;a.note('Älven 00:45: någon i min jacka stod vid hotellet och tittade ner i vattnet. På mig');
           a.mirror('alven_k',3200);
           return a.say('Du sätter dig på huk vid kanten och tittar ner i det svarta vattnet.\n\n<!--rv-->I speglingen är det kväll i den riktiga staden. Framför hotellet, på andra sidan älven, står någon i din jacka.\n\nDen tittar inte på hotellet. Den tittar ner i vattnet. Rakt upp på dig.\n\nDen lyfter handen. Långsamt. Som om den övade.');}
-        if(s.night>=2) return a.say('Bara mörkt vatten, och båten som driver mot strömmen.\n\nRösten sa: efter kvart i ett.');
+        if(s.night>=2) return a.say('Bara mörkt vatten, och båten som driver mot strömmen.');
         a.sfx('glitch');a.big('alven');a.reveal(3200);s.f.alvenB=1;
         a.say('I vattnet är fler fönster tända än i husen ovanför.\n\n<!--rv-->I ett av dem står någon och vinkar.\n\nDet finns ingen här som vinkar tillbaka.');}},
     {id:'bat', x:.505, y:.60, label:'Roddbåten',
