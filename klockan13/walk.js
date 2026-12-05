@@ -1,7 +1,7 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END} from './story.js?v=11';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END} from './story.js?v=12';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -625,7 +625,21 @@ function placeSpots(){
   for(const {b,x,y,side} of P){b.classList.toggle('edgeL',x<x0+100||side===1);b.classList.toggle('edgeR',x>x1-100||side===-1);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;}
   for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
 }
-function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}travel(ex);}
+// Raka gator: ett steg framåt hoppar över en mellanpunkt där inget finns (ingen korsning, inget att röra vid), så att ett steg blir ungefär 50 meter i stället för 25.
+const rawFwd=(id,to)=>{const n=W0.nodes[id];return n&&n.exits.find(e=>e.to===to&&!e.rel&&!e.paths&&!e.turn);};
+function plainStreet(id){const n=W0.nodes[id];if(!INNER||!n||!/^v\d/.test(id)||n.zone!=='gata'||id===HOME)return null;
+  const fw=n.exits.filter(e=>!e.rel&&!e.paths&&!e.turn&&W0.nodes[e.to]);if(fw.length!==1)return null;
+  if(spotsAt(id).length)return null;
+  if(GOAL_NODE.includes(id)||STORY_NODES.some(d=>d.from===id)||id===routeGoal)return null;return fw[0].to;}
+function skipAhead(ex){if(!INNER||ex.rel!=='ahead'||!rawFwd(S.node,ex.to))return ex;
+  // upp till två tomma mellanpunkter i rad, så länge gatan går rakt (ett steg blir högst ungefär 75 meter)
+  let prev=S.node,cur=ex.to;const ang=(p,q)=>{const A=W0.nodes[p].cam,B=W0.nodes[q].cam;return Math.atan2(B.z-A.z,B.x-A.x);};const d0=ang(prev,cur);
+  // sidovägar från punkten som hoppas över måste gå att nå från där man står eller där man landar
+  const side=(id,a,b)=>W0.nodes[id].exits.filter(e=>e.rel&&e.rel!=='back').every(e=>[a,b].some(x=>x===e.to||W0.nodes[x].exits.some(f=>f.to===e.to)));
+  for(let k=0;k<2;k++){const nx=plainStreet(cur);if(!nx||!rawFwd(cur,nx)||!side(cur,S.node,nx))break;let dd=Math.abs(d0-ang(cur,nx));if(dd>Math.PI)dd=2*Math.PI-dd;if(dd>.5)break;
+    if(route.length){if(route[0]!==nx)break;route.shift();}prev=cur;cur=nx;}
+  if(cur===ex.to)return ex;const e2=exitsOf(S.node).find(x=>x.to===ex.to);return {...(e2||ex),to:cur};}
+function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}travel(skipAhead(ex));}
 let queued=null,route=[],routeGoal=null,pendingPick=null;
 // Bästa vägen till target längs gatorna (Dijkstra). Ett steg kostar 1. Att gå igenom en av berättelsens platser på vägen
 // kostar mycket, så vägen går förbi dem på gatan i stället (de spelas bara upp när du går dit). null om target inte går att nå.
@@ -1289,6 +1303,8 @@ async function endNight(){nightEnding=true;busy=true;route=[];routeGoal=null;rou
     nightEnding=false;DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard(NIGHT_INTRO[S.night]||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});}});}
 // det som spelet har lagt till i världen: hotellets reception (prologen) och köksfönstret hemma på Älvgatan
 function addStoryNodes(){const H=W0.nodes[HOME];if(!H)return;
+  const yd=(a,b)=>Math.abs(((a.cam.yaw-b.cam.yaw)%360+540)%360-180);
+  for(const [id,n] of Object.entries(W0.nodes)){if(!/^v\d/.test(id))continue;n.exits=n.exits.filter(e=>e.rel||e.paths||e.turn||!W0.nodes[e.to]||yd(n,W0.nodes[e.to])<=135);n.exits=n.exits.filter(e=>!(e.rel==='ahead'&&W0.nodes[e.to]&&W0.nodes[e.to].exits.some(f=>f.rel==='ahead'&&f.to===id)));}
   for(const d of STORY_NODES){const F=W0.nodes[d.from];if(!F)continue;
     W0.nodes[d.id]={id:d.id,title:d.title,zone:d.zone,img:d.img,cam:{...F.cam},exits:[{to:d.from,rel:'back',turn:1,label:d.back}]};}
   for(const d of STORY_NODES){const F=W0.nodes[d.from];if(F&&!F.exits.some(e=>e.to===d.id))F.exits.push({to:d.id,rel:['right','left','ahead','back'].find(r=>!F.exits.some(e=>e.rel===r))||'right',turn:1,enter:1,label:d.label,needs:d.needs,locked:d.locked});}

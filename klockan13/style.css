@@ -317,3 +317,9 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 .spot.key::after{inset:0;border:2px solid rgba(170,255,235,.75)}
 .spot.key span{opacity:1;color:#c9fff0}
 @media (pointer:coarse){.spot span{opacity:.9}}
+/* efterlysningen i liggande läge på telefon: bredare lapp och mindre text, så att allt får plats */
+@media (max-height:500px) and (orientation:landscape){
+  #dlgBox.page{transform:translate(-50%,-50%);top:50%;width:min(600px,72vw);max-height:calc(100% - 20px);overflow:auto}
+  .pg{font-size:13px;line-height:1.32;padding:10px 18px 12px}
+  .pg b{font-size:19px;margin-bottom:2px}.pg small{font-size:10px;margin-bottom:6px}
+}

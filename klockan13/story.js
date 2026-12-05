@@ -82,16 +82,16 @@ export const STEPS = [
   {id:'nyckel', goal:'Gå in på Stadshotellet och ta nyckeln till 313', node:'reception', done:s=>s.k.nyckel,
    hint:['Ett enda fönster på tredje våningen lyser.','Gå in på Stadshotellet och rör vid nyckelfacken bakom disken.']},
   {id:'bertil', goal:'Gå in i rum 313', node:RUM, done:s=>s.k.bertil,
-   hint:['Nyckeln går till tredje våningen.','Gå trappan till 313 och rör vid mannen vid skrivbordet.']},
-  {id:'tal', goal:'Vad räknar mannen i 313 fram till? Tidtabellen, stationen 00:44, väggklockan', node:RUM, done:s=>s.k.tal,
-   hint:['Tre saker säger samma klockslag: en tidtabell i bibliotekets källare, högtalaren på Järnvägsgatan 00:44 och väggklockan i rummet.','Alla tre säger 00:13. Skriv 00.13 på hans papper.']},
+   hint:['Nyckeln går till tredje våningen.','Gå trappan till 313 och rör vid skrivbordet.']},
+  {id:'tal', goal:'Vad räknade han fram till? Tidtabellen, stationen 00:44, väggklockan', node:RUM, done:s=>s.k.tal,
+   hint:['Tre saker säger samma klockslag: en tidtabell i bibliotekets källare, högtalaren på Järnvägsgatan 00:44 och väggklockan i rummet.','Alla tre säger 00:13. Rör vid skrivbordet och skriv 00.13.']},
   {id:'ett6', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=7,
    hint:['Klockan slår snart ett.','Vänta, eller gå runt i staden.']},
   // Natt 7: spegeln
   {id:'sangimma', goal:'Svara på hennes fråga i köksfönstrets imma', node:WINDOW, done:s=>s.k.sangskriven,
    hint:['Hon frågade vad du ritade på källarväggen. Bilden finns i telefonen.','Gå till köksfönstret och skriv XIII.']},
   {id:'radio', goal:'Rösten sänder från Drottninggatan. Gå dit', node:RADIO, done:s=>s.k.radio,
-   hint:['Radion sa: dörren är öppen.','Gå till radiohuset på Drottninggatan och rör vid kvinnan vid mikrofonen.']},
+   hint:['Radion sa: dörren är öppen.','Gå till radiohuset på Drottninggatan och rör vid hörlurarna.']},
   {id:'ansikten', goal:'Fråga statyn hur många den har tagit', node:'freds', done:s=>s.k.q_ansikten,
    hint:['Statyn har räknat.','Gå till statyn vid Rådhuset och fråga hur många.']},
   {id:'ett7', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=8,
@@ -314,16 +314,16 @@ const ACT2_SPOTS = {
       act:(s,a)=>a.say('Du trycker på ringklockan på disken. Den ringer inte.\n\nEn sekund senare ringer den någonstans ovanför dig, på tredje våningen.')}
   ],
   [RUM]: [
-    {id:'bertil', x:0.6, y:0.5, label:'Mannen', key:true, when:s=>!s.k.tal,
+    {id:'bertil', x:0.52, y:0.55, label:'Skrivbordet', key:true, when:s=>!s.k.tal,
       act:(s,a)=>{
-        if(!s.k.bertil){s.k.bertil=1;a.note('Rum 313: en man i kostym från femtiotalet. Han räknar. Allt han skriver slutar på samma ställe');
-          return a.say('Han sitter vid skrivbordet med ryggen halvt vänd mot dörren. Grå kostym. Lampan blänker i glasögonen. Han rör sig inte.\n\nHan andas inte heller.\n\nSkrivbordet är täckt av papper. Uträkningar, tidtabeller, tal på tal. Alla kolumner slutar på samma tomma ruta längst ner, som om svaret fattas.\n\nPennan ligger bredvid. Han har väntat länge på att någon ska skriva det.');}
-        a.ask('Mannen har inte rört sig. Den tomma rutan väntar.\n\nTidtabellen i källaren. Högtalaren vid stationen. Klockan på väggen.',
+        if(!s.k.bertil){s.k.bertil=1;a.note('Rum 313: någon satt vid skrivbordet. När jag kom in var stolen tom och glasögonen immiga');
+          return a.say('Genom dörrspringan såg du någon vid skrivbordet. Grå kostym. Ryggen mot dig.\n\nNär du kliver in är stolen tom. Kavajen hänger kvar över ryggstödet. Glasögonen ligger på papperen, och glasen är immiga, som av andedräkt.\n\nSkrivbordet är täckt av uträkningar, tidtabeller, tal på tal. Alla kolumner slutar i samma tomma ruta längst ner, som om svaret fattas.\n\nPennan ligger bredvid.');}
+        a.ask('Glasögonen har immat igen. Den tomma rutan väntar.\n\nTidtabellen i källaren. Högtalaren vid stationen. Klockan på väggen.',
           ['0013','013','13','tretton','trettonövertolv','nollnolltretton','tolvochtretton','001300'],
-          ()=>{s.k.tal=1;s.k.kopior=1;a.sfx('tick');a.note('Jag skrev 00.13 i hans ruta. Han blundade. Väggklockan började gå');
-            a.say('Du skriver: <em>00.13</em>.\n\nVäggklockan börjar gå. Sekundvisaren hoppar fram, en gång, två.\n\nMannen tar av sig glasögonen. Långsamt. Han lägger dem på pappret.\n\nHan blundar.\n\nNär du går mot dörren och vänder dig om är stolen tom. Sängen är bäddad. Dammet på skrivbordet är tjockt och orört, som om ingen har varit här på sextio år.');},
-          ['Ingenting händer. Mannen rör sig inte.','Tre saker säger samma klockslag. Väggklockan har stått still länge.','Tretton minuter över tolv.']);}},
-    {id:'vaggklocka', x:0.48, y:0.13, label:'Väggklockan',
+          ()=>{s.k.tal=1;s.k.kopior=1;a.sfx('tick');a.note('Jag skrev 00.13 i rutan. Väggklockan började gå. Någon andades ut bakom mig');
+            a.say('Du skriver: <em>00.13</em>.\n\nVäggklockan börjar gå. Sekundvisaren hoppar fram, en gång, två.\n\nBakom dig, i dörröppningen, hörs ett andetag. Långt och darrigt. Som någon som har hållit andan i sextio år och äntligen släpper ut den.\n\nDu vänder dig om. Korridoren är tom.\n\nNär du tittar tillbaka mot skrivbordet är dammet på det tjockt och orört, som om ingen har suttit här på sextio år.');},
+          ['Ingenting händer. Glasögonen immar igen.','Tre saker säger samma klockslag. Väggklockan har stått still länge.','Tretton minuter över tolv.']);}},
+    {id:'vaggklocka', x:0.47, y:0.2, label:'Väggklockan',
       act:(s,a)=>{s.k.klocka=1;a.note('Väggklockan i 313 har stannat på 00.13');a.say('En stor rund klocka på väggen. Visarna står still. Tretton minuter över tolv.\n\nSekundvisaren darrar, som om den försökte gå vidare men inte fick.');}}
   ],
   v87_154: [
@@ -334,9 +334,9 @@ const ACT2_SPOTS = {
   ],
   // Natt 7 · Rösten
   [RADIO]: [
-    {id:'ida', x:0.68, y:0.5, label:'Kvinnan', key:true, when:s=>!s.k.radio,
-      act:(s,a)=>{s.k.radio=1;a.sfx('static');a.note('Radiohuset: rösten. Hon tittade inte på mig. ”Det är inte en person. Det har varit alla.”');
-        a.say('Hon sitter vid mikrofonen. Röd lampa. Hon pratar lågt, oavbrutet, till ingen. Du känner igen rösten. Det är den från radion.\n\nHon tittar inte upp när du kommer in. Hon slutar inte prata.\n\nPå bordet ligger en lista. Årtal, ett under ett annat. Hennes eget är det sista: <em>2019</em>. Under det har hon redan skrivit nästa rad. Det är ditt efternamn.\n\nUtan att vända sig om säger hon, rakt in i mikrofonen:\n\n<em>”Det är inte en person. Det har varit alla.”</em>\n\nSedan fortsätter hon prata, lågt, till ingen.');}}
+    {id:'ida', x:0.45, y:0.76, label:'Hörlurarna', key:true, when:s=>!s.k.radio,
+      act:(s,a)=>{s.k.radio=1;a.sfx('static');a.note('Radiohuset: tomt. Rösten kom ur hörlurarna. ”Det är inte en person. Det har varit alla.”');
+        a.say('Studion är tom. Röd lampa. Stolen framför mikrofonen är vänd mot dörren, som om någon just har rest sig för att se vem som kom.\n\nHörlurarna ligger på bordet. Ur dem hörs rösten från radion, lågt och oavbrutet, fast ingen sitter här.\n\nBredvid ligger en lista. Årtal, ett under ett annat. Det sista är <em>2019</em>. Under det har någon redan skrivit nästa rad. Det är ditt efternamn.\n\nDu lyfter hörlurarna mot örat. Rösten slutar mitt i en mening. Sedan, alldeles tydligt, som om den vände sig mot dig:\n\n<em>”Det är inte en person. Det har varit alla.”</em>');}}
   ]
 };
 
@@ -445,12 +445,12 @@ export const SPOTS = {
       act:(s,a)=>{
         if(s.k.imma&&(!s.f.skrev||(s.k.sang&&!s.k.sangskriven))) return a.ask('Imman på rutan är tjock och kall.\n\nDu lyfter fingret. Det får plats tretton tecken, inte fler.',
           '*',v=>{const w=String(v).toUpperCase().replace(/[^A-ZÅÄÖ0-9 !?]/g,'').slice(0,13).trim();s.imma=s.imma||{};s.imma[s.night]=w;s.f.skrev=1;s.k.skrev=1;a.note('Jag skrev i köksfönstrets imma: '+w);a.sfx('whisper');
-            if(s.k.sang&&/XIII|13|TRETTON|KLOCKA/.test(w)){s.k.sangskriven=1;s.k.sangnatt=s.night;return a.say('Du skriver <em>'+w+'</em>. Sedan ritar fingret av sig självt: en ring, och tretton streck runt den. Det går fort. Handen har gjort det förut, varje kväll, för länge sedan.\n\nDär inne stelnar Ellen mitt i en rörelse.\n\nI hallen bakom henne vrider något på huvudet, långsamt, mot fönstret. Det har sett vad du ritade.\n\nDet känner igen sig.');}
-            a.say('Du skriver, bokstav för bokstav: <em>'+w+'</em>\n\nBokstäverna rinner i kanterna. Ellen tittar inte upp.\n\nMen i hallen lutar konturen huvudet åt sidan, som om den läste.');},
+            if(s.k.sang&&/XIII|13|TRETTON|KLOCKA/.test(w)){s.k.sangskriven=1;s.k.sangnatt=s.night;return a.say('Du skriver <em>'+w+'</em>. Sedan ritar fingret av sig självt: en ring, och tretton streck runt den. Det går fort. Handen har gjort det förut, varje kväll, för länge sedan.\n\nDär inne stelnar Ellen mitt i en rörelse.\n\nI hallen bakom henne knarrar golvet. En gång. Som när någon flyttar tyngden från ena foten till den andra.\n\nDet har sett vad du ritade.');}
+            a.say('Du skriver, bokstav för bokstav: <em>'+w+'</em>\n\nBokstäverna rinner i kanterna. Ellen tittar inte upp.\n\nMen skorna i hallen har vänt sig. Nu pekar tårna mot fönstret.');},
           ['Imman fryser igen.','Skriv något hon förstår.']);
-        if(s.f.sett) return a.say('Imman har lagt sig igen. Bakom den: två skuggor. Den ena är alldeles för stilla.');
-        s.f.sett=1;s.k.fonster=1;a.note('Någon står i vår hall. Ellen ser den inte');a.sfx('glitch');a.mirror('hem_fonster_b',2800);
-        a.say('Du torkar bort lite av imman med handen.\n\n<!--rv-->Där inne, i den riktiga staden: Ellen vid köksbordet med telefonen. Hon skriver.\n\nBakom henne, där hallen börjar, är det mörkt. I mörkret står något. Du ser bara konturen. Den har dina axlar.\n\nDu bankar på rutan. Ellen hör ingenting.\n\nKonturen hör.');}}
+        if(s.f.sett) return a.say('Imman har lagt sig igen. Skorna i hallen har flyttat sig. De står närmare köksbordet nu.');
+        s.f.sett=1;s.k.fonster=1;a.note('Mina skor står i vår hall. Snön på dem smälter inte');a.sfx('glitch');a.mirror('hem_fonster_b',2800);
+        a.say('Du torkar bort lite av imman med handen.\n\n<!--rv-->Där inne, i den riktiga staden: Ellen vid köksbordet, med ryggen mot dig. Hon skriver i telefonen.\n\nBakom henne, där hallen börjar, är det mörkt. På golvet i mörkret står ett par vinterskor. Dina. Tårna pekar in mot köket.\n\nSnön på dem har inte smält.\n\nDu bankar på rutan. Ellen hör ingenting.');}}
   ]
 };
 // kusliga händelser läggs till på sina platser
