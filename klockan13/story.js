@@ -20,7 +20,7 @@ export const STORY_NODES = [
   {id:FALL, title:'Stadsbiblioteket, källaren', img:'fallvagg', zone:'hotel', from:'bibl', label:'Källaren', back:'Upp till gatan', needs:s=>s.k.fallvagg, locked:'En järndörr vid sidan av biblioteket. Låst. Under dörren sipprar kall luft, som från ett rum som har stått stängt i hundra år.'},
   {id:'reception', title:'Stadshotellet, receptionen', img:'reception', zone:'hotel', from:'stadshotellet', label:'Receptionen', back:'Ut på gatan', needs:s=>s.night>=6, locked:'Glasdörrarna är låsta. Bakom disken står någon med ryggen mot dig. När du blinkar är det ingen där.'},
   {id:RUM, title:'Stadshotellet, rum 313', img:'rum313', zone:'hotel', from:'reception', label:'Trappan till 313', back:'Ner till receptionen', needs:s=>s.k.nyckel, locked:'Trappan går upp i mörker. Utan nyckel kommer du inte in.'},
-  {id:RADIO, title:'Drottninggatan, radiohuset', img:'radio', zone:'hotel', from:'v55_54', label:'Radiohuset', back:'Ut på gatan', needs:s=>s.k.idakom, locked:'Radiohusets dörr är låst. Över den lyser en röd lampa. Inifrån hörs brus.'}
+  {id:RADIO, title:'Drottninggatan, radiohuset', img:'radio', zone:'hotel', from:'v55_54', label:'Radiohuset', back:'Ut på gatan', needs:s=>s.k.idakom||s.k.sangskriven, locked:'Radiohusets dörr är låst. Över den lyser en röd lampa. Inifrån hörs brus.'}
 ];
 // Väggen i källaren: de som försvann. Inga namn. Bara det som stod i efterlysningarna.
 export const WALL = [
