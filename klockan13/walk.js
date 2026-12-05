@@ -435,7 +435,10 @@ const viasOf=ex=>(ex.paths||(ex.path?[ex.path]:[]));
 const put=(L,P)=>{Object.assign(L,P);L.P=[0,0,.35,0];L.X=[0,0,.5,0];};
 
 // En plats visas: bilden i lager A (och händelsebilden i B om platsen har en).
-async function show(id){
+let mirImg=null;
+function restoreImg(){if(!mirImg)return;if(busy||!$('card').hidden||revealing){setTimeout(restoreImg,800);return;}const want=nodeImg(S.node),m=mirImg;mirImg=null;if(m===want)return;
+  plate(want).then(p=>{if(mirImg||busy)return;put(layer.B,p);layer.B.V=layer.A.V;doReveal(1800);}).catch(()=>{});}
+async function show(id){mirImg=null;
   const n=W0.nodes[id];S.node=id;S.visited[id]=1;save();
   put(layer.A,await plate(nodeImg(id)));cam.pan=cam.panT=0;layer.A.V=homeRect();
   if(n.after&&!S.f[n.after.flag]){put(layer.B,await plate(n.after.img));layer.B.V=layer.A.V;}else{layer.B.img=null;layer.B.tex=null;layer.B.dep=null;}
@@ -605,8 +608,8 @@ function roadEvent(id){const n=W0.nodes[id];if(!INNER||S.done||nightEnding||S.ni
 function goThereBtn(){let bt=$('goThere');if(!bt){bt=document.createElement('button');bt.id='goThere';bt.type='button';bt.textContent='Gå dit ›';
     bt.addEventListener('click',e=>{e.stopPropagation();const g=bt.dataset.g;if(g&&!busy&&$('card').hidden)startRoute(g);});$('place').append(bt);}
   let ok=false;const gid=!S.done&&INNER&&!nightEnding?goalNode():null;
-  if(gid&&gid!==S.node&&W0.nodes[gid]&&!route.length){const p=routeTo(gid);if(p&&p.length>=5&&(p.length>=12||S.visited[gid]||S.visited[p[p.length-2]]))ok=true;}
-  bt.hidden=!ok;bt.dataset.g=ok?gid:'';}
+  if(gid&&gid!==S.node&&W0.nodes[gid]&&!route.length){const p=routeTo(gid);if(p&&((gasOn(S)&&p.length>=2)||(p.length>=5&&(p.length>=12||S.visited[gid]||S.visited[p[p.length-2]]))))ok=true;}
+  bt.hidden=!ok;bt.dataset.g=ok?gid:'';bt.textContent=ok&&gasOn(S)?'Gå dit · Värmeverket ›':'Gå dit ›';bt.classList.toggle('gas',ok&&gasOn(S));}
 function hud(){setTimeout(checkNightDone,0);
   clearSpots();const box=$('spots'),id=S.node;
   for(const ex of exitsOf(id)){
@@ -634,7 +637,10 @@ function useSpot(sp){DLG.ancNext={u:sp.x,v:sp.y};DLG.kickNext=sp.cls?'':sp.label
 function guideMark(){if(!INNER||!W0.map)return;const gid=routeGoal||(S.done?null:goalNode());
   for(const [b] of exitEls)b.classList.remove('guide');const ph=!S.done&&!routeGoal&&goalNode()==null&&!/^ett/.test(STEPS[stage(S)]?.id||'');$('btnPhone').classList.toggle('guide',ph);for(const [b] of spotEls)b.classList.remove('guide');
   // framme vid målet: punkten du ska trycka på lyser blått i stället för en pil
-  if(gid&&gid===S.node&&!routeGoal){const ks=spotEls.filter(([b,sp])=>sp.key);(ks.length?ks:spotEls).forEach(([b])=>b.classList.add('guide'));return;}
+  if(gid&&gid===S.node&&(!routeGoal||routeGoal===S.node)){const ks=spotEls.filter(([b,sp])=>sp.key);(ks.length?ks:spotEls).forEach(([b])=>b.classList.add('guide'));
+    // stående telefon: ligger punkten utanför bilden glider kameran dit av sig själv
+    const g0=(ks.length?ks:spotEls)[0];if(g0){const r=homeRect(1.05,0),half=(1-r[2])/2;if(half>.01){const u=g0[1].x,vis=r[2]/2*.8;if(Math.abs(u-.5)>vis)cam.panT=Math.max(-1,Math.min(1,(u-.5)/half));}}
+    return;}
   if(!gid||gid===S.node||!W0.nodes[gid])return;
   const p=routeTo(gid);if(!p||!p.length)return;const hit=exitEls.find(([,ex])=>ex.to===p[0]);if(hit)hit[0].classList.add('guide');}
 // Tryck i bilden (som i Sutherland i regn): mot en pil eller en sidogata går du dit, mitt på gatan går du rakt fram. En ring visar var du tryckte.
@@ -710,6 +716,8 @@ readSafe();addEventListener('resize',()=>setTimeout(()=>{readSafe();if(!busy){pl
 // Inget får ligga på varandra: pilar, deras namn, de gyllene punkterna och deras namn, kartan och texten uppe till vänster.
 // Punkterna sitter fast i bilden (de pekar på något). Pilarna flyttas till närmaste lediga ställe; en punkts namn flyttas upp eller göms.
 function declutter(){if(busy)return;
+  // stående telefon: kartan ligger under texten och knappen uppe till vänster, aldrig ovanpå
+  {const mb=$('mapBox');if(mb){if(W<=640&&H>W){const pr=$('place').getBoundingClientRect();mb.style.top=Math.round(pr.bottom+10)+'px';}else mb.style.top='';}}
   for(const [b] of exitEls){b._dx=0;b._dy=0;}for(const [b] of spotEls){b.classList.remove('lblUp','noLbl');b._dx=0;b._dy=0;}placeSpots();
   const R=e=>{if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).display!=='none'?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null;};
   const uni=(a,b)=>!a?b:!b?a:{l:Math.min(a.l,b.l),t:Math.min(a.t,b.t),r:Math.max(a.r,b.r),b:Math.max(a.b,b.b)};
@@ -1079,6 +1087,7 @@ function dlgTap(){
 function finishTyping(){const p=$('cardText');p.classList.add('all');DLG.end=0;return p;}
 function hideCard(){$('card').hidden=true;cardChoices=null;$('choices').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
   if(DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
+  if(mirImg)setTimeout(()=>{if($('card').hidden)restoreImg();},2600);
   setTimeout(()=>{if(!$('card').hidden)return;const q=laterQ;laterQ=[];q.forEach((f,i)=>setTimeout(f,i*2800));},500);}
 // gåtorna: tiden rinner (Firewatch). Ingen straff, men när den är slut viskar natten ledtråden och rösten skakar mer.
 function startAskTimer(){const t=$('ansTime');t.classList.remove('run');void t.offsetWidth;t.classList.add('run');clearTimeout(DLG.tAsk);
@@ -1141,7 +1150,7 @@ const api={
   // tiden hoppar: man behöver aldrig vänta, klockan rycker fram till händelsen (och den tiden är förlorad i natt)
   jump:t=>{if(S.t>=t||t>=NIGHT_LEN)return;S.t=t;cam.glitch=1;cam.flick=.8;FX.flash=.22;AUDIO.play('tick');showClock();save();toast('Tiden hoppar. Klockan är '+clock(S.t)+'.');},
   // spegeln: en annan bild av samma plats (den riktiga staden) tonar fram på slaget som är märkt <!--rv-->
-  mirror:(img,ms=2800)=>{plate(img).then(p=>{put(layer.B,p);layer.B.V=layer.A.V;DLG.rv=ms;if($('card').hidden){DLG.rv=null;doReveal(ms);}else if(DLG.beats.length){const m=DLG.beats.findIndex(b=>b.rv);DLG.rvAt=m>=0?m:0;if(DLG.i>=DLG.rvAt){DLG.rv=null;doReveal(ms);}}}).catch(e=>console.warn('[spegel]',img,e));},
+  mirror:(img,ms=2800)=>{mirImg=img;plate(img).then(p=>{put(layer.B,p);layer.B.V=layer.A.V;DLG.rv=ms;if($('card').hidden){DLG.rv=null;doReveal(ms);}else if(DLG.beats.length){const m=DLG.beats.findIndex(b=>b.rv);DLG.rvAt=m>=0?m:0;if(DLG.i>=DLG.rvAt){DLG.rv=null;doReveal(ms);}}}).catch(e=>console.warn('[spegel]',img,e));},
   // bildbytet väntar på dialogen som kommer direkt efter, och sker på det slag som är märkt <!--rv--> (annars på första)
   reveal:(ms=2400)=>{if(!layer.B.tex)return;DLG.rv=ms;setTimeout(()=>{if(DLG.rv!=null&&$('card').hidden){const m=DLG.rv;DLG.rv=null;doReveal(m);}},0);},
   give:(item)=>{if(!S.inv.includes(item)){S.inv.push(item);save();renderInv(item);}},
@@ -1414,7 +1423,7 @@ if(INNER){const fb=document.createElement('div');fb.id='filmBox';fb.hidden=true;
 // Klockan går bara när du går (tick vid varje ankomst). Kvartsslagen hörs. VMA och meddelanden kommer på sina klockslag.
 // När klockan når ett tar natten slut: ett djupt slag, staden slocknar, och du vaknar på bänken igen. Det du vet (S.k) följer med.
 function showClock(){const e=$('placeTime');if(!e)return;e.textContent=S.done?'01:00':(S.night>1?'Natt '+S.night+' · ':'')+clock(S.t);
-  const on=!S.done&&gasOn(S);e.classList.toggle('gas',on);if(on)e.insertAdjacentHTML('beforeend','<b class="gasP"> · Tryck '+Math.round(gasP(S)*100)+' %</b>');}
+  const on=!S.done&&gasOn(S);e.classList.toggle('gas',on);if(on)e.insertAdjacentHTML('beforeend','<i class="gasP"> · Tryck '+Math.round(gasP(S)*100)+' %</i>');}
 function note(txt){S.notes=S.notes||[];if(S.notes.some(n=>n.n===S.night&&n.txt===txt))return;S.notes.push({n:S.night,t:S.t,txt});save();}
 function tick(sec){if(S.done||!INNER)return;const t0=S.t;S.t=Math.min(NIGHT_LEN,S.t+sec);
   for(const q of [900,1800,2700])if(t0<q&&S.t>=q){AUDIO.play('tick');setTimeout(()=>toast('Klockan slår '+(q===900?'kvart över tolv':q===1800?'halv ett':'kvart i ett')),900);}
@@ -1543,7 +1552,7 @@ $('btnStart').addEventListener('click',begin);
 window.K13={get state(){return S;},wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
-  walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),teleport:id=>show(id),
+  walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),
   answerCall:()=>answerCall(),echo:()=>echo(),mallEvent:ev=>AUDIO.mallEvent(ev),get pend(){return S.pend;},phone:()=>{openPhone();return $('phoneBody').textContent;},stories:()=>spotsAt(S.node).filter(s=>s.cls).map(s=>s.id),
   use:id=>{const sp=spotsAt(S.node).find(s=>s.id===id&&(!s.when||s.when(S)));if(sp){S.seen[S.node+':'+id]=1;useSpot(sp);}return !!sp;},
   answer:v=>{$('answerIn').value=v;$('answer').requestSubmit();},ok:()=>$('cardOk').click(),card:()=>$('card').hidden?null:DLG.beats.map(b=>plainOf(b.html)).join('\n\n'),next:()=>dlgTap(),dlg:()=>({i:DLG.i,n:DLG.beats.length,kind:DLG.beats[DLG.i]?.kind,anc:DLG.anc,z:dcam.z}),reset:()=>{S=blank();save();},cam,big:BIG};
