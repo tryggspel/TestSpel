@@ -1,7 +1,7 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END} from './story.js?v=12';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END} from './story.js?v=13';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -360,7 +360,7 @@ function bind(){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,layer.A.tex);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,layer.A.dep);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,layer.B.tex||layer.A.tex);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,layer.B.dep||layer.A.dep);
 }
-const nodeImg=id=>{const n=W0.nodes[id];return n.after&&S.f[n.after.flag]?n.after.img:n.img;};
+const nodeImg=id=>{const n=W0.nodes[id];if(n.kImg&&S.k[n.kImg[1]])return n.kImg[0];return n.after&&S.f[n.after.flag]?n.after.img:n.img;};
 const viasOf=ex=>(ex.paths||(ex.path?[ex.path]:[]));
 const put=(L,P)=>{Object.assign(L,P);L.P=[0,0,.35,0];L.X=[0,0,.5,0];};
 
@@ -1306,7 +1306,7 @@ function addStoryNodes(){const H=W0.nodes[HOME];if(!H)return;
   const yd=(a,b)=>Math.abs(((a.cam.yaw-b.cam.yaw)%360+540)%360-180);
   for(const [id,n] of Object.entries(W0.nodes)){if(!/^v\d/.test(id))continue;n.exits=n.exits.filter(e=>e.rel||e.paths||e.turn||!W0.nodes[e.to]||yd(n,W0.nodes[e.to])<=135);n.exits=n.exits.filter(e=>!(e.rel==='ahead'&&W0.nodes[e.to]&&W0.nodes[e.to].exits.some(f=>f.rel==='ahead'&&f.to===id)));}
   for(const d of STORY_NODES){const F=W0.nodes[d.from];if(!F)continue;
-    W0.nodes[d.id]={id:d.id,title:d.title,zone:d.zone,img:d.img,cam:{...F.cam},exits:[{to:d.from,rel:'back',turn:1,label:d.back}]};}
+    W0.nodes[d.id]={id:d.id,title:d.title,zone:d.zone,img:d.img,kImg:d.kImg,cam:{...F.cam},exits:[{to:d.from,rel:'back',turn:1,label:d.back}]};}
   for(const d of STORY_NODES){const F=W0.nodes[d.from];if(F&&!F.exits.some(e=>e.to===d.id))F.exits.push({to:d.id,rel:['right','left','ahead','back'].find(r=>!F.exits.some(e=>e.rel===r))||'right',turn:1,enter:1,label:d.label,needs:d.needs,locked:d.locked});}
   W0.nodes[WINDOW]={id:WINDOW,title:'Älvgatan, köksfönstret',zone:H.zone,img:'hem_fonster',cam:{...H.cam},exits:[{to:HOME,rel:'back',turn:1,label:'Tillbaka till gatan'}]};
   if(!H.exits.some(e=>e.to===WINDOW))H.exits.push({to:WINDOW,rel:'left',turn:1,enter:1,label:'Köksfönstret'});}
