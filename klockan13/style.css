@@ -326,3 +326,7 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 
 #goThere{display:block;margin-top:8px;pointer-events:auto;font:700 10px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#a9d8ff;background:rgba(6,9,12,.6);border:1px solid rgba(124,196,255,.55);border-radius:999px;padding:9px 13px;cursor:pointer;box-shadow:0 0 14px rgba(124,196,255,.25)}
 #goThere[hidden]{display:none}
+
+.spot.lblUp span{top:auto;bottom:44px}
+.spot.noLbl span{display:none}
+#btnPhone.guide{border-color:#7cc4ff!important;color:#a9d8ff;box-shadow:0 0 0 3px rgba(124,196,255,.28),0 0 22px rgba(124,196,255,.85);animation:k13guide 1.6s ease-in-out infinite}
