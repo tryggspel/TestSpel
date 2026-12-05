@@ -1,11 +1,11 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL} from './story.js?v=20';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG} from './story.js?v=21';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=12';
+import {createAudio} from './audio.js?v=13';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -430,7 +430,7 @@ function bind(){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,layer.A.tex);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,layer.A.dep);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,layer.B.tex||layer.A.tex);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,layer.B.dep||layer.A.dep);
 }
-const nodeImg=id=>{const n=W0.nodes[id];if(n.kImg&&(S.k[n.kImg[1]]||S.f[n.kImg[1]]))return n.kImg[0];return n.after&&S.f[n.after.flag]?n.after.img:n.img;};
+const nodeImg=id=>{const n=W0.nodes[id];if(n.kImg){const f=n.kImg[1];if(typeof f==='number'?S.night>=f:(S.k[f]||S.f[f]))return n.kImg[0];}return n.after&&S.f[n.after.flag]?n.after.img:n.img;};
 const viasOf=ex=>(ex.paths||(ex.path?[ex.path]:[]));
 const put=(L,P)=>{Object.assign(L,P);L.P=[0,0,.35,0];L.X=[0,0,.5,0];};
 
@@ -688,11 +688,11 @@ function openPhone(){
   const posts=POSTS.filter(p=>S.posts[p.id]).map(p=>`<p>${postHtml(p).replace(/\n/g,'<br>')}</p>`).join('')||'<p class="none">Telefonerna ligger kvar där folk tappade dem. Leta i snön.</p>';
   const pages=PAGES.filter(p=>S.pages[p.id]).map(p=>`<details><summary>${p.d}</summary><p><em>${p.txt.replace(/\n/g,'<br>')}</em></p></details>`).join('')||'<p class="none">Inga efterlysningar än. De sitter på lyktstolparna, eller ligger i snön.</p>';
   const notes=(S.notes||[]).slice().reverse().map(n=>`<p class="note"><small>Natt ${n.n} · ${clock(n.t)}</small>${n.txt}</p>`).join('')||'<p class="none">Det du ser i natt skrivs upp här, med klockslag.</p>';
-  const photos=S.k.fraga?`<h3>Bilder · gamla foton</h3><p class="phBtns photos"><button type="button" data-act="photo" data-i="1"><img src="img/foto1_m.jpg" alt=""></button><button type="button" data-act="photo" data-i="2"><img src="img/foto2_m.jpg" alt=""></button></p>`:'';
+  const photos=(S.k.fraga||S.k.krypta)?`<h3>Bilder · gamla foton</h3><p class="phBtns photos"><button type="button" data-act="photo" data-i="1"><img src="img/foto1_m.jpg" alt=""></button><button type="button" data-act="photo" data-i="2"><img src="img/foto2_m.jpg" alt=""></button>${S.k.krypta?'<button type="button" data-act="photo" data-i="3"><img src="img/foto3_m.jpg" alt=""></button>':''}</p>`:'';
   const sms=Object.keys(S.sms||{}).map(k=>`<p class="sms"><small>${S.sms[k].from}</small>${S.sms[k].t}</p>`).join('');
   const when=S.at?new Date(S.at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'';
   const saveBox=`<h3>Sparat spel</h3><p class="none">Sparas automatiskt i den här webbläsaren${when?', senast kl. '+when:''}. En sparkod flyttar spelet till en annan telefon eller webbläsare, eller räddar det om webbläsaren rensar.</p><p class="phBtns"><button type="button" data-act="copy">Kopiera sparkod</button><button type="button" data-act="use">Använd sparkod</button>${S.done?'<button type="button" data-act="end">Se slutet igen</button>':''}<button type="button" data-act="again">Börja om</button></p>`;
-  $('phoneBody').innerHTML=`<h3>${S.done?ACT.name:'Natt '+S.night+' av '+NIGHTS+' · '+clock(S.t)}</h3><p>${S.done?'Klar. '+ACT.next.split(' · ')[0].replace(/^AKT/,'Akt')+' kommer.':GOALS[st]||''}</p>${photos}${sms?'<h3>Meddelanden</h3>'+sms:''}<h3>Anteckningar</h3>${notes}<h3>VMA</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}${saveBox}`;
+  $('phoneBody').innerHTML=`<h3>${S.done?ACT.name:'Natt '+S.night+' av '+NIGHTS+' · '+clock(S.t)}</h3><p>${S.done?'Natten är slut.':GOALS[st]||''}</p>${photos}${sms?'<h3>Meddelanden</h3>'+sms:''}<h3>Anteckningar</h3>${notes}<h3>VMA</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}${saveBox}`;
   $('phone').hidden=false;
 }
 $('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy)answerCall();else openPhone();});
@@ -701,7 +701,7 @@ $('phoneBody').addEventListener('click',e=>{const a=e.target.closest('button[dat
   if(a==='copy')copyCode();else if(a==='use')useCode();else if(a==='end'){roam=false;showEnd();}else if(a==='again')$('btnAgain').click();else if(a==='photo')showPhoto(+e.target.closest('button').dataset.i);});
 function showPhoto(i){$('phone').hidden=true;
   if(i===1&&!S.k.sang){S.k.sang=1;note('Gammalt foto: källarväggen 1999. En klocka med tretton streck, XIII');save();}
-  showCard('',{beats:[{kind:'page',html:`<span class="pg photo"><img src="img/foto${i}_m.jpg" alt=""></span>`},{kind:'nar',html:i===1?'Ett inskannat foto med gulnade kanter. Källarväggen hemma på Älvgatan, 1999.<br><br>En klocka ritad med krita av en barnhand. Tretton streck. Bredvid den en lång, smal figur med för långa armar och inget ansikte. Längst ner, darrigt: <em>XIII</em>.<br><br>Du minns inte att du ritade den. Du minns bara att du var tvungen.'+(S.k.fraga?'<br><br><span class="help">Det här är svaret på Ellens fråga. Skriv det i köksfönstrets imma: XIII.</span>':''):'Ett suddigt foto från samma vinter. Ett barn i pyjamas står längst bort i den mörka hallen, med ansiktet mot väggen. Det är du.<br><br>På baksidan, med Ellens handstil: <em>Robin säger att någon står där och räknar.</em>'}]});hud();}
+  showCard('',{beats:[{kind:'page',html:`<span class="pg photo"><img src="img/foto${i}_m.jpg" alt=""></span>`},{kind:'nar',html:i===3?'Fotot från rocken i kryptan. Blixt, nattsvart bakgrund. Du, sex år, på bänken på Stora Torget, bakifrån. En pappmugg som ångar. Vid kanten en vuxens rockfåll.<br><br>På baksidan, med blyerts: <em>Räkna inte. Jag räknar.</em>':i===1?'Ett inskannat foto med gulnade kanter. Källarväggen hemma på Älvgatan, 1999.<br><br>En klocka ritad med krita av en barnhand. Tretton streck. Bredvid den en lång, smal figur med för långa armar och inget ansikte. Längst ner, darrigt: <em>XIII</em>.<br><br>Du minns inte att du ritade den. Du minns bara att du var tvungen.'+(S.k.fraga?'<br><br><span class="help">Det här är svaret på Ellens fråga. Skriv det i köksfönstrets imma: XIII.</span>':''):'Ett suddigt foto från samma vinter. Ett barn i pyjamas står längst bort i den mörka hallen, med ansiktet mot väggen. Det är du.<br><br>På baksidan, med Ellens handstil: <em>Robin säger att någon står där och räknar.</em>'}]});hud();}
 // Ekon: den riktiga staden som läcker igenom
 let echoT=0;function say(txt){if(!$('end').hidden)return;const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),5200);}
 AUDIO.onSay=t=>{if(!busy)say(t);};
@@ -1181,6 +1181,8 @@ function stareEnd(win){if(!STARE)return;const {o,el}=STARE;STARE=null;el.remove(
 let nextEvent=Infinity;const rand=(a,b)=>a+Math.random()*(b-a);
 function weirdEvent(){
   if(busy||!$('card').hidden)return void(nextEvent=performance.now()+4000);
+  // ett skrik från ingenstans: från natt 3, utomhus, högst ett per natt, och aldrig förklarat
+  if(INNER&&S.night>=3&&!S.f.skrik&&!INDOOR(W0.nodes[S.node].zone)&&Math.random()<.12){S.f.skrik=1;save();AUDIO.scream();setTimeout(()=>{cam.flick=.5;say(['(ett skrik, långt borta. Det tystnar mitt i ett andetag.)','(någon skriker, flera kvarter bort. Sedan ingenting. Inte ens ett eko.)','(ett skrik över älven. Det låter som någon du känner.)'][Math.floor(Math.random()*3)]);},2200);nextEvent=performance.now()+rand(30000,50000);return;}
   if(Math.random()<.22&&surprise()){nextEvent=performance.now()+rand(20000,34000);return;}
   const r=Math.random();
   if(r<.42&&echo()){}
@@ -1452,12 +1454,13 @@ async function endNight(){nightEnding=true;busy=true;route=[];routeGoal=null;rou
   if(gasOn(S)){S.k.gl=(S.k.gl||0)+1;S.k['gl'+n]=1;S.f.gasOk=1;endTxt=GAS_FAIL+'\n\n'+endTxt;save();}
   showCard(endTxt,{after:async()=>{
     S.night=n+1;S.t=0;S.f={};S.pend=null;S.node='torget';
-    if(S.k.annika&&!S.k.akt2){S.k.akt2=1;save();nightEnding=false;finish();return;}
+    if(n===8)S.k.akt2=1;
+    if(n>=13){S.k.slut=S.k.slut||'tid';save();nightEnding=false;finish();return;}
     save();busy=true;await show('torget');busy=false;showClock();cam.fadeT=0;
     AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13){cam.glitch=.8;}});await wait(13*450+600);
     nightEnding=false;DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard(NIGHT_INTRO[S.night]||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});}});}
 // det som spelet har lagt till i världen: hotellets reception (prologen) och köksfönstret hemma på Älvgatan
-function addStoryNodes(){const H=W0.nodes[HOME];if(!H)return;
+function addStoryNodes(){for(const [id,v] of Object.entries(NODE_KIMG))if(W0.nodes[id])W0.nodes[id].kImg=v;const H=W0.nodes[HOME];if(!H)return;
   const yd=(a,b)=>Math.abs(((a.cam.yaw-b.cam.yaw)%360+540)%360-180);
   for(const [id,n] of Object.entries(W0.nodes)){if(!/^v\d/.test(id))continue;n.exits=n.exits.filter(e=>e.rel||e.paths||e.turn||!W0.nodes[e.to]||yd(n,W0.nodes[e.to])<=135);n.exits=n.exits.filter(e=>!(e.rel==='ahead'&&W0.nodes[e.to]&&W0.nodes[e.to].exits.some(f=>f.rel==='ahead'&&f.to===id)));}
   for(const d of STORY_NODES){const F=W0.nodes[d.from];if(!F)continue;

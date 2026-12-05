@@ -47,3 +47,13 @@ Något läcker ur marken under Karlstad. Varje gång trycket når toppen blir n�
 - Uppgifter (`GAS` i story.js): natt 4 och 7 ventilerna i rätt ordning (står i loggboken), natt 5 och 8 kabelrummet (bryt strömmen innan pumpen, annars tar natten slut), natt 6 tändlågan (håll stilla medan något andas bakom pannan).
 - Når trycket toppen, eller slår klockan ett innan, räknas det som glömt (`S.k.gl`, `S.k.glN`).
 - Natt 4 har målet `verk1` (gå till Värmeverket). Bilder: `verk`, `verk_slackt`, `verk_kontroll`, `verk_kabel`, `verk_kabel_av`.
+
+## Akt III · Tornet (natt 9–11) och Akt IV · Tretton (natt 12–13)
+Det som hände 1999: Robin, sex år, satt på bänken när klockan slog tretton. Mannen från 1999 (ingen namn) räknade i stället och har hållit den trettonde hammaren i Domkyrkans torn sedan dess. Raden som är bortskrapad på källarväggen är hans.
+- Natt 9: tornets trappa (13 varv), urverket (den fastkedjade hammaren, 1913/1999), O'Learys skärmar.
+- Natt 10: VMA-efterlysning av mannen 1999, kryptan (rocken, fotot `foto3` i telefonen, det trettonde ljuset), O'Learys bar (tolv öl).
+- Natt 11: bakom urtavlan, ställ visarna på 00.13, bowlinghallen (barnkängor som käglor, håll-spel).
+- Natt 12: hallen på Älvgatan (skriv i hallspegeln, fri text `S.k.hallord`), kedjan i urverket.
+- Natt 13: välj var du står när klockan slår: urverket (`final_u`, håll hammaren) eller värmeverket (`final_v`, ta skift 13). Slut i `FINAL_END`: klocka, klocka + glömd (`S.k.gl>=3`), skift, tid (ingen valde).
+- O'Learys byter bilder från natt 9 (`NODE_KIMG`: ol_in_x, ol_bar_x, ol_bowl_x). Värmeverket fortsätter natt 9–12.
+- Skriket: `snd/skrik1–3.mp3` (de enda ljudfilerna), slumpas högst en gång per natt utomhus från natt 3 (`weirdEvent`).

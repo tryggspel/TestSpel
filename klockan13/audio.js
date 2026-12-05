@@ -180,5 +180,9 @@ export function createAudio(){
     const m=await initMall();if(!m||scene!==id)return;m.setPlace(p[0],p[1],p[2]);
     clearTimeout(mallT);const next=()=>{mallT=setTimeout(()=>{if(!MALL[scene]||muted){next();return;}const ev=['tapeStop','chime','forwards'][Math.floor(Math.random()*3)];m[ev]();onSay?.(MALL_SAY[ev]);next();},22000+Math.random()*26000);};next();}
   function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.9,now(),.1);if(fxb)fxb.gain.setTargetAtTime(m?0:1,now(),.1);}
-  return {start,toll,ring,play,duck,setMuted,setScene,mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  // skriken: de enda ljudfilerna, ett skrik långt borta som ekar mellan husen
+  const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
+    const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
+    if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
+  return {scream,start,toll,ring,play,duck,setMuted,setScene,mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }
