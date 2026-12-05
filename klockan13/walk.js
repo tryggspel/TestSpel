@@ -1,7 +1,7 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG} from './story.js?v=21';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG} from './story.js?v=22';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -1471,7 +1471,26 @@ function addStoryNodes(){for(const [id,v] of Object.entries(NODE_KIMG))if(W0.nod
 
 const cardP=(txt,o={})=>new Promise(res=>showCard(txt,{...o,after:res}));
 const choiceP=(txt,ch)=>new Promise(res=>showCard(txt,{choices:ch.map(([k,t])=>[t,()=>res(k)])}));
+// Kallstart (som GTA:s tillbakablick och Resident Evil 7:s videoband): innan spelaren vet något visas natten 1999.
+// Ett foto, tretton svaga slag, fyra rader. Sedan tjugosju år senare. Tryck för att hoppa över.
+async function coldOpen(){
+  const el=document.createElement('div');el.id='cold';el.innerHTML='<img src="img/foto3_m.jpg" alt=""><p></p><button type="button">Hoppa över</button>';document.body.append(el);
+  let skip=false;el.querySelector('button').addEventListener('click',e=>{e.stopPropagation();skip=true;});
+  const p=el.querySelector('p'),img=el.querySelector('img');
+  const W8=ms=>new Promise(r=>{const t0=performance.now();const f=()=>{if(skip||performance.now()-t0>=ms)return r();requestAnimationFrame(f);};f();});
+  const line=async(t,ms)=>{if(skip)return;p.classList.remove('in');await W8(500);p.innerHTML=t;p.classList.add('in');await W8(ms);};
+  await W8(600);AUDIO.play('static');
+  await line('Stora Torget, Karlstad<br><span>13 december 1999 · 00.13</span>',3400);
+  if(!skip){img.classList.add('in');AUDIO.toll(13,.34);}
+  await line('En polispatrull hittade ett barn på en bänk. Sex år gammal. Bredvid barnet stod en kopp kaffe som fortfarande ångade.',4600);
+  await line('Barnet sa bara en sak, om och om igen:<br><em>”Någon räknade i stället.”</em>',4200);
+  img.classList.remove('in');
+  await line('Barnet var du.',2800);
+  await line('<span>Tjugosju år senare</span>',2600);
+  el.classList.add('out');await new Promise(r=>setTimeout(r,900));el.remove();
+}
 async function prologue(){
+  await coldOpen();
   busy=true;S.t=0;S.f={};S.fs=0;await show('reception');shown=true;cam.fadeT=.25;
   $('hud').hidden=true;$('mapBox').hidden=true;clearSpots();$('placeName').textContent='Stadshotellet';$('placeTime').textContent='23:58';
   await wait(1400);await cardP(PROLOGUE.start);clearSpots();
@@ -1483,7 +1502,8 @@ async function prologue(){
   const n=await playHorror(true);
   S.k.prolog=1;S.k.counted=n;S.t=0;save();showClock();
   $('hud').hidden=false;$('mapBox').hidden=false;renderInv();
-  DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard(wakeText(n),{after:()=>{hud();setTimeout(checkCall,2500);}});
+  DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard(wakeText(n),{after:()=>{AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}
+    setTimeout(()=>{DLG.kickNext='Sms · ditt eget nummer';showCard('<em>Räknade du också?</em>',{kind:'sms',after:()=>{hud();toast('Klockan går bara när du går.');setTimeout(checkCall,2500);}});},700);}});
 }
 
 // ---------- start och slut ----------
@@ -1552,7 +1572,7 @@ $('btnStart').addEventListener('click',begin);
     else if(began){$('introKick').textContent='DITT SPEL ÄR SPARAT';$('introLead').textContent='Natt '+S.night+' av '+NIGHTS+', klockan '+clock(S.t)+'. Du står vid '+W0.nodes[S.node].title+'. Nästa mål: '+GOALS[st0].charAt(0).toLowerCase()+GOALS[st0].slice(1)+'.';}}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get state(){return S;},wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),
+window.K13={get state(){return S;},wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),

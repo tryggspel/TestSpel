@@ -338,3 +338,12 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 
 #placeTime .gasP{font:inherit;font-style:normal;display:inline;color:#ff8a78;white-space:nowrap}
 #goThere.gas{color:#ffb3a6;border-color:rgba(255,138,120,.7);box-shadow:0 0 14px rgba(255,120,100,.35)}
+
+#cold{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;padding-top:44vh;box-sizing:border-box;justify-content:center;flex-direction:column;transition:opacity .9s}
+#cold.out{opacity:0}
+#cold img{position:absolute;left:0;right:0;top:max(8vh,44px);margin:0 auto;max-width:min(80vw,760px);max-height:50vh;object-fit:contain;opacity:0;filter:grayscale(.4) contrast(.9) brightness(.8);transition:opacity 2.4s}
+#cold img.in{opacity:.55}
+#cold p{position:relative;z-index:1;max-width:min(88vw,640px);margin:0 auto;padding:0 20px;text-align:center;font:400 clamp(18px,2.6vw,26px)/1.45 var(--serif);color:#e9e4d8;text-shadow:0 2px 14px #000,0 0 30px #000;opacity:0;transition:opacity 1s}
+#cold p.in{opacity:1}
+#cold p span{display:block;margin-top:10px;font:600 12px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--amber)}
+#cold button{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));font:700 10px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#e9e4d8;background:rgba(233,228,216,.08);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:10px 14px;cursor:pointer}

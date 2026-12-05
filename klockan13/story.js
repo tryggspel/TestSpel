@@ -195,11 +195,11 @@ export const NIGHT_INTRO = {
 
 // Prologen: Stadshotellet 23.58.
 export const PROLOGUE = {
-  start:'Stadshotellet, klockan 23.58.\n\nDen sista timmen av passet. Lobbyn är tom. Hälften av lamporna är släckta, och kaffet på disken är fortfarande varmt.\n\nI gästboken har någon skrivit på kvällens sista rad. Handstilen är din. Du minns inte att du skrev den.\n\nTelefonen surrar i fickan.',
+  start:'Stadshotellet, 23.58. Sista timmen av nattpasset.\n\nI gästboken står kvällens sista rad. Handstilen är din. Du minns inte att du skrev den:\n\n<em>Rum 13. Ingen gäst.</em>\n\nTelefonen surrar i fickan.',
   sms:'Kommer du hem efter passet? Jag kan inte sova. Huset låter konstigt i natt.',
   replies:[['ett','Jag kommer vid ett. Sov nu.'],['nyckel','Lägg dig. Jag har nyckel.'],['konstigt','Vad låter konstigt?']],
   after:{ett:'Hon svarar direkt: ”Okej. Väck mig när du kommer.”',nyckel:'Hon svarar direkt: ”Okej. Jag låter lampan i hallen vara tänd.”',konstigt:'Hon svarar efter en lång stund: ”Som om någon står i hallen och väntar. Det är säkert ingenting.”'},
-  out:'Du tar kaffet och jackan och går ut. Stora Torget är fullt av folk: skratt, en bilradio, någon som springer efter en buss, en barnvagn som skumpar över snön.\n\nDu sätter dig på en bänk. Kaffet ångar.\n\nKlockan blir tolv. Alla klockor i stan börjar slå på en gång. Folk stannar. Någon räknar högt.\n\n<span class="help">Räkna slagen: tryck en gång för varje slag.</span>'
+  out:'Du tar kaffet och går ut. Stora Torget är fullt av folk. Skratt, en bilradio, en barnvagn som skumpar över snön.\n\nDu sätter dig på samma bänk som för tjugosju år sedan. Du har aldrig tänkt på det förut.\n\nKlockan blir tolv. Alla klockor i stan slår på en gång. Någon räknar högt.\n\n<span class="help">Räkna slagen: tryck en gång för varje slag.</span>'
 };
 export const wakeText = n => 'Du vaknar på bänken. Kinden är kall mot träet.\n\n'+
   (n>=13?'Du räknade varje slag. <em>Tretton.</em>':n>0?'Du tappade räkningen vid '+n+'. Något räknade vidare åt dig. <em>Tretton.</em>':'Du försökte låta bli. Men du räknade i huvudet. Alla gör det. <em>Tretton.</em>')+
