@@ -1,50 +1,28 @@
 # Klockan 13 · berättelsen
 
-Ett eget mysterium för Karlstad. Spelet lånar teknik, bildkvalitet och stil från *Sutherland i regn*, men inget innehåll: inga figurer, inga föremål och ingen intrig. Sutherland är ett familjespel om att minnas. Klockan 13 är en kuslig berättelse om att bli **ersatt**.
+Hela manuset och analysen finns i dokumentet *Klockan 13 · Manus och berättelseanalys* (claude.ai). Här står det som behövs för att arbeta i koden.
 
-## Frågan spelet ställer
-Du vaknar på en bänk på Stora Torget. Alla klockor i stan har just slagit, och du räknade: **tretton**. Torget är tomt, men allt låter som om det var fullt av folk för en sekund sedan:
-- skratt bakom dig,
-- en bildörr som slår igen,
-- rulltrappor som går,
-- ett klot som rullar på bana 13.
+## Premissen
+Du är Robin Ek, nattportier på Stadshotellet. Klockan 23.58 går Robin ut med kaffe och sätter sig på en bänk på Stora Torget. Vid midnatt slår alla klockor, och Robin räknar: tretton. Sedan är torget tomt. Robin har hamnat i **mellantimmen**, en kopia av Karlstad som bara finns mellan det trettonde slaget och klockan ett. Hemma på Älvgatan står någon med Robins ansikte i hallen, och mamma, Ellen Ek, märker att något är fel.
 
-**Var är alla?**
+## Reglerna (styr koden)
+1. Varje natt är samma timme, 00.00 till 01.00. Klockan går bara när du går: ett gatusteg (25 m) är 15 sekunder (`STEP_S`). Samtal står still.
+2. När klockan slår ett tar natten slut. Du vaknar på bänken igen. `S.f` (det du flyttat) nollställs, `S.k` (det du vet) följer med.
+3. Ute i den riktiga staden går en dag per natt. Mamma skriver till Robins telefon (`FEED`).
+4. Det du skriver i imma står kvar på morgonen (`S.imma`).
+5. I vatten och glas syns den riktiga staden (`api.mirror`).
+6. Efter tretton nätter är bytet för evigt.
 
-## Svaret (avslöjas bit för bit)
-Du har inte vaknat i ett tomt Karlstad. Du har hamnat i **mellantimmen**, en kopia av staden som bara finns mellan 00:00 och 00:01. Alla andra är kvar i den riktiga staden, en timme bort. Det är dem du hör.
+## Akt I (byggd)
+- **Prolog:** receptionen, sms från mamma (svaret sparas i `S.k.svar`), spelaren räknar slagen genom att trycka.
+- **Natt 1:** gestalten med ditt ansikte, busskuren (GÅ INTE HEM), statyn (en fråga per natt), porten och köksfönstret på Älvgatan (spegel: mamma och den andra). Klockan slår ett.
+- **Natt 2:** loopen, Idas sändning (imman), skriv i köksfönstret, älven efter 00.45 (den andra i speglingen). Klockan slår ett, akt I är klar och slutet visar mammas inlägg med orden spelaren skrev.
 
-Men det värsta är inte att du är borta. **Någon kom hem i ditt ställe.**
+## Filer
+- `story.js`: mål (`STEPS`), platser (`SPOTS`), statyn, VMA (`CALLS`), meddelanden (`FEED`), nattkort, prolog.
+- `walk.js`: klockan (`tick`, `waitTo`, `endNight`), prologen, val och fri text i korten, spegeln.
+- `lore.js`: telefonerna i snön, efterlysningarna, ekon.
+- Nya bilder: `reception`, `hem_fonster`, `hem_fonster_b`, `alven_k`.
 
-Varje vinter sedan 1913 slår Karlstads klockor tretton en enda natt. Den som räknar slagen blir *bortbytt*, som i den gamla folktron om bortbytingar:
-- **Bortbytingen:** den som blev bytt förra vintern kliver ut ur mellantimmen med ditt ansikte och går hem till dig.
-- **Du:** du stannar kvar och väntar på nästa person som räknar.
-
-Den som står helt stilla mitt på torget när spelet börjar har din jacka, din hållning och ditt ansikte, men ögon som aldrig blinkar.
-
-Spelaren förstår det genom tre spår:
-1. **Flödet:** inläggen går från »hör någon mer kyrkklockorna?« till »du kom hem nyss, men du står fortfarande i hallen med skorna på«. Det sista är skrivet från ditt eget konto, klockan 00:13: »Jag är hemma nu. Allt är bra. Ingen behöver leta efter mig.« Du har inte skrivit det.
-2. **Efterlysningarna:** affischer från varje vinter då någon byttes ut, från 1913 till i natt. Ansiktena är bortskrapade. Den sista är du.
-3. **VMA-meddelandena:** de börjar som myndighetsutrop och slutar med din egen röst.
-
-Slutet: telefonen på Sandgrund ringer. Det är du, fast rösten ler: »Tack. Jag har väntat sedan förra vintern. De där hemma tror att jag är du.«
-
-## Figurer
-- **Bortbytingen.** Den med ditt ansikte. Den blinkar inte, den övar på att le framför speglar och den har dina nycklar.
-- **Rösten i högtalarna.** Börjar som ett vanligt VMA och vet sedan för mycket. Vem som talar är kapitel 2:s fråga.
-- **Statyn vid Rådhuset.** Den har räknat varje slag sedan 1913 och är den enda i mellantimmen som svarar.
-
-## System (lånade idéer, egen utformning)
-| System | Hur det fungerar | Inspiration |
-|---|---|---|
-| **Ekon** | Ljud och undertexter från den riktiga staden, olika för varje område: skratt, glas, rulltrappa, kägelras, hundskall, orgel, en radio, någon som ropar ditt namn. | Ljudberättandet i *Silent Hill 2* |
-| **Flödet** | 13 tappade telefoner med sista inlägg mellan 23:41 och 00:13. Sorterade i tid berättar de om bytet. | Den sociala strömmen i *GTA VI* |
-| **VMA** | Viktigt meddelande till allmänheten, med Hesa Fredrik på avstånd. Det sprakar i radioapparater och högtalare i bilderna (receptionen, baren, busskuren, museet, biblioteket, gallerian), annars tjuter telefonen. Man måste själv lyssna. | Krisberedskapens ljud, skräckradio i *Control* |
-| **Efterlysningar** | 9 affischer från vintrar då någon byttes ut, 1913 till i natt. | Folktron om bortbytingar, dubbelgångare i *Us* |
-| **Telefonen** | Mål, meddelanden, flödet och efterlysningarna samlade på ett ställe. | Mobilen i *GTA* |
-| **Spegelvärlden** | Älvens spegling visar den riktiga staden, och vart bortbytingen är på väg. | *The Medium*, *Stranger Things* |
-
-## Kapitel
-1. **Tretton slag** (spelbart). Från torget till Sandgrund. Du får veta att du är bortbytt.
-2. **Bortbytingen** (plan). Nästa natt. Hela staden (steg 2) blir spelbar. Följ bortbytingens spår genom ekona och flödet, hem till din egen dörr, innan den lär sig att blinka. »Räkna baklänges.«
-3. **Den första** (plan). Vem byttes ut först 1913, och vem är det som talar i högtalarna? Valet: ta tillbaka ditt liv genom att låta någon annan räkna, eller bryta urverket i Domkyrkans torn och stänga mellantimmen, med dig kvar i den.
+## Beslut (5 december 2026)
+Tidsloopen ja. Huvudperson Robin Ek. Ellen är Robins mamma. Inget slut där Robin offrar någon annan. Dagens kapitel 1 är ersatt. Ingen inspelad röst.

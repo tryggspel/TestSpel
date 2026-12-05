@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -39,6 +39,7 @@
   <div id="dlgBox">
     <small id="dlgKick"></small>
     <p id="cardText"></p>
+    <div id="choices" hidden></div>
     <form id="answer" hidden autocomplete="off">
       <input id="answerIn" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="Ditt svar">
       <button type="submit">Svara</button>
@@ -66,8 +67,8 @@
 
 <section id="end" hidden>
   <div class="introIn">
-    <p class="kick">KAPITEL 1 ÄR KLART</p>
-    <h1>00:14</h1>
+    <p class="kick">AKT I ÄR KLAR</p>
+    <h1>01:00</h1>
     <p class="lead" id="endText"></p>
     <div class="endBtns"><button id="btnRoam" type="button">Gå runt fritt i natten</button><button id="btnAgain" class="ghost" type="button">Börja om från början</button></div>
   </div>
@@ -75,6 +76,6 @@
 
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" src="walk.js?v=38"></script>
+<script type="module" src="walk.js?v=39"></script>
 </body>
 </html>
