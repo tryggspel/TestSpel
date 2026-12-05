@@ -1,7 +1,7 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD} from './story.js?v=16';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD} from './story.js?v=18';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -596,7 +596,7 @@ function roadEvent(id){const n=W0.nodes[id];if(!INNER||S.done||nightEnding||S.ni
   if((S.f.road||0)<10||(S.f.roadN||0)>=2||S.t>NIGHT_LEN-150||!$('card').hidden||spotsAt(id).length||GOAL_NODE.includes(id))return false;
   S.k.road=S.k.road||[];let left=ROAD.filter(r=>!S.k.road.includes(r.id));if(!left.length){S.k.road=[];left=ROAD;}
   const r=left[Math.floor(Math.random()*left.length)];S.k.road.push(r.id);S.f.road=0;S.f.roadN=(S.f.roadN||0)+1;save();
-  AUDIO.play(r.sfx);cam.flick=.7;cam.glitch=.4;const fk={kalke:'kalke',lyktor:'lyktor',steg:'steg'}[r.id];
+  AUDIO.play(r.sfx);cam.flick=.7;cam.glitch=.4;const fk={kalke:'kalke',lyktor:'lyktor'}[r.id];
   if(fk){busy=true;clearSpots();prints=null;setTimeout(()=>runRoadFx(fk).then(()=>{busy=false;hud();if($('card').hidden)showCard(r.txt);}),500);}
   else setTimeout(()=>{if(!busy&&$('card').hidden)showCard(r.txt);},700);return true;}
 function goThereBtn(){let bt=$('goThere');if(!bt){bt=document.createElement('button');bt.id='goThere';bt.type='button';bt.textContent='Gå dit ›';
@@ -623,13 +623,16 @@ function hud(){setTimeout(checkNightDone,0);
     setTimeout(()=>b.classList.add('on'),400+Math.random()*900);
   }
   placeSpots();drawMap();guideMark();declutter();setTimeout(checkFilm,1200);
-  prints=INNER&&!INDOOR(W0.nodes[id].zone)?{t0:(performance.now()-T0)/1000+4.5,n:0,seed:Math.random()*100}:null;
+  prints=null;
 }
 // Den blå guiden (som i Sutherland i regn): pilen i bilden som leder mot målet lyser blått, så att du ser vart du ska utan kartan.
 // Målet är platsen du valt på kartan, annars berättelsens nästa plats.
 function useSpot(sp){DLG.ancNext={u:sp.x,v:sp.y};DLG.kickNext=sp.cls?'':sp.label;sp.act(S,api);setTimeout(()=>{DLG.ancNext=null;DLG.kickNext='';},0);}
 function guideMark(){if(!INNER||!W0.map)return;const gid=routeGoal||(S.done?null:GOAL_NODE[stage(S)]);
-  for(const [b] of exitEls)b.classList.remove('guide');const ph=!S.done&&!routeGoal&&GOAL_NODE[stage(S)]==null&&!/^ett/.test(STEPS[stage(S)]?.id||'');$('btnPhone').classList.toggle('guide',ph);if(!gid||gid===S.node||!W0.nodes[gid])return;
+  for(const [b] of exitEls)b.classList.remove('guide');const ph=!S.done&&!routeGoal&&GOAL_NODE[stage(S)]==null&&!/^ett/.test(STEPS[stage(S)]?.id||'');$('btnPhone').classList.toggle('guide',ph);for(const [b] of spotEls)b.classList.remove('guide');
+  // framme vid målet: punkten du ska trycka på lyser blått i stället för en pil
+  if(gid&&gid===S.node&&!routeGoal){const ks=spotEls.filter(([b,sp])=>sp.key);(ks.length?ks:spotEls).forEach(([b])=>b.classList.add('guide'));return;}
+  if(!gid||gid===S.node||!W0.nodes[gid])return;
   const p=routeTo(gid);if(!p||!p.length)return;const hit=exitEls.find(([,ex])=>ex.to===p[0]);if(hit)hit[0].classList.add('guide');}
 // Tryck i bilden (som i Sutherland i regn): mot en pil eller en sidogata går du dit, mitt på gatan går du rakt fram. En ring visar var du tryckte.
 function tapGo(x,y){

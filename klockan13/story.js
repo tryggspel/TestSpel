@@ -228,8 +228,9 @@ const actEnd1 = s => {
 // api: say(text, efter), ask(text, svar, rätt, fel), choose(text, val), reveal(ms), mirror(bild, ms), note(text), sfx(ljud), big(slag), waitTo(t), stare({win,lose}), caught()
 // Anteckningarna (a.note) är Robins egna, i jagform.
 const STAT = (s,a) => {
-  if(s.f.frågat) return a.say('Statyn står stilla, med ansiktet mot dig. Den har svarat för i natt.');
+  // en fråga per natt, men frågan som berättelsen behöver (first) går alltid att ställa
   let opts = STATUE.filter(o=>o.ask(s)&&!s.k['q_'+o.id]);
+  if(s.f.frågat){opts=opts.filter(o=>o.first);if(!opts.length) return a.say('Statyn står stilla, med ansiktet mot dig. Den har svarat för i natt.');}
   if(opts.some(o=>o.first)) opts = opts.filter(o=>o.first).concat(opts.filter(o=>!o.first));
   if(!opts.length) return a.say('Statyn ser på dig. Den har inget mer att säga. Inte än.');
   a.choose('Statyn har vänt på huvudet. Det gjorde den inte nyss.\n\nLäpparna rör sig inte, men du hör den ändå, inifrån stenen:\n\n<em>”En.”</em>',
@@ -464,7 +465,7 @@ export const WHISPERS = ['vänd dig inte om','tretton','den har din jacka','den 
 export const ROAD = [
   {id:'tfn', sfx:'buzz', txt:'Inne i ett mörkt skyltfönster ringer en telefon. En gammal, svart, med snöre.\n\nDu stannar. Den slutar ringa.\n\nI glaset syns din egen spegelbild. Den står kvar en sekund efter att du har gått vidare.'},
   {id:'lyktor', sfx:'crack', txt:'Alla lyktor lyser igen, som om ingenting hade hänt.\n\nMen en sak är annorlunda. Din skugga på snön faller åt fel håll.'},
-  {id:'steg', sfx:'step', txt:'Spåren slutar precis bredvid dina skor.\n\nDe är lika stora som dina. Samma fötter. Utan skor.'},
+  {id:'steg', sfx:'breath', txt:'Steg bakom dig. Snön knarrar i samma takt som din.\n\nDu stannar. Stegen tar ett till. Sedan tystnad.\n\nNär du vänder dig är gatan tom hela vägen bort till lyktorna. Ändå andas någon ut, alldeles vid ditt öra.'},
   {id:'imma', sfx:'whisper', txt:'I ett fönster på andra våningen har någon skrivit i imman, inifrån:\n\n<em>00.13</em>\n\nLägenheten bakom är mörk och tom. Inga möbler. Bara ett fönster som någon andas på.'},
   {id:'bil', sfx:'siren', txt:'En bil står parkerad, helt insnöad. Radion är på därinne fast ingen sitter i den.\n\n<em>”…sågs senast på den här gatan, iklädd mörk jacka. Den som har sett…”</em>\n\nRösten läser upp din jacka. Den läser upp din mössa.'},
   {id:'lapp', sfx:'page', txt:'En efterlysning på en lyktstolpe. Pappret är blött men texten är torr.\n\n<em>FÖRSVUNNEN. Sågs senast här. Datum: i morgon.</em>\n\nFotot är taget bakifrån. Någon står i snön med kaffe i handen.'},
