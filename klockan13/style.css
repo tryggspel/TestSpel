@@ -312,3 +312,8 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 #phoneBody .photos img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .pg.photo{padding:0!important;background:none!important}
 .pg.photo img{display:block;width:min(560px,80vw);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+/* punkterna ska synas: viktiga punkter är större och har alltid sin text, på telefon syns texten på alla */
+.spot.key::before{inset:9px}
+.spot.key::after{inset:0;border:2px solid rgba(170,255,235,.75)}
+.spot.key span{opacity:1;color:#c9fff0}
+@media (pointer:coarse){.spot span{opacity:.9}}
