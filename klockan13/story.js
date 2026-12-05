@@ -459,3 +459,15 @@ for(const [node,list] of Object.entries(STRANGE_SPOTS)) SPOTS[node] = (SPOTS[nod
 // Ledtrådarna (Fråga natten), en lista per steg.
 export const HINTS = STEPS.map(x=>x.hint).concat([['Akten är klar. Natten har inget mer att be dig om, för den här gången.','']]);
 export const WHISPERS = ['vänd dig inte om','tretton','den har din jacka','den ser dig','det är inte din skugga','lyssna','varför är du vaken','klockan går baklänges','nästa','blinka inte','vi är alldeles här','den står i din hall','räkna baklänges','ingen letar efter dig','hon väntar i hallen','ta av dig skorna','försvunnen','försvunnen','försvunnen'];
+
+// På långa gator händer saker som ingen förklarar (högst två per natt, aldrig samma två gånger förrän alla har hänt).
+export const ROAD = [
+  {id:'tfn', sfx:'buzz', txt:'Inne i ett mörkt skyltfönster ringer en telefon. En gammal, svart, med snöre.\n\nDu stannar. Den slutar ringa.\n\nI glaset syns din egen spegelbild. Den står kvar en sekund efter att du har gått vidare.'},
+  {id:'lyktor', sfx:'crack', txt:'Gatlyktorna längst bort slocknar. Sedan nästa. Och nästa. En i taget, mot dig, som steg.\n\nLyktan ovanför dig surrar. Den håller.\n\nNär du andas ut tänds allihop igen, som om ingenting hade hänt.'},
+  {id:'steg', sfx:'step', txt:'Steg bakom dig. Snön knarrar i samma takt som dina.\n\nDu stannar. Stegen tar ett till. Sedan tystnad.\n\nNär du vänder dig ser du bara dina egna spår. Du räknar dem. Det är ett par för mycket.'},
+  {id:'imma', sfx:'whisper', txt:'I ett fönster på andra våningen har någon skrivit i imman, inifrån:\n\n<em>00.13</em>\n\nLägenheten bakom är mörk och tom. Inga möbler. Bara ett fönster som någon andas på.'},
+  {id:'bil', sfx:'siren', txt:'En bil står parkerad, helt insnöad. Radion är på därinne fast ingen sitter i den.\n\n<em>”…sågs senast på den här gatan, iklädd mörk jacka. Den som har sett…”</em>\n\nRösten läser upp din jacka. Den läser upp din mössa.'},
+  {id:'lapp', sfx:'page', txt:'En efterlysning på en lyktstolpe. Pappret är blött men texten är torr.\n\n<em>FÖRSVUNNEN. Sågs senast här. Datum: i morgon.</em>\n\nFotot är taget bakifrån. Någon står i snön med kaffe i handen.'},
+  {id:'port', sfx:'breath', txt:'En port står på glänt. Inifrån trapphuset hörs någon andas, långsamt och tungt, alldeles innanför.\n\nDu går förbi.\n\nBakom dig stängs porten. Mycket försiktigt, som när man inte vill väcka någon.'},
+  {id:'kalke', sfx:'roll', txt:'En kälke glider ut på gatan framför dig och stannar. Ingen har knuffat den.\n\nRepet ligger utsträckt i snön och leder in under en port.\n\nRepet spänns. Kälken dras långsamt tillbaka in i mörkret.'}
+];
