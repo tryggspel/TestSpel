@@ -374,6 +374,96 @@ for(const e of STRANGE){
     act:(s,a)=>{s.f['x_'+e.id]=1;s.k['x_'+e.id]=(s.k['x_'+e.id]||0)+1;a.sfx('whisper');const t=e.txt(s);a.note(t.replace(/<[^>]+>/g,'').split('\n')[0]);a.say(t);}});
 }
 
+// ---------- Värmeverket (från natt 4) ----------
+// Något läcker ur marken under Karlstad. Varje gång trycket når toppen blir någon i den riktiga staden lite mer glömd,
+// och den som glöms helt försvinner. En regulator från 1913 bränner gasen till fjärrvärme: ångan ur brunnarna i den riktiga staden.
+// Nattskiftet som skötte den gick aldrig hem. Skiftschemat i kontrollrummet: de försvunna, rad för rad. Sist: Skift 13, R. Ek.
+export const VERK = 'verk', VERK_K = 'verk_kontroll', VERK_C = 'verk_kabel';
+STORY_NODES.push(
+  {id:VERK, title:'Värmeverket, pannhallen', img:'verk', kImg:['verk_slackt','lagaut'], zone:'hotel', from:'bro_start', label:'Värmeverket', back:'Ut till bron', needs:s=>s.night>=4, locked:'En hög plåtport vid älven, igenfrusen. Bakom den andas något stort, långsamt, som en sovande.'},
+  {id:VERK_K, title:'Värmeverket, kontrollrummet', img:'verk_kontroll', zone:'hotel', from:VERK, label:'Kontrollrummet', back:'Till pannhallen'},
+  {id:VERK_C, title:'Värmeverket, kabelrummet', img:'verk_kabel', kImg:['verk_kabel_av','strom_av'], zone:'hotel', from:VERK, label:'Kabelrummet', back:'Upp till pannhallen'});
+// en natt: när larmet går, vilken uppgift maskinen kräver och (för ventilerna) i vilken ordning
+export const GAS = {4:{at:420,task:'ventil',order:[3,1,2]},5:{at:300,task:'kabel'},6:{at:840,task:'laga'},7:{at:540,task:'ventil',order:[2,3,1]},8:{at:240,task:'kabel'}};
+export const GAS_RISE = 1500; // sekunder (gatusteg à 15 s) från larmet tills trycket når toppen
+export const gasOn = s => s.f.gas!=null && !s.f.gasOk;
+export const gasP = s => gasOn(s) ? Math.min(1,Math.max(0,(s.t-s.f.gas)/GAS_RISE)) : 0;
+const ROM = ['','I','II','III'];
+export const GAS_GOAL = s => { const g=GAS[s.night]; if(!g||!gasOn(s)) return null;
+  if(g.task==='ventil') return {node:s.f.vlog?VERK:VERK_K, txt:s.f.vlog?'Öppna ventilerna i pannhallen i rätt ordning':'Trycket stiger. Ordningen för ventilerna står i loggboken'};
+  if(g.task==='kabel') return {node:VERK_C, txt:'Trycket stiger. Pumpen i kabelrummet har stannat'};
+  return {node:VERK, txt:'Trycket stiger. Tändlågan under pannan har slocknat'}; };
+export const GAS_FAIL = 'Luften blir söt. Som kanel, som något från när du var liten.\n\nDu vill bara sitta ner en stund. Bara blunda.\n\nNågonstans i den riktiga staden står Ellen i köket och letar efter något. Hon vet inte vad. Hon har glömt vad hon letade efter.';
+Object.assign(CALLS, {
+  g4:{night:4, at:GAS[4].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;s.k.gaskand=1;},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Gå inomhus. Stäng dörrar, fönster och ventilation.\n\nMeddelandet börjar om, men nu läser en annan röst, äldre, och ett papper prasslar: <em>”Karlstads stads värmeverk, den 13 december 1913. Maskinisten ombeds infinna sig omedelbart.”</em>\n\nUnder bruset, alldeles nära: <em>…det är ditt skift…</em>'},
+  g5:{night:5, at:GAS[5].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp vid Klarälven. Personer i området ombeds att inte somna.\n\nDen gamla rösten igen, långsamt, som om den läser innantill: <em>”Strömmen i kabelrummet ska brytas innan pumpen vidrörs. Upprepar: innan.”</em>'},
+  g6:{night:6, at:GAS[6].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;s.f.lagaut=1;},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Tändlågan i värmeverket har slocknat.\n\n<em>”Den som har tänt den förut vet hur. Håll lågan stilla. Titta inte bakom pannan.”</em>'},
+  g7:{night:7, at:GAS[7].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Loggboken har förts in.\n\nUnder bruset räknar någon, en siffra i taget, och väntar mellan varje som om du skulle skriva upp dem.'},
+  g8:{night:8, at:GAS[8].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Sista varningen.\n\n<em>”Skift tretton har inte infunnit sig. Skift tretton ombeds infinna sig omedelbart.”</em>\n\nRösten är din.'}
+});
+// Följderna: varje gång trycket nådde toppen minns Ellen lite mindre
+FEED.push(
+  {id:'gl4', night:5, at:200, from:'Ellen', when:s=>s.k.gl4, txt:()=>'Jag dukade fram två tallrikar i morse. Jag kom inte ihåg varför. Sedan såg jag dig i hallen och då visste jag. Det tog en stund.'},
+  {id:'gl5', night:6, at:200, from:'Ellen', when:s=>s.k.gl5, txt:()=>'Det står ett namn på dörren till ditt rum. Jag vet att det är ditt. Jag måste bara läsa det två gånger.'},
+  {id:'gl6', night:7, at:200, from:'Ellen', when:s=>s.k.gl6, txt:()=>'Det finns en bild på kylskåpet. Ett barn på en kälke. Jag har stått och tittat på den i en timme. Vem är det?'},
+  {id:'gl7', night:8, at:200, from:'Ellen', when:s=>s.k.gl7, txt:()=>'Vem är det här? Du står i min hall.'},
+  {id:'gl8', night:9, at:200, from:'Okänt nummer', when:s=>s.k.gl8, txt:()=>'Hon har slutat fråga.'});
+STEPS.splice(STEPS.findIndex(x=>x.id==='ett4'),0,
+  {id:'verk1', goal:'Gasen stiger. Gå till Värmeverket vid bron', node:VERK, done:s=>s.k.verk1||s.night>4,
+   hint:['VMA:n sa: värmeverket. Maskinisten ombeds infinna sig.','Gå till Värmeverket vid början av bron. Gör det maskinen kräver.']});
+// klar: trycket faller, ångan stiger ur brunnarna i den riktiga staden
+const GAS_OK = (s,a,txt) => { s.f.gasOk=1; s.k.verk1=1; s.k.skott=(s.k.skott||0)+1; a.sfx('swell');
+  a.note('Värmeverket, natt '+s.night+': trycket föll. Någon i stan fick behålla det den höll på att glömma');
+  a.say(txt+'\n\nNålen på mätaren sjunker. Maskinen drar ett långt andetag, som en sovande som vänder sig.\n\nI den riktiga staden, på Västra Torggatan, börjar det ånga ur en brunn. Någon som går förbi stannar och känner värmen mot ansiktet. Hen vet inte varför hen blir så lättad.'); };
+const VALVE = n => ({id:'v'+n, x:[0,.075,.145,.235][n], y:[0,.45,.48,.52][n], label:'Ventil '+ROM[n], key:true,
+  when:s=>gasOn(s)&&GAS[s.night]?.task==='ventil',
+  act:(s,a)=>{ const ord=GAS[s.night].order; s.f.vseq=s.f.vseq||[];
+    if(ord[s.f.vseq.length]===n){ s.f.vseq.push(n); a.sfx('tick');
+      if(s.f.vseq.length===ord.length) return GAS_OK(s,a,'Du vrider det sista hjulet. Det tar emot, sedan släpper det med ett ljud som en suck genom alla rör samtidigt.');
+      return a.say(['','Hjulet är så kallt att det bränns. Det vrider sig ett halvt varv, och någonstans i taket börjar ett rör att tickande värmas.','Det andra hjulet går lättare. Som om någon på andra sidan väggen vrider med dig.'][s.f.vseq.length]); }
+    s.f.vseq=[]; s.f.gas=Math.max(0,s.f.gas-120); a.sfx('whisper');
+    a.say('Rören skriker. Ett skrik som går genom hela hallen, högt upp i taket, och sedan tystnar det tvärt.\n\nAlla tre hjulen har vridit sig tillbaka. Du rörde inte de andra.\n\n'+(s.f.vlog?'Ordningen står i loggboken.':'Någon måste ha skrivit ner ordningen. Kontrollrummet.')); }});
+const VERK_SPOTS = {
+  [VERK]: [
+    {id:'maskin', x:.58, y:.36, label:'Maskinen', key:true,
+      act:(s,a)=>{ if(s.f.gas==null&&s.night>=4&&GAS[s.night]){ s.f.gas=s.t; s.calls=s.calls||{}; s.calls['g'+s.night]=1; if(GAS[s.night].task==='laga') s.f.lagaut=1; }
+        if(!s.k.verk_intro){ s.k.verk_intro=1; a.sfx('swell'); a.note('Värmeverket: en maskin från 1913 bränner gasen. Ångan ur brunnarna i stan är den, gjord ofarlig');
+          return a.say('Den är större än du trodde. Nitat järn, rör åt alla håll, mätare med glas som har spruckit av kylan.\n\nPå en mässingsskylt: <em>Regulator. Karlstads stads värmeverk. 1913.</em>\n\nDen andas. Långsamt in, långsamt ut, med ett djupt ljud inne i järnet.\n\nNålen på den största mätaren står och darrar. Ovanför den, i rött: <em>13</em>.\n\nLuften här inne smakar sött. Du förstår utan att någon säger det: det som läcker ur marken under stan går genom den här maskinen. Den bränner det. Det enda som kommer ut är värme.\n\nDet som inte går genom den, det går någon annanstans.'); }
+        if(!gasOn(s)) return a.say(s.f.gasOk?'Maskinen andas jämnt. Nålen vilar. Det droppar från taket, ett ljud som ett ur.':'Maskinen andas jämnt. Nålen vilar.\n\nI natt. Än så länge.');
+        const g=GAS[s.night],p=Math.round(gasP(s)*100);
+        a.say('Nålen står på '+p+' %. Den darrar uppåt medan du tittar.\n\n'+(g.task==='ventil'?'Tre ventiler längs väggen till vänster. Ordningen spelar roll, det står ett varningsmärke vid varje: <em>Se loggen.</em>':g.task==='kabel'?'Pumpen har stannat. Det hörs inte längre något från kabelrummet under golvet. Bara vatten som stiger.':'Lågan i det runda fönstret under pannan har slocknat. Fönstret är svart.')); }},
+    VALVE(1), VALVE(2), VALVE(3),
+    {id:'laga', x:.64, y:.62, label:'Tändlågan', key:true, when:s=>gasOn(s)&&GAS[s.night]?.task==='laga',
+      act:(s,a)=>a.say('Luckan till eldstaden är iskall. Bakom den: mörker, och ett väsande, som en kran som inte är stängd.\n\nDu tar fram tändaren. Du måste hålla lågan stilla tills gasen tar.\n\nBakom pannan andas något. Det har slutat när du har tänt.',
+        ()=>a.stare({title:'Håll lågan stilla',btn:'Håll',near:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.'],
+          win:()=>{s.f.lagaut=0;a.mirror('verk',1800);GAS_OK(s,a,'<!--rv-->Det smäller dovt. Blått ljus fyller det runda fönstret och lågan står stilla.\n\nAndningen bakom pannan har slutat. Ett tag hör du bara elden.');},
+          lose:()=>{s.k.gl=(s.k.gl||0)+1;s.k['gl'+s.night]=1;s.f.gasOk=1;a.caught('Tändaren slocknar. Andningen är alldeles bakom dig nu, i nacken, varm och söt.\n\nDu vänder dig inte om.\n\nNågonstans i den riktiga staden glömmer någon vad du heter, mitt i en mening.');}}))}
+  ],
+  [VERK_K]: [
+    {id:'loggbok', x:.4, y:.75, label:'Loggboken', key:true,
+      act:(s,a)=>{ const g=GAS[s.night]; if(g&&g.task==='ventil') s.f.vlog=1;
+        a.say('Loggboken är tjock och fuktig. Samma handstil hela vägen, år efter år, fast det borde vara många olika händer.\n\n<em>Tryck normalt. Inget att anmäla.</em>\n<em>Tryck normalt. Inget att anmäla.</em>\n\n'
+          +(g&&g.task==='ventil'?'Sista raden är skriven i natt. Bläcket är fortfarande blankt:\n\n<em>Ventilerna i ordning: '+g.order.map(n=>ROM[n]).join(', ')+'. Fel ordning och rören minns det.</em>':'Sista raden är skriven i natt:\n\n<em>Skift tretton har inte infunnit sig.</em>')); }},
+    {id:'skift', x:.55, y:.38, label:'Skiftschemat', key:true, when:s=>!s.k.skift,
+      act:(s,a)=>{ s.k.skift=1; a.sfx('whisper'); a.note('Skiftschemat i värmeverket: de försvunna var nattskiftet. Sista raden: Skift 13, R. Ek. Jag');
+        a.say('Skiftschemat. Små gulnade kort i rader, ett för varje natt.\n\n<em>Skift 1. Maskinist, 41 år. 1913.</em>\n<em>Skift 2. Eldare, 19 år. 1926.</em>\n<em>Skift 3. Telefonist, 19 år. 1926.</em>\n\nDu känner igen dem. Varenda en står på väggen i källaren under biblioteket. De försvann inte. De gick på sitt skift och kom aldrig hem.\n\nDu följer raderna nedåt. Tolv kort.\n\nDet trettonde är nytt. Vitt papper. Din handstil.\n\n<em>Skift 13. Nattportier. R. Ek.</em>'); }}
+  ],
+  [VERK_C]: [
+    {id:'brytare', x:.86, y:.56, label:'Huvudbrytaren', key:true, when:s=>gasOn(s)&&GAS[s.night]?.task==='kabel'&&!s.f.strom_av,
+      act:(s,a)=>{ s.f.strom_av=1; a.sfx('crack'); a.mirror('verk_kabel_av',1600);
+        a.say('Spaken är tung och iskall. Du drar den nedåt med båda händerna.\n\n<!--rv-->Ett torrt klick. Den röda lampan slocknar. Gnistan över vattnet dör.\n\nNu är det bara mörkt. Och i mörkret hörs att vattnet fortsätter att stiga.'); }},
+    {id:'pump', x:.525, y:.65, label:'Pumpen', when:s=>gasOn(s)&&GAS[s.night]?.task==='kabel',
+      act:(s,a)=>{ if(!s.f.strom_av){ s.k.gl=(s.k.gl||0)+1; s.k['gl'+s.night]=1; s.f.gasOk=1;
+          return a.caught('Vattnet är svart och går dig till knäna. Du är halvvägs fram till pumpen när kabeln bakom dig glider ner i vattnet.\n\nDet blir vitt. Sedan tyst.\n\nNågonstans i den riktiga staden står en kvinna i en hall och undrar varför det ligger ett par skor där som hon inte känner igen.'); }
+        GAS_OK(s,a,'Vattnet är så kallt att du slutar känna fötterna efter tre steg. Vevens handtag är halt.\n\nDu vevar. Ett varv, två. Pumpen hostar, och sedan går den.\n\nBakom dig, i mörkret, slår någon på strömmen igen. Lampan lyser rött. Spaken står uppe. Du hörde inga steg.'); s.f.strom_av=0; }}
+  ]
+};
+
 export const SPOTS = {
   torget: [
     {id:'figur', x:.504, y:.565, label:'Gestalten', key:true, when:s=>!s.f.torgetB,
@@ -472,3 +562,5 @@ export const ROAD = [
   {id:'port', sfx:'breath', txt:'En port står på glänt. Inifrån trapphuset hörs någon andas, långsamt och tungt, alldeles innanför.\n\nDu går förbi.\n\nBakom dig stängs porten. Mycket försiktigt, som när man inte vill väcka någon.'},
   {id:'kalke', sfx:'roll', txt:'Kälken är borta. Kvar i snön är spåret efter medarna, och bredvid det spår efter någon som drog.\n\nSpåren går in under porten. Porten är igenmurad.'}
 ];
+
+for(const [node,list] of Object.entries(VERK_SPOTS)) SPOTS[node] = (SPOTS[node]||[]).concat(list);

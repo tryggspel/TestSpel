@@ -40,3 +40,10 @@ Stadsskräck om folk som har försvunnit. Ingen förklarar något och ingen säg
 
 ## Beslut (5 december 2026)
 Tidsloopen ja. Huvudperson Robin Ek. Ellen är Robins mamma, men texten säger Ellen. Inga namn på de försvunna. Inget slut där Robin offrar någon annan. Dagens kapitel 1 är ersatt. Ingen inspelad röst.
+
+## Värmeverket (natt 4–8)
+Något läcker ur marken under Karlstad. Varje gång trycket når toppen blir någon i den riktiga staden lite mer glömd (Ellen glömmer Robin, `FEED` gl4–gl8, dimma i bilden). En regulator från 1913 i Värmeverket vid bron bränner gasen till fjärrvärme. Skiftschemat i kontrollrummet: de försvunna var nattskiftet. Sista kortet: Skift 13, R. Ek.
+- Varje natt går ett VMA om gasutsläpp (`CALLS` g4–g8). Trycket stiger med klockan efter larmet (`GAS_RISE`, 25 minuter), syns i klockan och som dimma. Den blå pilen leder till verket så länge gasen stiger, och natten slutar inte av sig själv förrän det är gjort.
+- Uppgifter (`GAS` i story.js): natt 4 och 7 ventilerna i rätt ordning (står i loggboken), natt 5 och 8 kabelrummet (bryt strömmen innan pumpen, annars tar natten slut), natt 6 tändlågan (håll stilla medan något andas bakom pannan).
+- Når trycket toppen, eller slår klockan ett innan, räknas det som glömt (`S.k.gl`, `S.k.glN`).
+- Natt 4 har målet `verk1` (gå till Värmeverket). Bilder: `verk`, `verk_slackt`, `verk_kontroll`, `verk_kabel`, `verk_kabel_av`.
