@@ -582,7 +582,7 @@ async function travel0(ex){
   if(route.length){const e=exitsOf(S.node).find(x=>x.to===route[0]);routeBar();route.slice(0,4).forEach(id=>preload(nodeImg(id)));
     if(e){if($('card').hidden)setTimeout(()=>{if(!busy&&routeGoal&&$('card').hidden&&route[0]===e.to){route.shift();go(e);}},60);return;}
     route=[];routeGoal=null;routeBar();toast('Vägen tog slut här');}
-  else if(routeGoal){const g=routeGoal;routeGoal=null;routeBar();if(g===ex.to&&!(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to])){toast('Framme: '+n.title);setTimeout(checkCall,2600);return;}}
+  else if(routeGoal){const g=routeGoal;routeGoal=null;routeBar();guideMark();goThereBtn();declSig='';if(g===ex.to&&!(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to])){toast('Framme: '+n.title);setTimeout(checkCall,2600);return;}}
   if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if($('card').hidden&&S.node===ex.to)talk(NODE_TEXT[ex.to]);},700);}
   else{toast(n.title);
     // första gången du svänger in på en gata: en rad om gatan (som stigarnas berättarrader i Sutherland i regn)
@@ -750,6 +750,7 @@ function declutter(){if(busy)return;
   for(const s of spots){if(!s.lbl)continue;if(!taken.some(o=>hit(s.lbl,o))){taken.push(s.lbl);continue;}
     s.b.classList.add('lblUp');const up=R(s.b.querySelector('span'));if(up&&!taken.some(o=>hit(up,o))){taken.push(up);continue;}
     s.b.classList.remove('lblUp');s.b.classList.add('noLbl');}
+  declSig=layoutSig;
 }
 function placeSpots(){
   const short=H<500,x0=SAFE.l+38,x1=W-SAFE.r-38,y0=SAFE.t+(short?70:90),y1=H-SAFE.b-(short?110:140);
@@ -759,8 +760,13 @@ function placeSpots(){
     if(p.ex.rel==='left'||p.ex.rel==='right'){p.y=p.y-hit.y>=0?hit.y+66:hit.y-66;if(p.y>y1)p.y=hit.y-66;if(p.y<y0)p.y=hit.y+66;}
     else{const nR=P.filter(q=>q.ex.rel==='right').length,nL=P.filter(q=>q.ex.rel==='left').length;let dir=nR>nL?-1:nL>nR?1:(p.x>=hit.x?1:-1);p.x=Math.min(x1,Math.max(x0,hit.x+dir*160));if(Math.abs(p.x-hit.x)<150){dir=-dir;p.x=Math.min(x1,Math.max(x0,hit.x+dir*160));}p.side=dir;}}
   for(const {b,x,y,side} of P){b.classList.toggle('edgeL',x<x0+100||side===1);b.classList.toggle('edgeR',x>x1-100||side===-1);b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)`;}
-  for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
+  let sig=W+'x'+H+':'+$('place').offsetHeight;for(const {x,y} of P)sig+=','+Math.round(x/3)+':'+Math.round(y/3);
+  for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);sig+=';'+Math.round(x/3)+':'+Math.round(y/3)+(b.hidden?'h':'');b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
+  if(sig!==layoutSig){layoutSig=sig;layoutT=performance.now();}
 }
+// Bilden glider, zoomar eller byter storlek efter att pilarna sorterats isär: när den stått still en stund sorteras de om, så att inget hamnar på varandra.
+let layoutSig='',layoutT=0,declSig='';
+function redeclutter(){if(busy||declSig===layoutSig||performance.now()-layoutT<280)return;declutter();}
 // Raka gator: ett steg framåt hoppar över en mellanpunkt där inget finns (ingen korsning, inget att röra vid), så att ett steg blir ungefär 50 meter i stället för 25.
 const rawFwd=(id,to)=>{const n=W0.nodes[id];return n&&n.exits.find(e=>e.to===to&&!e.rel&&!e.paths&&!e.turn);};
 function plainStreet(id){const n=W0.nodes[id];if(!INNER||!n||!/^v\d/.test(id)||n.zone!=='gata'||id===HOME)return null;
@@ -786,7 +792,14 @@ function skipAhead(ex){if(!INNER||ex.rel!=='ahead'||!rawFwd(S.node,ex.to))return
   for(let k=0;k<2;k++){const nx=plainStreet(cur);if(!nx||!rawFwd(cur,nx)||!side(cur,S.node,nx))break;let dd=Math.abs(d0-ang(cur,nx));if(dd>Math.PI)dd=2*Math.PI-dd;if(dd>.5)break;
     if(route.length){if(route[0]!==nx)break;route.shift();}prev=cur;cur=nx;}
   if(cur===ex.to)return ex;const e2=exitsOf(S.node).find(x=>x.to===ex.to);return {...(e2||ex),to:cur};}
-function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}travel(skipAhead(ex));}
+// Standard för resor (natt 2 och framåt): den blå pilen är en resa, inte ett steg. Ett tryck tar dig längs vägen till nästa mål i ett svep
+// med glimtar av gatorna du passerar. Högst två tryck mellan två mål, aldrig fem till åtta korta hopp med svängar fram och tillbaka.
+const JOUR_MAX=14;
+function guideJourney(ex){if(!INNER||S.done||nightEnding||route.length||routeGoal||S.night<2)return false;
+  const gid=goalNode();if(!gid||gid===S.node||!W0.nodes[gid])return false;const p=routeTo(gid);if(!p||p.length<3||p[0]!==ex.to)return false;
+  let tgt=gid;if(p.length>JOUR_MAX){const half=p.slice(0,Math.ceil(p.length/2)+1).filter(id=>/^v\d/.test(id)&&W0.nodes[id].zone==='gata');if(half.length)tgt=half[half.length-1];}
+  return startRoute(tgt);}
+function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}if(guideJourney(ex))return;travel(skipAhead(ex));}
 let queued=null,route=[],routeGoal=null,pendingPick=null;
 // Bästa vägen till target längs gatorna (Dijkstra). Ett steg kostar 1. Att gå igenom en av berättelsens platser på vägen
 // kostar mycket, så vägen går förbi dem på gatan i stället (de spelas bara upp när du går dit). null om target inte går att nå.
@@ -1364,7 +1377,7 @@ function frame(now){
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,layer.B.tex?cam.mix:0);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
     gl.uniform1f(U.grain,FX.grain);gl.uniform1f(U.fade,cam.fade);gl.uniform1f(U.shake,cam.shake);bind();gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-  drawSnow(dt,t,walkV);if(!busy)placeSpots();if(!$('card').hidden)placeDlg();
+  drawSnow(dt,t,walkV);if(!busy){placeSpots();redeclutter();}if(!$('card').hidden)placeDlg();
   requestAnimationFrame(frame);
 }
 
