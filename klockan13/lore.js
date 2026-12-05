@@ -32,11 +32,11 @@ export const CALLS={
 
 // Efterlysningar: affischer som blåst ner från lyktstolparna, en från varje vinter då någon bytts ut. Ansiktena är bortskrapade.
 export const PAGES=[
-  {id:'e1',node:'torg_ost',x:.30,y:.86,d:'1913',txt:'EFTERLYST. Urmakare Elof Tornberg, 41 år. Försvann natten till den 1 december ur Domkyrkans urverk. Återfanns på morgonen, oskadd.\n\nHustrun vägrar ta emot honom. Hon säger: »Det där är inte min man.«'},
-  {id:'e2',node:'freds',x:.30,y:.86,d:'1926',txt:'EFTERLYST. Märta Lind, 19 år, telefonist. Sågs senast sittande på en bänk på Stora Torget vid midnatt. Kom hem klockan 00.20.\n\nFamiljen anmälde henne saknad ändå.'},
-  {id:'e3',node:'kung_vast',x:.66,y:.86,d:'1944',txt:'EFTERLYST av sin mor: Gösta, 8 år.\n\nPojken sover i sin säng. Modern har satt upp den här lappen varje vinter i fyrtio år.'},
-  {id:'e4',node:'vt1',x:.28,y:.86,d:'1958',txt:'SAKNAD. Ingenjör Bertil Ek. Han kom hem som vanligt den natten och har gått till arbetet varje dag sedan dess.\n\nHan har inte sovit en enda natt.'},
-  {id:'e5',node:'biskop',x:.70,y:.84,d:'1971',txt:'SAKNAD sedan den 13 december: Annika S., 23 år.\n\nOm ni ser henne, tala inte med henne. Hon kommer att be er räkna.'},
+  {id:'e1',node:'torg_ost',x:.30,y:.86,d:'1913',txt:'EFTERLYST. Urmakare, 41 år. Försvann natten till den 1 december ur Domkyrkans urverk. Återfanns på morgonen, oskadd.\n\nHustrun vägrar ta emot honom. Hon säger: »Det där är inte min man.«'},
+  {id:'e2',node:'freds',x:.30,y:.86,d:'1926',txt:'EFTERLYST. Telefonist, 19 år. Sågs senast sittande på en bänk på Stora Torget vid midnatt. Kom hem klockan 00.20.\n\nFamiljen anmälde henne saknad ändå.'},
+  {id:'e3',node:'kung_vast',x:.66,y:.86,d:'1944',txt:'EFTERLYST av sin mor: pojke, 8 år.\n\nPojken sover i sin säng. Modern har satt upp den här lappen varje vinter i fyrtio år.'},
+  {id:'e4',node:'vt1',x:.28,y:.86,d:'1958',txt:'SAKNAD. Ingenjör vid Statens Järnvägar. Han kom hem som vanligt den natten och har gått till arbetet varje dag sedan dess.\n\nHan har inte sovit en enda natt.'},
+  {id:'e5',node:'biskop',x:.70,y:.84,d:'1971',txt:'SAKNAD sedan den 13 december: kvinna, 23 år.\n\nOm ni ser henne, tala inte med henne. Hon kommer att be er räkna.'},
   {id:'e6',node:'bro_start',x:.36,y:.86,d:'1987',txt:'EFTERLYSNING. Lärare, 34 år. Eleverna säger att han har slutat blinka. Han säger att han har väntat länge på sin tur.'},
   {id:'e7',node:'strand',x:.64,y:.86,d:'2003',txt:'Har du sett vår pappa? Han står i trädgården varje natt och tittar mot torget.\n\nNej, inte han. Den RIKTIGA.'},
   {id:'e8',node:'park1',x:.34,y:.86,d:'2019',txt:'SAKNAD. Ung kvinna, försvann från en bänk på Stora Torget vid midnatt. Hon kom aldrig hem. Ingen kom hem i hennes ställe.\n\nI år står det någon och väntar på torget.'},

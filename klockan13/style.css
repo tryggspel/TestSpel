@@ -300,3 +300,15 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 #card #choices button{font:italic 400 18px/1.3 var(--serif);letter-spacing:normal;text-transform:none;color:var(--ink);background:rgba(5,7,9,.55);border:1px solid rgba(232,182,106,.45);border-radius:14px;padding:11px 15px;text-align:left;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #card #choices button:hover,#card #choices button:focus-visible{background:rgba(232,182,106,.22);border-color:var(--amber)}
 @media (max-height:500px){#card #choices{gap:6px;margin-top:10px}#card #choices button{font-size:16px;padding:8px 12px}}
+/* akt II: håll blicken, bilderna i telefonen */
+#stare{position:fixed;inset:0;z-index:44;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(max(18px,env(safe-area-inset-bottom)) + 4vh);pointer-events:none;--p:0}
+#stare p{margin:0 0 10px;font:italic 400 clamp(16px,2.4vw,20px)/1.3 var(--serif);color:rgba(233,228,216,.9);text-shadow:0 2px 12px #000}
+#stareNear{min-height:1.3em;color:#e8a07a!important}
+#stareBtn{pointer-events:auto;position:relative;width:96px;height:96px;border-radius:50%;border:1px solid rgba(233,228,216,.5);background:rgba(0,0,0,.45);color:#f1ece2;font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;touch-action:none;-webkit-user-select:none;user-select:none;margin-bottom:12px}
+#stareBtn i{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--amber) calc(var(--p)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 52px,#000 53px);mask:radial-gradient(circle,transparent 52px,#000 53px)}
+#stare.held #stareBtn{background:rgba(232,182,106,.2);transform:scale(.96)}
+#phoneBody .photos{display:flex;gap:8px}
+#phoneBody .photos button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:none;flex:1}
+#phoneBody .photos img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.pg.photo{padding:0!important;background:none!important}
+.pg.photo img{display:block;width:min(560px,80vw);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}

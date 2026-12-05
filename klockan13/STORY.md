@@ -3,12 +3,13 @@
 Hela manuset och analysen finns i dokumentet *Klockan 13 · Manus och berättelseanalys* (claude.ai). Här står det som behövs för att arbeta i koden.
 
 ## Premissen
-Du är Robin Ek, nattportier på Stadshotellet. Klockan 23.58 går Robin ut med kaffe och sätter sig på en bänk på Stora Torget. Vid midnatt slår alla klockor, och Robin räknar: tretton. Sedan är torget tomt. Robin har hamnat i **mellantimmen**, en kopia av Karlstad som bara finns mellan det trettonde slaget och klockan ett. Hemma på Älvgatan står någon med Robins ansikte i hallen, och mamma, Ellen Ek, märker att något är fel.
+Du är Robin Ek, nattportier på Stadshotellet. Klockan 23.58 går Robin ut med kaffe och sätter sig på en bänk på Stora Torget. Vid midnatt slår alla klockor, och Robin räknar: tretton. Sedan är torget tomt. Robin har hamnat i **mellantimmen**, en kopia av Karlstad som bara finns mellan det trettonde slaget och klockan ett. Hemma på Älvgatan står någon med Robins ansikte i hallen, och Ellen Ek märker att något är fel.
 
 ## Reglerna (styr koden)
 1. Varje natt är samma timme, 00.00 till 01.00. Klockan går bara när du går: ett gatusteg (25 m) är 15 sekunder (`STEP_S`). Samtal står still.
 2. När klockan slår ett tar natten slut. Du vaknar på bänken igen. `S.f` (det du flyttat) nollställs, `S.k` (det du vet) följer med.
-3. Ute i den riktiga staden går en dag per natt. Mamma skriver till Robins telefon (`FEED`).
+3. Ute i den riktiga staden går en dag per natt. Ellen skriver till Robins telefon (`FEED`).
+7. När nattens sista uppgift är klar slår klockan ett av sig själv. Det som skulle ha hänt senare samma natt hamnar i telefonen.
 4. Det du skriver i imma står kvar på morgonen (`S.imma`).
 5. I vatten och glas syns den riktiga staden (`api.mirror`).
 6. Efter tretton nätter är bytet för evigt.
@@ -16,13 +17,26 @@ Du är Robin Ek, nattportier på Stadshotellet. Klockan 23.58 går Robin ut med 
 ## Akt I (byggd)
 - **Prolog:** receptionen, sms från mamma (svaret sparas i `S.k.svar`), spelaren räknar slagen genom att trycka.
 - **Natt 1:** gestalten med ditt ansikte, busskuren (GÅ INTE HEM), statyn (en fråga per natt), porten och köksfönstret på Älvgatan (spegel: mamma och den andra). Klockan slår ett.
-- **Natt 2:** loopen, Idas sändning (imman), skriv i köksfönstret, älven efter 00.45 (den andra i speglingen). Klockan slår ett, akt I är klar och slutet visar mammas inlägg med orden spelaren skrev.
+- **Natt 2:** loopen, Idas sändning (imman), skriv i köksfönstret, älven efter 00.45 (den andra i speglingen). Klockan slår ett, akt I är klar och natt 3 börjar.
+
+## Ton (5 december 2026, ny riktning)
+Stadsskräck om folk som har försvunnit. Ingen förklarar något och ingen säger sitt namn. De försvunna är årtal, yrken och åldrar, som i en efterlysning. Dåtid möter nutid: VMA och efterlysningar från 1913 till 2019 som gäller i natt. Skrämmande sms, också från Robins eget nummer. Varje natt är något på torget värre. Kusliga händelser i staden (STRANGE i story.js) förklaras aldrig och ändras lite varje natt. Anteckningarna i telefonen är Robins egna, i jagform.
+
+## Akt II · De försvunna (byggd)
+- **Natt 3:** kiosken ringer 00:42, i luren räknar ett barn med Robins röst. Telegrafen: tom stol, loggbok med samtal från Älvgatan varje natt sedan 1999. Källaren: väggen med tolv försvunna, en bortskrapad rad (1999) och ett foto av Robin på bänken, taget i natt.
+- **Natt 4:** Mitt i City, håll blicken.
+- **Natt 5:** spår i snön 00:20, 00:33, 00:41. Under kälken Robins egen kritteckning. Ellens fråga på badrumsspegeln i älven; svaret XIII i de gamla fotona.
+- **Natt 6:** rum 313, en man som inte andas och räknar. Skriv 00.13 (tidtabellen, utropet 00:44, väggklockan). Rummet är tomt sedan sextio år.
+- **Natt 7:** XIII i köksfönstret. Rösten i radiohuset: ”Det är inte en person. Det har varit alla.” Statyn: tolv, tretton.
+- **Natt 8:** Ellen såg XIII. Kvinnan på torget: någon annan kan räkna i stället.
 
 ## Filer
 - `story.js`: mål (`STEPS`), platser (`SPOTS`), statyn, VMA (`CALLS`), meddelanden (`FEED`), nattkort, prolog.
 - `walk.js`: klockan (`tick`, `waitTo`, `endNight`), prologen, val och fri text i korten, spegeln.
 - `lore.js`: telefonerna i snön, efterlysningarna, ekon.
-- Nya bilder: `reception`, `hem_fonster`, `hem_fonster_b`, `alven_k`.
+- Bilder akt I: `reception`, `hem_fonster`, `hem_fonster_b`, `alven_k`.
+- Bilder akt II: `kiosk`, `telegraf`, `fallvagg`, `mall_timmen`, `gosta`, `pulka`, `alven_ellen`, `rum313`, `radio`, `hem_tror`, `annika`, `foto1`, `foto2` (telefonen).
+- `STORY_NODES` i story.js: platser som spelet lägger till (kiosken, Telegrafen, källaren, receptionen, rum 313, radiohuset).
 
 ## Beslut (5 december 2026)
-Tidsloopen ja. Huvudperson Robin Ek. Ellen är Robins mamma. Inget slut där Robin offrar någon annan. Dagens kapitel 1 är ersatt. Ingen inspelad röst.
+Tidsloopen ja. Huvudperson Robin Ek. Ellen är Robins mamma, men texten säger Ellen. Inga namn på de försvunna. Inget slut där Robin offrar någon annan. Dagens kapitel 1 är ersatt. Ingen inspelad röst.
