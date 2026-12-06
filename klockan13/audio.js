@@ -89,7 +89,7 @@ export function createAudio(){
     radio(){const t=now(),d=out(side(),.7);nz(t,1.6,1400,.8,.05,d);const o=tone(t+.3,440,1.1,.03,d,'triangle');o.frequency.setValueAtTime(440,t+.3);o.frequency.setValueAtTime(392,t+.7);o.frequency.setValueAtTime(330,t+1.0);},
     walk(){const t=now()+.1,d=out(side(),.8);for(let i=0;i<6;i++)nz(t+i*.34,.08,900+Math.random()*200,1.2,.09-i*.01,d);},
     bell(){const t=now(),d=out(side(),.6);tone(t,1760,.9,.06,d);tone(t+.16,1318,1.1,.06,d);},
-    organ(){const t=now(),d=out(0,.5);for(const f of [130.8,164.8,196,261.6]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.connect(lp);lp.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.4);g.gain.setValueAtTime(.035,t+1.6);g.gain.linearRampToValueAtTime(0,t+1.65);o.start(t);o.stop(t+1.7);}},
+    organ(){const t=now(),d=out(0,.5);for(const f of [130.8,155.6,196,246.9]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=(Math.random()-.5)*14;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.connect(lp);lp.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.4);g.gain.setValueAtTime(.035,t+1.6);g.gain.linearRampToValueAtTime(0,t+1.65);o.start(t);o.stop(t+1.7);}},
     ice(){const t=now(),d=out(side(),.9);for(let i=0;i<4;i++){const tt=t+i*.09+Math.random()*.05;nz(tt,.05,3000+Math.random()*2500,3,.14,d,'highpass');}thump(t+.05,.18);},
     dog(){const t=now(),d=out(side(),.5);for(const k of [0,.38]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t+k);o.frequency.exponentialRampToValueAtTime(260,t+k+.14);const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=900;b.Q.value=2;o.connect(b);b.connect(g);g.connect(d);env(g,t+k,.01,.18,.14);o.start(t+k);o.stop(t+k+.2);}},
     hum(){const t=now(),d=out(0,.7);const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=58;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;o.connect(lp);lp.connect(g);g.connect(d);g.gain.setValueAtTime(.06,t);g.gain.setValueAtTime(.06,t+.8);g.gain.linearRampToValueAtTime(0,t+.9);g.gain.setValueAtTime(0,t+1.5);g.gain.linearRampToValueAtTime(.06,t+1.7);g.gain.linearRampToValueAtTime(0,t+2.6);o.start(t);o.stop(t+2.7);},
@@ -114,23 +114,32 @@ export function createAudio(){
   function boomAt(t,vol=1,dest){const d=dest||dst(1,.8);const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(24,t+1.4);o.connect(g);g.connect(d);env(g,t,.005,.9*vol,1.6);o.start(t);o.stop(t+1.8);
     const n=ctx.createBufferSource();n.buffer=noise();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1800,t);lp.frequency.exponentialRampToValueAtTime(120,t+1.2);const ng=ctx.createGain();n.connect(lp);lp.connect(ng);ng.connect(d);env(ng,t,.002,.6*vol,1.3);n.start(t);n.stop(t+1.5);}
   function bellTo(t,f,vol,d){const parts=[[.5,1,8],[1,.8,6],[1.19,.55,5],[1.56,.35,3.5],[2,.4,4],[2.51,.22,2.6],[3.01,.12,2]];for(const [m,a,dc] of parts){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*m;o.connect(g);g.connect(d);env(g,t,.004,a*vol,dc);o.start(t);o.stop(t+dc+.2);}}
+  let swellN=Math.floor(Math.random()*3),lastSwell='';
   const BIG={
-    // Domkyrkans port: orgel och kör i moll som växer i fem sekunder, en smäll, och sedan slår allt upp i dur med klockor (maxat)
-    swell(){const t=now(),d=dst(1,1),peak=t+5.2,end=t+14;
-      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(180,t);lp.frequency.exponentialRampToValueAtTime(4200,peak);lp.frequency.setValueAtTime(5200,peak+.05);lp.frequency.exponentialRampToValueAtTime(1600,end);lp.connect(d);
-      const g1=ctx.createGain();g1.gain.setValueAtTime(0,t);g1.gain.linearRampToValueAtTime(.075,peak-.05);g1.gain.setValueAtTime(0,peak);g1.connect(lp);
-      const g2=ctx.createGain();g2.gain.setValueAtTime(0,peak-.02);g2.gain.linearRampToValueAtTime(.095,peak+.08);g2.gain.setValueAtTime(.095,peak+3.5);g2.gain.exponentialRampToValueAtTime(.0001,end);g2.connect(lp);
-      saws(t,peak+.05,[73.4,110,146.8,174.6,220,293.7,349.2,440],g1);saws(peak-.02,end,[73.4,110,146.8,185,220,293.7,370,440,587.3],g2,7);
-      // kören: brus genom formanterna för ett öppet "aa"
-      for(const [f,q,v] of [[730,14,.5],[1090,16,.35],[2440,18,.15]]){const n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);
-        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.9,peak);g.gain.linearRampToValueAtTime(v*1.4,peak+.4);g.gain.exponentialRampToValueAtTime(.0001,end);n.start(t);n.stop(end+.1);}
-      // marken mullrar: en djup ton som stiger mot smällen
-      const sub=ctx.createOscillator(),sg=ctx.createGain();sub.frequency.setValueAtTime(30,t);sub.frequency.linearRampToValueAtTime(46,peak);sub.connect(sg);sg.connect(d);sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.32,peak);sg.gain.setValueAtTime(0,peak+.02);sub.start(t);sub.stop(peak+.1);
-      // stigande sus in i smällen
-      const n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.Q.value=.9;hp.frequency.setValueAtTime(300,t+2);hp.frequency.exponentialRampToValueAtTime(7000,peak);const ng=ctx.createGain();n.connect(hp);hp.connect(ng);ng.connect(d);ng.gain.setValueAtTime(0,t+2);ng.gain.linearRampToValueAtTime(.12,peak-.03);ng.gain.setValueAtTime(0,peak);n.start(t+2);n.stop(peak+.1);
-      boomAt(peak,1.1,d);for(const [k,f,v] of [[0,146.8,.36],[.85,110,.3],[1.7,146.8,.26],[2.55,98,.3]])bellTo(peak+k,f,v,d);
-      // glitter högt uppe när ljuset väller ut
-      for(const [f,k] of [[1760,.3],[2217,.6],[2637,.9],[3520,1.4]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(d);env(g,peak+k,.6,.018,5);o.start(peak+k);o.stop(peak+k+6);}
+    // Orgel och kör i moll som växer i fem sekunder mot en smäll. Det som kommer efter är aldrig ljust:
+    // dom   = moll som klingar ut, låga klockor, inget glitter (Domkyrkans port)
+    // sjunk = ackordet sjunker ett halvt tonsteg och tappar luften, som en orgel när strömmen går
+    // kluster = smällen lämnar ett skavande kluster (små sekunder, tritonus) som svävar och dör
+    // tyst  = allt klipps vid smällen. Kvar blir en enda låg klocka och ett andetag
+    swell(v){const VS=['sjunk','kluster','tyst'];let k=v;if(!VS.includes(k)&&k!=='dom'){k=VS[(swellN++ +Math.floor(Math.random()*2))%3];if(k===lastSwell)k=VS[(VS.indexOf(k)+1)%3];}lastSwell=k;
+      const t=now(),d=dst(1,1),peak=t+5.2,end=t+(k==='tyst'?9:13);
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(160,t);lp.frequency.exponentialRampToValueAtTime(3000,peak);lp.frequency.setValueAtTime(k==='kluster'?2600:1800,peak+.05);lp.frequency.exponentialRampToValueAtTime(500,end);lp.connect(d);
+      const g1=ctx.createGain();g1.gain.setValueAtTime(0,t);g1.gain.linearRampToValueAtTime(.07,peak-.05);g1.gain.setValueAtTime(0,peak);g1.connect(lp);
+      saws(t,peak+.05,[73.4,110,146.8,174.6,220,293.7,349.2],g1);
+      if(k!=='tyst'){const g2=ctx.createGain();g2.gain.setValueAtTime(0,peak-.02);g2.gain.linearRampToValueAtTime(k==='kluster'?.075:.07,peak+.1);g2.gain.setValueAtTime(k==='kluster'?.06:.07,peak+2.5);g2.gain.exponentialRampToValueAtTime(.0001,end);g2.connect(lp);
+        const fr=k==='kluster'?[73.4,77.8,103.8,146.8,155.6,207.7,311.1]:[73.4,110,146.8,174.6,220,293.7,349.2];
+        for(const f of fr)for(const dv of [-9,9]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dv;
+          if(k==='sjunk'){o.detune.setValueAtTime(dv,peak+1.2);o.detune.linearRampToValueAtTime(dv-100,peak+5.5);o.detune.linearRampToValueAtTime(dv-140,end);}
+          o.connect(g2);o.start(peak-.02);o.stop(end);}}
+      // kören: brus genom formanterna, ett mörkt "oo" som inte lyfter vid smällen
+      for(const [f,q,vv] of [[430,12,.5],[820,14,.3],[2300,18,.08]]){const n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=ctx.createGain();n.connect(bp);bp.connect(g);g.connect(d);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vv*.8,peak);if(k==='tyst')g.gain.setValueAtTime(0,peak+.02);else g.gain.exponentialRampToValueAtTime(.0001,end);n.start(t);n.stop(end+.1);}
+      const sub=ctx.createOscillator(),sg=ctx.createGain();sub.frequency.setValueAtTime(30,t);sub.frequency.linearRampToValueAtTime(42,peak);sub.connect(sg);sg.connect(d);sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.32,peak);sg.gain.setValueAtTime(0,peak+.02);sub.start(t);sub.stop(peak+.1);
+      const n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.Q.value=.9;hp.frequency.setValueAtTime(260,t+2);hp.frequency.exponentialRampToValueAtTime(4500,peak);const ng=ctx.createGain();n.connect(hp);hp.connect(ng);ng.connect(d);ng.gain.setValueAtTime(0,t+2);ng.gain.linearRampToValueAtTime(.1,peak-.03);ng.gain.setValueAtTime(0,peak);n.start(t+2);n.stop(peak+.1);
+      boomAt(peak,1.1,d);
+      if(k==='dom')for(const [q,f,vv] of [[0,73.4,.34],[1.1,110,.24],[2.3,69.3,.26],[3.6,73.4,.2]])bellTo(peak+q,f,vv,d);
+      else if(k==='sjunk')bellTo(peak+2.4,69.3,.22,d);
+      else if(k==='tyst'){bellTo(peak+2.2,55,.28,d);const br=ctx.createBufferSource();br.buffer=noise();const bf=ctx.createBiquadFilter();bf.type='bandpass';bf.frequency.value=700;bf.Q.value=.7;const bg=ctx.createGain();br.connect(bf);bf.connect(bg);bg.connect(d);bg.gain.setValueAtTime(0,peak+4);bg.gain.linearRampToValueAtTime(.05,peak+5.2);bg.gain.linearRampToValueAtTime(0,peak+7);br.start(peak+4);br.stop(peak+7.2);}
       return 5.2;},
     boom(v){boomAt(now()+.02,v||1);},
     // trettonde slaget: djupare och starkare än de andra, med smäll

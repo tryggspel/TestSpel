@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=28';
-import {ELLEN} from './ellen.js?v=3';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=29';
+import {ELLEN} from './ellen.js?v=4';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=8';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=14';
+import {createAudio} from './audio.js?v=15';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -706,10 +706,10 @@ function showPhoto(i){$('phone').hidden=true;
   if(i===1&&!S.k.sang){S.k.sang=1;note('Gammalt foto: källarväggen 1999. En klocka med tretton streck, XIII');save();}
   showCard('',{beats:[{kind:'page',html:`<span class="pg photo"><img src="img/foto${i}_m.jpg" alt=""></span>`},{kind:'nar',html:i===3?'Fotot från rocken i kryptan. Blixt, nattsvart bakgrund. Du, sex år, på bänken på Stora Torget, bakifrån. En pappmugg som ångar. Vid kanten en vuxens rockfåll.<br><br>På baksidan, med blyerts: <em>Räkna inte. Jag räknar.</em>':i===1?'Ett inskannat foto med gulnade kanter. Källarväggen hemma på Älvgatan, 1999.<br><br>En klocka ritad med krita av en barnhand. Tretton streck. Bredvid den en lång, smal figur med för långa armar och inget ansikte. Längst ner, darrigt: <em>XIII</em>.<br><br>Du minns inte att du ritade den. Du minns bara att du var tvungen.'+(S.k.fraga?'<br><br><span class="help">Det här är svaret på Ellens fråga. Skriv det i köksfönstrets imma: XIII.</span>':''):'Ett suddigt foto från samma vinter. Ett barn i pyjamas står längst bort i den mörka hallen, med ansiktet mot väggen. Det är du.<br><br>På baksidan, med en vuxens handstil, blyerts, nästan bortsuddad: <em>Robin säger att någon står där och räknar.</em>'}]});hud();}
 // Ekon: den riktiga staden som läcker igenom
-let echoT=0;function say(txt){if(!$('end').hidden)return;const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),5200);}
+// Ljud beskrivs aldrig i text: ljudet får tala för sig självt. say() visar ingenting.
+let echoT=0;function say(txt){return;if(!$('end').hidden)return;const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),5200);}
 AUDIO.onSay=t=>{if(!busy)say(t);};
-function echo(){const z=W0.nodes[S.node].zone,list=ECHOES[z];if(!list)return false;const [snd,txt]=list[Math.floor(Math.random()*list.length)];AUDIO.play(snd);
-  const e=$('echo');e.textContent=txt;e.classList.add('in');clearTimeout(echoT);echoT=setTimeout(()=>e.classList.remove('in'),4200);return true;}
+function echo(){const z=W0.nodes[S.node].zone,list=ECHOES[z];if(!list)return false;const [snd]=list[Math.floor(Math.random()*list.length)];AUDIO.play(snd);return true;}
 
 // iPhonens säkra marginaler (skåran och de rundade hörnen i liggande läge): pilarna får aldrig hamna där under
 const SAFE={l:0,r:0,t:0,b:0};
@@ -1262,7 +1262,7 @@ function big(kind){
   const W1=(ms,f)=>setTimeout(f,ms);
   if(kind==='dom'){
     // Domkyrkans port: allt växer i fem sekunder (mullret, kören, ljuset i porten), sedan smäller det och ljuset väller ut
-    DLG.holdUntil=performance.now()+5600;AUDIO.duck(14,.25);AUDIO.play('swell');
+    DLG.holdUntil=performance.now()+5600;AUDIO.duck(14,.25);AUDIO.play('swell','dom');
     let n=0;const rumble=()=>{if(++n>50)return;cam.shake=Math.max(cam.shake,.05+n*.008);setTimeout(rumble,100);};rumble();
     rayTo(.462,.66,.32,5,[1,.8,.52],2.2);FX.freezeT=1;
     W1(5200,()=>{FX.flash=.9;cam.glitch=.5;FX.boost=2.2;FX.up=1;shakeFor(1.2,.9);rayTo(.462,.66,1.0,.25,null,1.7).then(()=>tween(FX,{rs:.4},6,'io'));FX.freezeT=0;});

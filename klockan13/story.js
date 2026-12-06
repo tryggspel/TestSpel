@@ -44,9 +44,9 @@ export const STEPS = [
   {id:'ida', goal:'Gå genom staden tills radion sprakar', node:null, done:s=>s.k.imma,
    hint:['Radion sprakar på samma klockslag varje natt.','Klockan går bara när du går. Gå några gator, och svara när telefonen tjuter.']},
   {id:'imma', goal:'Skriv något i köksfönstrets imma', node:WINDOW, done:s=>s.k.skrev,
-   hint:['Rösten sa: det man skriver i imma står kvar när de vaknar.','Gå till köksfönstret på Älvgatan och rör vid imman.']},
+   hint:['Meddelandet sa: det man skriver i imma står kvar när de vaknar.','Gå till köksfönstret på Älvgatan och rör vid imman.']},
   {id:'spegling', goal:'Gå till Klarälven och titta i vattnet', node:'alven', done:s=>s.k.spegling,
-   hint:['Rösten sa: älven, efter kvart i ett. Tiden hoppar när du kommer dit.','Gå till Klarälven och rör vid speglingen.']},
+   hint:['Meddelandet sa: älven, efter kvart i ett. Tiden hoppar när du kommer dit.','Gå till Klarälven och rör vid speglingen.']},
   {id:'ett2', goal:'Klockan slår ett', node:'torget', done:s=>s.night>2,
    hint:['Natten tar slut när klockan slår ett.','Vänta, eller gå runt i staden.']},
   // AKT II · De försvunna. Natt 3: kiosken
@@ -126,22 +126,22 @@ export const STATUE = [
 
 // Radion. En röst under bruset, på klockslag (at = sekunder efter midnatt). Den säger aldrig vem den är. fx körs när du har lyssnat.
 export const CALLS = {
-  n1a:{night:1, at:420, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser personer som har försvunnit från Stora Torget i natt. Antal: <em>[brus]</em>. Allmänheten uppmanas att inte <em>[brus]</em>.\n\nMeddelandet börjar om. Under det, alldeles nära mikrofonen, någon som viskar:\n\n<em>…gå inte hem… inte i natt… den står redan i…</em>\n\nBrus.'},
-  n1b:{night:1, at:2700, txt:'Bara brus. Sedan samma viskning, trött nu:\n\n<em>…kvart i ett… det du har sett… det är det enda du får behålla…</em>'},
+  n1a:{night:1, at:420, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser personer som har försvunnit från Stora Torget i natt. Antal: <em>uppgift saknas</em>.\n\nAllmänheten uppmanas att inte gå hem i natt.\n\nDen står redan i'},
+  n1b:{night:1, at:2700, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nKlockan är kvart i ett.\n\nDet ni har sett i natt är det enda ni får behålla.'},
   n2a:{night:2, at:240, fx:s=>{s.k.imma=1;s.k.ida=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som har försvunnit från Stora Torget kan ha lämnat meddelanden i imma på fönster. Allmänheten ombeds att inte torka bort dem.\n\nMeddelandet upprepas. Under det, rösten, alldeles nära:\n\n<em>…Robin…</em>\n\nDu har aldrig sagt ditt namn här.\n\n<em>…det står kvar… när de vaknar… skriv till henne…</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som har försvunnit från Stora Torget kan ha lämnat meddelanden i imma på fönster. Allmänheten ombeds att inte torka bort dem.\n\n<em>Robin.</em> Det står kvar när de vaknar. Skriv till henne.'},
   n2b:{night:2, at:2400, fx:s=>{s.k.alvtips=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nSpeglingar i Klarälven efter klockan 00.45 ska inte betraktas.\n\nUnder bruset: <em>…titta ändå… den tittar upp…</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nSpeglingar i Klarälven efter klockan 00.45 ska inte betraktas.\n\nTitta ändå. Den tittar upp.'},
   n3a:{night:3, at:300, fx:s=>{s.k.kiosktips=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTelefonkiosken på Tingvallagatan har varit avstängd sedan december 1926. Den som hör den ringa ombeds att inte svara.\n\nUnder bruset, viskat: <em>…tjugo i ett… svara…</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTelefonkiosken på Tingvallagatan har varit avstängd sedan december 1926. Den som hör den ringa ombeds att inte svara.\n\nTjugo i ett. Svara.'},
   n4a:{night:4, at:120, fx:s=>{s.k.blick=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som befinner sig i gallerian Mitt i City uppmanas att stå stilla och inte vända bort blicken från det de ser.\n\nUnder bruset, andfått: <em>…den rör sig bara när ingen tittar… inte en sekund…</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som befinner sig i gallerian Mitt i City uppmanas att stå stilla och inte vända bort blicken från det de ser.\n\nDet rör sig bara när ingen tittar. Inte en sekund.'},
   n5a:{night:5, at:300, fx:s=>{s.k.gtips=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser en pojke, 8 år, försvunnen från Västra Torggatan den 13 december 1944. Pojken sågs senast i natt, klockan 00.20.\n\nAllmänheten uppmanas att inte följa spår i snön.'},
   n6a:{night:6, at:240, fx:s=>{s.k.rumtips=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nStatens Järnvägar meddelar att nattåg 313 är försenat sedan den 13 december 1958. Resenärer ombeds att stå stilla.\n\nUnder bruset: <em>…313… ditt hotell… han räknar fortfarande…</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nStatens Järnvägar meddelar att nattåg 313 är försenat sedan den 13 december 1958. Resenärer ombeds att stå stilla.\n\nTåg 313. Ert hotell. Han räknar fortfarande.'},
   n7a:{night:7, at:180, fx:s=>{s.k.idakom=1;},
-   txt:'Inget utrop i natt. Inget brus. Bara rösten, klar och nära, som om den stod bakom dig:\n\n<em>Drottninggatan. Radiohuset. Dörren är öppen.</em>\n\n<em>Kom innan jag ändrar mig.</em>'},
+   txt:'Drottninggatan. Radiohuset. Dörren är öppen.\n\nKom innan jag ändrar mig.'},
   n8a:{night:8, at:300,
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nEn kvinna, 23 år, efterlyst sedan december 1971, har setts på Stora Torget i natt. Allmänheten uppmanas att inte tala med henne.\n\nHon kommer att be er räkna.'}
 };
@@ -400,15 +400,15 @@ export const GAS_GOAL = s => { const g=gasTask(s); if(!g||!gasOn(s)) return null
 export const GAS_FAIL = 'Luften blir söt. Som kanel, som något från när du var liten.\n\nDu vill bara sitta ner en stund. Bara blunda.\n\nNågonstans i den riktiga staden står Ellen i köket och letar efter något. Hon vet inte vad. Hon har glömt vad hon letade efter.';
 Object.assign(CALLS, {
   g4:{night:4, at:GAS[4].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;s.k.gaskand=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Gå inomhus. Stäng dörrar, fönster och ventilation.\n\nMeddelandet börjar om, men nu läser en annan röst, äldre, och ett papper prasslar: <em>”Karlstads stads värmeverk, den 13 december 1913. Maskinisten ombeds infinna sig omedelbart.”</em>\n\nUnder bruset, alldeles nära: <em>…det är ditt skift…</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Gå inomhus. Stäng dörrar, fönster och ventilation.\n\nKarlstads stads värmeverk, den 13 december 1913: Maskinisten ombeds infinna sig omedelbart.\n\nDet är ditt skift.'},
   g5:{night:5, at:GAS[5].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp vid Klarälven. Personer i området ombeds att inte somna.\n\nDen gamla rösten igen, långsamt, som om den läser innantill: <em>”Strömmen i kabelrummet ska brytas innan pumpen vidrörs. Upprepar: innan.”</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp vid Klarälven. Personer i området ombeds att inte somna.\n\nVärmeverket: Strömmen i kabelrummet ska brytas innan pumpen vidrörs. Upprepar: innan.'},
   g6:{night:6, at:GAS[6].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;s.f.lagaut=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Tändlågan i värmeverket har slocknat.\n\n<em>”Den som har tänt den förut vet hur. Håll lågan stilla. Titta inte bakom pannan.”</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Tändlågan i värmeverket har slocknat.\n\nDen som har tänt den förut vet hur. Håll lågan stilla. Titta inte bakom pannan.'},
   g7:{night:7, at:GAS[7].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Loggboken har förts in.\n\nUnder bruset räknar någon, en siffra i taget, och väntar mellan varje som om du skulle skriva upp dem.'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Loggboken har förts in.\n\nSiffrorna i den ska läsas en i taget, i ordning.'},
   g8:{night:8, at:GAS[8].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Sista varningen.\n\n<em>”Skift tretton har inte infunnit sig. Skift tretton ombeds infinna sig omedelbart.”</em>\n\nRösten är din.'}
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Sista varningen.\n\nSkift tretton har inte infunnit sig. Skift tretton ombeds infinna sig omedelbart.\n\nAvsändare: ditt eget nummer.'}
 });
 // Följderna: varje gång trycket nådde toppen minns Ellen lite mindre
 FEED.push(
@@ -482,17 +482,17 @@ STORY_NODES.push(
 Object.assign(GAS, {9:{at:360,task:'kabel'},10:{at:300,task:'ventil',order:[1,3,2]},11:{at:600,task:'laga'},12:{at:240,task:'ventil',order:[3,2,1]}});
 Object.assign(CALLS, {
   g9:{night:9, at:GAS[9].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Kabelrummet i värmeverket står under vatten.\n\nDen gamla rösten, trött nu: <em>”Någon har slagit på strömmen igen. Det är inte vi.”</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Kabelrummet i värmeverket står under vatten.\n\nNågon har slagit på strömmen igen. Det är inte vi.'},
   g10:{night:10, at:GAS[10].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Ventilerna i värmeverket har vridits tillbaka.\n\n<em>”Loggboken är förd. Läs den. Han har skrivit den åt dig.”</em>'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp i centrala Karlstad. Ventilerna i värmeverket har vridits tillbaka.\n\nLoggboken är förd. Läs den. Han har skrivit den åt dig.'},
   g11:{night:11, at:GAS[11].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;s.f.lagaut=1;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTändlågan i värmeverket har slocknat. Någon blåste ut den.\n\nUnder bruset andas någon, långsamt, nära luren.'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTändlågan i värmeverket har slocknat. Någon blåste ut den.\n\nDen som blåste står kvar vid pannan.'},
   g12:{night:12, at:GAS[12].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
-   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Det här är det sista larmet som läses upp.\n\n<em>”Skift tretton. I morgon står du där för gott. Eller någon annan gör det.”</em>'},
-  n9a:{night:9, at:120, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nDomkyrkans tornur går fel. Allmänheten uppmanas att inte räkna slagen.\n\nUnder det, ett barn som räknar, och en vuxen röst som räknar med, lite efter, som för att hjälpa.'},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Det här är det sista larmet.\n\nSkift tretton. I morgon står du där för gott. Eller någon annan gör det.'},
+  n9a:{night:9, at:120, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nDomkyrkans tornur går fel. Allmänheten uppmanas att inte räkna slagen.\n\nOm ni hör ett barn räkna, räkna inte med för att hjälpa det.'},
   n10a:{night:10, at:180, fx:s=>{s.k.efterlyst=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser en man, 34 år, försvunnen från Stora Torget natten till den 13 december 1999. Han lämnade sitt barn, sex år, på en bänk med en kopp kaffe och sa att han strax skulle komma tillbaka.\n\nBarnet satt kvar till morgonen. Barnet mådde bra. Barnet räknade till tretton och sedan sa det ingenting mer på en vecka.\n\n<em>Mannen sågs senast gå in i Domkyrkan.</em>'},
-  n12a:{night:12, at:150, txt:'Inget meddelande. Bara Hesa Fredrik, långt bort, och under den en röst som läser en lista. Tolv rader. Sedan en paus. Sedan ditt namn, uttalat lite fel, som av någon som bara har sett det i skrift.'},
+  n12a:{night:12, at:150, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser tretton personer. Tolv av dem är kända sedan tidigare.\n\nDen trettonde: <em>Robbin Ek</em>, nattportier.'},
   n13a:{night:13, at:60, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nI natt slår klockan tretton för sista gången.\n\nDen som står i tornet när det sker kan hålla det trettonde slaget. Den som står vid maskinen kan ta det sista skiftet.\n\nDen som står någon annanstans blir kvar där.'}
 });
 FEED.push(
@@ -882,9 +882,9 @@ for(const [node,list] of Object.entries(NEW_SPOTS)) SPOTS[node] = (SPOTS[node]||
 export const GAS2 = {10:{at:1500,task:'kabel'},11:{at:1700,task:'ventil',order:[2,1,3]},12:{at:1400,task:'laga'}};
 for(const [n,g] of Object.entries(GAS2)) CALLS['g'+n+'b'] = {night:+n, at:g.at, gas:true, when:s=>!!s.f.gasOk&&!s.f.caught&&!s.f.gasN,
   fx:s=>{ s.f.gasN=2; s.f.gas=s.t; s.f.gasOk=0; s.f.vseq=[]; s.f.vlog=0; s.f.strom_av=0; if(g.task==='laga') s.f.lagaut=1; },
-  txt:{kabel:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nNytt gasutsläpp. Det första larmet är upphävt. Det här är inte det första larmet.\n\nDen gamla rösten, nu utan papper att läsa ifrån: <em>”Pumpen igen. Strömmen först. Du vet.”</em>',
-       ventil:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTrycket stiger igen i centrala Karlstad. Gå inte ut. Gå inte till fönstren.\n\nNågon läser upp tre siffror, långsamt, och skrattar sedan till, kort, som om det var ett skämt bara ni två förstod.',
-       laga:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTändlågan har slocknat för andra gången i natt.\n\n<em>”Den som andas bakom pannan har lärt sig vägen ut. Var snabb.”</em>'}[g.task]};
+  txt:{kabel:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nNytt gasutsläpp. Det första larmet är upphävt. Det här är inte det första larmet.\n\nPumpen igen. Strömmen först. Du vet.',
+       ventil:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTrycket stiger igen i centrala Karlstad. Gå inte ut. Gå inte till fönstren.\n\nOrdningen för ventilerna är ändrad. Den står i loggboken.',
+       laga:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTändlågan har slocknat för andra gången i natt.\n\nDen som andas bakom pannan har lärt sig vägen ut. Var snabb.'}[g.task]};
 export const gasTask = s => (s.f.gasN===2&&GAS2[s.night])||GAS[s.night];
 
 // fler kusliga saker på långa gator
