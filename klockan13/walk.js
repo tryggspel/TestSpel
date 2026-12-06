@@ -1,10 +1,10 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=31';
-import {ELLEN} from './ellen.js?v=6';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=33';
+import {ELLEN} from './ellen.js?v=9';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
-import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=9';
+import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
 import {createAudio} from './audio.js?v=15';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -1073,6 +1073,7 @@ function showCard(txt,{after=null,answers=null,ok=null,wrong=null,kind='nar',kic
   card.hidden=false;document.body.classList.add('talk');camIn();showBeat(0);
 }
 function showBeat(i){
+  if(i===0&&DLG.beats.length>3)(window.__long=window.__long||[]).push(DLG.beats.length+': '+plainOf(DLG.beats[0].html).slice(0,70));
   DLG.i=i;const b=DLG.beats[i],box=$('dlgBox'),p=$('cardText'),last=i===DLG.beats.length-1,k=b.kind,pl=plainOf(b.html);
   const short=pl.length<=16&&k!=='post'&&k!=='page'&&!(cardAsk&&last);
   box.className=k+(k==='voice'&&!DLG.anc?' free':'')+(short?' short':'');box.style.transform='';
@@ -1296,6 +1297,7 @@ let beatHold=0;
 function beatFx(e){
   if(e==='freeze'){FX.freezeT=1;AUDIO.duck(30,.05);beatHold=1;return;}
   if(e==='upsnow'){FX.up=1;AUDIO.play('whisper');beatHold=1;return;}
+  if(e==='blink'){cam.fade=1;cam.fadeT=0;AUDIO.duck(2.6,.02);AUDIO.play('boom',.5);return;}
   if(e==='zoom'){dcam.zT=Math.max(dcam.zT,2.1);dcam.zM=dcam.zT;AUDIO.play('breath');return;}
   if(e==='face'){const f=$('faceFlash');f.classList.add('in');AUDIO.play('glitch');cam.glitch=1;setTimeout(()=>f.classList.remove('in'),240);return;}
   surprise(e,true);}

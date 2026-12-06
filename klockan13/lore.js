@@ -22,12 +22,12 @@ export const POSTS=[
 // Rösten börjar som en myndighet och slutar som någon som känner dig.
 export const CALLS={
   0:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nKlockan är noll noll tretton. Alla i Karlstads centrum uppmanas att stanna där de är och <em>inte räkna klockslagen</em>.\n\nRösten gör en paus. Sedan, lägre, som om den läser från en annan lapp:\n\n<em>Till personen på bänken på Stora Torget. Ni har redan räknat. Gå fram till den som står stilla.</em>',
-  1:'VIKTIGT MEDDELANDE.\n\nEn person har just lämnat torget och befinner sig nu i den vanliga staden. Personen är klädd som du. Personen har ditt ansikte.\n\nPersonen <em>blinkar inte</em>.\n\nAllmänheten uppmanas att inte släppa in personen i sina hem.\n\n…Den lämnade något på bänken.',
-  3:'MEDDELANDE.\n\nEfterlysningar från tidigare vintrar sitter uppe i hela staden. Sedan 1913 har en person försvunnit från torget varje vinter.\n\nIngen av dem har saknats.\n\n<em>Någon kom alltid hem i deras ställe.</em>\n\nKyrkans port öppnas för den som har nyckeln.',
+  1:'VIKTIGT MEDDELANDE.\n\nEn person har just lämnat torget och befinner sig nu i den vanliga staden. Personen är klädd som du. Personen har ditt ansikte. Personen <em>blinkar inte</em>.\n\nAllmänheten uppmanas att inte släppa in personen i sina hem. Den lämnade något på bänken.',
+  3:'MEDDELANDE.\n\nSedan 1913 har en person försvunnit från torget varje vinter. Ingen av dem har saknats. <em>Någon kom alltid hem i deras ställe.</em>\n\nKyrkans port öppnas för den som har nyckeln.',
   4:'Inget utrop den här gången. Bara en andning, alldeles intill mikrofonen. Sedan en kvinnoröst:\n\n<em>Titta i älven. Där syns den riktiga staden. Där syns vart den med ditt ansikte är på väg.</em>',
-  5:'VMA, UPPDATERING.\n\nPersonen med ditt ansikte har setts på väg hem till dig. Den har dina nycklar. Den har din telefon. Den svarar på ditt namn.\n\n…\n\nDen har inte <em>lyktan</em>. Ta lyktan.',
+  5:'VMA, UPPDATERING.\n\nPersonen med ditt ansikte har setts på väg hem till dig. Den har dina nycklar. Den har din telefon. Den svarar på ditt namn.\n\nDen har inte <em>lyktan</em>. Ta lyktan.',
   7:'Meddelandet spelas baklänges först. Sedan framlänges, med <em>din egen röst</em>:\n\n<em>Gå till Sandgrund. Svara när det ringer. Jag vill bara säga tack.</em>',
-  posts:'SISTA MEDDELANDET FÖR NATTEN.\n\nDu har läst alla tretton telefonerna. Nu vet du det som de där hemma inte vet än.\n\nDen som står i din hall kommer att blinka i morgon. Den lär sig fort.\n\n<em>Om du vill ha tillbaka ditt liv: kom tillbaka nästa natt. Och räkna baklänges.</em>'
+  posts:'SISTA MEDDELANDET FÖR NATTEN.\n\nDu har läst alla tretton telefonerna. Den som står i din hall kommer att blinka i morgon. Den lär sig fort.\n\n<em>Om du vill ha tillbaka ditt liv: kom tillbaka nästa natt. Och räkna baklänges.</em>'
 };
 
 // Efterlysningar: affischer som blåst ner från lyktstolparna, en från varje vinter då någon bytts ut. Ansiktena är bortskrapade.
