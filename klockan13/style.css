@@ -355,3 +355,18 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 .roles a small{font:italic 400 13px/1.2 var(--serif);letter-spacing:0;text-transform:none;opacity:.8}
 .roles a.on{color:var(--ink);border-color:rgba(255,255,255,.55);pointer-events:none}
 .roles a:not(.on):hover{color:var(--ink);border-color:rgba(255,255,255,.35)}
+/* startskärmen på liggande telefon: allt ryms, knappen syns utan att man scrollar */
+#intro{overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (max-height:500px) and (orientation:landscape){
+  #intro{padding:max(10px,env(safe-area-inset-top)) 24px 10px;place-items:start center}
+  #intro .introIn{margin:auto 0}
+  #intro .kick{margin-bottom:4px}
+  #intro h1{font-size:clamp(40px,8.5vh,60px);margin:0 0 8px}
+  #intro .lead{font-size:16px;line-height:1.3;margin:0 0 4px}
+  .roles{margin:8px 0 0;gap:8px}
+  .roles>span{margin-bottom:0}
+  .roles a{padding:7px 14px;gap:3px;min-width:130px}
+  .roles a small{font-size:12px}
+  #btnStart{margin-top:10px;padding:14px 26px}
+  #intro .fine{display:none}
+}
