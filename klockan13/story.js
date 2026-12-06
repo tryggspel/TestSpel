@@ -37,7 +37,7 @@ export const STEPS = [
    hint:['Spåren gick mot Kungsgatan. Busskuren har glas.','Rör vid glaset i busskuren på Kungsgatan.']},
   {id:'staty', goal:'Gå till statyn vid Rådhuset', node:'freds', done:s=>s.k.staty,
    hint:['Statyn vid Rådhuset har vänt på huvudet.','Rör vid statyn vid Rådhuset och välj en fråga.']},
-  {id:'hem', goal:'Gå hem till Älvgatan', node:HOME, done:s=>s.k.fonster,
+  {id:'hem', goal:'Gå hem till Älvgatan', node:WINDOW, done:s=>s.k.fonster,
    hint:['Ellen är hemma på Älvgatan. Huset med den gröna skylten.','Gå till Älvgatan och fram till köksfönstret.']},
   {id:'ett', goal:'Klockan börjar slå ett', node:'torget', done:s=>s.night>=2,
    hint:['Timmen tar slut när klockan slår ett.','Vänta, eller gå runt i staden.']},
