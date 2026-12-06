@@ -39,7 +39,7 @@ Stadsskräck om folk som har försvunnit. Ingen förklarar något och ingen säg
 - `STORY_NODES` i story.js: platser som spelet lägger till (kiosken, Telegrafen, källaren, receptionen, rum 313, radiohuset).
 
 ## Beslut (5 december 2026)
-Tidsloopen ja. Huvudperson Robin Ek. Ellen är Robins mamma, men texten säger Ellen. Inga namn på de försvunna. Inget slut där Robin offrar någon annan. Dagens kapitel 1 är ersatt. Ingen inspelad röst.
+Tidsloopen ja. Huvudperson Robin Ek. Ellen är Robins flickvän (beslut 2026-12-06, tidigare mamma). De bor i Robins barndomslägenhet på Älvgatan. Inga namn på de försvunna. Inget slut där Robin offrar någon annan. Dagens kapitel 1 är ersatt. Ingen inspelad röst.
 
 ## Värmeverket (natt 4–8)
 Något läcker ur marken under Karlstad. Varje gång trycket når toppen blir någon i den riktiga staden lite mer glömd (Ellen glömmer Robin, `FEED` gl4–gl8, dimma i bilden). En regulator från 1913 i Värmeverket vid bron bränner gasen till fjärrvärme. Skiftschemat i kontrollrummet: de försvunna var nattskiftet. Sista kortet: Skift 13, R. Ek.

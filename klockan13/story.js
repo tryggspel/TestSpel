@@ -1,6 +1,6 @@
 // KLOCKAN 13 · berättelsen. Akt I (prolog, natt 1–2), akt II (natt 3–8), akt III Tornet (natt 9–11), akt IV Tretton (natt 12–13).
 // Ton: stadsskräck. Folk som har försvunnit. Ingen förklarar något. Ingen säger sitt namn. Det spelaren förstår är det enda som följer med.
-// Robin Ek, nattportier på Stadshotellet. Ellen Ek väntar hemma på Älvgatan. Klockan slog tretton, och nu står något i hallen.
+// Robin Ek, nattportier på Stadshotellet. Ellen, Robins flickvän, väntar hemma på Älvgatan. Klockan slog tretton, och nu står något i hallen.
 //
 // Mellantimmen: varje natt är samma timme, 00.00 till 01.00. Klockan går bara när du går (ett gatusteg = 15 sekunder).
 // När klockan slår ett vaknar du på bänken igen. Det du har flyttat är tillbaka (s.f, per natt). Det du vet följer med (s.k).
@@ -167,7 +167,7 @@ export const FEED = [
   {id:'m6a', night:6, at:900, from:'Ellen', txt:()=>'Jag hittade en efterlysning bland min fars papper. 1958. Han kom hem samma natt, står det. Han sov aldrig igen. Jag minns att han aldrig blundade.'},
   {id:'m6b', night:6, at:2700, from:'Okänt nummer', txt:()=>'Hon letar i lådor nu. Det är onödigt.'},
   {id:'m7a', night:7, at:2000, from:'Ellen', txt:()=>'Grannen frågade vem som står i vårt fönster om nätterna. Jag sa att det är du. Hon sa att det inte är ditt fönster den står i. Det är hennes.'},
-  {id:'m8a', night:8, at:180, from:'Ellen', txt:s=>s.k.sangskriven?'XIII. Det stod på fönstret i morse. Du ritade den på källarväggen när du var sex, varje kväll i ett år. Jag målade över den. Du sa att den hade slutat titta på dig. Jag tror dig nu. Jag är rädd.':'Fönstret var tomt i morse. Jag står där ändå varje morgon.'},
+  {id:'m8a', night:8, at:180, from:'Ellen', txt:s=>s.k.sangskriven?'XIII. Det stod på fönstret i morse. Du har berättat om den. Du ritade den på källarväggen när du var sex, varje kväll i ett år, tills någon målade över den. Du sa att den slutade titta på dig då. Jag tror dig nu. Jag är rädd.':'Fönstret var tomt i morse. Jag står där ändå varje morgon.'},
   {id:'m8b', night:8, at:2400, from:'Ellen', txt:s=>s.k.sangskriven?'Den vet att jag vet. Den står utanför sovrummet på nätterna nu. Den andas inte. Skynda dig.':'Den har börjat säga mitt namn när jag sover.'}
 ];
 
@@ -213,7 +213,7 @@ export const actEnd = s => {
   if(s.k.slut) return FINAL_END(s);
   if(!s.k.akt2) return actEnd1(s);
   const tror = s.k.sangskriven
-    ? 'Morgonen efter står en enda rad i Ellens flöde:<br><br><em>”Det som står i min hall är inte mitt barn.”</em><br><br>En timme senare är inlägget borttaget. Ingen vet vem som tog bort det.'
+    ? 'Morgonen efter står en enda rad i Ellens flöde:<br><br><em>”Det som står i min hall är inte han.”</em><br><br>En timme senare är inlägget borttaget. Ingen vet vem som tog bort det.'
     : 'Morgonen efter står Ellen vid köksfönstret igen. Det är tomt. Bakom henne, i hallen, står någon och ler.';
   const annika = s.k.annika_val==='lyssna'
     ? 'Du lyssnade på kvinnan på torget till slutet. Nu vet du vad vägen hem kostar, och vem den skulle kosta.'
