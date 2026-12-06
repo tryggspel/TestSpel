@@ -60,7 +60,7 @@ export const ECHOES={
   kyrka:[['organ','(orgeln: ett enda ackord, som tar slut för tidigt)'],['walk','(någon går uppför tornets trappa)'],['laugh','(ett barn fnissar under psalmen)']],
   alv:[['ice','(isen knakar, som om någon gick på den)'],['radio','(en båtradio: »…ingen har sett henne sedan midnatt…«)'],['walk','(steg på bron, åt andra hållet)']],
   park:[['dog','(en hund skäller, långt bort)'],['laugh','(någon ropar ett namn. Ditt.)'],['ice','(det knäpper i träden)']],
-  mall:[['hum','(rulltrappan stannar, och startar igen)'],['bell','(en kassa piper)'],['radio','(högtalarna: »…ombeds komma till informationsdisken…«)'],['walk','(en vagn som rullar, utan någon som skjuter)']],
+  mall:[['hum','(rulltrappan gnisslar, som när någon tung kliver på)'],['bell','(en kassa piper)'],['radio','(högtalarna: »…ombeds komma till informationsdisken…«)'],['walk','(en vagn som rullar, utan någon som skjuter)']],
   ol:[['pins','(ett klot rullar längs banan och slår ut käglorna)'],['cheer','(jubel, som när någon gör mål)'],['glass','(glas som skålar)'],['laugh','(skratt vid baren)']]
 };
 

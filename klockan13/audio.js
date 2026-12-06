@@ -184,5 +184,5 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {scream,start,toll,ring,play,duck,setMuted,setScene,mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {scream,start,toll,ring,play,duck,setMuted,setScene,mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=27';
-import {ELLEN} from './ellen.js?v=2';
-import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
-import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=28';
+import {ELLEN} from './ellen.js?v=3';
+import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
+import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=8';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=13';
+import {createAudio} from './audio.js?v=14';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -1024,8 +1024,8 @@ function wrapWords(html){
   return {html:t.innerHTML,n:i};
 }
 function beatsOf(txt,kind='nar'){
-  return String(txt||'').split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(h=>{const rv=h.includes('<!--rv-->');h=h.replace('<!--rv-->','').trim().replace(/\n/g,'<br>');
-    const p=plainOf(h);return {kind:kind==='nar'&&/^<em>\s*[”"»“]/.test(h)&&/[”"«]\s*$/.test(p)?'voice':kind,html:h,rv};});
+  return String(txt||'').split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(h=>{const rv=h.includes('<!--rv-->'),fx=(h.match(/<!--ljud:(\w+)-->/)||[])[1];h=h.replace('<!--rv-->','').replace(/<!--ljud:\w+-->/,'').trim().replace(/\n/g,'<br>');
+    const p=plainOf(h);return {kind:kind==='nar'&&/^<em>\s*[”"»“]/.test(h)&&/[”"«]\s*$/.test(p)?'voice':kind,html:h,rv,fx};});
 }
 // djupet där saken står, så att skärpan kan läggas just där
 const depC=new Map();
@@ -1088,6 +1088,7 @@ function showBeat(i){
   const ask=!!(cardAsk&&last);$('answer').hidden=!ask;$('ansTime').hidden=!ask;stopAskTimer();
   if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
   if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
+  if(b.fx&&!b.fxDone){b.fxDone=1;AUDIO.mallFx?.(b.fx);}
   // korta slag får sitt eget ögonblick: "Du blinkar." blinkar, annars ett enda tick från klockorna
   if(short&&i>0){if(/blink/i.test(pl)){cam.fade=1;cam.fadeT=0;AUDIO.duck(2.6,.02);AUDIO.play('boom',.5);}else AUDIO.play('tick');}
   // ett stort ögonblick pågår (porten, sista gåtan): texten väntar tills det har smällt
