@@ -57,3 +57,16 @@ Det som hände 1999: Robin, sex år, satt på bänken när klockan slog tretton.
 - Natt 13: välj var du står när klockan slår: urverket (`final_u`, håll hammaren) eller värmeverket (`final_v`, ta skift 13). Slut i `FINAL_END`: klocka, klocka + glömd (`S.k.gl>=3`), skift, tid (ingen valde).
 - O'Learys byter bilder från natt 9 (`NODE_KIMG`: ol_in_x, ol_bar_x, ol_bowl_x). Värmeverket fortsätter natt 9–12.
 - Skriket: `snd/skrik1–3.mp3` (de enda ljudfilerna), slumpas högst en gång per natt utomhus från natt 3 (`weirdEvent`).
+
+## Sex nya avsnitt (dubbel speltid)
+
+Alla ligger på bilder som redan fanns, i delar av stan som inte användes förut. Varje avsnitt är två delar på två nätter (`ADD(natt, ...)` i story.js). Ett steg räknas som klart när natten har passerat, så att gamla sparningar inte fastnar.
+
+- Natt 2–3, Järnvägsgatan (`v197_224`): nattbussen full av tomma kläder, en biljett stämplad 1913 vid hållplatsen. Gåta: vart ska du? Svar: hem.
+- Natt 4–5, Värmlands museum (`museum`): den tomma montern bakom glaset. Tre föremål i snön ska bäras in i den ordning ägarna försvann: fickuret (1913), hörlurarna (1926), tidningsväskan (1937). En fjärde skylt: R. Ek, nattportier, 2026.
+- Natt 6–7, Operan (`operan`): affischen, där alla roller spelas av Ingen. Din natt spelas genom det tända fönstret. Håll-spel vid dörrarna: applådera inte.
+- Natt 8–9, Kungsgatan mot sjukhuset (`v125_214`): ett id-band på skylten (13/12 1993, 00.13). Porttelefonen kopplar till BB:s nattskift 1995. Val: be sköterskan stryka journalens sista rad eller låta den stå (`S.k.journal`).
+- Natt 10–11, Vikenpassagen mot Mariebergsskogen (`v130_131`): ett positiv, barnskratt utan barn, en lapp på varje lyktstolpe. Gåta: läs I–XIII. Svar: STANNA KVAR HÄR.
+- Natt 11–12, Hamngatan (`v69_73`): polisens arkivkartong i snön. Gåta: vad sa barnet 1999? Svar: någon räknade i stället. Sedan din egen akt, daterad 14 december 2026. Val: ta med den eller lägg tillbaka den (`S.k.akt`).
+- Värmeverket: natt 10–12 kommer ett andra larm (`GAS2`, `gasTask`) om det första klarades. Natten tar inte slut medan ett larm väntar (`checkNightDone`).
+- Fler gatuhändelser (snöplogen, hissen, kajorna, kvittot, bussen, snöängeln, tvätten, gatuskylten) och fler skrik: från natt 8 upp till två per natt.

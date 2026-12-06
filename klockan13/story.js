@@ -390,7 +390,7 @@ export const GAS_RISE = 1500; // sekunder (gatusteg à 15 s) från larmet tills 
 export const gasOn = s => s.f.gas!=null && !s.f.gasOk;
 export const gasP = s => gasOn(s) ? Math.min(1,Math.max(0,(s.t-s.f.gas)/GAS_RISE)) : 0;
 const ROM = ['','I','II','III'];
-export const GAS_GOAL = s => { const g=GAS[s.night]; if(!g||!gasOn(s)) return null;
+export const GAS_GOAL = s => { const g=gasTask(s); if(!g||!gasOn(s)) return null;
   if(g.task==='ventil') return {node:s.f.vlog?VERK:VERK_K, txt:s.f.vlog?'Öppna ventilerna i pannhallen i rätt ordning':'Trycket stiger. Ordningen för ventilerna står i loggboken'};
   if(g.task==='kabel') return {node:VERK_C, txt:'Trycket stiger. Pumpen i kabelrummet har stannat'};
   return {node:VERK, txt:'Trycket stiger. Tändlågan under pannan har slocknat'}; };
@@ -422,8 +422,8 @@ const GAS_OK = (s,a,txt) => { s.f.gasOk=1; s.k.verk1=1; s.k.skott=(s.k.skott||0)
   a.note('Värmeverket, natt '+s.night+': trycket föll. Någon i stan fick behålla det den höll på att glömma');
   a.say(txt+'\n\nNålen på mätaren sjunker. Maskinen drar ett långt andetag, som en sovande som vänder sig.\n\nI den riktiga staden, på Västra Torggatan, börjar det ånga ur en brunn. Någon som går förbi stannar och känner värmen mot ansiktet. Hen vet inte varför hen blir så lättad.'); };
 const VALVE = n => ({id:'v'+n, x:[0,.075,.145,.235][n], y:[0,.45,.48,.52][n], label:'Ventil '+ROM[n], key:true,
-  when:s=>gasOn(s)&&GAS[s.night]?.task==='ventil',
-  act:(s,a)=>{ const ord=GAS[s.night].order; s.f.vseq=s.f.vseq||[];
+  when:s=>gasOn(s)&&gasTask(s)?.task==='ventil',
+  act:(s,a)=>{ const ord=gasTask(s).order; s.f.vseq=s.f.vseq||[];
     if(ord[s.f.vseq.length]===n){ s.f.vseq.push(n); a.sfx('tick');
       if(s.f.vseq.length===ord.length) return GAS_OK(s,a,'Du vrider det sista hjulet. Det tar emot, sedan släpper det med ett ljud som en suck genom alla rör samtidigt.');
       return a.say(['','Hjulet är så kallt att det bränns. Det vrider sig ett halvt varv, och någonstans i taket börjar ett rör att tickande värmas.','Det andra hjulet går lättare. Som om någon på andra sidan väggen vrider med dig.'][s.f.vseq.length]); }
@@ -436,10 +436,10 @@ const VERK_SPOTS = {
         if(!s.k.verk_intro){ s.k.verk_intro=1; a.sfx('swell'); a.note('Värmeverket: en maskin från 1913 bränner gasen. Ångan ur brunnarna i stan är den, gjord ofarlig');
           return a.say('Den är större än du trodde. Nitat järn, rör åt alla håll, mätare med glas som har spruckit av kylan.\n\nPå en mässingsskylt: <em>Regulator. Karlstads stads värmeverk. 1913.</em>\n\nDen andas. Långsamt in, långsamt ut, med ett djupt ljud inne i järnet.\n\nNålen på den största mätaren står och darrar. Ovanför den, i rött: <em>13</em>.\n\nLuften här inne smakar sött. Du förstår utan att någon säger det: det som läcker ur marken under stan går genom den här maskinen. Den bränner det. Det enda som kommer ut är värme.\n\nDet som inte går genom den, det går någon annanstans.'); }
         if(!gasOn(s)) return a.say(s.f.gasOk?'Maskinen andas jämnt. Nålen vilar. Det droppar från taket, ett ljud som ett ur.':'Maskinen andas jämnt. Nålen vilar.\n\nI natt. Än så länge.');
-        const g=GAS[s.night],p=Math.round(gasP(s)*100);
+        const g=gasTask(s),p=Math.round(gasP(s)*100);
         a.say('Nålen står på '+p+' %. Den darrar uppåt medan du tittar.\n\n'+(g.task==='ventil'?'Tre ventiler längs väggen till vänster. Ordningen spelar roll, det står ett varningsmärke vid varje: <em>Se loggen.</em>':g.task==='kabel'?'Pumpen har stannat. Det hörs inte längre något från kabelrummet under golvet. Bara vatten som stiger.':'Lågan i det runda fönstret under pannan har slocknat. Fönstret är svart.')); }},
     VALVE(1), VALVE(2), VALVE(3),
-    {id:'laga', x:.64, y:.62, label:'Tändlågan', key:true, when:s=>gasOn(s)&&GAS[s.night]?.task==='laga',
+    {id:'laga', x:.64, y:.62, label:'Tändlågan', key:true, when:s=>gasOn(s)&&gasTask(s)?.task==='laga',
       act:(s,a)=>a.say('Luckan till eldstaden är iskall. Bakom den: mörker, och ett väsande, som en kran som inte är stängd.\n\nDu tar fram tändaren. Du måste hålla lågan stilla tills gasen tar.\n\nBakom pannan andas något. Det har slutat när du har tänt.',
         ()=>a.stare({title:'Håll lågan stilla',btn:'Håll',near:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.'],
           win:()=>{s.f.lagaut=0;a.mirror('verk',1800);GAS_OK(s,a,'<!--rv-->Det smäller dovt. Blått ljus fyller det runda fönstret och lågan står stilla.\n\nAndningen bakom pannan har slutat. Ett tag hör du bara elden.');},
@@ -447,7 +447,7 @@ const VERK_SPOTS = {
   ],
   [VERK_K]: [
     {id:'loggbok', x:.4, y:.75, label:'Loggboken', key:true,
-      act:(s,a)=>{ const g=GAS[s.night]; if(g&&g.task==='ventil') s.f.vlog=1;
+      act:(s,a)=>{ const g=gasOn(s)?gasTask(s):GAS[s.night]; if(g&&g.task==='ventil') s.f.vlog=1;
         a.say('Loggboken är tjock och fuktig. Samma handstil hela vägen, år efter år, fast det borde vara många olika händer.\n\n<em>Tryck normalt. Inget att anmäla.</em>\n<em>Tryck normalt. Inget att anmäla.</em>\n\n'
           +(g&&g.task==='ventil'?'Sista raden är skriven i natt. Bläcket är fortfarande blankt:\n\n<em>Ventilerna i ordning: '+g.order.map(n=>ROM[n]).join(', ')+'. Fel ordning och rören minns det.</em>':'Sista raden är skriven i natt:\n\n<em>Skift tretton har inte infunnit sig.</em>')); }},
     {id:'skift', x:.55, y:.38, label:'Skiftschemat', key:true, when:s=>!s.k.skift,
@@ -455,10 +455,10 @@ const VERK_SPOTS = {
         a.say('Skiftschemat. Små gulnade kort i rader, ett för varje natt.\n\n<em>Skift 1. Maskinist, 41 år. 1913.</em>\n<em>Skift 2. Eldare, 19 år. 1926.</em>\n<em>Skift 3. Telefonist, 19 år. 1926.</em>\n\nDu känner igen dem. Varenda en står på väggen i källaren under biblioteket. De försvann inte. De gick på sitt skift och kom aldrig hem.\n\nDu följer raderna nedåt. Tolv kort.\n\nDet trettonde är nytt. Vitt papper. Din handstil.\n\n<em>Skift 13. Nattportier. R. Ek.</em>'); }}
   ],
   [VERK_C]: [
-    {id:'brytare', x:.86, y:.56, label:'Huvudbrytaren', key:true, when:s=>gasOn(s)&&GAS[s.night]?.task==='kabel'&&!s.f.strom_av,
+    {id:'brytare', x:.86, y:.56, label:'Huvudbrytaren', key:true, when:s=>gasOn(s)&&gasTask(s)?.task==='kabel'&&!s.f.strom_av,
       act:(s,a)=>{ s.f.strom_av=1; a.sfx('crack'); a.mirror('verk_kabel_av',1600);
         a.say('Spaken är tung och iskall. Du drar den nedåt med båda händerna.\n\n<!--rv-->Ett torrt klick. Den röda lampan slocknar. Gnistan över vattnet dör.\n\nNu är det bara mörkt. Och i mörkret hörs att vattnet fortsätter att stiga.'); }},
-    {id:'pump', x:.525, y:.65, label:'Pumpen', when:s=>gasOn(s)&&GAS[s.night]?.task==='kabel',
+    {id:'pump', x:.525, y:.65, label:'Pumpen', when:s=>gasOn(s)&&gasTask(s)?.task==='kabel',
       act:(s,a)=>{ if(!s.f.strom_av){ s.k.gl=(s.k.gl||0)+1; s.k['gl'+s.night]=1; s.f.gasOk=1;
           return a.caught('Vattnet är svart och går dig till knäna. Du är halvvägs fram till pumpen när kabeln bakom dig glider ner i vattnet.\n\nDet blir vitt. Sedan tyst.\n\nNågonstans i den riktiga staden står en kvinna i en hall och undrar varför det ligger ett par skor där som hon inte känner igen.'); }
         GAS_OK(s,a,'Vattnet är så kallt att du slutar känna fötterna efter tre steg. Vevens handtag är halt.\n\nDu vevar. Ett varv, två. Pumpen hostar, och sedan går den.\n\nBakom dig, i mörkret, slår någon på strömmen igen. Lampan lyser rött. Spaken står uppe. Du hörde inga steg.'); s.f.strom_av=0; }}
@@ -728,3 +728,169 @@ ROAD.push(
   {id:'vagn', sfx:'roll', txt:'En barnvagn rullar över gatan framför dig, sakta, utan att någon skjuter den. Den stannar mitt i gatan.\n\nInuti ringer en mobil. Displayen lyser genom täcket.\n\nDet är ditt nummer.'},
   {id:'dockor', sfx:'breath', txt:'Alla skyltdockor i skyltfönstren längs gatan står vända ut mot gatan nu. Mot dig.\n\nDen närmaste har din halsduk. Med hålet.\n\nDu går förbi. I ögonvrån ser du att deras huvuden följer med.'},
   {id:'tv', sfx:'static', txt:'I ett mörkt fönster på första våningen står en tv på. Den visar gatan. Den visar dig, just nu, bakifrån.\n\nPå tv:n står någon alldeles bakom dig.\n\nDu vänder dig om. Gatan är tom.\n\nNär du tittar på tv:n igen står den närmare.'});
+
+// ---------- Sex nya avsnitt (dubbel speltid), på bilder som redan finns ----------
+// Nattbussen på Järnvägsgatan, Värmlands museum, Operan, Kungsgatan mot sjukhuset, Vikenpassagen mot Mariebergsskogen, Hamngatan.
+// Varje avsnitt är två delar på två nätter, i delar av stan där spelet inte har varit förut.
+// Stegen räknas som klara om natten redan har gått förbi (gamla sparningar fastnar inte).
+const BUSS = 'v197_224', MUSEUM = 'museum', OPERAN = 'operan', OSTER = 'v125_214', VIKEN = 'v130_131', HAMN = 'v69_73';
+const ADD = (night, ...st) => STEPS.splice(STEPS.findIndex(x=>x.id==='ett'+night),0,...st.map(x=>({...x,done:s=>x.ok(s)||s.night>night})));
+ADD(2,
+  {id:'st1', goal:'En nattbuss står på Järnvägsgatan. Den har väntat länge', node:BUSS, ok:s=>s.k.st1,
+   hint:['Linje 6 går inte på natten. Ändå står den där.','Gå till Järnvägsgatan, längst ner mot stationen, och rör vid bussen.']},
+  {id:'st2', goal:'Läs tidtabellen vid hållplatsen', node:BUSS, ok:s=>s.k.st2,
+   hint:['Någon har satt upp en ny tidtabell.','Rör vid hållplatsskylten bredvid bussen på Järnvägsgatan.']});
+ADD(3,
+  {id:'st3', goal:'Nattbussen har öppnat dörrarna. Kliv fram', node:BUSS, ok:s=>s.k.st3,
+   hint:['Biljetten i din ficka saknar mål.','Gå till bussen på Järnvägsgatan, rör vid dörren och skriv: hem.']});
+ADD(4,
+  {id:'mu1', goal:'Värmlands museum har öppet mitt i natten. Gå dit', node:MUSEUM, ok:s=>s.k.mu1,
+   hint:['En ficklampa går sin runda bakom glaset. Ingen håller i den.','Gå till Värmlands museum vid Sandgrund och rör vid glasfasaden.']});
+ADD(5,
+  {id:'mu2', goal:'Tre föremål ligger i snön utanför museet. Bär in dem i den ordning de försvann', node:MUSEUM, ok:s=>s.k.mu2,
+   hint:['Väggen i källaren under biblioteket. Åren står där.','Rör vid fickuret (1913), sedan hörlurarna (1926), sist tidningsväskan (1937).']});
+ADD(6,
+  {id:'op1', goal:'Operan repeterar mitt i natten. Gå dit', node:OPERAN, ok:s=>s.k.op1,
+   hint:['Ett fönster är tänt. Någon står i det.','Gå till Värmlandsoperan vid bron och rör vid affischen vid dörren.']},
+  {id:'op2', goal:'Titta in genom det tända fönstret', node:OPERAN, ok:s=>s.k.op2,
+   hint:['På scenen spelas något du känner igen.','Rör vid det tända fönstret på Operan.']});
+ADD(7,
+  {id:'op3', goal:'Sista akten. Stå kvar vid dörren tills ridån går ner', node:OPERAN, ok:s=>s.k.op3,
+   hint:['Applådera inte. Gå inte.','Rör vid dörrarna på Operan och håll fingret kvar så länge knappen syns.']});
+ADD(8,
+  {id:'sj1', goal:'Sjukhuset ringde. Gå österut på Kungsgatan, mot sjukhuset', node:OSTER, ok:s=>s.k.sj1,
+   hint:['Där Kungsgatan tar slut i öster pekar en skylt mot sjukhuset.','Gå till slutet av Kungsgatan i öster och rör vid skylten.']});
+ADD(9,
+  {id:'sj2', goal:'Porttelefonen på Kungsgatan ringer. Det är BB', node:OSTER, ok:s=>s.k.sj2,
+   hint:['Sköterskan har din journal framför sig.','Gå till slutet av Kungsgatan i öster och rör vid porttelefonen.']});
+ADD(10,
+  {id:'ma1', goal:'Ett positiv spelar bortom Vikenpassagen. Gå dit', node:VIKEN, ok:s=>s.k.ma1,
+   hint:['Mariebergsskogen ligger åt det hållet. Karusellen är stängd för vintern.','Gå till Vikenpassagen och rör vid lyktstolpen.']});
+ADD(11,
+  {id:'ma2', goal:'Det sitter en lapp på varje lyktstolpe vid Vikenpassagen. Läs dem i ordning', node:VIKEN, ok:s=>s.k.ma2,
+   hint:['Lapparna har romerska siffror. Läs från I till XIII.','Rör vid lapparna och skriv: stanna kvar här.']},
+  {id:'po1', goal:'En arkivkartong från polisen ligger i snön på Hamngatan', node:HAMN, ok:s=>s.k.po1,
+   hint:['Barnet på bänken 1999 sa bara en sak.','Gå till Hamngatan, rör vid kartongen och skriv: någon räknade i stället.']});
+ADD(12,
+  {id:'po2', goal:'Det finns en akt till i kartongen. Den är daterad i morgon', node:HAMN, ok:s=>s.k.po2,
+   hint:['Pärmen ligger överst nu.','Gå till Hamngatan och rör vid akten i kartongen.']});
+
+// meddelanden i telefonen som drar dig mot de nya platserna
+FEED.push(
+  {id:'st_sms', night:2, at:150, from:'Värmlandstrafik', txt:()=>'Linje 6 avgår 00:44 från Järnvägsgatan. Bussen väntar på en resenär. Välkommen ombord.'},
+  {id:'mu_sms', night:4, at:120, from:'Värmlands museum', txt:()=>'Ny utställning i natt: DE SOM GICK. Fri entré. Vi har sparat en plats åt dig.'},
+  {id:'op_sms', night:6, at:140, from:'Värmlandsoperan', txt:()=>'Påminnelse: din föreställning börjar 00.13. Rad 13, plats 13. Insläpp sker inte efter att ridån gått upp.'},
+  {id:'sj_sms', night:8, at:120, from:'Sjukhuset', txt:()=>'Hej. Vi saknar en uppgift i din journal. Kom förbi när du har tid. Vi har öppet hela natten.'},
+  {id:'ma_sms', night:10, at:160, from:'Okänt nummer', txt:()=>'åker du med mig? bara ett varv'},
+  {id:'po_sms', night:11, at:140, from:'Polisen', txt:()=>'Ärende K-13/1999 har återupptagits. Du ombeds inte lämna orten.'});
+
+const NEW_SPOTS = {
+  [BUSS]: [
+    {id:'bussen', x:.54, y:.56, label:'Bussen', key:true, when:s=>s.night>=2&&!s.k.st1,
+      act:(s,a)=>{ s.k.st1=1; a.sfx('static'); a.note('Järnvägsgatan: en nattbuss full av kläder på sätena. Tomma, som om de som bar dem bara hade upphört');
+        a.say('Bussen står med motorn igång. Avgaserna hänger i luften och rör sig inte.\n\nFörarplatsen är tom. Skylten där destinationen ska stå bläddrar, bokstav för bokstav, och stannar aldrig.\n\nInne i bussen är det tänt. Varje säte är upptaget. Av kläder. En rock, sittande, med armarna i knät. En klänning med handväskan i famnen. En liten jacka med vantarna kvar i ärmarna.\n\nDe sitter som människor sitter. Det finns ingen i dem.\n\nEn plats är tom, längst bak, vid fönstret. Där ligger bara en halsduk.\n\nMed ett hål i.'); }},
+    {id:'tidtabellen', x:.68, y:.46, label:'Hållplatsen', key:true, when:s=>s.night>=2&&s.k.st1&&!s.k.st2,
+      act:(s,a)=>{ s.k.st2=1; a.sfx('page'); a.note('Hållplatsen: en biljett stämplad 13 december 1913, 00:44. Till: tomt');
+        a.say('Tidtabellen bakom plexiglaset är ny. Alla rader är tomma utom en.\n\n<em>Linje 6 · 00:44 · Mot: </em>\n\nDestinationen saknas.\n\nI springan under skylten sitter en biljett instucken. Gammal kartong, gulnad, med en stämpel som ännu inte har torkat:\n\n<em>13 DEC 1913 · 00:44 · Från: Karlstad · Till:</em>\n\nRaden efter <em>Till</em> är tom.\n\nDu stoppar den i fickan. Den är varm, som en hand.'); }},
+    {id:'dorren', x:.47, y:.56, label:'Dörren', key:true, when:s=>s.night>=3&&(s.k.st2||s.night>2)&&!s.k.st3,
+      act:(s,a)=>a.ask('Bussdörrarna öppnas med en suck. Ljuset därinne är gult och varmt.\n\nPå förarplatsen ligger en biljettång. Den väntar på din biljett, och på raden efter <em>Till</em>.\n\nI fickorna på kläderna på sätena sitter biljetter. Alla har samma mål, i olika handstilar.',
+        ['hem','hemåt','älvgatan','hemtillälvgatan','tillälvgatan','hemtillellen','ellen','tillellen','hemma'],
+        ()=>{ s.k.st3=1; s.k.biljett=1; a.sfx('crack'); a.note('Järnvägsgatan: jag skrev hem på biljetten. Bussen gick utan mig. Hålet i biljetten sitter där Älvgatan ska stå');
+          a.say('Du skriver: <em>hem</em>.\n\nTången klipper av sig själv. Ett torrt klick, som en gren som går av i kylan.\n\nDörrarna stängs framför dig. Bussen rullar. Den gör inget ljud, inte ens i snön.\n\nI fönstren vänder sig kläderna mot dig, alla på samma gång, och tittar ut på dig med ingenting.\n\nSedan är gatan tom. Där bussen stod är snön orörd.\n\nDu tittar på biljetten. Hålet sitter mitt i ordet. Nu när du läser det igen står det inte hem. Det står <em>Älvgatan</em>.'); },
+        ['Tången rör sig inte.','Kläderna på sätena skulle alla till samma ställe. Dit man bor.','Skriv: hem.'])},
+    {id:'portarna', x:.88, y:.52, label:'Portarna', when:s=>s.night>=2&&!s.f.stport,
+      act:(s,a)=>{ s.f.stport=1; a.sfx('breath'); a.say('Stora plåtportar, gamla, mot det som en gång var godsmagasinet vid stationen.\n\nInifrån hörs ett tåg. Långt borta, som genom många väggar. Det kommer närmare men aldrig fram.\n\nPå portarna har någon skrivit med krita, högt upp, högre än någon når: <em>VÄNTSAL</em>.'); }}
+  ],
+  [MUSEUM]: [
+    {id:'glaset', x:.86, y:.52, label:'Glasfasaden', key:true, when:s=>s.night>=4&&!s.k.mu1,
+      act:(s,a)=>{ s.k.mu1=1; a.sfx('swell'); a.note('Värmlands museum: genom glaset en ny monter, DE SOM GICK. Den var tom. En ficklampa gick sin runda utan vakt');
+        a.say('Glaset är immigt, inifrån, som om någon har stått och andats mot det länge.\n\nInnanför står en monter som inte fanns förut. På skylten: <em>DE SOM GICK. Ur samlingarna.</em>\n\nMontern är tom. Tre skyltar på mörkt sammet, utan föremål, utan årtal.\n\nLängst in i salen går en ficklampa sin runda, sakta, längs väggarna. Den lyser på varje monter i tur och ordning. Ingen håller i den.\n\nNär den kommer fram till den tomma montern stannar den. Länge.\n\nSedan vänder den sig mot glaset. Mot dig.'); }},
+    {id:'fonstren', x:.2, y:.53, label:'Fönstren', when:s=>s.night>=4&&!s.f.muentre,
+      act:(s,a)=>{ s.f.muentre=1; a.sfx('breath'); a.say('Fönstren är svagt upplysta. Där inne är det tomt.\n\nPå en stol precis innanför glaset hänger en vaktuniform, prydligt, med mössan på sitsen. I bröstfickan en lapp med rundan uppskriven: tretton montrar, i tur och ordning.\n\nDen sista raden är överstruken och skriven igen, med en annan handstil:\n\n<em>14. Den nya.</em>'); }},
+    ...[['uret','Fickuret',.22,.7,1,'Urmakarens fickur. Visarna står på tretton över tolv. Det tickar en gång när du lyfter det, sedan aldrig mer.'],
+        ['lurarna','Hörlurarna',.36,.77,2,'Telefonistens hörlurar. Sladden är avklippt, men när du håller dem nära örat hör du en växel. Någon säger: <em>Ett ögonblick, jag kopplar.</em>'],
+        ['vaskan','Tidningsväskan',.64,.74,3,'Tidningsbudets väska. Den är full av tidningar, alla från samma dag, alla med samma förstasida: ett tomt torg i snö.']]
+      .map(([id,label,x,y,n,txt])=>({id, x, y, label, key:true, when:s=>s.night>=5&&(s.k.mu1||s.night>4)&&!s.k.mu2,
+        act:(s,a)=>{ s.f.museq=s.f.museq||[];
+          if(s.f.museq.length+1===n){ s.f.museq.push(n); a.sfx('tick');
+            if(n<3) return a.say(txt+'\n\nDu bär det till glaset. När du ser upp ligger det redan i montern därinne, främst. Skylten under det fylls i av sig själv: <em>'+['','1913','1926'][n]+'</em>.');
+            s.k.mu2=1; a.note('Museet: jag bar in föremålen i den ordning de försvann. En fjärde skylt fylldes i: nattportier, 2026');
+            return a.say(txt+'\n\nSkylten fylls i: <em>1937</em>.\n\nFicklampan därinne släcks.\n\nI montern, längst bak, där det var tomt, ligger nu en fjärde sak. En namnskylt i mässing, den sortens som sitter på kavajen i en hotellreception.\n\n<em>R. Ek · Nattportier</em>\n\nSkylten under den fylls i långsamt, siffra för siffra, som om någon tvekade:\n\n<em>2026</em>'); }
+          s.f.museq=[]; a.sfx('whisper');
+          return a.say('Du lyfter det. När du ser ner ligger alla tre föremålen tillbaka i snön, där de låg, som om du aldrig hade rört dem.\n\nFicklampan bakom glaset lyser rakt på dig nu.\n\nNågon har lagt ut dem i en viss ordning. Den som först försvann ska bäras in först.'); }}))
+  ],
+  [OPERAN]: [
+    {id:'affischen', x:.47, y:.66, label:'Affischen', key:true, when:s=>s.night>=6&&!s.k.op1,
+      act:(s,a)=>{ s.k.op1=1; a.sfx('page'); a.note('Operan: affischen för i natt. Klockan 13, en natt i tretton akter. Alla roller spelas av Ingen');
+        a.say('En affisch, nyuppsatt. Klistret är fortfarande blött.\n\n<em>KLOCKAN 13. En natt i tretton akter. Premiär i natt 00.13.</em>\n\nRollistan: Nattportieren. Ellen. Gestalten. Statyn. Rösten i radion. Mannen från 1999.\n\nVid varje roll står samma sak där skådespelarens namn borde stå:\n\n<em>Ingen.</em>\n\nLängst ner, med mindre stil: <em>Föreställningen spelas tills publiken har gått. Publiken går inte.</em>'); }},
+    {id:'fonstret', x:.506, y:.47, label:'Det tända fönstret', key:true, when:s=>s.night>=6&&s.k.op1&&!s.k.op2,
+      act:(s,a)=>{ s.k.op2=1; a.sfx('swell'); a.note('Operan: genom fönstret såg jag min natt spelas. Stadshotellets reception, 23.58. Den som spelade mig vände ryggen mot salongen hela tiden');
+        a.say('I fönstret står någon, svart mot ljuset. Du ser bara konturen.\n\nBakom den, längre in, syns scenen. Stadshotellets reception. Disken, nyckelfacken, gästboken. Klockan på väggen visar 23.58.\n\nNågon står bakom disken i din jacka och skriver i gästboken. Skådespelaren vänder hela tiden ryggen mot salongen. Även när han går, även när han tar telefonen ur fickan.\n\nGestalten i fönstret har inte rört sig. Den har inte tittat på scenen en enda gång.\n\nDen tittar ut. Ner. På dig.'); }},
+    {id:'dorrarna', x:.57, y:.67, label:'Dörrarna', key:true, when:s=>s.night>=7&&(s.k.op2||s.night>6)&&!s.k.op3,
+      act:(s,a)=>a.say('Dörrarna står på glänt. Därinne är sista akten. Du hör den genom springan: snö som faller, en bänk som knarrar, någon som andas långsamt.\n\nDu vet hur det här slutar. Du vet att du inte ska applådera, och att du inte ska gå.',
+        ()=>a.stare({title:'Stå kvar. Applådera inte',btn:'Stå kvar',near:['','Därinne fälls stolar ner, en i taget.','Det sitter någon i varje rad nu.','Någon andas genom springan, mot ditt ansikte.'],
+          win:()=>{ s.k.op3=1; a.sfx('crack'); a.note('Operan: jag stod kvar tills ridån gick ner. Dörrarna var varma');
+            a.say('Du står kvar.\n\nDärinne reser sig någon från bänken på scenen. Du hör det, stegen, och sedan tystnaden när någon vänder sig om mot salongen.\n\nIngen applåderar.\n\nRidån går ner. Det låter som snö som glider av ett tak.\n\nNär du lägger handen på dörren är den varm, som om någon har stått och lutat sig mot den från andra sidan. Hela föreställningen.'); },
+          lose:()=>{ s.k.op3=1; s.k.op3miss=1; a.sfx('glitch'); a.note('Operan: jag applåderade. Hela den tomma salongen applåderade tillbaka');
+            a.say('Händerna slår ihop sig av sig själva. En gång.\n\nHela salongen svarar. Hundratals händer, därinne i mörkret, i samma takt.\n\nApplåderna håller på länge. De slutar inte för att de är klara. De slutar mitt i, alla på samma gång, som när någon vrider av en kran.\n\nI det tända fönstret ovanför dig står gestalten kvar. Nu står den närmare glaset.'); }})) }
+  ],
+  [OSTER]: [
+    {id:'skylten', x:.81, y:.57, label:'Skylten', key:true, when:s=>s.night>=8&&!s.k.sj1,
+      act:(s,a)=>{ s.k.sj1=1; a.sfx('tick'); a.note('Kungsgatan i öster: skylten mot sjukhuset. Under den en ny skylt: BB. Där låg ett id-band, mitt, 13/12 1993 00.13');
+        a.say('En blå skylt pekar österut, ut ur stan. <em>Sjukhus</em>.\n\nUnder den sitter en mindre, som inte fanns förut. Vit, med röda bokstäver: <em>BB. Öppet hela natten.</em>\n\nRunt stolpen, fastknutet som en snodd, sitter ett id-band. Ett sånt som nyfödda får runt handleden. Plasten har gulnat.\n\n<em>13/12 1993 · 00.13 · Barn</em>\n\nDet är så litet att det inte går runt ett finger.\n\nLångt bort längs gatan, där lyktorna tar slut, hörs en ambulans. Den kommer inte närmare. Den åker åt andra hållet, hela tiden, och låter ändå lika nära.'); }},
+    {id:'soporna', x:.26, y:.72, label:'Soptunnorna', when:s=>s.night>=8&&!s.f.sjsop,
+      act:(s,a)=>{ s.f.sjsop=1; a.sfx('breath'); a.say('Soptunnorna står i rad, fulla av snö. Ur locket på den sista sticker ett hörn av en sjukhusfilt, gul och blå, den sortens som de lindar barn i.\n\nDu drar i den. Den sitter fast, som om något håller i den från andra hållet.\n\nSedan släpper den. Filten är tom och varm.'); }},
+    {id:'porttelefonen', x:.86, y:.7, label:'Porttelefonen', key:true, when:s=>s.night>=9&&(s.k.sj1||s.night>8)&&!s.k.sj2,
+      act:(s,a)=>a.choose('Porttelefonen surrar. Du lyfter på luren.\n\n– BB, nattskiftet, säger en kvinna. Hon låter trött, och mycket långt borta, som genom snö. – Jag har din journal här. Det är en rad jag inte förstår.\n\nHon läser:\n\n– <em>Kl. 00.13: Barnet fött. Andas inte. Kl. 00.13: Barnet andas.</em> Samma minut två gånger. Någon har skrivit i marginalen: <em>tretton sekunder emellan. Vem räknade?</em>\n\nHon tystnar.\n\n– Och sedan en rad till. Med kulspetspenna. Den står inte här när jag tittar direkt på den. <em>13 december 2026, kl. 00.13.</em> Resten är tomt.\n\nPå väggen i källaren under biblioteket stod det: <em>1995. Sjuksköterska, nattskift.</em>\n\n– Vad vill du att jag ska göra med den?',
+        [['Be henne stryka den',()=>{ s.k.sj2=1; s.k.journal='struken'; a.sfx('crack'); a.note('Porttelefonen: BB-sköterskan strök den sista raden i min journal. Den kom tillbaka');
+            a.say('– Stryk den, säger du.\n\nDu hör pennan i luren. Hårt, fram och tillbaka.\n\nSedan blir hon tyst. Länge.\n\n– Den kom tillbaka, säger hon. – Den står där igen. Nu står det mer.\n\n<em>13 december 2026, kl. 00.13: Barnet slutade räkna.</em>\n\nLinjen bryts. Det surrar i luren, som en växel där alla linjer är upptagna.'); }],
+         ['Be henne låta den stå',()=>{ s.k.sj2=1; s.k.journal='kvar'; a.sfx('whisper'); a.note('Porttelefonen: jag lät den sista raden i min journal stå. Sköterskan sa att den skrev färdigt sig själv');
+            a.say('– Låt den stå, säger du.\n\n– Okej, säger hon. Hon låter lättad.\n\nDu hör en penna i luren, ett kort klotter, fast hon säger att hon inte skriver.\n\n– Nu står det något, säger hon. <em>Väntar.</em>\n\nSedan, mycket tyst, som om hon har vänt sig bort från luren:\n\n– Är det du som står bakom mig?\n\nLinjen bryts.'); }]]) }
+  ],
+  [VIKEN]: [
+    {id:'lyktan', x:.43, y:.52, label:'Lyktstolpen', key:true, when:s=>s.night>=10&&!s.k.ma1,
+      act:(s,a)=>{ s.k.ma1=1; a.sfx('swell'); a.note('Vikenpassagen: ett positiv spelade från Mariebergsskogen. Barnskratt utan barn. En lapp på lyktstolpen, en bokstav');
+        a.say('Från andra sidan husen, där Mariebergsskogen ligger igenbommad för vintern, spelar ett positiv. Tre toner, om och om igen.\n\nDet hörs skratt. Barnskratt, högt uppifrån, som när ett barn rider på en karusellhäst och tittar på någon vid staketet och vill att den ska se.\n\nDet finns ingen ström där borta. Inte en lampa är tänd.\n\nPå lyktstolpen sitter en lapp, fastknuten med ett snöre. En enda bokstav, skriven med kritor, och en romersk siffra.\n\n<em>VII · K</em>\n\nDu ser dig om. Det sitter en lapp på varje lyktstolpe runt det öppna torget. Tretton stycken.\n\nNär du går mot nästa slocknar lyktan, och tänds bakom dig.'); }},
+    {id:'lapparna', x:.5, y:.74, label:'Lapparna', key:true, when:s=>s.night>=11&&(s.k.ma1||s.night>10)&&!s.k.ma2,
+      act:(s,a)=>a.ask('I natt är alla lyktor tända. Du går runt det öppna torget och läser lapparna, i den ordning du kommer till dem:\n\n<em>VII K · II T · XII Ä · IV N · IX A · I S · XI H · V N · XIII R · III A · X R · VI A · VIII V</em>\n\nNågon har skrivit något till dig, en bokstav i taget, och satt upp det runt torget.\n\nVad står det?',
+        ['stannakvarhär','stannakvarhar','stannakvarhärmedmig'],
+        ()=>{ s.k.ma2=1; a.sfx('whisper'); a.note('Vikenpassagen: lapparna sa STANNA KVAR HÄR. På den sista satt en barnvante. Pojken från 1944');
+          a.say('<em>STANNA KVAR HÄR.</em>\n\nPositivet börjar spela igen. Nu spelar det hela melodin, inte bara tre toner. Den är vacker. Du har hört den förut.\n\nPå den sista lyktstolpen, under lappen, sitter en barnvante. Stickad, liten, kvar på snöret som om den hade blivit glömd när någon klev av för länge sedan.\n\nPå väggen i källaren under biblioteket stod det: <em>1944. Pojke, 8 år.</em>\n\nDu stannar inte kvar. Men du går inte förrän melodin har tagit slut, och skrattet har tystnat.\n\nDet tar mycket lång tid.'); },
+        ['Lapparna fladdrar.','Läs från I till XIII. Tre ord.','Det står: stanna kvar här.'])}
+  ],
+  [HAMN]: [
+    {id:'kartongen', x:.68, y:.8, label:'Kartongen', key:true, when:s=>s.night>=11&&!s.k.po1,
+      act:(s,a)=>a.ask('En arkivkartong ligger i snön mitt i korsningen. Polisens stämpel på locket: <em>Arkiv. Gallras ej.</em>\n\nDen är torr, fast den måste ha legat här länge.\n\nÖverst ligger en rapport. <em>K-13/1999. Barn påträffat, Stora Torget. Barnets uppgift:</em>\n\nResten av raden är tom. Utredaren har aldrig skrivit in det. Pennan ligger kvar i kartongen.\n\nDu vet vad barnet sa. Du var där.',
+        ['någonräknadeistället','nagonraknadeistallet','räknadeistället','någonräknade','nånräknadeistället','någonannanräknade','någonräknadeiställetförmig'],
+        ()=>{ s.k.po1=1; a.sfx('static'); a.note('Hamngatan: jag skrev in vad barnet sa 1999. Under rapporten låg tolv ärenden till med samma ord');
+          a.say('Du skriver: <em>Någon räknade i stället.</em>\n\nNär du lägger ner pennan prasslar det i kartongen. Papper som rättar till sig.\n\nUnder rapporten ligger tolv pärmar till. Tolv försvunna, från 1913 och framåt. I varje pärm har någon strukit under en rad, i ett vittnesmål, i en anteckning:\n\n<em>…sa att någon räknade i stället.</em>\n\nDen trettonde pärmen är tom. På ryggen: <em>Ej avslutat.</em>'); },
+        ['Pennan rör sig inte.','Natten 1999. Barnet på bänken. Det sa en enda sak, om och om igen.','Skriv: någon räknade i stället.'])},
+    {id:'akten', x:.6, y:.78, label:'Akten', key:true, when:s=>s.night>=12&&(s.k.po1||s.night>11)&&!s.k.po2,
+      act:(s,a)=>a.choose('Den trettonde pärmen ligger överst i kartongen nu. Den är inte tom längre. Etikett i maskinskrift:\n\n<em>Anmälan om försvunnen person. 14 december 2026.</em>\n\nI morgon.\n\nEtt foto av bänken på Stora Torget, tomt, i snö. En kopp kaffe som har slutat ånga. Signalementet: <em>Nattportier, 33 år. Jacka. Halsduk med hål.</em>\n\nAnmälare: fältet är tomt. Ingen har anmält det.\n\nLängst bak i pärmen en lapp i Ellens handstil, fast hon aldrig har varit här: <em>Jag vet att det var någon. Jag kommer inte ihåg vem.</em>',
+        [['Ta med akten',()=>{ s.k.po2=1; s.k.akt='tagen'; a.sfx('page'); a.note('Hamngatan: jag tog med min egen akt, daterad i morgon. Den väger ingenting');
+            a.say('Du tar pärmen under armen. Den väger ingenting.\n\nNär du vänder dig om är kartongen borta. Där den stod är snön orörd.\n\nVid nästa lyktstolpe öppnar du pärmen igen. Alla sidor är tomma utom den sista, där lappen sitter.\n\n<em>Jag vet att det var någon.</em>'); }],
+         ['Lägg tillbaka den',()=>{ s.k.po2=1; s.k.akt='kvar'; a.sfx('whisper'); a.note('Hamngatan: jag lade tillbaka min akt. Någon sa tack');
+            a.say('Du lägger tillbaka pärmen, försiktigt, med etiketten uppåt, och sätter på locket.\n\nNågonstans längs Hamngatan, där lyktorna slutar och dimman börjar, säger någon tyst:\n\n<em>Tack.</em>\n\nNär du tittar ner har det kommit en stämpel på locket, ny, röd, fortfarande blöt:\n\n<em>Avslutas 13 december 2026, 00.13.</em>'); }]]) }
+  ]
+};
+for(const [node,list] of Object.entries(NEW_SPOTS)) SPOTS[node] = (SPOTS[node]||[]).concat(list);
+
+// Värmeverket på slutet: två larm per natt (natt 10–12). Det andra kommer bara om det första klarades.
+export const GAS2 = {10:{at:1500,task:'kabel'},11:{at:1700,task:'ventil',order:[2,1,3]},12:{at:1400,task:'laga'}};
+for(const [n,g] of Object.entries(GAS2)) CALLS['g'+n+'b'] = {night:+n, at:g.at, gas:true, when:s=>!!s.f.gasOk&&!s.f.caught&&!s.f.gasN,
+  fx:s=>{ s.f.gasN=2; s.f.gas=s.t; s.f.gasOk=0; s.f.vseq=[]; s.f.vlog=0; s.f.strom_av=0; if(g.task==='laga') s.f.lagaut=1; },
+  txt:{kabel:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nNytt gasutsläpp. Det första larmet är upphävt. Det här är inte det första larmet.\n\nDen gamla rösten, nu utan papper att läsa ifrån: <em>”Pumpen igen. Strömmen först. Du vet.”</em>',
+       ventil:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTrycket stiger igen i centrala Karlstad. Gå inte ut. Gå inte till fönstren.\n\nNågon läser upp tre siffror, långsamt, och skrattar sedan till, kort, som om det var ett skämt bara ni två förstod.',
+       laga:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTändlågan har slocknat för andra gången i natt.\n\n<em>”Den som andas bakom pannan har lärt sig vägen ut. Var snabb.”</em>'}[g.task]};
+export const gasTask = s => (s.f.gasN===2&&GAS2[s.night])||GAS[s.night];
+
+// fler kusliga saker på långa gator
+ROAD.push(
+  {id:'snoplog', sfx:'roll', txt:'En snöplog står mitt i gatan med motorn igång och strålkastarna tända. Hytten är tom. Dörren står öppen.\n\nPlogbladet har skjutit upp en vall av snö. I vallen sitter saker, hopskrapade längs gatan: en mössa, en handske, en nyckelknippa, en barnsko.\n\nNyckelknippan är din. Du känner efter i fickan. Den är kvar i fickan.'},
+  {id:'hiss', sfx:'buzz', txt:'Genom glasdörren in till ett kontorshus ser du hissen. Siffrorna ovanför den räknar uppåt. Elva. Tolv. Tretton.\n\nHuset har fem våningar.\n\nHissen plingar. Dörrarna öppnas mot ingenting, ett mörkt schakt, och en kall vind drar ut genom glasdörren och in i din jacka.'},
+  {id:'fagel', sfx:'whisper', txt:'Längs takfoten sitter fåglar. Kajor, hundratals, alldeles tysta, i rad.\n\nAlla har huvudet vänt åt samma håll. Mot dig.\n\nNär du går vidare vänder de inte på huvudet. De vänder hela kroppen, allihop, ett litet ryck i taget, i takt med dina steg.'},
+  {id:'kassa', sfx:'tick', txt:'En kassaapparat står och skriver ut ett kvitto i en mörk butik. Remsan har blivit så lång att den ligger i en hög på golvet och fortsätter ut under dörren.\n\nDu lyfter upp slutet av den. Alla rader är samma vara.\n\n<em>1 kaffe. 1 kaffe. 1 kaffe. 1 kaffe.</em>'},
+  {id:'buss', sfx:'siren', txt:'En buss kör förbi, sakta, tänd inuti, utan förare. Skylten där destinationen ska stå visar bara: <em>EJ I TRAFIK</em>.\n\nAlla platser är upptagna. Alla passagerare sitter med ryggen mot fönstret.\n\nBussen stannar framför dig och öppnar dörrarna. Den väntar. När du inte stiger på stänger den dörrarna och åker vidare, åt fel håll.'},
+  {id:'snoang', sfx:'breath', txt:'I snön på en gård ligger en snöängel. Fin och tydlig, med alla fjädrar.\n\nDet finns inga spår fram till den. Inga spår därifrån.\n\nDen är stor. Större än en vuxen. Precis där munnen skulle ha varit finns ett andetag av frost, och frosten växer.'},
+  {id:'tvatt', sfx:'whisper', txt:'Mellan två hus hänger tvätt på en lina, stelfrusen i kylan. Skjortor, byxor, en klänning.\n\nAlla plaggen hänger som om någon fortfarande hade dem på sig. Armarna lite ute från kroppen. Knäna lite böjda.\n\nNär vinden tar i rör de sig inte som tyg. De rör sig som människor som försöker hålla balansen.'},
+  {id:'skylt', sfx:'static', txt:'En gatuskylt på en husvägg har bytt namn. Det står inte längre vad gatan heter. Det står ditt namn, med vita bokstäver på blått.\n\nUnder det sitter en mindre skylt, den sorten som berättar vem en gata är uppkallad efter:\n\n<em>Nattportier. Försvann 13 december 2026.</em>'});

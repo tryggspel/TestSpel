@@ -1,7 +1,7 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG} from './story.js?v=22';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG} from './story.js?v=23';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -579,6 +579,8 @@ async function travel0(ex){
   if(pendingPick){const ids=pendingPick;pendingPick=null;if(pickRoute(ids))return;}
   // vägen du valde på kartan: nästa steg direkt tills du är framme. Platser du går förbi berättar ingenting (det gör de när du går dit själv).
   // Kommer ett kort (t.ex. ett samtal) väntar vägen och fortsätter när du trycker Fortsätt.
+  // inifrån (tornet, kryptan, en butik) går du steg för steg ut på gatan; väl ute blir resten en resa i ett svep
+  if(route.length>=3&&INNER&&!INDOOR(n.zone)&&INDOOR(W0.nodes[fromId]?.zone)){const g=routeGoal;route=[];routeGoal=null;routeBar();setTimeout(()=>{if(!busy&&$('card').hidden)startRoute(g);else{routeGoal=null;hud();}},80);return;}
   if(route.length){const e=exitsOf(S.node).find(x=>x.to===route[0]);routeBar();route.slice(0,4).forEach(id=>preload(nodeImg(id)));
     if(e){if($('card').hidden)setTimeout(()=>{if(!busy&&routeGoal&&$('card').hidden&&route[0]===e.to){route.shift();go(e);}},60);return;}
     route=[];routeGoal=null;routeBar();toast('Vägen tog slut här');}
@@ -673,7 +675,7 @@ function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
   showCard('',{beats:[{kind:'nar',html:`En efterlysning som har blåst ner från en lyktstolpe. Ansiktet på fotot är bortskrapat${p.d==='I natt'?', nästan':''}.`},{kind:'page',html:`<span class="pg"><b>Efterlyst</b><small>${p.d}</small><span class="pt">${p.txt.replace(/\n/g,'<br>')}</span></span>`}]});toast(`Efterlysningar ${nPages()}/${PAGES.length}`);phoneBadge();}
 // VMA: en radio eller högtalare i bilden sprakar till om platsen har en, annars tjuter telefonen i fickan. Man måste själv lyssna.
 let ringT=0;
-function dueCall(){if(S.done)return null;for(const [id,c] of Object.entries(CALLS))if(c.night===S.night&&S.t>=c.at&&!S.calls[id])return id;return null;}
+function dueCall(){if(S.done)return null;for(const [id,c] of Object.entries(CALLS))if(c.night===S.night&&S.t>=c.at&&!S.calls[id]&&(!c.when||c.when(S)))return id;return null;}
 function checkCall(){if((STEG2&&!INNER)||!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
 function startRing(){clearInterval(ringT);let first=true;
   const tick=()=>{if(S.pend==null){clearInterval(ringT);$('btnPhone').classList.remove('ringing');return;}if(busy)return;
@@ -1195,7 +1197,7 @@ let nextEvent=Infinity;const rand=(a,b)=>a+Math.random()*(b-a);
 function weirdEvent(){
   if(busy||!$('card').hidden)return void(nextEvent=performance.now()+4000);
   // ett skrik från ingenstans: från natt 3, utomhus, högst ett per natt, och aldrig förklarat
-  if(INNER&&S.night>=3&&!S.f.skrik&&!INDOOR(W0.nodes[S.node].zone)&&Math.random()<.12){S.f.skrik=1;save();AUDIO.scream();setTimeout(()=>{cam.flick=.5;say(['(ett skrik, långt borta. Det tystnar mitt i ett andetag.)','(någon skriker, flera kvarter bort. Sedan ingenting. Inte ens ett eko.)','(ett skrik över älven. Det låter som någon du känner.)'][Math.floor(Math.random()*3)]);},2200);nextEvent=performance.now()+rand(30000,50000);return;}
+  if(INNER&&S.night>=3&&(S.f.skrik||0)<(S.night>=8?2:1)&&!INDOOR(W0.nodes[S.node].zone)&&Math.random()<.12){S.f.skrik=(S.f.skrik||0)+1;save();AUDIO.scream();setTimeout(()=>{cam.flick=.5;say(['(ett skrik, långt borta. Det tystnar mitt i ett andetag.)','(någon skriker, flera kvarter bort. Sedan ingenting. Inte ens ett eko.)','(ett skrik över älven. Det låter som någon du känner.)','(ett skrik inifrån ett hus. Alla fönster är mörka. Ingen tänder.)','(någon skriker ditt namn, en gång, långt bort. Sedan ett annat namn. Sedan ingenting.)','(ett skrik, och sedan skratt. Samma röst.)'][Math.floor(Math.random()*6)]);},2200);nextEvent=performance.now()+rand(30000,50000);return;}
   if(Math.random()<.22&&surprise()){nextEvent=performance.now()+rand(20000,34000);return;}
   const r=Math.random();
   if(r<.42&&echo()){}
@@ -1454,6 +1456,7 @@ function waitTo(t){if(busy)return;const to=Math.min(t,nextEventAt());cam.fade=1;
 
 // När nattens sista uppgift är klar slår klockan ett av sig själv (ingen väntan på bänken). Det som skulle ha kommit senare i natt hamnar i telefonen.
 let ndT=0;function checkNightDone(){if(!INNER||!W0||S.done||nightEnding||ndT)return;const st=STEPS[stage(S)];if(!st||!/^ett/.test(st.id)||gasOn(S))return;
+  {const gp=Object.entries(CALLS).find(([id,c])=>c.gas&&c.night===S.night&&!S.calls[id]&&(!c.when||c.when(S)));if(gp){if(S.t<gp[1].at){S.t=gp[1].at;save();showClock();}setTimeout(checkCall,1500);return;}}
   ndT=setTimeout(()=>{ndT=0;const s2=STEPS[stage(S)];if(S.done||nightEnding||!s2||!/^ett/.test(s2.id)||gasOn(S))return;
     if(busy||filmOn||revealing||ending||!$('card').hidden||!$('phone').hidden||S.pend!=null){checkNightDone();return;}
     for(const [id,c] of Object.entries(CALLS))if(c.night===S.night&&!S.calls[id]&&!c.gas){S.calls[id]=1;S.log.push(id);c.fx?.(S);}
