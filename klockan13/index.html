@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -58,7 +58,8 @@
     <p class="kick" id="introKick">KARLSTAD · 13 DECEMBER</p>
     <h1>Klockan 13</h1>
     <p class="lead" id="introLead">Varje natt slår klockan tretton. Varje natt saknas någon mer.</p>
-    <p class="lead small">I natt är det din tur att räkna.</p>
+    <p class="lead small" id="introSmall">I natt är det din tur att räkna.</p>
+    <p class="roles" id="roles"><span>Vem är du?</span><a id="roleA" href="./">Nattportieren<small>den som försvinner</small></a><a id="roleB" href="?ellen">Ellen<small>den som blir kvar</small></a></p>
     <button id="btnStart" type="button" disabled>Laddar natten …</button>
     <button id="btnCode" class="linkBtn" type="button">Har du en sparkod?</button>
     <p class="fine">Bäst med hörlurar. Gå med pilarna i bilden eller W A S D. Dra för att se dig omkring.</p>
@@ -76,6 +77,6 @@
 
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" src="walk.js?v=61"></script>
+<script type="module" src="walk.js?v=62"></script>
 </body>
 </html>

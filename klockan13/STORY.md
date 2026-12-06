@@ -70,3 +70,13 @@ Alla ligger på bilder som redan fanns, i delar av stan som inte användes föru
 - Natt 11–12, Hamngatan (`v69_73`): polisens arkivkartong i snön. Gåta: vad sa barnet 1999? Svar: någon räknade i stället. Sedan din egen akt, daterad 14 december 2026. Val: ta med den eller lägg tillbaka den (`S.k.akt`).
 - Värmeverket: natt 10–12 kommer ett andra larm (`GAS2`, `gasTask`) om det första klarades. Natten tar inte slut medan ett larm väntar (`checkNightDone`).
 - Fler gatuhändelser (snöplogen, hissen, kajorna, kvittot, bussen, snöängeln, tvätten, gatuskylten) och fler skrik: från natt 8 upp till två per natt.
+
+## Ellens sida (rollval på startskärmen)
+
+`?ellen` eller knappen "Ellen · den som blir kvar" på startskärmen. Egen sparplats (`klockan13:ellen:1`), så nattportierens spel påverkas inte. Allt finns i `ellen.js`, som byter ut stegen, punkterna, sms:en, nattens början och slut, gatuhändelserna och sluten när Ellen spelas (`ROLE` i story.js).
+
+- Ellen är Robins mamma. Texten säger aldrig mamma, och barnets namn står aldrig någonstans. Hon vaknar i hallen 00.13 varje natt och glömmer, natt för natt.
+- Natt 1–13: stövlarna i hallen, sig själv genom köksfönstret, bänken, gästboken och namnskylten R. Ek, imman på utsidan, namnet på dörren, telefonkiosken, ångan ur älven, Värmeverkets port, halsduken, väggen i källaren, nyckeln och rum 313, radiosändningen, att stå bakom bänken, tornet och knuten vid hammaren, kryptan och natten 1999, anmälan på Hamngatan, nattbussen, hallspegeln och stövlarna som vänt sig. Sist bänken på torget.
+- Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11. Släpper du räknas det i `S.k.gl`.
+- Slut: säg namnet (olika om gl ≥ 3), räkna med dem, gå hem och lägg dig, eller tiden tar slut.
+- Korsningar: det nattportieren skrev i imman, i hallspegeln och svaret på sms:et läses ur dennes sparning och syns för Ellen.

@@ -347,3 +347,11 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 #cold p.in{opacity:1}
 #cold p span{display:block;margin-top:10px;font:600 12px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--amber)}
 #cold button{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));font:700 10px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#e9e4d8;background:rgba(233,228,216,.08);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:10px 14px;cursor:pointer}
+
+/* rollval på startskärmen: nattportieren eller Ellen */
+.roles{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin:22px 0 4px;font:500 11px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.roles>span{flex-basis:100%;color:var(--dim);letter-spacing:.22em;margin-bottom:2px}
+.roles a{display:flex;flex-direction:column;gap:5px;min-width:150px;padding:12px 18px;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:var(--dim);text-decoration:none;transition:border-color .3s,color .3s}
+.roles a small{font:italic 400 13px/1.2 var(--serif);letter-spacing:0;text-transform:none;opacity:.8}
+.roles a.on{color:var(--ink);border-color:rgba(255,255,255,.55);pointer-events:none}
+.roles a:not(.on):hover{color:var(--ink);border-color:rgba(255,255,255,.35)}

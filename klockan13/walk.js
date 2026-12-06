@@ -1,7 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG} from './story.js?v=23';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=24';
+import {ELLEN} from './ellen.js?v=1';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=6';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=7';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -15,10 +16,10 @@ const AUDIO=createAudio();
 // Standard = hela innerstaden (world-inner.json, bilder i img/inner). ?inner ger samma sak (gamla länkar fungerar).
 // ?klassisk = den första versionen (world.json). Egen sparplats per version.
 const INNER=!/[?&](klassisk|steg2)\b/.test(location.search), STEG2=INNER||/[?&]steg2\b/.test(location.search);
-const SAVE=INNER?'klockan13:inner:2':STEG2?'klockan13:steg2:1':'klockan13:walk:1';
+const SAVE=INNER?(ELLEN?'klockan13:ellen:1':'klockan13:inner:2'):STEG2?'klockan13:steg2:1':'klockan13:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
-let blankStart='torget';
+let blankStart=ROLE.start||'torget';const START=ROLE.start||'torget';
 const blank=()=>({v:2,night:1,t:0,k:{},imma:{},notes:[],sms:{},node:blankStart,f:{},inv:[],seen:{},visited:{},hints:0,t0:Date.now(),done:false,posts:{},pages:{},calls:{},log:[],pend:null});
 let S=blank();
 // Sparning. Spelet sparas i webbläsaren efter varje steg, i två kopior (huvud och reserv), och när sidan göms eller stängs.
@@ -27,7 +28,7 @@ let S=blank();
 const BAK=SAVE+':bak';
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(o&&o.v===2&&o.f&&typeof o.f==='object'&&Array.isArray(o.inv))return o;}catch{}return null;}
 function fixSave(o){const s=Object.assign(blank(),o);for(const k of ['f','seen','visited','posts','pages','calls','k','imma','sms'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!Array.isArray(s.log))s.log=[];if(!Array.isArray(s.notes))s.notes=[];if(!(s.night>=1))s.night=1;if(!(s.t>=0))s.t=0;
-  if(!W0.nodes[s.node])s.node=W0.nodes.torget?'torget':blankStart;if(s.done&&stage(s)<STEPS.length){s.done=false;s.resume=1;s.node='torget';s.t=0;s.f={};}if(stage(s)>=STEPS.length&&!s.done){s.done=true;s.endAt=s.endAt||s.at||Date.now();}return s;}
+  if(!W0.nodes[s.node])s.node=W0.nodes[START]?START:blankStart;if(s.done&&stage(s)<STEPS.length){s.done=false;s.resume=1;s.node=START;s.t=0;s.f={};}if(stage(s)>=STEPS.length&&!s.done){s.done=true;s.endAt=s.endAt||s.at||Date.now();}return s;}
 function load(){let a=null,b=null;try{a=parseSave(localStorage.getItem(SAVE));b=parseSave(localStorage.getItem(BAK));}catch{}
   // den kopia som har kommit längst vinner (skyddar mot en halv eller trasig skrivning)
   const o=a&&b?((b.at||0)>(a.at||0)?b:a):(a||b);return o?fixSave(o):blank();}
@@ -683,7 +684,7 @@ function startRing(){clearInterval(ringT);let first=true;
   $('btnPhone').classList.add('ringing');if(!busy)hud();tick();ringT=setInterval(tick,4200);}
 function answerCall(){const c=S.pend;if(c==null)return;S.pend=null;S.calls[c]=1;S.log.push(c);CALLS[c]?.fx?.(S);note('VMA: '+plainOf(CALLS[c]?.txt||'').slice(0,60)+' …');save();clearInterval(ringT);$('btnPhone').classList.remove('ringing');AUDIO.play('tick');
   const r=RINGERS[S.node];if(!busy)hud();AUDIO.play('siren');showCard('',{beats:[{kind:'nar',html:r?'Du vrider upp ljudet. Först tjuter Hesa Fredrik, långt bort. Sedan en röst.':'Skärmen lyser rött: <em>VMA</em>. Ingen avsändare.'},...beatsOf(CALLS[c].txt,'vma').filter(b=>!/^VIKTIGT MEDDELANDE TILL ALLMÄNHETEN\.?$/.test(plainOf(b.html)))]});}
-function phoneBadge(){const b=$('btnPhone');if(b)b.querySelector('small').textContent=`${nPosts()}/${POSTS.length}`;}
+function phoneBadge(){const b=$('btnPhone');if(b)b.querySelector('small').textContent=POSTS.length?`${nPosts()}/${POSTS.length}`:'';}
 // Telefonen: mål, samtal, flödet och bladen
 function openPhone(){
   const st=stage(S),calls=S.log.filter(c=>CALLS[c]).map((c,i)=>`<details><summary>VMA · natt ${CALLS[c].night}, ${clock(CALLS[c].at)}</summary><p>${CALLS[c].txt.replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga meddelanden än.</p>';
@@ -694,7 +695,7 @@ function openPhone(){
   const sms=Object.keys(S.sms||{}).map(k=>`<p class="sms"><small>${S.sms[k].from}</small>${S.sms[k].t}</p>`).join('');
   const when=S.at?new Date(S.at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'';
   const saveBox=`<h3>Sparat spel</h3><p class="none">Sparas automatiskt i den här webbläsaren${when?', senast kl. '+when:''}. En sparkod flyttar spelet till en annan telefon eller webbläsare, eller räddar det om webbläsaren rensar.</p><p class="phBtns"><button type="button" data-act="copy">Kopiera sparkod</button><button type="button" data-act="use">Använd sparkod</button>${S.done?'<button type="button" data-act="end">Se slutet igen</button>':''}<button type="button" data-act="again">Börja om</button></p>`;
-  $('phoneBody').innerHTML=`<h3>${S.done?ACT.name:'Natt '+S.night+' av '+NIGHTS+' · '+clock(S.t)}</h3><p>${S.done?'Natten är slut.':GOALS[st]||''}</p>${photos}${sms?'<h3>Meddelanden</h3>'+sms:''}<h3>Anteckningar</h3>${notes}<h3>VMA</h3>${calls}<h3>Flödet · ${nPosts()}/${POSTS.length}</h3>${posts}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}${saveBox}`;
+  $('phoneBody').innerHTML=`<h3>${S.done?ACT.name:'Natt '+S.night+' av '+NIGHTS+' · '+clock(S.t)}</h3><p>${S.done?'Natten är slut.':GOALS[st]||''}</p>${photos}${sms?'<h3>Meddelanden</h3>'+sms:''}<h3>Anteckningar</h3>${notes}${Object.keys(CALLS).length?'<h3>'+(ROLE.callsTitle||'VMA')+'</h3>'+calls:''}${POSTS.length?'<h3>Flödet · '+nPosts()+'/'+POSTS.length+'</h3>'+posts:''}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}${saveBox}`;
   $('phone').hidden=false;
 }
 $('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy)answerCall();else openPhone();});
@@ -1466,15 +1467,15 @@ function maybeEndNight(){if(S.done||nightEnding||S.t<NIGHT_LEN)return;if(busy||f
 async function endNight(){nightEnding=true;busy=true;route=[];routeGoal=null;routeBar();clearInterval(ringT);S.pend=null;$('btnPhone').classList.remove('ringing');clearSpots();
   AUDIO.toll(1,2,()=>{cam.glitch=1;cam.shake=.8;FX.flash=.35;});await wait(900);cam.fadeT=1;
   const n=S.night;await wait(1600);busy=false;
-  let endTxt=S.f.caught?(S.f.caughtTxt?'Klockan slår ett.':CAUGHT_END):NIGHT_END[n]||'Klockan slår ett.';
+  let endTxt=S.f.caught?(S.f.caughtTxt?'Klockan slår ett.':(ROLE.caught||CAUGHT_END)):NIGHT_END[n]||'Klockan slår ett.';
   if(gasOn(S)){S.k.gl=(S.k.gl||0)+1;S.k['gl'+n]=1;S.f.gasOk=1;endTxt=GAS_FAIL+'\n\n'+endTxt;save();}
   showCard(endTxt,{after:async()=>{
-    S.night=n+1;S.t=0;S.f={};S.pend=null;S.node='torget';
+    S.night=n+1;S.t=0;S.f={};S.pend=null;S.node=START;
     if(n===8)S.k.akt2=1;
     if(n>=13){S.k.slut=S.k.slut||'tid';save();nightEnding=false;finish();return;}
-    save();busy=true;await show('torget');busy=false;showClock();cam.fadeT=0;
+    save();busy=true;await show(START);busy=false;showClock();cam.fadeT=0;
     AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13){cam.glitch=.8;}});await wait(13*450+600);
-    nightEnding=false;DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard(NIGHT_INTRO[S.night]||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});}});}
+    nightEnding=false;DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});}});}
 // det som spelet har lagt till i världen: hotellets reception (prologen) och köksfönstret hemma på Älvgatan
 function addStoryNodes(){for(const [id,v] of Object.entries(NODE_KIMG))if(W0.nodes[id])W0.nodes[id].kImg=v;const H=W0.nodes[HOME];if(!H)return;
   const yd=(a,b)=>Math.abs(((a.cam.yaw-b.cam.yaw)%360+540)%360-180);
@@ -1490,12 +1491,14 @@ const choiceP=(txt,ch)=>new Promise(res=>showCard(txt,{choices:ch.map(([k,t])=>[
 // Kallstart (som GTA:s tillbakablick och Resident Evil 7:s videoband): innan spelaren vet något visas natten 1999.
 // Ett foto, tretton svaga slag, fyra rader. Sedan tjugosju år senare. Tryck för att hoppa över.
 async function coldOpen(){
-  const el=document.createElement('div');el.id='cold';el.innerHTML='<img src="img/foto3_m.jpg" alt=""><p></p><button type="button">Hoppa över</button>';document.body.append(el);
+  const el=document.createElement('div');el.id='cold';el.innerHTML='<img src="'+(ROLE.coldImg||'img/foto3_m.jpg')+'" alt=""><p></p><button type="button">Hoppa över</button>';document.body.append(el);
   let skip=false;el.querySelector('button').addEventListener('click',e=>{e.stopPropagation();skip=true;});
   const p=el.querySelector('p'),img=el.querySelector('img');
   const W8=ms=>new Promise(r=>{const t0=performance.now();const f=()=>{if(skip||performance.now()-t0>=ms)return r();requestAnimationFrame(f);};f();});
   const line=async(t,ms)=>{if(skip)return;p.classList.remove('in');await W8(500);p.innerHTML=t;p.classList.add('in');await W8(ms);};
   await W8(600);AUDIO.play('static');
+  if(ROLE.cold){const L=ROLE.cold;await line(L[0],3400);if(!skip){img.classList.add('in');}for(let i=1;i<L.length;i++){if(i===L.length-1){img.classList.remove('in');if(!skip)AUDIO.toll(13,.34);}await line(L[i],i===L.length-1?4200:3800);}
+    el.classList.add('out');await new Promise(r=>setTimeout(r,900));el.remove();return;}
   await line('Stora Torget, Karlstad<br><span>13 december 1999 · 00.13</span>',3400);
   if(!skip){img.classList.add('in');AUDIO.toll(13,.34);}
   await line('En polispatrull hittade ett barn på en bänk. Sex år gammal. Bredvid barnet stod en kopp kaffe som fortfarande ångade.',4600);
@@ -1507,6 +1510,11 @@ async function coldOpen(){
 }
 async function prologue(){
   await coldOpen();
+  if(ROLE.prologue){busy=true;S.t=0;S.f={};S.fs=0;S.node=START;await show(START);shown=true;cam.fadeT=.25;S.k.prolog=1;save();showClock();busy=false;
+    $('hud').hidden=false;$('mapBox').hidden=false;renderInv();
+    DLG.ancNext=ROLE.anc;DLG.kickNext=ROLE.kick;showCard(ROLE.prologue,{after:()=>{AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}
+      setTimeout(()=>{DLG.kickNext=ROLE.firstSmsFrom;showCard(ROLE.firstSms,{kind:'sms',after:()=>{hud();toast(ROLE.firstToast);setTimeout(checkCall,2500);}});},700);}});
+    return;}
   busy=true;S.t=0;S.f={};S.fs=0;await show('reception');shown=true;cam.fadeT=.25;
   $('hud').hidden=true;$('mapBox').hidden=true;clearSpots();$('placeName').textContent='Stadshotellet';$('placeTime').textContent='23:58';
   await wait(1400);await cardP(PROLOGUE.start);clearSpots();
@@ -1518,7 +1526,7 @@ async function prologue(){
   const n=await playHorror(true);
   S.k.prolog=1;S.k.counted=n;S.t=0;save();showClock();
   $('hud').hidden=false;$('mapBox').hidden=false;renderInv();
-  DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard(wakeText(n),{after:()=>{AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}
+  DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(wakeText(n),{after:()=>{AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}
     setTimeout(()=>{DLG.kickNext='Sms · ditt eget nummer';showCard('<em>Räknade du också?</em>',{kind:'sms',after:()=>{hud();toast('Klockan går bara när du går.');setTimeout(checkCall,2500);}});},700);}});
 }
 
@@ -1535,12 +1543,12 @@ async function begin(){
   if(fresh&&INNER){$('placeTime').textContent='00:00';S.fs=0;save();
     // prologen: skräck i hårda klipp, i takt med klockslagen
     await playHorror();
-    DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
+    DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
   }else if(fresh){$('placeTime').textContent='00:00';
     const ms=AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';cam.flick=.25;if(i===13){cam.glitch=.8;cam.fadeT=0;}});
     await wait(Math.max(ms,800)+400);
-    DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
-  }else if(S.resume){delete S.resume;save();showClock();DLG.ancNext={u:.273,v:.69};DLG.kickNext='Bänken';showCard(NIGHT_INTRO[S.night]||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});
+    DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
+  }else if(S.resume){delete S.resume;save();showClock();DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});
   }else{showClock();setTimeout(()=>{if(S.pend!=null)startRing();else checkCall();if(S.t>=NIGHT_LEN)maybeEndNight();},2500);}
   setTimeout(()=>intro.hidden=true,2300);
 }
@@ -1548,7 +1556,7 @@ async function begin(){
 // så att den som stänger sidan mitt i slutet ändå får slutskärmen nästa gång, aldrig en stad där inget händer.
 function endHTML(){const mins=Math.max(1,Math.round(((S.endAt||Date.now())-S.t0)/60000));
   return actEnd(S)+
-  `<span class="endStats">${mins} min i natten · ${Object.keys(S.visited).length} platser · flödet ${nPosts()}/${POSTS.length} · efterlysningar ${nPages()}/${PAGES.length} · ${S.hints} ledtrådar</span>`+
+  `<span class="endStats">${mins} min i natten · ${Object.keys(S.visited).length} platser ${POSTS.length?'· flödet '+nPosts()+'/'+POSTS.length:''} · efterlysningar ${nPages()}/${PAGES.length} · ${S.hints} ledtrådar</span>`+
   `<span class="endNext">${ACT.next}</span>`+
   `<span class="endHelp">Ditt spel är sparat. Du kan gå runt fritt i natten och leta efter det du missade, eller börja om från början.</span>`;}
 function showEnd(){if($('endKick'))$('endKick').textContent=ACT.kick;clearInterval(ringT);$('echo').classList.remove('in');S.pend=null;$('btnPhone').classList.remove('ringing');$('endText').innerHTML=endHTML();$('end').hidden=false;$('end').classList.remove('out');
@@ -1584,6 +1592,8 @@ $('btnStart').addEventListener('click',begin);
   try{await Promise.all([loadImg(srcOf(nodeImg(S.node))),loadImg(depthOf(nodeImg(S.node)))]);$('btnStart').disabled=false;
     const st0=stage(S),began=Object.keys(S.visited).length;
     $('btnStart').textContent=S.done?'Se hur natten slutade':began?'Fortsätt · natt '+S.night+' av '+NIGHTS+', '+clock(S.t):'Gå ut i natten';
+    if(ROLE.intro){$('introKick').textContent=ROLE.intro.kick;$('introLead').textContent=ROLE.intro.lead;$('introSmall').textContent=ROLE.intro.small;}
+    $('roleA')?.classList.toggle('on',!ELLEN);$('roleB')?.classList.toggle('on',ELLEN);
     if(S.done){$('introKick').textContent=ACT.kick;$('introLead').textContent='Du har redan gått igenom natten. Ditt spel är sparat.';}
     else if(began){$('introKick').textContent='DITT SPEL ÄR SPARAT';$('introLead').textContent='Natt '+S.night+' av '+NIGHTS+', klockan '+clock(S.t)+'. Du står vid '+W0.nodes[S.node].title+'. Nästa mål: '+GOALS[st0].charAt(0).toLowerCase()+GOALS[st0].slice(1)+'.';}}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}

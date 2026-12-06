@@ -201,12 +201,15 @@ export const PROLOGUE = {
   after:{ett:'Hon svarar direkt: ”Okej. Väck mig när du kommer.”',nyckel:'Hon svarar direkt: ”Okej. Jag låter lampan i hallen vara tänd.”',konstigt:'Hon svarar efter en lång stund: ”Som om någon står i hallen och väntar. Det är säkert ingenting.”'},
   out:'Du tar kaffet och går ut. Stora Torget är fullt av folk. Skratt, en bilradio, en barnvagn som skumpar över snön.\n\nDu sätter dig på samma bänk som för tjugosju år sedan. Du har aldrig tänkt på det förut.\n\nKlockan blir tolv. Alla klockor i stan slår på en gång. Någon räknar högt.\n\n<span class="help">Räkna slagen: tryck en gång för varje slag.</span>'
 };
-export const wakeText = n => 'Du vaknar på bänken. Kinden är kall mot träet.\n\n'+
+// Vem du spelar (ellen.js byter innehållet när ?ellen används). Standard: nattportieren.
+export const ROLE = {id:'portier'};
+export const wakeText = n => ROLE.wake ? ROLE.wake(n) : 'Du vaknar på bänken. Kinden är kall mot träet.\n\n'+
   (n>=13?'Du räknade varje slag. <em>Tretton.</em>':n>0?'Du tappade räkningen vid '+n+'. Något räknade vidare åt dig. <em>Tretton.</em>':'Du försökte låta bli. Men du räknade i huvudet. Alla gör det. <em>Tretton.</em>')+
   '\n\nTorget är tomt. Inte övergivet. Tomt mitt i en rörelse: barnvagnen gungar fortfarande, en cigarett glöder i snön, under en bänk ringer en mobil som ingen svarar i.\n\nAlla som var här är borta.\n\nMitt på torget står någon kvar. Helt stilla. Den har din jacka.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser. Klockan går bara när du går.</span>';
 
 // Slutet på akt II.
 export const actEnd = s => {
+  if(ROLE.actEnd) return ROLE.actEnd(s);
   if(s.k.slut) return FINAL_END(s);
   if(!s.k.akt2) return actEnd1(s);
   const tror = s.k.sangskriven
