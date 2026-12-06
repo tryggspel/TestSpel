@@ -1,10 +1,10 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=30';
-import {ELLEN} from './ellen.js?v=5';
+import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=31';
+import {ELLEN} from './ellen.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
-import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=8';
+import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=9';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
 import {createAudio} from './audio.js?v=15';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -1103,7 +1103,7 @@ function dlgTap(){
   if(!cardAsk&&!cardChoices)$('cardOk').click();
 }
 function finishTyping(){const p=$('cardText');p.classList.add('all');DLG.end=0;return p;}
-function hideCard(){$('card').hidden=true;cardChoices=null;$('choices').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
+function hideCard(){if(beatHold){beatHold=0;FX.freezeT=0;FX.up=0;AUDIO.duck(.1,1);AUDIO.play('tick');}$('card').hidden=true;cardChoices=null;$('choices').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
   if(DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
   if(mirImg)setTimeout(()=>{if($('card').hidden)restoreImg();},2600);
   setTimeout(()=>{if(!$('card').hidden)return;const q=laterQ;laterQ=[];q.forEach((f,i)=>setTimeout(f,i*2800));},500);}
@@ -1291,7 +1291,11 @@ function big(kind){
 }
 // Natten överraskar: sällsynta, stora händelser mitt i allt (aldrig två i rad, högst en åt gången)
 let lastBig=-1e9,bigN=0;const BIG_EV=['blackout','freeze','upsnow','strike','flashface','breath'];
+// snön som stannar eller faller uppåt håller i sig så länge texten säger det, tills rutan stängs
+let beatHold=0;
 function beatFx(e){
+  if(e==='freeze'){FX.freezeT=1;AUDIO.duck(30,.05);beatHold=1;return;}
+  if(e==='upsnow'){FX.up=1;AUDIO.play('whisper');beatHold=1;return;}
   if(e==='zoom'){dcam.zT=Math.max(dcam.zT,2.1);dcam.zM=dcam.zT;AUDIO.play('breath');return;}
   if(e==='face'){const f=$('faceFlash');f.classList.add('in');AUDIO.play('glitch');cam.glitch=1;setTimeout(()=>f.classList.remove('in'),240);return;}
   surprise(e,true);}

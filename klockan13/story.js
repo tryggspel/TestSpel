@@ -223,7 +223,7 @@ export const actEnd = s => {
 const actEnd1 = s => {
   const w = (s.imma&&s.imma[2])||'';
   const morgon = w
-    ? `Morgonen efter skriver Ellen i sitt flöde:<br><br><em>”Det stod ${w.toUpperCase()} på köksfönstret i morse. I imman, på utsidan. Robin stod bakom mig när jag läste det. Hen log inte.”</em>`
+    ? `Morgonen efter skriver Ellen i sitt flöde:<br><br><em>”Det stod ${w.toUpperCase()} på köksfönstret i morse. I imman, på utsidan. Robin stod bakom mig när jag läste det. Han log inte.”</em>`
     : 'Morgonen efter är köksfönstret tomt. Ellen står länge och tittar på det ändå.';
   return morgon+'<br><br>Någonstans i mellantimmen sitter du på en bänk och väntar på att klockan ska slå tretton igen.';
 };
@@ -423,7 +423,7 @@ STEPS.splice(STEPS.findIndex(x=>x.id==='ett4'),0,
 // klar: trycket faller, ångan stiger ur brunnarna i den riktiga staden
 const GAS_OK = (s,a,txt) => { s.f.gasOk=1; s.k.verk1=1; s.k.skott=(s.k.skott||0)+1; a.sfx('swell');
   a.note('Värmeverket, natt '+s.night+': trycket föll. Någon i stan fick behålla det den höll på att glömma');
-  a.say(txt+'\n\nNålen på mätaren sjunker. Maskinen drar ett långt andetag, som en sovande som vänder sig.\n\nI den riktiga staden, på Västra Torggatan, börjar det ånga ur en brunn. Någon som går förbi stannar och känner värmen mot ansiktet. Hen vet inte varför hen blir så lättad.'); };
+  a.say(txt+'\n\nNålen på mätaren sjunker. Maskinen drar ett långt andetag, som en sovande som vänder sig.\n\nI den riktiga staden, på Västra Torggatan, börjar det ånga ur en brunn. Någon som går förbi stannar och känner värmen mot ansiktet. Hon vet inte varför hon blir så lättad.'); };
 const VALVE = n => ({id:'v'+n, x:[0,.075,.145,.235][n], y:[0,.45,.48,.52][n], label:'Ventil '+ROM[n], key:true,
   when:s=>gasOn(s)&&gasTask(s)?.task==='ventil',
   act:(s,a)=>{ const ord=gasTask(s).order; s.f.vseq=s.f.vseq||[];

@@ -10,7 +10,7 @@ export const POSTS=[
   {id:'p05',node:'kung_ost',x:.62,y:.86,who:'@pappa_till_tre',t:'23:57',txt:'Varför står alla stilla på Kungsgatan? Typ tjugo personer. Ingen säger något. Alla tittar mot torget.'},
   {id:'p06',node:'operan',x:.62,y:.84,who:'@kören_alt2',t:'23:58',txt:'Generalrepet fick avbrytas. Vi sjöng samma ton om och om igen och kunde inte sluta. Dirigenten räknade högt. Till tretton.'},
   {id:'p07',node:'bibl',x:.38,y:.84,who:'@nattlånet',t:'23:59',txt:'Någon har satt upp en efterlysning på bibliotekets dörr. Den är från 1958. Pappret är alldeles nytt.'},
-  {id:'p08',node:'olearys_ute',x:.30,y:.82,who:'@emma.s',t:'00:02',txt:'Någon satt på en bänk mitt på torget och räknade slagen högt. Vid det sista var hen borta. Tio sekunder senare var hen tillbaka. Reste sig och gick. Blinkade inte en enda gång.'},
+  {id:'p08',node:'olearys_ute',x:.30,y:.82,who:'@emma.s',t:'00:02',txt:'Någon satt på en bänk mitt på torget och räknade slagen högt. Vid det sista var han borta. Tio sekunder senare var han tillbaka. Reste sig och gick. Blinkade inte en enda gång.'},
   {id:'p09',node:'residenset',x:.30,y:.80,who:'@nattvakt_centrum',t:'00:05',txt:'Kamera 3 visar en person ensam på en bänk på ett helt tomt torg. Kamera 4 visar SAMMA person, gående på Kungsgatan. Samtidigt. Någon som kan förklara?'},
   {id:'p10',node:'mall_atrium',x:.28,y:.82,who:'@vakt_galleria',t:'00:09',txt:'Någon gick in genom glasdörrarna utan att de öppnades. Den stod framför spegeln vid hissarna i fem minuter. Övade på att le.'},
   {id:'p11',node:'dom_port',x:.38,y:.86,who:'@pappa_till_tre',t:'00:11',txt:'En kvinna gick förbi oss. Min dotter tog min hand och viskade: »Det där är inte hon. Det är den som har hennes ansikte.«'},
