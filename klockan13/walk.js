@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=37';
-import {ELLEN} from './ellen.js?v=13';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=38';
+import {ELLEN} from './ellen.js?v=14';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -1354,8 +1354,8 @@ const HORROR=[
   ['kungsgatan',.885,.56,2.2,'Du kan inte låta bli.'],
   ['museum',.5,.6,1.2],
   ['freds_b',.67,.52,1.7]];
-let counting=false,countN=0;
-function countTap(){countN++;const b=$('countN');if(b){b.textContent=countN;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}AUDIO.play('tick');}
+let counting=false,countN=0,countArmed=false;
+function countTap(){if(!countArmed)return;countN++;const b=$('countN');if(b){b.textContent=countN;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}AUDIO.play('tick');}
 async function playHorror(countMode){
   if(filmOn)return 0;countN=0;counting=!!countMode;$('countBox').hidden=!counting;if(counting)$('countN').textContent='0';filmOn=true;filmSkip=false;const g=++filmGen;busy=true;hideCard();clearSpots();hideSub();
   document.body.classList.add('filming');const fb=$('filmBox');fb.hidden=false;void fb.offsetWidth;fb.classList.add('in');
@@ -1373,7 +1373,7 @@ async function playHorror(countMode){
   // en enda bildruta av ansiktet, inzoomat på gestalten på torget
   const flashFace=()=>{if(filmSkip||g!==filmGen||!P[FACE[0]])return;const kp=P[curN];face=1;put(layer.A,P[FACE[0]]);layer.A.V=zoomAt(homeRect(),FACE[1],FACE[2],FACE[3]);cam.glitch=1;AUDIO.play('glitch');
     setTimeout(()=>{if(kp)put(layer.A,kp);face=0;frameShot();},85);};
-  AUDIO.play('riser',19.5);$('placeTime').textContent='23:59';
+  AUDIO.play('riser',19.5);$('placeTime').textContent='23:59';countN=0;countArmed=true;
   AUDIO.toll(12,1.6,i=>{if(g!==filmGen||filmSkip)return;const h=HR[i-1];if(!h)return;cut(h[0],h[1],h[2],h[3],false,h[5]);if(h[4])showSub(h[4],1450);});
   for(const s of [8.9,12.3,15.6,17.7,18.9])setTimeout(flashFace,s*1000);
   await hold(.4+12*1.6+.25);
@@ -1382,7 +1382,7 @@ async function playHorror(countMode){
   if(!filmSkip&&g===filmGen){AUDIO.play('bell13');$('placeTime').textContent='00:00';cut(FN,END.u,END.v,END.z,true,INDOOR(W0.nodes[FN]?.zone));FX.flash=.7;cam.glitch=1;await hold(1.35);
     cam.glitch=1;AUDIO.play('glitch');cam.fade=1;cam.fadeT=1;await hold(.7);
     filmTitle({...END.title,len:3.4});await hold(3.6);}
-  counting=false;$('countBox').hidden=true;showClock();filmTitle(null);hideSub();FX.grain=.04;FX.flash=0;for(const n of names)pinned.delete(n);
+  counting=false;countArmed=false;$('countBox').hidden=true;showClock();filmTitle(null);hideSub();FX.grain=.04;FX.flash=0;for(const n of names)pinned.delete(n);
   filmGen++;fb.classList.remove('in');setTimeout(()=>{if(!filmOn)fb.hidden=true;},700);document.body.classList.remove('filming');
   cam.shake=0;layer.B.img=null;layer.B.tex=null;layer.B.dep=null;
   await show(S.node);filmOn=false;busy=false;cam.fadeT=0;return countN;

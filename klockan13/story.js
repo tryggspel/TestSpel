@@ -199,7 +199,7 @@ export const PROLOGUE = {
   sms:'Kommer du hem efter passet? Jag kan inte sova. Huset låter konstigt i natt.',
   replies:[['ett','Jag kommer vid ett. Sov nu.'],['nyckel','Lägg dig. Jag har nyckel.'],['konstigt','Vad låter konstigt?']],
   after:{ett:'Hon svarar direkt: ”Okej. Väck mig när du kommer.”',nyckel:'Hon svarar direkt: ”Okej. Jag låter lampan i hallen vara tänd.”',konstigt:'Hon svarar efter en lång stund: ”Som om någon står i hallen och väntar. Det är säkert ingenting.”'},
-  out:'Du tar kaffet och går ut. Stora Torget är fullt av folk. Du sätter dig på samma bänk som för tjugosju år sedan. Du har aldrig tänkt på det förut.\n\nKlockan blir tolv. Alla klockor i stan slår på en gång. Någon räknar högt.\n<span class="help">Räkna slagen: tryck en gång för varje slag.</span>'
+  out:'Du tar kaffet och går ut. Stora Torget är fullt av folk. Du sätter dig på samma bänk som för tjugosju år sedan. Du har aldrig tänkt på det förut.\n\nKlockan blir tolv. Alla klockor i stan slår på en gång. Någon räknar högt.\n<span class="help">Tryck vidare. När klockorna börjar slå: tryck en gång för varje slag.</span>'
 };
 // Vem du spelar (ellen.js byter innehållet när ?ellen används). Standard: nattportieren.
 export const ROLE = {id:'portier'};
@@ -284,7 +284,7 @@ const ACT2_SPOTS = {
   mall_atrium: [
     {id:'rulltrappa', x:0.42, y:0.52, label:'Rulltrapporna', key:true, when:s=>s.night>=4&&s.k.vagg&&!s.k.jakt,
       act:(s,a)=>{a.sfx('glitch');a.mirror('mall_timmen',2600);
-        a.say('Rulltrapporna går, steg efter steg, fast huset har varit stängt i timmar. Det är det som är fel. Att de aldrig stannar.\n\n<!--ljud:tapeStop-->Musiken i högtalarna saktar in, som ett band som tar slut, och tystnar.\n\n<!--rv-->Längst ner i atriet, bakom en pelare, står något. För lång. För smal. Det har inte rört sig. Du har inte tittat bort.\n<span class="help">Håll fingret på knappen. Släpp inte.</span>',
+        a.say('Rulltrapporna går, steg efter steg, fast huset har varit stängt i timmar. Det är det som är fel. Att de aldrig stannar.\n\n<!--ljud:tapeStop-->Musiken i högtalarna saktar in, som ett band som tar slut, och tystnar.\n\n<!--rv-->Längst ner i atriet, bakom en pelare, står något. För lång. För smal. Det har inte rört sig. Du har inte tittat bort.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
           ()=>a.stare({win:()=>{s.k.jakt=1;a.note('Mitt i City: något stod bakom pelaren. Jag tittade inte bort');a.mirror('mall_atrium',1800);
               a.say('Ögonen svider. Du blinkar inte. Till slut är det den som vänder bort ansiktet.\n\n<!--rv--><!--ljud:forwards-->Den är borta. Musiken i högtalarna spelar framlänges, några takter, som om den har hittat rätt håll.\n\nDär den stod hör du blöta, bara fötter mot stengolvet, med alldeles för långt mellan stegen. Hissen plingar och åker uppåt, fast huset bara har två våningar. Displayen stannar på <em>13</em>.');},
             lose:()=>a.caught()}));}}
@@ -972,7 +972,7 @@ ROAD.push(
     act:(s,a)=>a.choose('Det är kolsvart. Vattnet står till anklarna och stiger.\n\nTre ljud. Ett surr, svagt, till höger. Ett dropp, rakt fram. Och något som andas, till vänster, nära vattenytan.',
       [['Gå mot surret',()=>{s.f.hittat=1;a.sfx('buzz');a.say('Surret är huvudbrytaren. Den står nere. Strömmen är bruten, så vattnet kan inte döda dig.\n\nLängre in hör du pumpen. Den har stannat.');}],
        ['Gå mot droppet',()=>a.say('Droppet kommer från taket. Det smakar järn. Du står stilla och lyssnar igen.')],
-       ['Gå mot andningen',()=>a.say('Du tar ett steg. Andningen slutar. Något rör sig i vattnet, förbi dina ben.\n<span class="help">Stå still. Släpp inte.</span>',
+       ['Gå mot andningen',()=>a.say('Du tar ett steg. Andningen slutar. Något rör sig i vattnet, förbi dina ben.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
           ()=>a.stare({title:'Stå still',btn:'Stå still',near:['','Vattnet rör sig runt dina knän.','Något stort glider förbi.','Det stannar bakom dig.'],
             win:()=>a.say('Det glider vidare, in i mörkret. Du andas igen.\n\nTill höger surrar något svagt.'),
             lose:()=>{glNow(s);a.caught('Du rör dig. Vattnet slutar röra sig.\n\nSedan är det alldeles bakom dig, och det har ditt namn i munnen.');}}))]])});
@@ -1006,7 +1006,7 @@ ROAD.push(
   // ---- tornet natt 11: kedjan, tillsammans med pappan ----
   Object.assign(STEPS.find(x=>x.id==='kedjan'),{goal:'Någon i tornet orkar inte hålla längre. Gå upp till kedjan',hint:['Kedjan rycker. Någon håller emot, och orkar inte.','Gå upp till urverket i tornet och rör vid kedjan. Håll den.']});
   Object.assign(sp(TORN_U,'kedjan'),{when:s=>s.night>=11&&!s.k.kedjan,
-    act:(s,a)=>a.say('Länkarna närmast hammaren är nötta blanka. Av händer. I bjälken bredvid: streck i grupper om fem, i tjugosju år.\n\nKedjan rycker. Någon i mörkret ovanför urverket håller emot, och orkar inte. Klockan börjar slå.\n<span class="help">Ta tag. Släpp inte.</span>',
+    act:(s,a)=>a.say('Länkarna närmast hammaren är nötta blanka. Av händer. I bjälken bredvid: streck i grupper om fem, i tjugosju år.\n\nKedjan rycker. Någon i mörkret ovanför urverket håller emot, och orkar inte. Klockan börjar slå.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
       ()=>a.stare({title:'Håll kedjan',btn:'Håll',near:['','Händerna bredvid dina är kalla och stora.','Någon andas tungt, som efter en lång trappa.','En röst, alldeles intill: ”Robban. Släpp inte.”'],
         win:()=>{s.k.kedjan=1;s.k.pappa=1;a.sfx('swell');a.note('Tornet: vi höll kedjan tillsammans. Pappa lämnade oss inte. Vi glömde honom');
           a.say('<!--fx:strike-->Slaget kommer, och dör innan det blir helt. Ni håller tillsammans.\n\nDu ser inte hans ansikte. Du ser hans händer, och rockärmen från nittiotalet. Du minns plötsligt hur det kändes att hålla i dem.\n\n<!--ljud:breath-->Pappa lämnade oss inte. Vi glömde honom.');},

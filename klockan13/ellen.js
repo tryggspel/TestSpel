@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=37';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=38';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -347,7 +347,7 @@ function apply(){
       smsKick:'Sms · till honom', sms:'Du tar telefonen. Du skriver till honom.',
       replies:Object.entries(SMS_TXT),
       after:k=>{ const r=(OTHER&&ROBIN_REPLY[OTHER.k.svar])||SMS_REPLY[k]; return 'Du skriver: <em>'+esc(SMS_TXT[k])+'</em>\n\nHan svarar direkt: <em>'+esc(r)+'</em>\n\nDu ser att han skriver något mer. Tre prickar. De försvinner. De kommer tillbaka. De försvinner.'; },
-      bed:'Du lägger dig. Hans sida av sängen är kall. Lampan i hallen får vara tänd.\n\nKlockan blir tolv. Kyrkklockorna slår, genom fönstret, som alltid. Du räknar inte. Du har aldrig räknat.\n<span class="help">Räkna inte. Rör inte skärmen medan klockan slår.</span>',
+      bed:'Du lägger dig. Hans sida av sängen är kall. Lampan i hallen får vara tänd.\n\nKlockan blir tolv. Kyrkklockorna slår, genom fönstret, som alltid. Du räknar inte. Du har aldrig räknat.\n<span class="help">Tryck vidare. Rör sedan inte skärmen medan klockan slår.</span>',
       wake:n=>'Du står i hallen. Du vet inte hur du kom hit från sängen.\n\n'+(n>0?'Du räknade. Du har aldrig räknat förut. Du kom till '+n+', och någon alldeles innanför dörren räknade vidare åt dig. <em>Tretton.</em>':'Du räknade inte. Någon annan gjorde det, här i hallen, alldeles innanför dörren, med hans röst. <em>Tretton.</em>')+' Telefonen säger <em>00.13</em>. Ytterdörren är låst, nyckeln sitter i på insidan. På mattan står hans blöta vinterstövlar. Han skulle komma vid ett.\n\nDu vet vem han är. Det är bara namnet som inte kommer.\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser. Klockan går bara när du går.</span>'},
     countLabel:'Räkna inte', firstSms:'<em>räknade du också?</em>', firstSmsFrom:'Sms · kontakt utan namn', firstToast:'Det som står i telefonen är det enda du kan lita på.'});
 }
