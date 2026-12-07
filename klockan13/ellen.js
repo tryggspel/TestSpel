@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=36';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=37';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -12,7 +12,7 @@ import {STREET_TEXT} from './gator.js?v=1';
 export const ELLEN = typeof location!=='undefined' && /[?&]ellen\b/.test(location.search);
 
 // det Robin har skrivit, om det finns ett sådant spel i den här webbläsaren
-const OTHER = (()=>{ try{ const o=JSON.parse(localStorage.getItem('klockan13:inner:2')||'null'); return o&&o.k?o:null; }catch{ return null; } })();
+const OTHER = (()=>{ try{ const o=JSON.parse(localStorage.getItem('klockan13:inner:3')||'null'); return o&&o.k?o:null; }catch{ return null; } })();
 const otherImma = () => { const im=OTHER&&OTHER.imma||{}; const v=Object.keys(im).sort((a,b)=>a-b).map(k=>im[k]).find(x=>x&&String(x).trim()); return v?String(v).trim():''; };
 const otherHall = () => (OTHER&&OTHER.k.hallord&&String(OTHER.k.hallord).trim())||'';
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -63,6 +63,8 @@ N(11,
 N(12,
   {id:'e_spegel', goal:'Hallspegeln har immat. Inifrån', node:HALL, hint:['Någon har skrivit till dig.','Rör vid spegeln i hallen och skriv ett svar.']},
   {id:'e_vand', goal:'Stövlarna har vänt sig', node:HALL, hint:['Nu pekar de mot dörren.','Rör vid stövlarna i hallen.']});
+// Ellens hemlighet och mötet natt 7: hon hittar efterlysningen från 1999 innan Robin förstår vem mannen var
+{ const i=E_STEPS.findIndex(x=>x.id==='ett7'); E_STEPS.splice(i,0,{id:'e_lada', goal:'Det ligger något i hallbyråns översta låda', node:HALL, done:s=>!!s.k.e_lada||s.night>7, hint:['Han har aldrig pratat om sin pappa.','Gå till hallen och rör vid hallbyrån.']}); }
 E_STEPS.push({id:'e_sista', goal:'Den sista natten. Gå till bänken på torget innan klockan slår', node:'torget', done:s=>!!s.k.slut,
   hint:['Klockan slår tretton för sista gången.','Gå till bänken på Stora Torget och välj.']});
 
@@ -86,6 +88,9 @@ const E_SPOTS = {
             say(a,'Lukten är kvar. Tvålen från Stadshotellets personalrum, den billiga, gröna. Och under den, han.\n\nDu står länge med halsduken mot ansiktet.\n\nDu har inte hittat på honom. Någon har gått här, ätit här, sovit på högra sidan av sängen. Det går inte att hitta på en lukt.'); },
           ()=>{ a.note('Halsduken: lukten gick ur den medan jag höll i den');
             say(a,'Det är bara ull. Gammal, randig ull med ett illa lagat hål.\n\nDu hänger tillbaka den på kroken, och ser att den hänger på din krok. Bredvid din kappa.\n\nDen andra kroken är tom. Den har nog alltid varit tom.'); })) },
+    {id:'lada', x:.3, y:.62, label:'Hallbyrån', key:true, when:s=>s.night>=7&&!s.k.e_lada,
+      act:(s,a)=>{ s.k.e_lada=1; a.sfx('page'); a.note('Hallbyrån: en efterlysning från 1999. En man som lämnade sitt barn på en bänk. Barnet var han');
+        say(a,'Längst in i översta lådan, under vantar och gamla nycklar, ligger en efterlysning från december 1999. En man, 34 år, försvunnen från Stora Torget. Han lämnade sitt barn på en bänk med en kopp kaffe.\n\nPå baksidan, med en barnhand: <em>pappa kommer strax</em>.\n\nPå sju år har han aldrig pratat om sin pappa. Inte en enda gång. Du förstår nu att han aldrig har vågat titta i lådan.'); }},
     {id:'spegeln', x:.54, y:.33, label:'Hallspegeln', key:true, when:s=>s.night>=12&&!s.k.e_spegel,
       act:(s,a)=>{ const ord=otherHall();
         a.ask('Spegeln har immat. Inifrån, som om någon har stått alldeles framför den på andra sidan glaset och andats länge. I imman står det skrivet med ett finger. Bokstäverna är spegelvända. De är skrivna till dig.\n\n<em>'+esc(ord||'hej')+'</em>\n\nDu lyfter fingret. Du kan svara.','*', txt=>{ s.k.e_spegel=1; s.k.e_svar=String(txt).slice(0,40); a.sfx('whisper'); a.note('Hallspegeln: det stod '+(ord||'hej')+'. Jag svarade '+s.k.e_svar);
@@ -232,7 +237,7 @@ const E_INTRO = {
   4:'Du vaknar i hallen. 00.13.\n\nElementet under fönstret har slutat fungera. Det är kallt i hela lägenheten, utom på mattan framför stövlarna, där det är varmt som i en säng som någon just har lämnat.\n\n<span class="help">Natt 4 av 13.</span>',
   5:'Du vaknar i hallen. 00.13.\n\nDu har lagt fram två tallrikar på köksbordet. Du minns inte att du gjorde det. Du minns inte varför man skulle göra det.\n\n<span class="help">Natt 5 av 13.</span>',
   6:'<b>DEL II · RUMMET</b>\n\nDu vaknar i hallen. 00.13. Dörren längst in i lägenheten står på glänt. Det har alltid varit ett förråd. Nej. Det var hans arbetsrum. Det var det.\n<span class="help">Natt 6 av 13.</span>',
-  7:'Du vaknar i hallen. 00.13. På kylskåpet sitter en teckning, ritad med krita av en barnhand. En ring, med tretton streck runt.\n\nDu bor ensam. Du har alltid bott ensam. Du säger det högt, och det låter fel.\n<span class="help">Natt 7 av 13. Halva vägen.</span>',
+  7:'Du vaknar i hallen. 00.13. Du drömde om din pappa, han som kom hem en vinternatt 1958 och aldrig blundade igen.\n\nDu vet hur det ser ut när någon inte blinkar. Du har vetat det hela livet.\n<span class="help">Natt 7 av 13. Halva vägen.</span>',
   8:'Du vaknar i hallen. 00.13.\n\nDin kappa är redan på. Halsduken är redan knuten, med den dubbla knuten. Du har bestämt dig i sömnen. Du ska till torget.\n\n<span class="help">Natt 8 av 13.</span>',
   9:'<b>DEL III · TORNET</b>\n\n<!--ljud:tick-->Du vaknar i hallen. 00.13. Genom väggarna hör du Domkyrkans klocka. Den slår inte. Den tickar, högt, som om tornet stod i rummet bredvid.\n<span class="help">Natt 9 av 13.</span>',
   10:'Du vaknar i hallen. 00.13. Du har skrivit något på din egen handflata med kulspetspenna. Det har suddats ut i sömnen. Bara den första bokstaven syns.\n\nR. Den betyder ingenting.\n<span class="help">Natt 10 av 13.</span>',
@@ -330,7 +335,7 @@ function apply(){
   POSTS.length=0;
   Object.assign(ACT,{name:'Ellen',kick:'SLUT',next:'KLOCKAN 13 · ELLEN',done:s=>!!s.k.slut});
   Object.assign(ROLE,{id:'ellen', start:HALL, kick:'Hallen', anc:{u:.62,v:.8},
-    wake:()=>E_INTRO[2], wakeDefault:'Du vaknar i hallen. 00.13.', actEnd:actEndEllen, callsTitle:'Samtal',
+    wake:()=>E_INTRO[2], wakeDefault:'Du vaknar i hallen. 00.13.', actEnd:s=>actEndEllen(s)+((OTHER&&OTHER.k&&OTHER.k.slut==='tillsammans'&&s.k.slut==='namn')?'<br><br>Uppe i tornet säger någon ditt namn tillbaka. Två röster, på samma gång.':'')+SOMMAR, callsTitle:'Samtal',
     caught:'Du blinkar.\n\nNär du öppnar ögonen står du i hallen igen, med handen på dörrhandtaget. Du minns inte vägen hem.\n\nKlockan slår ett, fast det är för tidigt.',
     intro:{kick:'ÄLVGATAN · 13 DECEMBER', lead:'Varje natt vaknar du i hallen klockan 00.13. Varje natt minns du lite mindre av honom.', small:'I natt är det du som blir kvar.'},
     // kallstarten: över bilden av köksfönstret, där hon själv sitter
