@@ -67,7 +67,8 @@ export function createMallScene(ctx,dest,{fwd,rev}){
   const pre=ctx.createGain();pre.gain.value=PRE;
   const hp2=ctx.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=240;pre.connect(hp);hp.connect(hp2);hp2.connect(spk);spk.connect(sh);sh.connect(room);room.connect(dry);room.connect(conv);conv.connect(wet);dry.connect(out);wet.connect(out);
   dry.gain.value=.5;wet.gain.value=.6;
-  let src=null,cur='rev';
+  let src=null,cur='rev',stopped=false,home='rev';
+  const unmute=()=>{const t=ctx.currentTime;pre.gain.cancelScheduledValues(t);pre.gain.setValueAtTime(0,t);pre.gain.linearRampToValueAtTime(PRE,t+.05);};
   function start(which='rev',offset=0,rate=1){if(src){try{src.stop();}catch{}}src=ctx.createBufferSource();src.buffer=which==='rev'?rev:fwd;src.loop=true;src.playbackRate.value=rate;
     // bandglapp: långsam, ojämn tonhöjdsvobbel som på ett utslitet kassettband
     const w1=ctx.createOscillator(),w2=ctx.createOscillator(),wg=ctx.createGain(),wg2=ctx.createGain();w1.frequency.value=.31;w2.frequency.value=.07;wg.gain.value=.006*rate;wg2.gain.value=.01*rate;
@@ -76,14 +77,17 @@ export function createMallScene(ctx,dest,{fwd,rev}){
   const pos=()=>src?((ctx.currentTime-src._t0)*src._rate)%src.buffer.duration:0;
   let level=0;
   function setPlace(lv,lp=6000,wetAmt=.6){const t=ctx.currentTime;level=lv;
-    if(lv>0&&!src)start('rev',Math.random()*rev.duration);
+    if(lv>0&&!src)start(home,Math.random()*rev.duration);
+    else if(lv>0&&stopped){stopped=false;start(home,pos());unmute();}
     out.gain.setTargetAtTime(lv,t,1.2);room.frequency.setTargetAtTime(lp,t,1);wet.gain.setTargetAtTime(wetAmt,t,1);dry.gain.setTargetAtTime(1-wetAmt*.7,t,1);}
   // 1) bandet saktar in och dör, tystnad, och så startar det igen som om inget hänt
   function tapeStop(){if(!src)return 0;const t=ctx.currentTime,p=src.playbackRate;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(.05,t+1.6);
     pre.gain.setValueAtTime(PRE,t+1.2);pre.gain.linearRampToValueAtTime(0,t+1.6);
-    setTimeout(()=>{start('rev',pos());pre.gain.setValueAtTime(0,ctx.currentTime);pre.gain.linearRampToValueAtTime(PRE,ctx.currentTime+.05);},4600);return 1.6;}
+    // tystnaden håller tills något i berättelsen startar musiken igen (framlänges), eller tills man har gått ut ur huset och kommer tillbaka
+    stopped=true;return 1.6;}
   // 2) låten spelar plötsligt framlänges, för långsamt och lite för lågt, i några takter, och vänder sedan tillbaka
-  function forwards(){if(!src)return 0;const back=pos();start('fwd',Math.random()*fwd.duration*.5,.82);setTimeout(()=>start('rev',back),6500);return 6.5;}
+  // efter mötet i atriet spelar den framlänges, och fortsätter med det
+  function forwards(){if(!src)return 0;home='fwd';stopped=false;start('fwd',Math.random()*fwd.duration*.5,.82);unmute();return 6.5;}
   // 3) högtalarnas ding-dong. Ingen röst följer. Bara brus från mikrofonen.
   function chime(){const t=ctx.currentTime+.1,g=ctx.createGain();g.gain.value=.5;g.connect(pre);
     [[659.3,0],[523.3,.55],[392,1.1]].forEach(([f,d])=>{for(const [r,v] of [[1,1],[2.76,.25],[5.4,.06]]){const o=ctx.createOscillator(),a=ctx.createGain();o.frequency.value=f*r;o.connect(a);a.connect(g);

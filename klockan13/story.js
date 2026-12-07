@@ -128,21 +128,21 @@ export const STATUE = [
 export const CALLS = {
   n1a:{night:1, at:420, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser personer som har försvunnit från Stora Torget i natt. Antal: <em>uppgift saknas</em>.\n\nAllmänheten uppmanas att inte gå hem i natt. Den står redan i'},
   n1b:{night:1, at:2700, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nKlockan är kvart i ett.\n\nDet ni har sett i natt är det enda ni får behålla.'},
-  n2a:{night:2, at:600, atNode:'kungsgatan', fx:s=>{s.k.imma=1;s.k.ida=1;},
+  n2a:{step:'ida', night:2, at:600, atNode:'kungsgatan', fx:s=>{s.k.imma=1;s.k.ida=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som har försvunnit från Stora Torget kan ha lämnat meddelanden i imma på fönster. Allmänheten ombeds att inte torka bort dem.\n\n<em>Robin.</em> Det står kvar när de vaknar. Skriv till henne.'},
-  n2b:{night:2, at:2400, fx:s=>{s.k.alvtips=1;},
+  n2b:{step:'spegling', night:2, at:2400, fx:s=>{s.k.alvtips=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nSpeglingar i Klarälven efter klockan 00.45 ska inte betraktas.\n\nTitta ändå. Den tittar upp.'},
-  n3a:{night:3, at:300, fx:s=>{s.k.kiosktips=1;},
+  n3a:{step:'kiosk', night:3, at:300, fx:s=>{s.k.kiosktips=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTelefonkiosken på Tingvallagatan har varit avstängd sedan december 1926. Den som hör den ringa ombeds att inte svara.\n\nTjugo i ett. Svara.'},
-  n4a:{night:4, at:120, fx:s=>{s.k.blick=1;},
+  n4a:{step:'jakt', night:4, at:120, fx:s=>{s.k.blick=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som befinner sig i gallerian Mitt i City uppmanas att stå stilla och inte vända bort blicken från det de ser.\n\nDet rör sig bara när ingen tittar. Inte en sekund.'},
-  n5a:{night:5, at:300, fx:s=>{s.k.gtips=1;},
+  n5a:{step:'g1', night:5, at:300, fx:s=>{s.k.gtips=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser en pojke, 8 år, försvunnen från Västra Torggatan den 13 december 1944. Pojken sågs senast i natt, klockan 00.20.\n\nAllmänheten uppmanas att inte följa spår i snön.'},
-  n6a:{night:6, at:240, fx:s=>{s.k.rumtips=1;},
+  n6a:{step:'nyckel', night:6, at:240, fx:s=>{s.k.rumtips=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nStatens Järnvägar meddelar att nattåg 313 är försenat sedan den 13 december 1958. Resenärer ombeds att stå stilla.\n\nTåg 313. Ert hotell. Han räknar fortfarande.'},
-  n7a:{night:7, at:180, fx:s=>{s.k.idakom=1;},
+  n7a:{step:'radio', night:7, at:180, fx:s=>{s.k.idakom=1;},
    txt:'Drottninggatan. Radiohuset. Dörren är öppen.\n\nKom innan jag ändrar mig.'},
-  n8a:{night:8, at:300,
+  n8a:{step:'annika', night:8, at:300,
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nEn kvinna, 23 år, efterlyst sedan december 1971, har setts på Stora Torget i natt. Allmänheten uppmanas att inte tala med henne.\n\nHon kommer att be er räkna.'}
 };
 
@@ -286,7 +286,7 @@ const ACT2_SPOTS = {
       act:(s,a)=>{a.sfx('glitch');a.mirror('mall_timmen',2600);
         a.say('Rulltrapporna går, steg efter steg, fast huset har varit stängt i timmar. Det är det som är fel. Att de aldrig stannar.\n\n<!--ljud:tapeStop-->Musiken i högtalarna saktar in, som ett band som tar slut, och tystnar.\n\n<!--rv-->Längst ner i atriet, bakom en pelare, står något. För lång. För smal. Det har inte rört sig. Du har inte tittat bort.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
           ()=>a.stare({win:()=>{s.k.jakt=1;a.note('Mitt i City: något stod bakom pelaren. Jag tittade inte bort');a.mirror('mall_atrium',1800);
-              a.say('Ögonen svider. Du blinkar inte. Till slut är det den som vänder bort ansiktet.\n\n<!--rv--><!--ljud:forwards-->Den är borta. Musiken i högtalarna spelar framlänges, några takter, som om den har hittat rätt håll.\n\nDär den stod hör du blöta, bara fötter mot stengolvet, med alldeles för långt mellan stegen. Hissen plingar och åker uppåt, fast huset bara har två våningar. Displayen stannar på <em>13</em>.');},
+              a.say('Ögonen svider. Du blinkar inte. Till slut är det den som vänder bort ansiktet.\n\n<!--rv--><!--ljud:forwards-->Den är borta. Musiken i högtalarna börjar spela igen. Framlänges nu, för första gången i natt, som om den har hittat rätt håll.\n\nDär den stod hör du blöta, bara fötter mot stengolvet, med alldeles för långt mellan stegen. Hissen plingar och åker uppåt, fast huset bara har två våningar. Displayen stannar på <em>13</em>.');},
             lose:()=>a.caught()}));}}
   ],
   // Natt 5 · Spåren i snön
@@ -491,8 +491,8 @@ Object.assign(CALLS, {
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTändlågan i värmeverket har slocknat. Någon blåste ut den.\n\nDen som blåste står kvar vid pannan.'},
   g12:{night:12, at:GAS[12].at, gas:true, fx:s=>{if(s.f.gas==null)s.f.gas=s.t;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGasutsläpp. Det här är det sista larmet.\n\nSkift tretton. I morgon står du där för gott. Eller någon annan gör det.'},
-  n9a:{night:9, at:120, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nDomkyrkans tornur går fel. Allmänheten uppmanas att inte räkna slagen.\n\nOm ni hör ett barn räkna, räkna inte med för att hjälpa det.'},
-  n10a:{night:10, at:180, fx:s=>{s.k.efterlyst=1;},
+  n9a:{step:'torn1', night:9, at:120, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nDomkyrkans tornur går fel. Allmänheten uppmanas att inte räkna slagen.\n\nOm ni hör ett barn räkna, räkna inte med för att hjälpa det.'},
+  n10a:{step:'krypta', night:10, at:180, fx:s=>{s.k.efterlyst=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser en man, 34 år, försvunnen från Stora Torget natten till den 13 december 1999. Han lämnade sitt barn, sex år, på en bänk med en kopp kaffe och sa att han strax skulle komma tillbaka. Barnet satt kvar till morgonen. Barnet räknade till tretton och sa sedan ingenting på en vecka.\n\n<em>Mannen sågs senast gå in i Domkyrkan.</em>'},
   n12a:{night:12, at:150, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser tretton personer. Tolv av dem är kända sedan tidigare.\n\nDen trettonde: <em>Robbin Ek</em>, nattportier.'},
   n13a:{night:13, at:60, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nI natt slår klockan tretton för sista gången. Den som står i tornet när det sker kan hålla det trettonde slaget. Den som står vid maskinen kan ta det sista skiftet.\n\nDen som står någon annanstans blir kvar där.'}
@@ -705,8 +705,8 @@ STEPS.splice(STEPS.findIndex(x=>x.id==='ett10'),0,
 STEPS.splice(STEPS.findIndex(x=>x.id==='ett11'),0,
   {id:'ol3', goal:'Någon spelar på bana tretton. Bowlinghallen på O\'Learys', node:'ol_bowl', done:s=>s.k.ol3, hint:['Klotet rullar tillbaka av sig självt.','Gå till bowlinghallen på O\'Learys och rör vid banan.']});
 FEED.push(
-  {id:'ol10', night:10, at:240, from:'O\'Learys', txt:()=>'Kvitto. Bord 13. 12 st stor stark, 1 kaffe. Betalt kontant 13 december 1999. Välkommen åter.'},
-  {id:'ol11', night:11, at:300, from:'Okänt nummer', txt:()=>'Din tur att slå.'});
+  {id:'ol10', step:'ol1', night:10, at:240, from:'O\'Learys', txt:()=>'Kvitto. Bord 13. 12 st stor stark, 1 kaffe. Betalt kontant 13 december 1999. Välkommen åter.'},
+  {id:'ol11', step:'ol3', night:11, at:300, from:'Okänt nummer', txt:()=>'Din tur att slå.'});
 const OL_SPOTS = {
   ol_in: [
     {id:'skarmarna', x:.8, y:.3, label:'Skärmarna', key:true, when:s=>s.night>=9&&!s.k.ol1,
@@ -787,12 +787,12 @@ ADD(12,
 
 // meddelanden i telefonen som drar dig mot de nya platserna
 FEED.push(
-  {id:'st_sms', night:2, at:150, from:'Värmlandstrafik', txt:()=>'Linje 6 avgår 00:44 från Järnvägsgatan. Bussen väntar på en resenär. Välkommen ombord.'},
-  {id:'mu_sms', night:4, at:120, from:'Värmlands museum', txt:()=>'Ny utställning i natt: DE SOM GICK. Fri entré. Vi har sparat en plats åt dig.'},
-  {id:'op_sms', night:6, at:140, from:'Värmlandsoperan', txt:()=>'Påminnelse: din föreställning börjar 00.13. Rad 13, plats 13. Insläpp sker inte efter att ridån gått upp.'},
-  {id:'sj_sms', night:8, at:120, from:'Sjukhuset', txt:()=>'Hej. Vi saknar en uppgift i din journal. Kom förbi när du har tid. Vi har öppet hela natten.'},
-  {id:'ma_sms', night:10, at:160, from:'Okänt nummer', txt:()=>'åker du med mig? bara ett varv'},
-  {id:'po_sms', night:11, at:140, from:'Polisen', txt:()=>'Ärende K-13/1999 har återupptagits. Du ombeds inte lämna orten.'});
+  {id:'st_sms', step:'st1', night:2, at:150, from:'Värmlandstrafik', txt:()=>'Linje 6 avgår 00:44 från Järnvägsgatan. Bussen väntar på en resenär. Välkommen ombord.'},
+  {id:'mu_sms', step:'mu1', night:4, at:120, from:'Värmlands museum', txt:()=>'Ny utställning i natt: DE SOM GICK. Fri entré. Vi har sparat en plats åt dig.'},
+  {id:'op_sms', step:'op1', night:6, at:140, from:'Värmlandsoperan', txt:()=>'Påminnelse: din föreställning börjar 00.13. Rad 13, plats 13. Insläpp sker inte efter att ridån gått upp.'},
+  {id:'sj_sms', step:'sj1', night:8, at:120, from:'Sjukhuset', txt:()=>'Hej. Vi saknar en uppgift i din journal. Kom förbi när du har tid. Vi har öppet hela natten.'},
+  {id:'ma_sms', step:'ma1', night:10, at:160, from:'Okänt nummer', txt:()=>'åker du med mig? bara ett varv'},
+  {id:'po_sms', step:'po1', night:11, at:140, from:'Polisen', txt:()=>'Ärende K-13/1999 har återupptagits. Du ombeds inte lämna orten.'});
 
 const NEW_SPOTS = {
   [BUSS]: [

@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=39';
-import {ELLEN} from './ellen.js?v=14';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=40';
+import {ELLEN} from './ellen.js?v=15';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=15';
+import {createAudio} from './audio.js?v=16';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -680,7 +680,11 @@ function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
   showCard('',{beats:[{kind:'nar',html:`En efterlysning som har blåst ner från en lyktstolpe. Ansiktet på fotot är bortskrapat${p.d==='I natt'?', nästan':''}.`},{kind:'page',html:`<span class="pg"><b>Efterlyst</b><small>${p.d}</small><span class="pt">${p.txt.replace(/\n/g,'<br>')}</span></span>`}]});toast(`Efterlysningar ${nPages()}/${PAGES.length}`);phoneBadge();}
 // VMA: en radio eller högtalare i bilden sprakar till om platsen har en, annars tjuter telefonen i fickan. Man måste själv lyssna.
 let ringT=0;
-function dueCall(){if(S.done)return null;for(const [id,c] of Object.entries(CALLS))if(c.night===S.night&&(S.t>=c.at||(c.atNode&&S.node===c.atNode))&&!S.calls[id]&&(!c.when||c.when(S)))return id;return null;}
+// Meddelanden som hör till ett steg kommer när det steget börjar (aldrig före, aldrig efter). Har steget redan passerats kommer det inte alls.
+function stepGate(x){if(!x.step)return 0;const i=STEPS.findIndex(s=>s.id===x.step);if(i<0)return 0;const c=stage(S);return c<i?-1:c>i?2:1;}
+function dueCall(){if(S.done)return null;for(const [id,c] of Object.entries(CALLS)){if(c.night!==S.night||S.calls[id]||(c.when&&!c.when(S)))continue;const g=stepGate(c);
+  if(g===-1)continue;if(g===2){S.calls[id]=1;try{c.fx?.(S);}catch{}continue;}
+  if(g===1?(!c.atNode||S.node===c.atNode||S.t>=c.at):(S.t>=c.at||(c.atNode&&S.node===c.atNode)))return id;}return null;}
 function checkCall(){if((STEG2&&!INNER)||!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
 function startRing(){clearInterval(ringT);let first=true;
   const tick=()=>{if(S.pend==null){clearInterval(ringT);$('btnPhone').classList.remove('ringing');return;}if(busy)return;
@@ -1112,10 +1116,11 @@ function dlgTap(){
 function finishTyping(){const p=$('cardText');p.classList.add('all');DLG.end=0;return p;}
 // när en ruta stängs och målet har ändrats (t.ex. larmet startade vid maskinen) ritas målet och den blå pilen om direkt
 // anledningen: ett kort sms från världen när ett nytt mål på en annan plats börjar, en gång per steg
-function whyCheck(){const st=STEPS[stage(S)];if(!st||S.done||GAS_GOAL(S))return;const w=WHY[st.id];if(!w||(S.k.why||{})[st.id])return;
+function whyCheck(){const st=STEPS[stage(S)];if(!st||S.done||GAS_GOAL(S))return;if(Object.values(CALLS).some(c=>c.step===st.id&&c.night===S.night)||FEED.some(f=>f.step===st.id&&f.night===S.night)){setTimeout(()=>{checkCall();checkSms();},1600);return;}
+  const w=WHY[st.id];if(!w||(S.k.why||{})[st.id])return;
   if(!st.node||st.node===S.node){S.k.why={...(S.k.why||{}),[st.id]:1};save();return;}
   setTimeout(()=>{if(busy||filmOn||nightEnding||!$('card').hidden||S.done||STEPS[stage(S)]!==st||(S.k.why||{})[st.id])return;S.k.why={...(S.k.why||{}),[st.id]:1};save();
-    AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}note(w.from+': '+w.txt);DLG.kickNext='Sms · '+w.from;showCard('<em>'+w.txt+'</em>',{kind:'sms'});},1400);}
+    note(w.from+': '+w.txt);smsBubble(w.from,w.txt,'why_'+st.id);},1400);}
 function goalRefresh(){setTimeout(()=>{if(busy||filmOn||!$('card').hidden||S.done)return;const gl=GAS_GOAL(S)?.txt||GOALS[stage(S)]||'';if(gl!==lastGoal)hud();},60);}
 function hideCard(){goalRefresh();if(beatHold){beatHold=0;FX.freezeT=0;FX.up=0;AUDIO.duck(.1,1);AUDIO.play('tick');}$('card').hidden=true;cardChoices=null;$('choices').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
   if(DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
@@ -1153,11 +1158,14 @@ let memoT=0;function remember(key,line){S.mem=S.mem||{};S.mem[key]=(S.mem[key]||
 function showMemo(line){const m=$('memo');m.textContent=line;m.classList.add('in');clearTimeout(memoT);memoT=setTimeout(()=>m.classList.remove('in'),3800);}
 // Sms från ett okänt nummer (som telefonen i GTA): kommer medan du går, en gång per vändpunkt, och hamnar i telefonen.
 let smsT=0,smsHide=0;
-function checkSms(){if(!INNER||!W0||S.done||S.k.slut)return;S.sms=S.sms||{};const m=FEED.find(f=>f.night===S.night&&S.t>=f.at&&!S.sms[f.id]&&(!f.when||f.when(S)));if(!m||smsT)return;const st=m.id;
+function checkSms(){if(!INNER||!W0||S.done||S.k.slut)return;S.sms=S.sms||{};const m=FEED.find(f=>{if(f.night!==S.night||S.sms[f.id]||(f.when&&!f.when(S)))return false;const g=stepGate(f);return g===1||(g===0&&S.t>=f.at);});if(!m||smsT)return;const st=m.id;
   smsT=setTimeout(function tryIt(){if(S.done||S.k.slut){smsT=0;return;}if(filmOn||!$('card').hidden||!$('intro').classList.contains('out')){smsT=setTimeout(tryIt,3000);return;}smsT=0;if(S.sms[st]){checkSms();return;}
     const txt=m.txt(S);S.sms[st]={t:txt,from:m.from,n:S.night,at:S.t};note(m.from+': '+txt.slice(0,60)+(txt.length>60?' …':''));save();
-    const b=$('sms');b.innerHTML=`<i class="av">${m.from==='Du'?'Du':'?'}</i><div><small>nu</small><b>${m.from}</b><span>${txt}</span></div>`;
-    AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}b.classList.add('in');clearTimeout(smsHide);smsHide=setTimeout(()=>b.classList.remove('in'),7000);},9000);}
+    smsBubble(m.from,txt);},9000);}
+// Alla sms ser likadana ut: bubblan uppe i hörnet, som i en riktig telefon. Tryck på den så öppnas telefonen.
+function smsBubble(from,txt,id){if(id){S.sms=S.sms||{};S.sms[id]={t:txt,from,n:S.night,at:S.t};save();}
+  const b=$('sms');b.innerHTML=`<i class="av">${from==='Du'?'Du':'?'}</i><div><small>nu</small><b>${from}</b><span>${txt}</span></div>`;
+  AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}b.classList.add('in');clearTimeout(smsHide);smsHide=setTimeout(()=>b.classList.remove('in'),7000);}
 $('sms').addEventListener('click',e=>{e.stopPropagation();$('sms').classList.remove('in');if($('card').hidden)openPhone();});
 function renderInv(fresh){const box=$('inv');box.replaceChildren();for(const it of S.inv){const i=document.createElement('i');i.textContent=it;if(it===fresh)i.className='new';box.append(i);}box.hidden=!S.inv.length;}
 $('btnHint').addEventListener('click',()=>{const st=stage(S),h=HINTS[st];AUDIO.play('whisper');
@@ -1553,8 +1561,8 @@ async function prologue(){
     const n=await playHorror(true);
     S.k.prolog=1;S.k.e_raknade=n;S.t=0;save();showClock();
     $('hud').hidden=false;$('mapBox').hidden=false;renderInv();
-    DLG.ancNext=ROLE.anc;DLG.kickNext=ROLE.kick;showCard(R.wake(n),{after:()=>{AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}
-      setTimeout(()=>{DLG.kickNext=ROLE.firstSmsFrom;showCard(ROLE.firstSms,{kind:'sms',after:()=>{hud();toast(ROLE.firstToast);setTimeout(checkCall,2500);}});},700);}});
+    DLG.ancNext=ROLE.anc;DLG.kickNext=ROLE.kick;showCard(R.wake(n),{after:()=>{
+      setTimeout(()=>{smsBubble(String(ROLE.firstSmsFrom||'').replace(/^Sms · /,'').replace(/^./,c=>c.toUpperCase()),ROLE.firstSms,'first');hud();setTimeout(()=>toast(ROLE.firstToast),3200);setTimeout(checkCall,6000);},700);}});
     return;}
   busy=true;S.t=0;S.f={};S.fs=0;await show('reception');shown=true;cam.fadeT=.25;
   $('hud').hidden=true;$('mapBox').hidden=true;clearSpots();$('placeName').textContent='Stadshotellet';$('placeTime').textContent='23:58';
@@ -1567,8 +1575,8 @@ async function prologue(){
   const n=await playHorror(true);
   S.k.prolog=1;S.k.counted=n;S.t=0;save();showClock();
   $('hud').hidden=false;$('mapBox').hidden=false;renderInv();
-  DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(wakeText(n),{after:()=>{AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}
-    setTimeout(()=>{DLG.kickNext='Sms · ditt eget nummer';showCard('<em>Räknade du också?</em>',{kind:'sms',after:()=>{hud();toast('Klockan går bara när du går.');setTimeout(checkCall,2500);}});},700);}});
+  DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(wakeText(n),{after:()=>{
+    setTimeout(()=>{smsBubble('Ditt eget nummer','Räknade du också?','first');hud();setTimeout(()=>toast('Klockan går bara när du går.'),3200);setTimeout(checkCall,6000);},700);}});
 }
 
 // ---------- start och slut ----------

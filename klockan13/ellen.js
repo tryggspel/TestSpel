@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=39';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=40';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -217,16 +217,16 @@ const E_SPOTS = {
 
 const E_FEED = [
   {id:'ef1b', night:1, at:900, from:'Kontakt utan namn', txt:()=>'är du vaken'},
-  {id:'ef2', night:2, at:150, from:'Kontakt utan namn', txt:()=>'jag står utanför. imman sitter på fel sida'},
-  {id:'ef3', night:3, at:140, from:'Kontakt utan namn', txt:()=>'det står två namn på dörren. läs det andra högt'},
-  {id:'ef4', night:4, at:120, from:'Karlstads Energi', txt:()=>'Driftstörning: fjärrvärmen i centrala Karlstad kan påverkas i natt. Ånga kan förekomma vid Klarälven. Gå inte nära vattnet.'},
-  {id:'ef5', night:5, at:160, from:'Stadsbiblioteket', txt:()=>'Din reservation finns att hämta i källaren. Ingång via järndörren. Vi har öppet hela natten.'},
-  {id:'ef6', night:6, at:120, from:'Stadshotellet', txt:()=>'Hej Ellen. Nyckeln till 313 har saknats i sex nätter. I natt hänger den i facket igen. Vi rör den inte.'},
-  {id:'ef7', night:7, at:120, from:'P4 Värmland', txt:()=>'Du är i sändning 00.13 från studion på Drottninggatan. Tala tydligt. Någon lyssnar.'},
-  {id:'ef8', night:8, at:140, from:'Kontakt utan namn', txt:()=>'jag ser dig. du står bakom bänken. du har snö på axlarna'},
-  {id:'ef9', night:9, at:120, from:'Domkyrkoförsamlingen', txt:()=>'Tornet är stängt för besökare. Trappan är öppen.'},
+  {id:'ef2', step:'e_imma', night:2, at:150, from:'Kontakt utan namn', txt:()=>'jag står utanför. imman sitter på fel sida'},
+  {id:'ef3', step:'e_dorr', night:3, at:140, from:'Kontakt utan namn', txt:()=>'det står två namn på dörren. läs det andra högt'},
+  {id:'ef4', step:'e_alven', night:4, at:120, from:'Karlstads Energi', txt:()=>'Driftstörning: fjärrvärmen i centrala Karlstad kan påverkas i natt. Ånga kan förekomma vid Klarälven. Gå inte nära vattnet.'},
+  {id:'ef5', step:'e_vagg', night:5, at:160, from:'Stadsbiblioteket', txt:()=>'Din reservation finns att hämta i källaren. Ingång via järndörren. Vi har öppet hela natten.'},
+  {id:'ef6', step:'e_nyckel', night:6, at:120, from:'Stadshotellet', txt:()=>'Hej Ellen. Nyckeln till 313 har saknats i sex nätter. I natt hänger den i facket igen. Vi rör den inte.'},
+  {id:'ef7', step:'e_radio', night:7, at:120, from:'P4 Värmland', txt:()=>'Du är i sändning 00.13 från studion på Drottninggatan. Tala tydligt. Någon lyssnar.'},
+  {id:'ef8', step:'e_bakom', night:8, at:140, from:'Kontakt utan namn', txt:()=>'jag ser dig. du står bakom bänken. du har snö på axlarna'},
+  {id:'ef9', step:'e_trappa', night:9, at:120, from:'Domkyrkoförsamlingen', txt:()=>'Tornet är stängt för besökare. Trappan är öppen.'},
   {id:'ef10', night:10, at:150, from:'Kontakt utan namn', txt:()=>'jag berättade om 1999 en gång. bara för dig. kommer du ihåg vad jag sa'},
-  {id:'ef11', night:11, at:140, from:'Polisen', txt:()=>'Har du någon att anmäla saknad? Svara inte på detta sms. Formuläret finns på Hamngatan.'},
+  {id:'ef11', step:'e_anmalan', night:11, at:140, from:'Polisen', txt:()=>'Har du någon att anmäla saknad? Svara inte på detta sms. Formuläret finns på Hamngatan.'},
   {id:'ef12', night:12, at:180, from:'Kontakt utan namn', txt:()=>'jag har nyckel'},
   {id:'ef13', night:13, at:200, from:'Kontakt utan namn', txt:()=>'räknar du också'}
 ];

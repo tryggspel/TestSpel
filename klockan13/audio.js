@@ -1,5 +1,5 @@
 // Syntetiskt ljud, inga ljudfiler: drönare, vind, kyrkklocka, glitch, steg, port, telefonsignal och viskningar.
-import {renderMuzak,reverse,createMallScene} from './mallmusic.js?v=1';
+import {renderMuzak,reverse,createMallScene} from './mallmusic.js?v=2';
 import {createOLScene,createKyrkaScene,OL_PLACES,OL_SAY,KYRKA_PLACES,KYRKA_SAY,createOperaScene,OPERA_PLACES,OPERA_SAY,createHotelScene,HOTEL_PLACES,HOTEL_SAY,createResScene,RES_PLACES,RES_SAY,createRiverScene,RIVER_PLACES,RIVER_SAY} from './soundscapes.js?v=2';
 
 // Var i gallerian man står: musikens nivå, hur mycket som tar sig igenom glaset (lågpass) och hur stort ekot är
@@ -187,7 +187,7 @@ export function createAudio(){
   async function setScene(id){scene=id;if(!ctx)return;const p=MALL[id];setOther(id);
     if(!p){if(mall)mall.setPlace(0,1000,.3);clearTimeout(mallT);return;}
     const m=await initMall();if(!m||scene!==id)return;m.setPlace(p[0],p[1],p[2]);
-    clearTimeout(mallT);const next=()=>{mallT=setTimeout(()=>{if(!MALL[scene]||muted){next();return;}const ev=['tapeStop','chime','forwards'][Math.floor(Math.random()*3)];m[ev]();onSay?.(MALL_SAY[ev]);next();},22000+Math.random()*26000);};next();}
+    clearTimeout(mallT);const next=()=>{mallT=setTimeout(()=>{if(!MALL[scene]||muted){next();return;}const ev='chime';m[ev]();onSay?.(MALL_SAY[ev]);next();},22000+Math.random()*26000);};next();}
   function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.9,now(),.1);if(fxb)fxb.gain.setTargetAtTime(m?0:1,now(),.1);}
   // skriken: de enda ljudfilerna, ett skrik långt borta som ekar mellan husen
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
