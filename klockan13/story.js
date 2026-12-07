@@ -41,8 +41,8 @@ export const STEPS = [
    hint:['Ellen är hemma på Älvgatan. Huset med den gröna skylten.','Gå till Älvgatan och fram till köksfönstret.']},
   {id:'ett', goal:'Klockan börjar slå ett', node:'torget', done:s=>s.night>=2,
    hint:['Timmen tar slut när klockan slår ett.','Vänta, eller gå runt i staden.']},
-  {id:'ida', goal:'Gå genom staden tills radion sprakar', node:null, done:s=>s.k.imma,
-   hint:['Radion sprakar på samma klockslag varje natt.','Klockan går bara när du går. Gå några gator, och svara när telefonen tjuter.']},
+  {id:'ida', goal:'Gå till busskuren på Kungsgatan och lyssna på högtalaren', node:'kungsgatan', done:s=>s.k.imma,
+   hint:['Högtalaren i busskuren på Kungsgatan har börjat spraka.','Följ den blå pilen till busskuren på Kungsgatan och tryck på högtalaren när den sprakar.']},
   {id:'imma', goal:'Skriv något i köksfönstrets imma', node:WINDOW, done:s=>s.k.skrev,
    hint:['Meddelandet sa: det man skriver i imma står kvar när de vaknar.','Gå till köksfönstret på Älvgatan och rör vid imman.']},
   {id:'spegling', goal:'Gå till Klarälven och titta i vattnet', node:'alven', done:s=>s.k.spegling,
@@ -128,7 +128,7 @@ export const STATUE = [
 export const CALLS = {
   n1a:{night:1, at:420, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser personer som har försvunnit från Stora Torget i natt. Antal: <em>uppgift saknas</em>.\n\nAllmänheten uppmanas att inte gå hem i natt. Den står redan i'},
   n1b:{night:1, at:2700, txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nKlockan är kvart i ett.\n\nDet ni har sett i natt är det enda ni får behålla.'},
-  n2a:{night:2, at:240, fx:s=>{s.k.imma=1;s.k.ida=1;},
+  n2a:{night:2, at:600, atNode:'kungsgatan', fx:s=>{s.k.imma=1;s.k.ida=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som har försvunnit från Stora Torget kan ha lämnat meddelanden i imma på fönster. Allmänheten ombeds att inte torka bort dem.\n\n<em>Robin.</em> Det står kvar när de vaknar. Skriv till henne.'},
   n2b:{night:2, at:2400, fx:s=>{s.k.alvtips=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nSpeglingar i Klarälven efter klockan 00.45 ska inte betraktas.\n\nTitta ändå. Den tittar upp.'},
@@ -888,6 +888,7 @@ for(const [node,list] of Object.entries(NEW_SPOTS)) SPOTS[node] = (SPOTS[node]||
 // Värmeverket på slutet: två larm per natt (natt 10–12). Det andra kommer bara om det första klarades.
 // Anledningen att gå: kommer som ett sms när målet börjar (om du inte redan står där). Ellens egna i ellen.js.
 export const WHY = {
+  ida:{from:'Okänt nummer', txt:'Högtalaren i busskuren på Kungsgatan. Den har ett meddelande till dig. Gå och lyssna.'},
   staty:{from:'Okänt nummer', txt:'Fråga statyn vid Rådhuset. Den har stått där längst. Den har sett alla gå.'},
   hem:{from:'Ellen', txt:'Är du på väg? Det står någon i hallen. Jag trodde det var du.'},
   st1:{from:'Värmlandstrafik', txt:'Linje 6 väntar fortfarande på Järnvägsgatan. Ett säte är reserverat. Det står ditt namn på det.'},

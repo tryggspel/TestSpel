@@ -1,7 +1,7 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=38';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=39';
 import {ELLEN} from './ellen.js?v=14';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
@@ -680,7 +680,7 @@ function readPage(p){S.pages[p.id]=1;save();AUDIO.play('page');
   showCard('',{beats:[{kind:'nar',html:`En efterlysning som har blåst ner från en lyktstolpe. Ansiktet på fotot är bortskrapat${p.d==='I natt'?', nästan':''}.`},{kind:'page',html:`<span class="pg"><b>Efterlyst</b><small>${p.d}</small><span class="pt">${p.txt.replace(/\n/g,'<br>')}</span></span>`}]});toast(`Efterlysningar ${nPages()}/${PAGES.length}`);phoneBadge();}
 // VMA: en radio eller högtalare i bilden sprakar till om platsen har en, annars tjuter telefonen i fickan. Man måste själv lyssna.
 let ringT=0;
-function dueCall(){if(S.done)return null;for(const [id,c] of Object.entries(CALLS))if(c.night===S.night&&S.t>=c.at&&!S.calls[id]&&(!c.when||c.when(S)))return id;return null;}
+function dueCall(){if(S.done)return null;for(const [id,c] of Object.entries(CALLS))if(c.night===S.night&&(S.t>=c.at||(c.atNode&&S.node===c.atNode))&&!S.calls[id]&&(!c.when||c.when(S)))return id;return null;}
 function checkCall(){if((STEG2&&!INNER)||!W0||busy||!$('card').hidden||S.pend!=null)return;const c=dueCall();if(c==null)return;S.pend=c;save();startRing();}
 function startRing(){clearInterval(ringT);let first=true;
   const tick=()=>{if(S.pend==null){clearInterval(ringT);$('btnPhone').classList.remove('ringing');return;}if(busy)return;
@@ -801,10 +801,11 @@ function skipAhead(ex){if(!INNER||ex.rel!=='ahead'||!rawFwd(S.node,ex.to))return
   if(cur===ex.to)return ex;const e2=exitsOf(S.node).find(x=>x.to===ex.to);return {...(e2||ex),to:cur};}
 // Standard för resor (natt 2 och framåt): den blå pilen är en resa, inte ett steg. Ett tryck tar dig längs vägen till nästa mål i ett svep
 // med glimtar av gatorna du passerar. Högst två tryck mellan två mål, aldrig fem till åtta korta hopp med svängar fram och tillbaka.
-const JOUR_MAX=14;
+const JOUR_MAX=14;let jourHalf=null;
 function guideJourney(ex){if(!INNER||S.done||nightEnding||route.length||routeGoal||S.night<2)return false;
   const gid=goalNode();if(!gid||gid===S.node||!W0.nodes[gid])return false;const p=routeTo(gid);if(!p||p.length<3||p[0]!==ex.to)return false;
-  let tgt=gid;if(p.length>JOUR_MAX){const half=p.slice(0,Math.ceil(p.length/2)+1).filter(id=>/^v\d/.test(id)&&W0.nodes[id].zone==='gata');if(half.length)tgt=half[half.length-1];}
+  // högst ett stopp halvvägs per mål: andra trycket går ända fram, hur lång vägen än är
+  let tgt=gid;if(p.length>JOUR_MAX&&jourHalf!==gid){jourHalf=gid;const half=p.slice(0,Math.ceil(p.length/2)+1).filter(id=>/^v\d/.test(id)&&W0.nodes[id].zone==='gata');if(half.length)tgt=half[half.length-1];}
   return startRoute(tgt);}
 function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}if(guideJourney(ex))return;travel(skipAhead(ex));}
 let queued=null,route=[],routeGoal=null,pendingPick=null;
