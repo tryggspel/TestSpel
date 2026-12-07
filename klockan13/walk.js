@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=34';
-import {ELLEN} from './ellen.js?v=10';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=36';
+import {ELLEN} from './ellen.js?v=12';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -624,7 +624,7 @@ function hud(){setTimeout(checkNightDone,0);
     b.addEventListener('click',e=>{e.stopPropagation();if(!dragged)go(ex);});box.append(b);exitEls.push([b,ex]);
   }
   guideMark();
-  const spots=spotsAt(id),gl=S.done?ACT.name+' är klar. Du går fritt i natten.':(GAS_GOAL(S)?.txt||GOALS[stage(S)]||''),ge=$('goal');if(lastGoal!=null&&gl&&gl!==lastGoal){ge.classList.remove('new');void ge.offsetWidth;ge.classList.add('new');clearTimeout(goalT);goalT=setTimeout(()=>ge.classList.remove('new'),9000);}lastGoal=gl;ge.textContent=gl;goThereBtn();phoneBadge();checkSms();
+  const spots=spotsAt(id),gl=S.done?ACT.name+' är klar. Du går fritt i natten.':(GAS_GOAL(S)?.txt||GOALS[stage(S)]||''),ge=$('goal');if(lastGoal!=null&&gl&&gl!==lastGoal){ge.classList.remove('new');void ge.offsetWidth;ge.classList.add('new');clearTimeout(goalT);goalT=setTimeout(()=>ge.classList.remove('new'),9000);}lastGoal=gl;setTimeout(whyCheck,0);ge.textContent=gl;goThereBtn();phoneBadge();checkSms();
   for(const sp of spots){if(sp.when&&!sp.when(S))continue;
     const b=document.createElement('button');b.type='button';b.className='spot'+(sp.key?' key':'')+(sp.cls?' '+sp.cls:'')+(S.seen[id+':'+sp.id]&&!sp.cls?' seen':'');b.setAttribute('aria-label',sp.label);
     const l=document.createElement('span');l.textContent=sp.label;b.append(l);
@@ -1027,7 +1027,7 @@ function wrapWords(html){
   return {html:t.innerHTML,n:i};
 }
 function beatsOf(txt,kind='nar'){
-  return String(txt||'').split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(h=>{const rv=h.includes('<!--rv-->'),fx=(h.match(/<!--ljud:(\w+)-->/)||[])[1],vfx=(h.match(/<!--fx:(\w+)-->/)||[])[1];h=h.replace('<!--rv-->','').replace(/<!--ljud:\w+-->/,'').replace(/<!--fx:\w+-->/,'').trim().replace(/\n/g,'<br>');
+  return String(txt||'').split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(h=>{const rv=h.includes('<!--rv-->'),fx=[...h.matchAll(/<!--ljud:(\w+)-->/g)].map(m=>m[1]),vfx=(h.match(/<!--fx:(\w+)-->/)||[])[1];h=h.replace('<!--rv-->','').replace(/<!--ljud:\w+-->/g,'').replace(/<!--fx:\w+-->/,'').trim().replace(/\n/g,'<br>');
     const p=plainOf(h);return {kind:kind==='nar'&&/^<em>\s*[”"»“]/.test(h)&&/[”"«]\s*$/.test(p)?'voice':kind,html:h,rv,fx,vfx};});
 }
 // djupet där saken står, så att skärpan kan läggas just där
@@ -1092,7 +1092,8 @@ function showBeat(i){
   const ask=!!(cardAsk&&last);$('answer').hidden=!ask;$('ansTime').hidden=!ask;stopAskTimer();
   if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
   if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
-  if(b.fx&&!b.fxDone){b.fxDone=1;if(AUDIO.mallFx&&['tapeStop','forwards','chime'].includes(b.fx))AUDIO.mallFx(b.fx);else AUDIO.play(b.fx);}
+  // flera ljud i samma slag spelas efter varandra, ungefär i takt med texten
+  if(b.fx&&b.fx.length&&!b.fxDone){b.fxDone=1;b.fx.forEach((f,j)=>setTimeout(()=>{if(AUDIO.mallFx&&['tapeStop','forwards','chime'].includes(f))AUDIO.mallFx(f);else AUDIO.play(f,f==='roll'?2.6:undefined);},j*2600));}
   if(b.vfx&&!b.vfxDone){b.vfxDone=1;beatFx(b.vfx);}
   // korta slag får sitt eget ögonblick: "Du blinkar." blinkar, annars ett enda tick från klockorna
   if(short&&i>0){if(/blink/i.test(pl)){cam.fade=1;cam.fadeT=0;AUDIO.duck(2.6,.02);AUDIO.play('boom',.5);}else AUDIO.play('tick');}
@@ -1108,6 +1109,11 @@ function dlgTap(){
 }
 function finishTyping(){const p=$('cardText');p.classList.add('all');DLG.end=0;return p;}
 // när en ruta stängs och målet har ändrats (t.ex. larmet startade vid maskinen) ritas målet och den blå pilen om direkt
+// anledningen: ett kort sms från världen när ett nytt mål på en annan plats börjar, en gång per steg
+function whyCheck(){const st=STEPS[stage(S)];if(!st||S.done||GAS_GOAL(S))return;const w=WHY[st.id];if(!w||(S.k.why||{})[st.id])return;
+  if(!st.node||st.node===S.node){S.k.why={...(S.k.why||{}),[st.id]:1};save();return;}
+  setTimeout(()=>{if(busy||filmOn||nightEnding||!$('card').hidden||S.done||STEPS[stage(S)]!==st||(S.k.why||{})[st.id])return;S.k.why={...(S.k.why||{}),[st.id]:1};save();
+    AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}note(w.from+': '+w.txt);DLG.kickNext='Sms · '+w.from;showCard('<em>'+w.txt+'</em>',{kind:'sms'});},1400);}
 function goalRefresh(){setTimeout(()=>{if(busy||filmOn||!$('card').hidden||S.done)return;const gl=GAS_GOAL(S)?.txt||GOALS[stage(S)]||'';if(gl!==lastGoal)hud();},60);}
 function hideCard(){goalRefresh();if(beatHold){beatHold=0;FX.freezeT=0;FX.up=0;AUDIO.duck(.1,1);AUDIO.play('tick');}$('card').hidden=true;cardChoices=null;$('choices').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
   if(DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}

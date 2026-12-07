@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=34';
+import {WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=36';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=7';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -303,7 +303,17 @@ function actEndEllen(s){
   return 'Klockan slår ett.<br><br>Du står kvar på torget. Det har slutat snöa. Bänken är tom, muggen är kall.<br><br>Du väntar till morgonen. Ingen kommer.<br><br>Du vet inte vem du väntade på. Du vet bara att du skulle ha kommit ihåg det, och att det var viktigt, och att det inte går att få tillbaka.';
 }
 
+const E_WHY = {
+  e_banken:{from:'Kontakt utan namn', txt:'jag ställde kaffet på bänken på torget. det är fortfarande varmt'},
+  e_gastbok:{from:'Stadshotellet', txt:'Hej Ellen. Han skrev något i gästboken i går natt. Vi tror att det är till dig.'},
+  e_kiosk:{from:'Kontakt utan namn', txt:'kiosken på tingvallagatan. jag ringde därifrån en gång. svara'},
+  e_porten:{from:'Kontakt utan namn', txt:'hör du melodin. den kommer från värmeverket vid bron'},
+  e_ljus:{from:'Kontakt utan namn', txt:'kryptan under domkyrkan. tänd ett ljus för mig'},
+  e_buss:{from:'Värmlandstrafik', txt:'Linje 6 står på Järnvägsgatan. Någon har lämnat en jacka längst bak.'},
+  e_sista:{from:'Kontakt utan namn', txt:'bänken. innan klockan slår. jag väntar'}
+};
 function apply(){
+  for(const k of Object.keys(WHY)) delete WHY[k]; Object.assign(WHY,E_WHY);
   STEPS.length=0; STEPS.push(...E_STEPS);
   HINTS.length=0; HINTS.push(...E_STEPS.map(x=>x.hint), ['Natten har inget mer att be dig om.','']);
   for(const k of Object.keys(SPOTS)) delete SPOTS[k]; Object.assign(SPOTS,E_SPOTS);

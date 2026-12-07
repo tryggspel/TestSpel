@@ -723,10 +723,10 @@ const OL_SPOTS = {
     {id:'banan', x:.5, y:.62, label:'Bana 13', key:true, when:s=>s.night>=11&&!s.k.ol3,
       act:(s,a)=>a.say('Bara en bana är tänd. Längst bort, där käglorna borde stå, står tretton par barnkängor, uppställda i triangel. Blöta av smält snö.\n\nKlotet ligger mitt på banan, täckt av rimfrost. Alla skärmar ovanför banorna lyser rött. <em>13</em>.\n\nDu måste slå. Du vet det utan att någon säger det.',
         ()=>a.stare({title:'Sikta. Släpp inte',btn:'Sikta',near:['','Något sitter på huk bakom käglorna.','Det har rest sig.','Det står på banan.'],
-          win:()=>{ s.k.ol3=1; a.sfx('crack'); a.note('O\'Learys: jag slog ut tretton par kängor. Tavlan skrev mina initialer i den trettonde rutan');
-            a.say('<!--ljud:pins-->Klotet rullar tyst hela vägen. Alla kängorna faller. Det låter som barn som sätter sig ner i snön.\n\nMaskinen ställer upp dem igen. Tretton par. Ett av paren är större nu, vuxna kängor med frusna snören.\n\nI den lilla rutan under siffran på skärmarna, där spelarens namn ska stå: <em>R. E.</em>'); },
+          win:()=>{ s.k.ol3=1; a.sfx('crack'); a.note('O\'Learys: jag släppte aldrig klotet. Ändå hörde jag det slå ut tretton par kängor. Tavlan skrev mina initialer');
+            a.say('Du släpper taget. Klotet ligger kvar där det låg, i rimfrosten.\n\n<!--ljud:roll-->Ändå hör du det rulla, tyst, hela vägen fram. <!--ljud:pins-->När det slår in låter det som barn som sätter sig ner i snön. Kängorna står kvar.\n\nI den lilla rutan under siffran på skärmarna, där spelarens namn ska stå: <em>R. E.</em>'); },
           lose:()=>{ s.k.ol3=1; s.k.ol3miss=1; a.sfx('glitch'); a.note('O\'Learys: jag släppte för tidigt. Ett par kängor blev stående. Sedan gick de');
-            a.say('Klotet går snett. Alla kängor faller, utom ett par, längst bak.\n\n<!--ljud:steps-->Sedan hör du dem. Små steg, blöta, över banan, mot dig. De stannar en meter framför dig. Där finns ingenting.\n\nSedan går de förbi dig, så nära att det drar kallt om benen, och ut genom dörren.'); }})) }
+            a.say('Du släpper för tidigt. Klotet ligger kvar. Ändå hör du det rulla, snett, och slå in i sidan.\n\n<!--ljud:steps-->Sedan hör du kängorna. Små steg, blöta, över banan, mot dig. De stannar en meter framför dig. Där finns ingenting.\n\nSedan går de förbi dig, så nära att det drar kallt om benen, och ut genom dörren.'); }})) }
   ]
 };
 for(const [node,list] of Object.entries(OL_SPOTS)) SPOTS[node] = (SPOTS[node]||[]).concat(list);
@@ -884,6 +884,27 @@ const NEW_SPOTS = {
 for(const [node,list] of Object.entries(NEW_SPOTS)) SPOTS[node] = (SPOTS[node]||[]).concat(list);
 
 // Värmeverket på slutet: två larm per natt (natt 10–12). Det andra kommer bara om det första klarades.
+// Anledningen att gå: kommer som ett sms när målet börjar (om du inte redan står där). Ellens egna i ellen.js.
+export const WHY = {
+  staty:{from:'Okänt nummer', txt:'Fråga statyn vid Rådhuset. Den har stått där längst. Den har sett alla gå.'},
+  hem:{from:'Ellen', txt:'Är du på väg? Det står någon i hallen. Jag trodde det var du.'},
+  st1:{from:'Värmlandstrafik', txt:'Linje 6 väntar fortfarande på Järnvägsgatan. Ett säte är reserverat. Det står ditt namn på det.'},
+  st3:{from:'Värmlandstrafik', txt:'Linje 6 har öppnat dörrarna. Avgång när biljetten är ifylld.'},
+  jakt:{from:'Okänt nummer', txt:'Rulltrapporna i Mitt i City har gått hela natten. Någon står längst ner och väntar på att du ska titta.'},
+  mu1:{from:'Värmlands museum', txt:'Det finns en tom monter i natt. Den är reserverad.'},
+  g1:{from:'Okänt nummer', txt:'Små spår över Västra Torggatan. De är färska. De går bara åt ett håll.'},
+  mu2:{from:'Värmlands museum', txt:'Utställningen saknar tre föremål. De ligger i snön utanför. Vi stänger inte förrän de är på plats.'},
+  nyckel:{from:'Stadshotellet', txt:'Nattportier: rum 313 har ringt receptionen. Rummet har inte haft en gäst sedan 1958.'},
+  op1:{from:'Värmlandsoperan', txt:'I natt ges KLOCKAN 13. Det finns en plats kvar på rad 13. Den är din.'},
+  ansikten:{from:'Okänt nummer', txt:'Statyn har räknat. Fråga den hur många.'},
+  op3:{from:'Värmlandsoperan', txt:'Sista akten börjar nu. Insläpp sker inte efter att ridån gått upp.'},
+  ol1:{from:'O\'Learys', txt:'Kvällens match visas på alla skärmar. Det är inte hockey.'},
+  sj2:{from:'Sjukhuset', txt:'BB, nattskiftet. Vi når dig inte. Vi ringer porttelefonen på Kungsgatan i stället.'},
+  ma1:{from:'Okänt nummer', txt:'Karusellen i Mariebergsskogen går igen. Ett varv. Följ musiken bortom Vikenpassagen.'},
+  ma2:{from:'Okänt nummer', txt:'Jag har satt upp lappar åt dig vid Vikenpassagen. En på varje lyktstolpe. Läs dem.'},
+  po2:{from:'Polisen', txt:'En ny handling har lagts till i ärende K-13/1999. Den är daterad i morgon. Den ligger på Hamngatan.'}
+};
+
 export const GAS2 = {10:{at:1500,task:'kabel'},11:{at:1700,task:'ventil',order:[2,1,3]},12:{at:1400,task:'laga'}};
 for(const [n,g] of Object.entries(GAS2)) CALLS['g'+n+'b'] = {night:+n, at:g.at, gas:true, when:s=>!!s.f.gasOk&&!s.f.caught&&!s.f.gasN,
   fx:s=>{ s.f.gasN=2; s.f.gas=s.t; s.f.gasOk=0; s.f.vseq=[]; s.f.vlog=0; s.f.strom_av=0; if(g.task==='laga') s.f.lagaut=1; },
