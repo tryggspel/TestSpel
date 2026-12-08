@@ -208,7 +208,7 @@ function initGL(){
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
 // Datorläge: mus och stor skärm. Gränssnittet skalas upp (--ui) och bilden får full upplösning upp till 4K.
-const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/[?&]lite/.test(location.search);
+const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/[?&]lite\b/.test(location.search);
 function uiScale(){const k=DESK&&innerWidth>=1100&&innerHeight>=620?Math.max(1,Math.min(2.2,innerWidth/1280,innerHeight/760)):1;document.documentElement.style.setProperty('--ui',k.toFixed(3));document.body.classList.toggle('desk',k>1);}
 const BIG=maxTex>=4096&&Math.max(innerWidth,innerHeight)*Math.min(devicePixelRatio||1,2)>1700&&!/[?&]lite\b/.test(location.search);
 // Bilder och texturer: en cache med de senast använda (texturer i grafikminnet tas bort när det blir för många).
@@ -258,7 +258,7 @@ const gait={ph:0,amp:0,n:0,rate:1.85};
 // levande ljus i bilderna (glöd, linsblänk, fladdrande lyktor), ?nolife stänger av
 const LIFE=/[?&]nolife\b/.test(location.search)?0:1;
 // ?still: kameran står helt stilla (för att leta efter det som rör sig fel i bilderna)
-const STILL=/[?&]still/.test(location.search);
+const STILL=/[?&]still\b/.test(location.search);
 function surface(id){const n=W0&&W0.nodes[id];if(!n)return 'snow';if(INDOOR(n.zone))return 'hard';if(/Vikenpassagen/.test(n.title))return 'echo';if(/bron\b|^Mitt på bron/i.test(n.title))return 'bridge';return 'snow';}
 function body(dt,t){
   const on=walkV!==0&&!filmOn;gait.amp+=((on?1:0)-gait.amp)*Math.min(1,dt*(on?9:5));
@@ -585,6 +585,7 @@ async function travel0(ex){
   // Kommer ett kort (t.ex. ett samtal) väntar vägen och fortsätter när du trycker Fortsätt.
   // inifrån (tornet, kryptan, en butik) går du steg för steg ut på gatan; väl ute blir resten en resa i ett svep
   if(route.length>=3&&INNER&&!INDOOR(n.zone)&&INDOOR(W0.nodes[fromId]?.zone)){const g=routeGoal;route=[];routeGoal=null;routeBar();setTimeout(()=>{if(!busy&&$('card').hidden)startRoute(g);else{routeGoal=null;hud();}},80);return;}
+  if(preSky&&routeGoal===preSky.g&&route.length&&--preSky.n<=0&&$('card').hidden){const g=preSky.g;preSky=null;route=[];routeGoal=null;setTimeout(()=>{if(!busy&&$('card').hidden)startRoute(g,{sky:1});else{routeBar();hud();}},60);return;}
   if(route.length){const e=exitsOf(S.node).find(x=>x.to===route[0]);routeBar();route.slice(0,4).forEach(id=>preload(nodeImg(id)));
     if(e){if($('card').hidden)setTimeout(()=>{if(!busy&&routeGoal&&$('card').hidden&&route[0]===e.to){route.shift();go(e);}},60);return;}
     route=[];routeGoal=null;routeBar();toast('Vägen tog slut här');}
@@ -815,7 +816,7 @@ function guideJourney(ex){if(!INNER||S.done||nightEnding||route.length||routeGoa
   let tgt=gid;if(p.length>JOUR_MAX&&jourHalf!==gid){jourHalf=gid;const half=p.slice(0,Math.ceil(p.length/2)+1).filter(id=>/^v\d/.test(id)&&W0.nodes[id].zone==='gata');if(half.length)tgt=half[half.length-1];}
   return startRoute(tgt);}
 function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}if(guideJourney(ex))return;travel(skipAhead(ex));}
-let queued=null,route=[],routeGoal=null,pendingPick=null;
+let queued=null,route=[],routeGoal=null,pendingPick=null,preSky=null;
 // Bästa vägen till target längs gatorna (Dijkstra). Ett steg kostar 1. Att gå igenom en av berättelsens platser på vägen
 // kostar mycket, så vägen går förbi dem på gatan i stället (de spelas bara upp när du går dit). null om target inte går att nå.
 function routeTo(target,from=S.node){const N=W0.nodes,dist={[from]:0},prev={},done=new Set(),open=[from];
@@ -824,13 +825,16 @@ function routeTo(target,from=S.node){const N=W0.nodes,dist={[from]:0},prev={},do
     for(const e of N[id].exits){if((e.needs&&!e.needs(S))||done.has(e.to)||!N[e.to])continue;const c=dist[id]+1+pass+(e.rev||e.flip?.4:0)+(e.turn?.2:0);
       if(!(e.to in dist)||c<dist[e.to]){dist[e.to]=c;prev[e.to]=id;open.push(e.to);}}}
   if(!(target in dist))return null;const p=[];for(let id=target;id!==from;id=prev[id])p.unshift(id);p.cost=dist[target];return p;}
-function startRoute(target){const p=routeTo(target);if(!p){toast('Dit hittar du ingen väg härifrån');return false;}if(!p.length){toast('Du är redan här');return false;}
+function startRoute(target,o={}){preSky=null;const p=routeTo(target);if(!p){toast('Dit hittar du ingen väg härifrån');return false;}if(!p.length){toast('Du är redan här');return false;}
   route=p;routeGoal=target;toast('Går till '+W0.nodes[target].title);p.slice(0,4).forEach(id=>preload(nodeImg(id)));routeBar();
   const e=exitsOf(S.node).find(x=>x.to===route[0]);if(!e){route=[];routeGoal=null;routeBar();toast('Dit hittar du ingen väg härifrån');return false;}
   // längre vägar blir en resa i ett svep (som i Sutherland i regn); ett eller två steg går du som vanligt
   // riktigt långa vägar: kameran lyfter och flyger över staden i stället (skyFly)
+  // långa resor: först ett par riktiga steg ut på gatan (två på dator, ett på mobilen), sedan lyfter kameran. Inga fler tryck.
+  const skyOK=!/[?&]nosky\b/.test(location.search),pre=DESK?2:1;
+  if(INNER&&!o.sky&&skyOK&&p.length>=SKY_MIN&&!INDOOR(W0.nodes[S.node].zone)&&p.slice(0,pre).every(id=>/^v\d/.test(id)&&/^inner\//.test(nodeImg(id)))){preSky={g:target,n:pre};route.shift();go(e);return true;}
   if(INNER&&p.length>=3&&!INDOOR(W0.nodes[S.node].zone)){const gl=glimpses(p,matchMedia('(pointer:coarse)').matches?2:3);route=[];
-    go({...e,to:target,rel:'ahead',jour:{path:p,gl,sky:p.length>=SKY_MIN&&!/[?&]nosky\b/.test(location.search)},door:0,enter:0,turn:0,rev:0,flip:0,paths:null,path:null,needs:null});return true;}
+    go({...e,to:target,rel:'ahead',jour:{path:p,gl,sky:(o.sky||p.length>=SKY_MIN)&&skyOK},door:0,enter:0,turn:0,rev:0,flip:0,paths:null,path:null,needs:null});return true;}
   route.shift();go(e);return true;}
 // glimtarna på en resa: första bilden på varje ny gata du svänger in på (med gatans namn), högst max stycken jämnt fördelade
 function glimpses(p,max){const N=W0.nodes,mid=p.slice(0,-1).filter(id=>/^v\d/.test(id)&&/^inner\//.test(nodeImg(id)));if(!mid.length)return [];
@@ -915,7 +919,7 @@ async function skyFly(J,fromId,target,loadDest){
   return land;}
 // flera gatupunkter på samma ställe (en åt varje håll): välj den som går snabbast att nå
 function pickRoute(ids){let best=null;for(const id of ids){const p=routeTo(id);if(p&&(!best||p.cost<best.p.cost))best={id,p};}if(!best){toast('Dit hittar du ingen väg härifrån');return false;}return startRoute(best.id);}
-function stopRoute(){if(!routeGoal&&!pendingPick)return false;route=[];routeGoal=null;pendingPick=null;routeBar();toast('Du stannar');return true;}
+function stopRoute(){preSky=null;if(!routeGoal&&!pendingPick)return false;route=[];routeGoal=null;pendingPick=null;routeBar();toast('Du stannar');return true;}
 // rutan längst ner medan du går en väg: vart, hur långt kvar, och Stanna
 function routeBar(){const b=$('routeBar');if(!b)return;if(!routeGoal){b.hidden=true;return;}const G=W0.nodes[routeGoal],n=W0.nodes[S.node],m=Math.round(Math.hypot(G.cam.x-n.cam.x,G.cam.z-n.cam.z)/10)*10;
   b.querySelector('b').textContent=G.title;b.querySelector('em').textContent=m>=10?`${m} m kvar`:'strax framme';b.hidden=false;}
@@ -1136,6 +1140,7 @@ function startAskTimer(){const t=$('ansTime');t.classList.remove('run');void t.o
 function stopAskTimer(){clearTimeout(DLG.tAsk);$('ansTime').classList.remove('run');}
 $('cardOk').addEventListener('click',e=>{e.stopPropagation();const f=cardAfter,left=!!cardAsk;hideCard();if(left)remember('left','Natten kommer ihåg att du gick därifrån');
   if(!busy)hud();f?.();setTimeout(checkFilm,1500);
+  if(preSky&&preSky.n<=0&&routeGoal===preSky.g&&!busy){const g=preSky.g;preSky=null;route=[];routeGoal=null;setTimeout(()=>{if(!busy&&$('card').hidden)startRoute(g,{sky:1});},300);return;}
   if(route.length&&!busy){setTimeout(()=>{const e=!busy&&$('card').hidden&&exitsOf(S.node).find(x=>x.to===route[0]);if(e){route.shift();go(e);}else stopRoute();},300);return;}
   setTimeout(checkCall,900);});
 $('card').addEventListener('click',e=>{const cb=e.target.closest('#choices button');if(cb){e.stopPropagation();const c=cardChoices&&cardChoices[+cb.dataset.c];DLG.ancNext=DLG.anc;DLG.kickNext=DLG.kick;hideCard();if(!busy)hud();c?.[1]?.();if(!busy)setTimeout(hud,0);return;}if(e.target.closest('#answer,#cardOk,#choices'))return;dlgTap();});
