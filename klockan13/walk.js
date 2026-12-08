@@ -209,7 +209,7 @@ function initGL(){
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
 // Datorläge: mus och stor skärm. Gränssnittet skalas upp (--ui) och bilden får full upplösning upp till 4K.
 const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/[?&]lite\b/.test(location.search);
-function uiScale(){const k=DESK&&innerWidth>=1100&&innerHeight>=620?Math.max(1,Math.min(2.2,innerWidth/1280,innerHeight/760)):1;document.documentElement.style.setProperty('--ui',k.toFixed(3));document.body.classList.toggle('desk',k>1);}
+let UI=1;const SCL=()=>UI>1?` scale(${UI})`:'';function uiScale(){const k=UI=DESK&&innerWidth>=1100&&innerHeight>=620?Math.max(1,Math.min(2.2,innerWidth/1280,innerHeight/760)):1;document.documentElement.style.setProperty('--ui',k.toFixed(3));document.body.classList.toggle('desk',k>1);}
 const BIG=maxTex>=4096&&Math.max(innerWidth,innerHeight)*Math.min(devicePixelRatio||1,2)>1700&&!/[?&]lite\b/.test(location.search);
 // Bilder och texturer: en cache med de senast använda (texturer i grafikminnet tas bort när det blir för många).
 const imgCache=new Map(),texCache=new Map(),TEX_MAX=BIG?12:16;
@@ -768,15 +768,21 @@ function declutter(){if(busy)return;
   declSig=layoutSig;
 }
 function placeSpots(){
-  const short=H<500,x0=SAFE.l+38,x1=W-SAFE.r-38,y0=SAFE.t+(short?70:90),y1=H-SAFE.b-(short?110:140);
+  // datorläget: knapparna och texterna är större (UI), så den säkra ytan krymper lika mycket; överst aldrig under rubriken och målet
+  const short=H<500,x0=SAFE.l+38*UI,x1=W-SAFE.r-38*UI,y1=H-SAFE.b-(short?110:140)*UI;
+  let y0=SAFE.t+(short?70:90)*UI;if(UI>1){const pr=$('place').getBoundingClientRect();if(pr.height)y0=Math.max(y0,pr.bottom+34*UI);}
   // 1) läge i bilden, inom skärmens säkra yta  2) på skärmen: pilar som hamnar på varandra flyttas isär (sidopilar i höjdled, fram/bak i sidled)
   const P=exitEls.map(([b,ex])=>{let [x,y]=toScreen(ex.u,ex.v);return {b,ex,x:Math.min(x1,Math.max(x0,x)),y:Math.min(y1,Math.max(y0,y))};});
   for(let i=0;i<P.length;i++)for(let k=0;k<6;k++){const p=P[i],hit=P.slice(0,i).find(q=>Math.abs(q.x-p.x)<(p.ex.rel==='left'||p.ex.rel==='right'?70:150)&&Math.abs(q.y-p.y)<62);if(!hit)break;
     if(p.ex.rel==='left'||p.ex.rel==='right'){p.y=p.y-hit.y>=0?hit.y+66:hit.y-66;if(p.y>y1)p.y=hit.y-66;if(p.y<y0)p.y=hit.y+66;}
     else{const nR=P.filter(q=>q.ex.rel==='right').length,nL=P.filter(q=>q.ex.rel==='left').length;let dir=nR>nL?-1:nL>nR?1:(p.x>=hit.x?1:-1);p.x=Math.min(x1,Math.max(x0,hit.x+dir*160));if(Math.abs(p.x-hit.x)<150){dir=-dir;p.x=Math.min(x1,Math.max(x0,hit.x+dir*160));}p.side=dir;}}
-  for(const {b,x,y,side} of P){b.classList.toggle('edgeL',x<x0+100||side===1);b.classList.toggle('edgeR',x>x1-100||side===-1);b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)`;}
+  for(const {b,x,y,side} of P){b.classList.toggle('edgeL',x<x0+100||side===1);b.classList.toggle('edgeR',x>x1-100||side===-1);b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)${SCL()}`;}
   let sig=W+'x'+H+':'+$('place').offsetHeight;for(const {x,y} of P)sig+=','+Math.round(x/3)+':'+Math.round(y/3);
-  for(const [b,sp] of spotEls){const [x,y]=toScreen(sp.x,sp.y);sig+=';'+Math.round(x/3)+':'+Math.round(y/3)+(b.hidden?'h':'');b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)`;b.hidden=x<-30||x>W+30||y<-30||y>H+30;}
+  // det du kan röra vid: ligger det strax utanför skärmkanten (bilden är beskuren) flyttas punkten in, så att den alltid går att trycka på
+  const sx0=SAFE.l+30*UI,sx1=W-SAFE.r-30*UI,sy1=H-SAFE.b-70*UI;
+  for(const [b,sp] of spotEls){const [rx,ry]=toScreen(sp.x,sp.y),far=rx<-W*.3||rx>W*1.3||ry<-H*.3||ry>H*1.3;
+    const x=far?rx:Math.min(sx1,Math.max(sx0,rx)),y=far?ry:Math.min(sy1,Math.max(SAFE.t+30*UI,ry));
+    sig+=';'+Math.round(x/3)+':'+Math.round(y/3)+(b.hidden?'h':'');b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)${SCL()}`;b.hidden=far;}
   if(sig!==layoutSig){layoutSig=sig;layoutT=performance.now();}
 }
 // Bilden glider, zoomar eller byter storlek efter att pilarna sorterats isär: när den stått still en stund sorteras de om, så att inget hamnar på varandra.
@@ -1074,7 +1080,7 @@ function placeDlg(){
   const bx=clamp(x-bw*.35,m,W-m-bw);let by=y-bh-54;if(by<top0)by=y+54;by=clamp(by,top0,bot-bh);
   box.style.transform=`translate(${bx}px,${by}px)`;
   const inside=y>by-6&&y<by+bh+6&&x>bx-6&&x<bx+bw+6;
-  dot.style.opacity=inside?0:1;dot.style.transform=`translate(${x}px,${y}px)`;
+  dot.style.opacity=inside?0:1;dot.style.transform=`translate(${x}px,${y}px)${UI>1?` scale(${UI})`:""}`;
   const lx=clamp(x,bx+14,bx+bw-14),ly=by+bh<y?by+bh:by,dx=x-lx,dy=y-ly,L=Math.hypot(dx,dy)-10;
   ln.style.opacity=!inside&&L>8?1:0;ln.style.width=Math.max(0,L)+'px';ln.style.transform=`translate(${lx}px,${ly}px) rotate(${Math.atan2(dy,dx)}rad)`;
 }

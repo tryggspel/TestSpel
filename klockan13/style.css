@@ -390,7 +390,7 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
 body.desk #hud,body.desk #places,body.desk #mapBox,body.desk #inv,body.desk #phone,body.desk #sms,body.desk #toast,
 body.desk #sub,body.desk #echo,body.desk #memo,body.desk .introIn,body.desk #cold p,body.desk #cold button,
 body.desk #stare>*,body.desk #countBox,body.desk #dlgBox>*,body.desk #cardOk,body.desk #dlgDots{zoom:var(--ui)}
-body.desk .spot,body.desk .exit,body.desk #dlgDot{scale:var(--ui)}
+/* pilar, punkter och pricken förstoras i walk.js (scale efter translate), annars flyttas de också */
 body.desk #dlgBox{width:min(calc(720px*var(--ui)),calc(100% - 40px))}
 body.desk #dlgBox.voice{width:min(calc(360px*var(--ui)),calc(100% - 32px))}
 body.desk #dlgBox.vma{width:min(calc(620px*var(--ui)),calc(100% - 32px))}
