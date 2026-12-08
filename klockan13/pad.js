@@ -1,0 +1,68 @@
+// Handkontroll (datorläget, fas 3): Xbox, PlayStation, Steam Deck, allt som webbläsaren läser som standardkontroll.
+// Styrspaken eller korset flyttar en markering mellan det klickbara i bilden (pilar, punkter, knappar), A väljer.
+// Ingen markering behövs i texterna: där är A detsamma som mellanslag (vidare, räkna slagen, håll kvar).
+// B går tillbaka (eller stänger kartan/telefonen), Y kartan, X fråga natten, Meny telefonen, Vy helskärm.
+// Allt annat sköts av tangentbordet i walk.js: kontrollen skickar samma tangenter, så reglerna är desamma.
+const $=id=>document.getElementById(id);
+const vis=el=>{if(!el||el.hidden||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+  if(r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;const s=getComputedStyle(el);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05;};
+const key=(k,code,type='keydown')=>document.body.dispatchEvent(new KeyboardEvent(type,{key:k,code,bubbles:true}));
+const open=id=>{const e=$(id);return e&&!e.hidden;};
+
+// det som går att välja just nu, lager för lager (det översta som syns vinner)
+function layer(){
+  if(open('cold'))return [...$('cold').querySelectorAll('button')];
+  if(open('filmBox'))return null;                                    // filmen: A räknar slagen (mellanslag)
+  if(!$('intro').classList.contains('out'))return [...$('intro').querySelectorAll('button,a')];
+  if(open('end'))return [...$('end').querySelectorAll('button,a')];
+  if(open('stare'))return null;                                      // håll kvar: A hålls nere
+  if(open('card')){const ch=$('choices');if(ch&&!ch.hidden)return [...ch.querySelectorAll('button')];
+    if(open('answer'))return [...$('answer').querySelectorAll('input,button')];return null;}
+  if(open('bigMap'))return [...$('bigMap').querySelectorAll('#lmk button')];
+  if(open('phone'))return [...$('phone').querySelectorAll('button,summary,a')];
+  return [...document.querySelectorAll('#spots .exit,#spots .spot,#goThere,#routeBar button')];
+}
+let cur=null;
+function setFocus(el){if(cur&&cur!==el)cur.classList.remove('padf');cur=el;if(el){el.classList.add('padf');}}
+// standard: den blå pilen (eller det blå föremålet), annars pilen rakt fram, annars det första
+function pick(list){return list.find(e=>e.classList.contains('guide'))||list.find(e=>/^(btnStart|btnRoam|btnAgain)$/.test(e.id))||list.find(e=>e.classList.contains('ahead'))||list[0]||null;}
+function move(dx,dy){const list=(layer()||[]).filter(vis);if(!list.length)return;
+  if(!cur||!list.includes(cur)){setFocus(pick(list));return;}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const e of list){if(e===cur)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2-ax,y=r.top+r.height/2-ay,along=x*dx+y*dy;if(along<=4)continue;
+    const side=Math.abs(x*dy-y*dx),s=along+side*2.2;if(s<bs){bs=s;best=e;}}
+  if(best)setFocus(best);}
+
+const held={};let stickT=0,stickDir='',aKey=false,pads=0,raf=0,active=false,tick=0;
+function press(i,on){
+  if(i===0){                                                             // A
+    if(on){const list=(layer()||[]).filter(vis);
+      if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur.tagName==='INPUT'){cur.focus();}else cur.click();}return;}
+      aKey=true;key(' ','Space');}
+    else if(aKey){aKey=false;key(' ','Space','keyup');}
+    return;}
+  if(!on)return;
+  if(i===1){if(open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card'))key('ArrowDown','ArrowDown');}   // B
+  else if(i===3)key('m','KeyM');                                         // Y
+  else if(i===2)key('n','KeyN');                                         // X
+  else if(i===9)key('t','KeyT');                                         // Meny
+  else if(i===8)key('f','KeyF');                                         // Vy
+  else if(i===12)move(0,-1);else if(i===13)move(0,1);else if(i===14)move(-1,0);else if(i===15)move(1,0);
+}
+function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);if(!gp)return;
+  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on!==!!held[i]){held[i]=on;if(on)active=true;press(i,on);}});
+  // styrspaken: ett steg när den förs ut, sedan upprepning medan den hålls
+  const x=gp.axes[0]||0,y=gp.axes[1]||0,m=Math.hypot(x,y),now=performance.now();
+  const dir=m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
+  if(dir&&(dir!==stickDir||now-stickT>320)){active=true;stickT=now;move(dir==='r'?1:dir==='l'?-1:0,dir==='d'?1:dir==='u'?-1:0);}
+  if(!dir)stickT=0;stickDir=dir;
+  // markeringen följer med när bilden byts (nya pilar efter ett steg)
+  // och när ett nytt lager öppnas (kartan, telefonen, valen) hoppar den dit; i texterna och filmen finns ingen markering
+  if(cur&&!document.contains(cur))cur=null;
+  if(active&&(++tick%6===0||!cur)){const L=layer(),list=(L||[]).filter(vis);if(!L||!list.length){if(cur)setFocus(null);}else if(!cur||!list.includes(cur))setFocus(pick(list));}
+}
+addEventListener('gamepadconnected',()=>{pads++;document.body.classList.add('pad');if(!raf)poll();});
+addEventListener('gamepaddisconnected',()=>{pads=Math.max(0,pads-1);if(!pads){cancelAnimationFrame(raf);raf=0;setFocus(null);document.body.classList.remove('pad');}});
+// musen eller fingret tar över: markeringen försvinner tills kontrollen används igen
+addEventListener('pointermove',()=>{active=false;if(cur)setFocus(null);},{passive:true});
+window.K13PAD={press,move,get cur(){return cur;}};

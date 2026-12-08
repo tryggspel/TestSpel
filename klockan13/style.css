@@ -403,4 +403,20 @@ body.desk.filming #sub{bottom:calc(11% + 54px)}
 body.desk #countBox{bottom:31%}
 body.desk #cardOk{top:calc(4.5% - 17px)}
 body.desk #dlgDots{bottom:calc(4.5% - 3px)}
-.spot:hover::before{filter:brightness(1.35)}
+
+/* mus (fas 2): det klickbara svarar när pekaren är över det; på mobilen finns ingen pekare, så inget av detta syns där */
+@media (hover:hover) and (pointer:fine){
+  .spot:hover::before{filter:brightness(1.45)}
+  .spot:hover::after{animation:none;opacity:1;transform:scale(1.15);border-color:rgba(255,236,200,.85)}
+  .spot.key:hover::after{border-color:rgba(170,255,235,.95)}
+  #hudBtns button:hover,#places button:hover,#goThere:hover,#cardOk:hover,#filmSkip:hover,#cold button:hover{border-color:rgba(232,182,106,.65)!important;color:#fff!important;background:rgba(24,30,36,.88)!important}
+  #mapBox:hover{border-color:rgba(232,182,106,.55)}
+  #sms:hover{border-color:rgba(232,182,106,.45)}
+}
+/* handkontrollen (fas 3): markeringen som styrspaken flyttar */
+.padf{outline:3px solid rgba(232,182,106,.95)!important;outline-offset:3px;border-radius:999px}
+.exit.padf,.spot.padf{outline:none!important}
+.exit.padf i{transform:scale(1.2);border-color:var(--amber)!important;box-shadow:0 0 0 4px rgba(232,182,106,.35),0 0 24px rgba(232,182,106,.6)}
+.spot.padf::after{animation:none;opacity:1;transform:scale(1.25);border:2px solid rgba(232,182,106,.95)}
+.exit.padf span,.spot.padf span{opacity:1!important}
+#lmk button.padf,#choices button.padf{background:rgba(232,182,106,.22)!important;border-color:var(--amber)!important}

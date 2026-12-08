@@ -1189,6 +1189,8 @@ $('btnHint').addEventListener('click',()=>{const st=stage(S),h=HINTS[st];AUDIO.p
   showCard('',{beats:[{kind:'hint',html:(h[k-1]||h[0])+(k===1&&h[1]?'<small>Fråga igen för en tydligare ledtråd.</small>':'')}]});});
 function toggleFull(){const d=document;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=d.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen).call(r);}}catch{}}
 if(DESK&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){$('btnFull').hidden=false;$('btnFull').addEventListener('click',toggleFull);}
+// med mus och tangentbord: tangenten står i knappens tips, och kartrutan säger hur man går
+if(DESK){$('btnPhone').title='Telefonen (T)';$('btnHint').title='Fråga natten (N)';$('btnSound').title='Ljud av/på';const sm=document.querySelector('#mapBox small');if(sm)sm.textContent='M karta · pilar';$('mapBox').title='Karta (M)';}
 addEventListener('fullscreenchange',()=>$('btnFull').classList.toggle('on',!!document.fullscreenElement));
 $('btnSound').addEventListener('click',()=>{AUDIO.setMuted(!AUDIO.muted);$('btnSound').classList.toggle('off',AUDIO.muted);try{localStorage.setItem('klockan13:mute',AUDIO.muted?'1':'0');}catch{}});
 try{if(localStorage.getItem('klockan13:mute')==='1'){AUDIO.setMuted(true);$('btnSound').classList.add('off');}}catch{}
@@ -1264,9 +1266,16 @@ addEventListener('pointermove',e=>{
 addEventListener('pointerup',e=>{const tap=INNER&&dragging&&!dragged&&performance.now()-downAt<450&&e.clientY>H*.2&&$('intro').classList.contains('out')&&$('card').hidden&&$('end').hidden&&$('bigMap')?.hidden!==false;
   dragging=false;setTimeout(()=>dragged=false,0);if(tap&&!stopRoute())tapGo(e.clientX,e.clientY);});
 addEventListener('pointercancel',()=>{dragging=false;});
-addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key.toLowerCase();if(k==='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();toggleFull();return;}
-  const rel={arrowup:'ahead',w:'ahead',arrowdown:'back',s:'back',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(rel&&$('intro').classList.contains('out')&&$('end').hidden){e.preventDefault();goRel(rel);}
-  if((k==='enter'||k===' ')&&!$('card').hidden&&!(cardAsk&&DLG.i===DLG.beats.length-1)){e.preventDefault();dlgTap();}});
+// Tangentbordet (datorläget, fas 2): F helskärm, mellanslag/Enter vidare i texten och räkna slagen, M karta, T telefonen, N fråga natten,
+// pilar/WASD gå, Esc stänger kartan och telefonen. Ett nedtryckt finger som hålls kvar (repeat) räknas aldrig som flera tryck.
+addEventListener('keydown',e=>{if(e.target.closest('input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='f'){e.preventDefault();toggleFull();return;}
+  if(counting&&(k===' '||k==='enter')){e.preventDefault();if(!e.repeat)countTap();return;}
+  const bm=$('bigMap'),mapOpen=bm&&!bm.hidden,inGame=$('intro').classList.contains('out')&&$('end').hidden&&!filmOn;
+  if(k==='escape'){if(mapOpen){bm.hidden=true;e.preventDefault();return;}if(!$('phone').hidden){$('phone').hidden=true;e.preventDefault();return;}return;}
+  if(k==='m'&&inGame&&$('card').hidden){e.preventDefault();if(mapOpen)bm.hidden=true;else $('mapBox').click();return;}
+  if((k==='t'||k==='n')&&inGame&&$('card').hidden&&!mapOpen&&!e.repeat){e.preventDefault();$(k==='t'?'btnPhone':'btnHint').click();return;}
+  const rel={arrowup:'ahead',w:'ahead',arrowdown:'back',s:'back',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(rel&&inGame&&!mapOpen){e.preventDefault();goRel(rel);}
+  if((k==='enter'||k===' ')&&!e.repeat&&!$('card').hidden&&!(cardAsk&&DLG.i===DLG.beats.length-1)){e.preventDefault();dlgTap();}});
 let tiltOK=false;function onTilt(e){if(e.gamma==null)return;tiltOK=true;cam.parT=[Math.max(-1,Math.min(1,e.gamma/25)),Math.max(-1,Math.min(1,(e.beta-45)/25))];}
 
 // ---------- bowlingklotet som rullar av sig självt ----------
