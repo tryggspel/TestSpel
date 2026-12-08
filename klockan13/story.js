@@ -307,7 +307,7 @@ const ACT2_SPOTS = {
   v99_107: [
     {id:'pulka', x:0.28, y:0.82, label:'Kälken', key:true, when:s=>s.k.g2&&!s.k.g3,
       act:(s,a)=>{ if(EARLY(s,a,2460,'Gatan är tom. Inga spår. Du är först.\n\nOm du väntar här kommer det.')) return;
-        s.k.g3=1;s.k.gosta=1;a.sfx('glitch');a.mirror('pulka',2400);a.note('Dalgrensgatan 00:41: kälken. Under den min teckning, klockan med tretton streck. Spåren vände mot Domkyrkan');
+        s.k.g3=1;s.k.gosta=1;a.sfx('glitch');a.mirror('pulka',350);a.note('Dalgrensgatan 00:41: kälken. Under den min teckning, klockan med tretton streck. Spåren vände mot Domkyrkan');
         a.say('Ingenting. Bara gatan och snön som faller.\n\n<!--rv-->Sedan står kälken där, mitt på trottoaren, som om den alltid hade stått där. Under den, ritat med krita: en klocka med tretton streck, och en lång figur utan ansikte.\n\nDu har sett den teckningen förut. Du ritade den. Snöret på kälken ligger sträckt i snön, mot Domkyrkan.');}}
   ],
   // Natt 6 · Rum 313
