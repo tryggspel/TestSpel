@@ -1363,8 +1363,8 @@ const HORROR=[
   ['kungsgatan',.885,.56,2.2,'Du kan inte låta bli.'],
   ['museum',.5,.6,1.2],
   ['freds_b',.67,.52,1.7]];
-let counting=false,countN=0,countArmed=false;
-function countTap(){if(!countArmed)return;countN++;const b=$('countN');if(b){b.textContent=countN;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}AUDIO.play('tick');}
+let counting=false,countN=0,countArmed=false,countLast=0;
+function countTap(){if(!countArmed)return;const t=performance.now();if(t-countLast<300)return;countLast=t;countN++;const b=$('countN');if(b){b.textContent=countN;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}AUDIO.play('tick');}
 async function playHorror(countMode){
   if(filmOn)return 0;countN=0;counting=!!countMode;$('countBox').hidden=!counting;if(counting)$('countN').textContent='0';filmOn=true;filmSkip=false;const g=++filmGen;busy=true;hideCard();clearSpots();hideSub();
   document.body.classList.add('filming');const fb=$('filmBox');fb.hidden=false;void fb.offsetWidth;fb.classList.add('in');
@@ -1380,7 +1380,7 @@ async function playHorror(countMode){
     setSnow(indoor||INDOOR(W0.nodes[n]?.zone)||/^(ol_|mall_a)/.test(n)?null:SNOW.gata);cam.fadeT=0;cam.fade=0;cam.flick=.6;cam.shake=.7;FX.flash=.16;return true;};
   const loop=anim(120,()=>{if(g!==filmGen)return true;frameShot();cam.shake=Math.max(.035,cam.shake*.9);});
   // en enda bildruta av ansiktet, inzoomat på gestalten på torget
-  const flashFace=()=>{if(filmSkip||g!==filmGen||!P[FACE[0]])return;const kp=P[curN];face=1;put(layer.A,P[FACE[0]]);layer.A.V=zoomAt(homeRect(),FACE[1],FACE[2],FACE[3]);cam.glitch=1;AUDIO.play('glitch');
+  const flashFace=()=>{if(filmSkip||g!==filmGen||!P[FACE[0]])return;const kp=P[curN];face=1;put(layer.A,P[FACE[0]]);layer.A.V=zoomAt(homeRect(),FACE[1],FACE[2],FACE[3]);cam.glitch=1;if(!counting)AUDIO.play('glitch');
     setTimeout(()=>{if(kp)put(layer.A,kp);face=0;frameShot();},85);};
   AUDIO.play('riser',19.5);$('placeTime').textContent='23:59';countN=0;countArmed=true;
   AUDIO.toll(12,1.6,i=>{if(g!==filmGen||filmSkip)return;const h=HR[i-1];if(!h)return;cut(h[0],h[1],h[2],h[3],false,h[5]);if(h[4])showSub(h[4],1450);});
