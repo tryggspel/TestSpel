@@ -20,20 +20,22 @@ function layer(){
     if(open('answer'))return [...$('answer').querySelectorAll('input,button')];return null;}
   if(open('bigMap'))return [...$('bigMap').querySelectorAll('#lmk button')];
   if(open('phone'))return [...$('phone').querySelectorAll('button,summary,a')];
-  return [...document.querySelectorAll('#spots .exit,#spots .spot,#goThere,#routeBar button')];
+  // i staden: pilar och punkter, men också knapparna överst (telefonen, fråga natten, ljud, helskärm), så att spaken når dem
+  return [...document.querySelectorAll('#spots .exit,#spots .spot,#goThere,#routeBar button,#hudBtns button')];
 }
 let cur=null;
-function setFocus(el){if(cur&&cur!==el)cur.classList.remove('padf');cur=el;if(el){el.classList.add('padf');}}
+let auto=false;function setFocus(el,a=false){auto=a;if(cur&&cur!==el)cur.classList.remove('padf');cur=el;if(el){el.classList.add('padf');}}
 // standard: den blå pilen (eller det blå föremålet), annars pilen rakt fram, annars det första
-function pick(list){return list.find(e=>e.classList.contains('guide'))||list.find(e=>/^(btnStart|btnRoam|btnAgain)$/.test(e.id))||list.find(e=>e.classList.contains('ahead'))||list[0]||null;}
+// en telefon som ringer går före allt annat
+function pick(list){return list.find(e=>e.classList.contains('ringing'))||list.find(e=>e.classList.contains('guide'))||list.find(e=>/^(btnStart|btnRoam|btnAgain)$/.test(e.id))||list.find(e=>e.classList.contains('ahead'))||list.find(e=>!e.closest('#hudBtns'))||list[0]||null;}
 function move(dx,dy){const list=(layer()||[]).filter(vis);if(!list.length)return;
-  if(!cur||!list.includes(cur)){setFocus(pick(list));return;}
+  if(!cur||!list.includes(cur)){setFocus(pick(list));return;}auto=false;
   const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
   for(const e of list){if(e===cur)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2-ax,y=r.top+r.height/2-ay,along=x*dx+y*dy;if(along<=4)continue;
     const side=Math.abs(x*dy-y*dx),s=along+side*2.2;if(s<bs){bs=s;best=e;}}
   if(best)setFocus(best);}
 
-const held={};let stickT=0,stickDir='',aKey=false,pads=0,raf=0,active=false,tick=0;
+const held={};let stickT=0,stickDir='',aKey=false,pads=0,raf=0,active=false,tick=0,wasRing=false;
 function press(i,on){
   if(i===0){                                                             // A
     if(on){const list=(layer()||[]).filter(vis);
@@ -59,7 +61,9 @@ function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamep
   // markeringen följer med när bilden byts (nya pilar efter ett steg)
   // och när ett nytt lager öppnas (kartan, telefonen, valen) hoppar den dit; i texterna och filmen finns ingen markering
   if(cur&&!document.contains(cur))cur=null;
-  if(active&&(++tick%6===0||!cur)){const L=layer(),list=(L||[]).filter(vis);if(!L||!list.length){if(cur)setFocus(null);}else if(!cur||!list.includes(cur))setFocus(pick(list));}
+  // börjar telefonen ringa hoppar markeringen dit, så att A svarar direkt
+  const ring=!!document.querySelector('#btnPhone.ringing');if(ring&&!wasRing&&active){const bp=$('btnPhone'),L=layer();if(L&&L.includes(bp)&&vis(bp))setFocus(bp);}wasRing=ring;
+  if(active&&(++tick%6===0||!cur)){const L=layer(),list=(L||[]).filter(vis);if(!L||!list.length){if(cur)setFocus(null);}else if(!cur||!list.includes(cur)||(auto&&pick(list)!==cur))setFocus(pick(list),true);}
 }
 addEventListener('gamepadconnected',()=>{pads++;document.body.classList.add('pad');if(!raf)poll();});
 addEventListener('gamepaddisconnected',()=>{pads=Math.max(0,pads-1);if(!pads){cancelAnimationFrame(raf);raf=0;setFocus(null);document.body.classList.remove('pad');}});
