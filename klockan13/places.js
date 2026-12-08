@@ -30,7 +30,7 @@ export const NODE_TEXT={
 
 // Kusliga detaljer på platserna (utöver gåtkedjans punkter i story.js). x, y är andelar av bilden, uppifrån och från vänster.
 export const NODE_SPOTS={
-  vt1:[{id:'katt',x:.634,y:.72,label:'Katten',act:(s,a)=>{a.sfx('whisper');a.say('Katten vänder inte på huvudet. Den tittar fortfarande åt samma håll som du.\n\nNär du tar ett steg åt sidan tar den också ett steg åt sidan.');}}],
+  vt1:[{id:'katt',x:.634,y:.72,label:'Katten',act:(s,a)=>{a.sfx('whisper');a.say('Katten vänder inte på huvudet. Den sitter blickstilla mitt på gatan och tittar åt samma håll som du.\n\nSnön lägger sig på ryggen på den. Den smälter inte.');}}],
   biskop:[{id:'snogubbe',x:.45,y:.60,label:'Snögubben',act:(s,a)=>{a.say('Snögubben har inget ansikte. Någon har tryckt in tretton små stenar i en ring runt halsen.\n\nSom siffrorna på en urtavla. En för mycket.');}}],
   bibl:[{id:'stol',x:.614,y:.74,label:'Stolen',act:(s,a)=>{a.say('En stol från läsesalen, mitt på trottoaren. Snön har inte lagt sig på sitsen.\n\nDen är varm.');}},
         {id:'bok',x:.63,y:.59,label:'Boken',act:(s,a)=>{a.sfx('whisper');a.say('Genom glaset kan du läsa den uppslagna sidan. Det är en tidtabell för tåg som avgår <em>13:00</em>.\n\nVarje rad slutar med samma ord: <em>inställd</em>.');}}],

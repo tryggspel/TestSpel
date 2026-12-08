@@ -296,7 +296,7 @@ const ACT2_SPOTS = {
         s.k.g1=1;a.note('Västra Torggatan 00:20: små spår och en kälke. En röst sa: snögubben');
         if(s.t>=1980) return a.say('Små fotspår går tvärs över gatan, och två smala spår efter en kälke. De är redan på väg att snöa igen.\n\nLångt bort, mellan husen, en barnröst: <em>”Snögubben.”</em>');
         a.sfx('glitch');a.mirror('gosta',2200);
-        a.say('Först ljudet. Medar mot is, och ett barn som räknar högt, utan att andas mellan siffrorna.\n\n<!--rv-->Långt bort i dimman korsar något litet gatan med en kälke efter sig. Det springer, men armarna rör sig inte.\n\n<!--ljud:whisper-->En barnröst alldeles bakom dig: <em>”Nu är det du.”</em> Medarna hörs bort mot Biskopsgården.');}}
+        a.say('Först ljudet. Medar mot is, och ett barn som räknar högt, utan att andas mellan siffrorna.\n\n<!--rv-->Långt bort i dimman står ett barn mitt på gatan, fastfruset mitt i ett steg. Kälken ligger kvar i snön bakom det. Det rör sig inte alls.\n\n<!--ljud:whisper-->En barnröst alldeles bakom dig: <em>”Nu är det du.”</em> Medarna hörs bort mot Biskopsgården.');}}
   ],
   biskop: [
     {id:'snogubbe', x:0.445, y:0.62, label:'Snögubben', key:true, when:s=>s.k.g1&&!s.k.g2,
