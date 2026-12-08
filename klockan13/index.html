@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -20,6 +20,7 @@
 <header id="hud" hidden>
   <div id="place"><b id="placeName"></b><span id="placeTime">00:13</span><em id="goal"></em></div>
   <div id="hudBtns">
+    <button id="btnFull" type="button" aria-label="Helskärm (F)" title="Helskärm (F)" hidden>⛶</button>
     <button id="btnSound" type="button" aria-label="Ljud av/på">♪</button>
     <button id="btnPhone" type="button" aria-label="Telefonen">Telefonen <small>0/13</small></button>
     <button id="btnHint" type="button">Fråga natten</button>
@@ -77,6 +78,6 @@
 
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" src="walk.js?v=85"></script>
+<script type="module" src="walk.js?v=86"></script>
 </body>
 </html>

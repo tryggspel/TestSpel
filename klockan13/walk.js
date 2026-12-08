@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=41';
-import {ELLEN} from './ellen.js?v=15';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=42';
+import {ELLEN} from './ellen.js?v=16';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -207,6 +207,9 @@ function initGL(){
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
+// Datorläge: mus och stor skärm. Gränssnittet skalas upp (--ui) och bilden får full upplösning upp till 4K.
+const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/[?&]lite/.test(location.search);
+function uiScale(){const k=DESK&&innerWidth>=1100&&innerHeight>=620?Math.max(1,Math.min(2.2,innerWidth/1280,innerHeight/760)):1;document.documentElement.style.setProperty('--ui',k.toFixed(3));document.body.classList.toggle('desk',k>1);}
 const BIG=maxTex>=4096&&Math.max(innerWidth,innerHeight)*Math.min(devicePixelRatio||1,2)>1700&&!/[?&]lite\b/.test(location.search);
 // Bilder och texturer: en cache med de senast använda (texturer i grafikminnet tas bort när det blir för många).
 const imgCache=new Map(),texCache=new Map(),TEX_MAX=BIG?12:16;
@@ -273,7 +276,7 @@ function zoomAt(r,u,v,Z){return fitRect([u+(r[0]-u)/Z,v+(r[1]-v)/Z,r[2]/Z,r[3]/Z
 // vilovyn: hela bildens bredd eller höjd (det som räcker för att fylla skärmen), lite inzoomad, och panorerad med pan (−1…1)
 function homeRect(z=1.05,pan=cam.pan){const sAR=W/H;let w=1,h=1;if(sAR<IMG_AR)w=sAR/IMG_AR;else h=IMG_AR/sAR;w/=z;h/=z;const cx=.5+pan*Math.max(0,(1-w)/2);return fitRect([cx,.5,w,h]);}
 function toScreen(u,v,r=layer.A.V){return [((u-r[0])/r[2]+.5)*W,((v-r[1])/r[3]+.5)*H];}
-function resize(){DPR=Math.min(devicePixelRatio||1,BIG?2:1.6);W=innerWidth;H=innerHeight;const k=Math.min(1,2560/(W*DPR));cv.width=Math.round(W*DPR*k);cv.height=Math.round(H*DPR*k);fx.width=Math.round(W*Math.min(DPR,1.5));fx.height=Math.round(H*Math.min(DPR,1.5));if(gl)gl.viewport(0,0,cv.width,cv.height);if(!busy&&layer.A.tex)layer.A.V=homeRect();}
+function resize(){uiScale();DPR=Math.min(devicePixelRatio||1,BIG?2:1.6);W=innerWidth;H=innerHeight;const k=Math.min(1,(DESK&&BIG?3840:2560)/(W*DPR));cv.width=Math.round(W*DPR*k);cv.height=Math.round(H*DPR*k);fx.width=Math.round(W*Math.min(DPR,1.5));fx.height=Math.round(H*Math.min(DPR,1.5));if(gl)gl.viewport(0,0,cv.width,cv.height);if(!busy&&layer.A.tex)layer.A.V=homeRect();}
 
 // ---------- projektion: var i bilden ligger grannplatsen? ----------
 // Bilderna är tagna ur 3D-staden med samma kamera som spelet (lodrätt synfält 74°, ögonhöjd 1,68 m), så en punkt i staden kan räknas om till en punkt i bilden.
@@ -1173,6 +1176,9 @@ $('btnHint').addEventListener('click',()=>{const st=stage(S),h=HINTS[st];AUDIO.p
   S.hints++;
   const k=(S.hk=S.hk||{})[st]=Math.min(((S.hk[st])||0)+1,2);save();
   showCard('',{beats:[{kind:'hint',html:(h[k-1]||h[0])+(k===1&&h[1]?'<small>Fråga igen för en tydligare ledtråd.</small>':'')}]});});
+function toggleFull(){const d=document;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=d.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen).call(r);}}catch{}}
+if(DESK&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){$('btnFull').hidden=false;$('btnFull').addEventListener('click',toggleFull);}
+addEventListener('fullscreenchange',()=>$('btnFull').classList.toggle('on',!!document.fullscreenElement));
 $('btnSound').addEventListener('click',()=>{AUDIO.setMuted(!AUDIO.muted);$('btnSound').classList.toggle('off',AUDIO.muted);try{localStorage.setItem('klockan13:mute',AUDIO.muted?'1':'0');}catch{}});
 try{if(localStorage.getItem('klockan13:mute')==='1'){AUDIO.setMuted(true);$('btnSound').classList.add('off');}}catch{}
 
@@ -1247,7 +1253,7 @@ addEventListener('pointermove',e=>{
 addEventListener('pointerup',e=>{const tap=INNER&&dragging&&!dragged&&performance.now()-downAt<450&&e.clientY>H*.2&&$('intro').classList.contains('out')&&$('card').hidden&&$('end').hidden&&$('bigMap')?.hidden!==false;
   dragging=false;setTimeout(()=>dragged=false,0);if(tap&&!stopRoute())tapGo(e.clientX,e.clientY);});
 addEventListener('pointercancel',()=>{dragging=false;});
-addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;const k=e.key.toLowerCase();if(k==='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();toggleFull();return;}
   const rel={arrowup:'ahead',w:'ahead',arrowdown:'back',s:'back',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(rel&&$('intro').classList.contains('out')&&$('end').hidden){e.preventDefault();goRel(rel);}
   if((k==='enter'||k===' ')&&!$('card').hidden&&!(cardAsk&&DLG.i===DLG.beats.length-1)){e.preventDefault();dlgTap();}});
 let tiltOK=false;function onTilt(e){if(e.gamma==null)return;tiltOK=true;cam.parT=[Math.max(-1,Math.min(1,e.gamma/25)),Math.max(-1,Math.min(1,(e.beta-45)/25))];}

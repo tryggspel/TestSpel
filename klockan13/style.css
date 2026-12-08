@@ -379,3 +379,28 @@ body.talk #hud,body.talk #mapBox,body.talk #spots,body.talk #inv,body.talk #rout
   #end .lead{font-size:15px;line-height:1.45}
   #end .endBtns{margin-top:12px}
 }
+
+/* ---------- datorläge ----------
+   På dator med stor skärm skalas gränssnittet upp med --ui (sätts i walk.js, 1 på mobilen).
+   zoom används på rutor som ligger fast mot skärmkanten; dialogrutan skalar bara sitt innehåll,
+   eftersom dess läge sätts i bildpunkter från scenen. Prickar och pilar i scenen växer runt sin mittpunkt. */
+:root{--ui:1}
+#btnFull{width:38px;padding:10px 0!important;font-size:15px!important}
+#btnFull.on{border-color:rgba(232,182,106,.7);color:var(--amber)}
+body.desk #hud,body.desk #places,body.desk #mapBox,body.desk #inv,body.desk #phone,body.desk #sms,body.desk #toast,
+body.desk #sub,body.desk #echo,body.desk #memo,body.desk .introIn,body.desk #cold p,body.desk #cold button,
+body.desk #stare>*,body.desk #countBox,body.desk #dlgBox>*,body.desk #cardOk,body.desk #dlgDots{zoom:var(--ui)}
+body.desk .spot,body.desk .exit,body.desk #dlgDot{scale:var(--ui)}
+body.desk #dlgBox{width:min(calc(720px*var(--ui)),calc(100% - 40px))}
+body.desk #dlgBox.voice{width:min(calc(360px*var(--ui)),calc(100% - 32px))}
+body.desk #dlgBox.vma{width:min(calc(620px*var(--ui)),calc(100% - 32px))}
+body.desk #dlgBox.post{width:min(calc(300px*var(--ui)),80vw)}
+body.desk #dlgBox.page{width:min(calc(320px*var(--ui)),82vw)}
+/* zoom förstorar även vh, men inte procent: lägen som räknas från skärmkanten skrivs därför om i procent */
+body.desk #filmSkip,body.desk #filmTitle>*{zoom:var(--ui)}
+body.desk #filmSkip{bottom:calc(11% + 12px)}
+body.desk.filming #sub{bottom:calc(11% + 54px)}
+body.desk #countBox{bottom:31%}
+body.desk #cardOk{top:calc(4.5% - 17px)}
+body.desk #dlgDots{bottom:calc(4.5% - 3px)}
+.spot:hover::before{filter:brightness(1.35)}
