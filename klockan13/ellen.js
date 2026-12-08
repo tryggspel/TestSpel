@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=43';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=45';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -190,10 +190,10 @@ const E_SPOTS = {
   ],
   [KRYPTA]: [
     {id:'ljusen', x:.44, y:.5, label:'Ljusen', key:true, when:s=>s.night>=10&&!s.k.e_ljus,
-      act:(s,a)=>a.choose('Kryptan är varm av ljus. Tretton ljus på en järnställning. Tolv brinner. Vid varje ljus en remsa papper med ett årtal. 1913. 1926. 1937. Ända fram till det tolfte.\n\nVid det trettonde står inget årtal. Remsan är tom.\n\nEn tändsticksask ligger bredvid. Det är en sticka kvar.',
-        [['Tänd det',()=>{ s.k.e_ljus=1; s.k.e_tande=1; a.sfx('crack'); a.note('Kryptan: jag tände det trettonde ljuset. Lågan lutade sig mot dörren, som mot ett drag. Det fanns inget drag');
-            say(a,'Stickan tar på första försöket. Lågan står rakt upp en sekund. Sedan lutar den sig mot trappan upp, som mot ett drag.\n\nDet finns inget drag. De andra tolv står stilla.\n\nPå den tomma remsan har det kommit ett årtal: <em>2026</em>'); }],
-         ['Låt det vara',()=>{ s.k.e_ljus=1; a.sfx('whisper'); a.note('Kryptan: jag lät det trettonde ljuset vara. När jag gick tändes det bakom mig');
+      act:(s,a)=>a.choose('Kryptan är varm av ljus. En lång rad längs stenmuren, och alla brinner utom det sista, längst in.\n\nEn tändsticksask ligger bredvid det. Det är en sticka kvar.',
+        [['Tänd det',()=>{ s.k.e_ljus=1; s.k.e_tande=1; s.k.ljus13=1; a.sfx('crack'); a.mirror('krypta_ljus',1400); a.note('Kryptan: jag tände det trettonde ljuset. Lågan lutade sig mot dörren, som mot ett drag. Det fanns inget drag');
+            say(a,'Stickan tar på första försöket.\n\n<!--rv-->Lågan står rakt upp en sekund. Sedan lutar den sig mot trappan upp, som mot ett drag.\n\nDet finns inget drag. De andra lågorna står stilla.'); }],
+         ['Låt det vara',()=>{ s.k.e_ljus=1; s.k.ljus13=1; a.sfx('whisper'); a.note('Kryptan: jag lät det trettonde ljuset vara. När jag gick tändes det bakom mig');
             say(a,'Du lägger ner tändsticksasken.\n\nNär du står i trappan upp blir det ljusare bakom dig. Ett ljus till.\n\nDu vänder dig inte om. Du vet vilket det är.'); }]]) },
     {id:'rocken', x:.78, y:.45, label:'Rocken', key:true, when:s=>s.night>=10&&s.k.e_ljus&&!s.k.e_rock,
       act:(s,a)=>{ s.k.e_rock=1; a.sfx('page'); a.note('Kryptan: rocken från 1999. Han berättade om den natten en gång, i mörkret. Jag har aldrig sagt till någon vad barnet sa');

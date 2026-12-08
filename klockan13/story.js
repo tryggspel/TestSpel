@@ -395,7 +395,7 @@ export const gasP = s => gasOn(s) ? Math.min(1,Math.max(0,(s.t-s.f.gas)/GAS_RISE
 const ROM = ['','I','II','III'];
 export const GAS_GOAL = s => { const g=gasTask(s); if(!g||!gasOn(s)) return null;
   if(g.task==='ventil') return {node:s.f.vlog?VERK:VERK_K, txt:s.f.vlog?'Öppna ventilerna i pannhallen i rätt ordning':'Trycket stiger. Ordningen för ventilerna står i loggboken'};
-  if(g.task==='kabel') return {node:VERK_C, txt:'Strömmen har gått i Värmeverket. Pumpen i kabelrummet har stannat'};
+  if(g.task==='kabel') return {node:VERK_C, txt:s.f.hittat?'Strömmen är bruten. Gå fram till pumpen och veva igång den':'Pumpen i kabelrummet har stannat. Lyssna i mörkret och gå mot rätt ljud'};
   if(g.task==='stampel') return {node:VERK_K, txt:'Trycket stiger. Stämpla nattskiftets kort i rätt ordning'};
   if(g.task==='spak') return {node:VERK, txt:'Trycket stiger. Maskinen behöver någon vid spaken'};
   return {node:VERK, txt:'Trycket stiger. Tändlågan under pannan har slocknat'}; };
@@ -479,7 +479,7 @@ STORY_NODES.push(
   {id:TORN_T, title:'Domkyrkan, tornets trappa', img:'torn_trappa', zone:'hotel', from:'dom_port', label:'Tornet', back:'Ut ur tornet', needs:s=>s.night>=9, locked:'Tornets dörr är låst. Någon har ristat i träet, nyss, med något vasst: <em>INTE ÄN</em>.'},
   {id:TORN_U, title:'Domkyrkan, urverket', img:'torn_urverk', zone:'hotel', from:TORN_T, label:'Upp till urverket', back:'Ner i trappan'},
   {id:TORN_V, title:'Domkyrkan, bakom urtavlan', img:'torn_tavla', zone:'hotel', from:TORN_U, label:'Bakom urtavlan', back:'Tillbaka till urverket', needs:s=>s.night>=11, locked:'En smal lucka bakom kugghjulen. Den sitter fast av isen. Inte än.'},
-  {id:KRYPTA, title:'Domkyrkan, kryptan', img:'krypta', zone:'hotel', from:'domkyrkan', label:'Kryptan', back:'Upp i kyrkan', needs:s=>s.night>=10, locked:'En järngrind ner mot kryptan. Låst. Därnere brinner ljus.'},
+  {id:KRYPTA, title:'Domkyrkan, kryptan', img:'krypta', kImg:['krypta_ljus','ljus13'], zone:'hotel', from:'domkyrkan', label:'Kryptan', back:'Upp i kyrkan', needs:s=>s.night>=10, locked:'En järngrind ner mot kryptan. Låst. Därnere brinner ljus.'},
   {id:HALL, title:'Älvgatan, hallen', img:'hem_hall', zone:'hotel', from:HOME, label:'In i trapphuset', back:'Ut på gatan', needs:s=>s.night>=12, locked:'Porten är låst. Bakom den, uppför trapporna, hör du någon som går fram och tillbaka i en hall. Dina steg.'});
 Object.assign(GAS, {9:{at:360,task:'kabel'},10:{at:300,task:'ventil',order:[1,3,2]},11:{at:600,task:'laga'},12:{at:240,task:'ventil',order:[3,2,1]}});
 Object.assign(CALLS, {
@@ -522,7 +522,7 @@ const ACT34_STEPS = [
   {id:'hammare', goal:'Hitta det som slår det trettonde slaget', node:TORN_U, done:s=>s.k.hammare, hint:['Överst i tornet sitter urverket.','Gå upp till urverket och rör vid den fastkedjade hammaren.']},
   {id:'ett9', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=10, hint:['Natten är slut.','Klockan slår ett av sig själv.']},
   {id:'krypta', goal:'Mannen från 1999 sågs gå in i Domkyrkan. Gå ner i kryptan', node:KRYPTA, done:s=>s.k.krypta, hint:['Efterlysningen sa: han sågs senast gå in i Domkyrkan.','Gå in i Domkyrkan och ner i kryptan. Rör vid rocken.']},
-  {id:'ljuset', goal:'Ett ljus är inte tänt. Tänd det', node:KRYPTA, done:s=>s.k.ljuset, hint:['Tolv ljus brinner. Det trettonde är nytt.','Rör vid det trettonde ljuset i kryptan.']},
+  {id:'ljuset', goal:'Ett ljus är inte tänt. Tänd det', node:KRYPTA, done:s=>s.k.ljuset, hint:['En rad ljus brinner i kryptan. Det sista är inte tänt.','Rör vid det trettonde ljuset, längst in på muren.']},
   {id:'ett10', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=11, hint:['Natten är slut.','Klockan slår ett av sig själv.']},
   {id:'tavla', goal:'Gå bakom urtavlan och ställ visarna', node:TORN_V, done:s=>s.k.tavla, hint:['Luckan bakom urverket har tinat.','Gå upp i tornet, bakom urtavlan, och ställ visarna på klockslaget som inte finns: 00.13.']},
   {id:'ett11', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=12, hint:['Natten är slut.','Klockan slår ett av sig själv.']},
@@ -565,8 +565,8 @@ const ACT34_SPOTS = {
       act:(s,a)=>{ s.k.krypta=1; a.sfx('page'); a.note('Kryptan: en vuxen mans rock från nittiotalet, blöt av snö. I fickan ett foto: jag på bänken 1999');
         a.say('Rocken är blöt, som om den hängdes upp för en minut sedan. I bröstfickan en namnskylt i mässing: <em>R. Ek · Nattportier</em>. Inte din. Den är äldre.\n\nI innerfickan ett foto. Ett barn på en bänk på Stora Torget, bakifrån, med en pappmugg bredvid sig. Vid kanten en vuxens rockfåll. Det är du, sex år.\n\nPå baksidan, med blyerts: <em>Räkna inte. Jag räknar.</em>\n<span class="help">Fotot finns nu i telefonen, under Bilder.</span>'); }},
     {id:'ljuset', x:.44, y:.5, label:'Det trettonde ljuset', key:true, when:s=>s.k.krypta&&!s.k.ljuset,
-      act:(s,a)=>{ s.k.ljuset=1; a.sfx('swell'); a.note('Kryptan: tolv ljus för de tolv. Jag tände det trettonde. Det brann för honom, inte för mig');
-        a.say('Tolv ljus brinner utan att fladdra. Lågorna står så stilla att de ser målade ut. Det trettonde är nytt. Veken är vit.\n\nDu tänder det. Det tar direkt.\n\n<!--ljud:breath-->Längst bort, vid trappan upp, hör du någon andas ut. Länge. Som efter tjugosju år.'); }}
+      act:(s,a)=>{ s.k.ljuset=1; s.k.ljus13=1; a.sfx('swell'); a.mirror('krypta_ljus',1400); a.note('Kryptan: ett ljus för var och en av dem. Jag tände det sista. Det brann för honom, inte för mig');
+        a.say('Ljusen längs muren brinner utan att fladdra. Lågorna står så stilla att de ser målade ut. Längst in står ett som ingen har tänt. Veken är vit.\n\n<!--rv-->Du tänder det. Det tar direkt.\n\n<!--ljud:breath-->Längst bort, vid trappan upp, hör du någon andas ut. Länge. Som efter tjugosju år.'); }}
   ],
   [HALL]: [
     {id:'spegeln', x:.54, y:.33, label:'Hallspegeln', key:true, when:s=>!s.k.hallord,
@@ -969,8 +969,8 @@ ROAD.push(
   sp(VERK_C,'brytare').when=()=>false;
   sp(VERK_C,'pump').when=s=>gasOn(s)&&gasTask(s)?.task==='kabel'&&!!s.f.hittat;
   const glNow=s=>{s.k.gl=(s.k.gl||0)+1;s.k['gl'+s.night]=1;s.f.gasOk=1;};
-  SPOTS[VERK_C].push({id:'morker', x:.6, y:.5, label:'Ljuden i mörkret', key:true, when:s=>gasOn(s)&&gasTask(s)?.task==='kabel'&&!s.f.hittat,
-    act:(s,a)=>a.choose('Det är kolsvart. Vattnet står till anklarna och stiger.\n\nTre ljud. Ett surr, svagt, till höger. Ett dropp, rakt fram. Och något som andas, till vänster, nära vattenytan.',
+  SPOTS[VERK_C].push({id:'morker', x:.6, y:.5, label:'Lyssna i mörkret', key:true, when:s=>gasOn(s)&&gasTask(s)?.task==='kabel'&&!s.f.hittat,
+    act:(s,a)=>a.choose('Det är nästan helt mörkt. Vattnet står till anklarna och stiger.\n\nTre ljud. Ett surr, svagt, till höger. Ett dropp, rakt fram. Och något som andas, till vänster, nära vattenytan.',
       [['Gå mot surret',()=>{s.f.hittat=1;a.sfx('buzz');a.say('Surret är huvudbrytaren. Den står nere. Strömmen är bruten, så vattnet kan inte döda dig.\n\nLängre in hör du pumpen. Den har stannat.');}],
        ['Gå mot droppet',()=>a.say('Droppet kommer från taket. Det smakar järn. Du står stilla och lyssnar igen.')],
        ['Gå mot andningen',()=>a.say('Du tar ett steg. Andningen slutar. Något rör sig i vattnet, förbi dina ben.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
