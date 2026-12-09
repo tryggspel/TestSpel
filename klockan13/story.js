@@ -534,7 +534,7 @@ const ACT34_STEPS = [
 { const i=STEPS.findIndex(x=>x.id==='ett8'); STEPS[i].done=s=>s.night>=9||!!s.k.slut; STEPS.push(...ACT34_STEPS); }
 // den sista natten: två ställen, inget av dem kostar någon annan än dig
 const FINAL = (s,a,kind) => a.choose(kind==='klocka'
-    ? 'Urverket står stilla och väntar. Hammaren med kedjan hänger högst upp, lyft, beredd.\n\nNär klockan slår tretton kan du ta tag i den. Den är tung. Den kommer att slita i armarna. Men den slår inte om du inte släpper.\n\nOch om den inte slår, finns det ingen mellantimme.'
+    ? 'Urverket står stilla och väntar. Hammaren med kedjan ligger längst ut i raden.\n\nNär klockan slår tretton kan du ta tag i den. Den är tung. Den kommer att slita i armarna. Men den slår inte om du inte släpper.\n\nOch om den inte slår, finns det ingen mellantimme.'
     : 'Maskinen andas. Skiftschemat på väggen i kontrollrummet: tolv kort, och ditt.\n\nOm du sätter dig här och sköter den, natt efter natt, behöver ingen annan göra det. Mannen från 1999 kan gå hem.\n\nDu kan inte det.',
   [[kind==='klocka'?'Håll hammaren':'Ta skift 13',()=>{s.k.slut=kind;a.note(kind==='klocka'?'Den sista natten: jag höll det trettonde slaget':'Den sista natten: jag tog skift 13');a.sfx('swell');a.end();}],['Inte än',()=>{}]]);
 const ACT34_SPOTS = {
@@ -546,10 +546,10 @@ const ACT34_SPOTS = {
   [TORN_U]: [
     {id:'hammaren', x:.58, y:.68, label:'Hammaren', key:true, when:s=>!s.k.hammare,
       act:(s,a)=>{ s.k.hammare=1; a.sfx('crack'); a.note('Urverket: en trettonde hammare, fastkedjad. Ristat i skaftet: 1913. Under det, bortskrapat, 1999');
-        a.say('Tolv hammare i rad över klockorna. Den trettonde, längst ut, är fastkedjad. Kedjan är rostig, men länkarna närmast hammaren är blanka, som om någon har hållit i dem.\n\nI skaftet är något ristat: <em>1913</em>. Under det har någon skrapat bort ett annat årtal. Du ser ändå vad det var: <em>1999</em>.\n\n<!--ljud:hum-->Kedjan rör sig. Ingen rör vid den.'); }},
+        a.say('En rad hammare under urverket. Den sista, längst ut, är lindad i en rostig kedja, varv på varv, som om någon har bundit fast den.\n\nI skaftet är något ristat: <em>1913</em>. Under det har någon skrapat bort ett annat årtal. Du ser ändå vad det var: <em>1999</em>.\n\n<!--ljud:hum-->Kedjan ligger alldeles stilla. Ändå surrar det svagt i metallen, som en ton som aldrig fick klinga ut.'); }},
     {id:'kedjan', x:.74, y:.78, label:'Kedjan', key:true, when:s=>s.night>=12&&!s.k.kedjan,
       act:(s,a)=>{ s.k.kedjan=1; a.sfx('whisper'); a.note('Kedjan: någon har hållit hammaren varje natt sedan 1999. Den som håller den blir kvar. Eller så går det sönder');
-        a.say('Länkarna närmast hammaren är nötta blanka. Av händer. I bjälken bredvid: streck i grupper om fem. Du slutar räkna efter tusen.\n\nNågon har hållit hammaren varje natt i tjugosju år, så att det trettonde slaget aldrig blir helt. Så att ett barn på en bänk fick gå hem.\n\nI natt håller ingen i den. I morgon är det den sista natten.'); }},
+        a.say('Kedjan är lindad hårdare än den behöver. Under den känner du med fingrarna streck i bjälken, i grupper om fem. Du slutar räkna efter tusen.\n\nNågon har hållit hammaren varje natt i tjugosju år, så att det trettonde slaget aldrig blir helt. Så att ett barn på en bänk fick gå hem.\n\nI natt håller ingen i den. I morgon är det den sista natten.'); }},
     {id:'final_u', x:.58, y:.68, label:'Hammaren', key:true, when:s=>s.night>=13&&!s.k.slut, act:(s,a)=>FINAL(s,a,'klocka')}
   ],
   [TORN_V]: [
@@ -1005,9 +1005,9 @@ ROAD.push(
     a.say('Skiftschemat. Gulnade kort i rader, ett för varje vinter då låset inte höll.\n<em>Skift 1. Urmakare och maskinist, 41 år. 1913.</em>\n<em>Skift 2. Telefonist, 19 år. 1926.</em>\n<em>Skift 3. Tidningsbud, 15 år. 1937.</em>\n\nDu känner igen dem från väggen i källaren under biblioteket. De försvann inte. De gick på Timmens skift och kom aldrig hem.\n\nDet trettonde kortet är nytt, i din handstil: <em>Skift 13. Nattportier. R. Ek.</em>'); };
 
   // ---- tornet natt 11: kedjan, tillsammans med pappan ----
-  Object.assign(STEPS.find(x=>x.id==='kedjan'),{goal:'Någon i tornet orkar inte hålla längre. Gå upp till kedjan',hint:['Kedjan rycker. Någon håller emot, och orkar inte.','Gå upp till urverket i tornet och rör vid kedjan. Håll den.']});
+  Object.assign(STEPS.find(x=>x.id==='kedjan'),{goal:'Någon i tornet orkar inte hålla längre. Gå upp till kedjan',hint:['Det knakar i en kedja högt uppe i tornet. Någon håller emot, och orkar inte.','Gå upp till urverket i tornet och rör vid kedjan. Håll den.']});
   Object.assign(sp(TORN_U,'kedjan'),{when:s=>s.night>=11&&!s.k.kedjan,
-    act:(s,a)=>a.say('Länkarna närmast hammaren är nötta blanka. Av händer. I bjälken bredvid: streck i grupper om fem, i tjugosju år.\n\nKedjan rycker. Någon i mörkret ovanför urverket håller emot, och orkar inte. Klockan börjar slå.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
+    act:(s,a)=>a.say('Kedjan ligger lindad varv på varv runt den sista hammaren. Under den känner du med fingrarna streck i bjälken, i grupper om fem, i tjugosju år.\n\nOvanför urverket, i mörkret, hör du metall spännas mot trä. Någon håller emot där uppe, och orkar inte. Klockan börjar slå.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
       ()=>a.stare({title:'Håll kedjan',btn:'Håll',near:['','Händerna bredvid dina är kalla och stora.','Någon andas tungt, som efter en lång trappa.','En röst, alldeles intill: ”Robban. Släpp inte.”'],
         win:()=>{s.k.kedjan=1;s.k.pappa=1;a.sfx('swell');a.note('Tornet: vi höll kedjan tillsammans. Pappa lämnade oss inte. Vi glömde honom');
           a.say('<!--fx:strike-->Slaget kommer, och dör innan det blir helt. Ni håller tillsammans.\n\nDu ser inte hans ansikte. Du ser hans händer, och rockärmen från nittiotalet. Du minns plötsligt hur det kändes att hålla i dem.\n\n<!--ljud:breath-->Pappa lämnade oss inte. Vi glömde honom.');},
