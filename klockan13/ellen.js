@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=46';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=47';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -137,9 +137,9 @@ const E_SPOTS = {
   [RUM]: [
     {id:'jackan313', x:.69, y:.67, label:'Jackan på stolen', key:true, when:s=>!s.k.e_313,
       act:(s,a)=>{ s.k.e_313=1; a.sfx('page'); a.note('Rum 313: hans uniformsjacka på stolen. I fickan ett foto av oss i backen vid Sandgrund. Hans ansikte var bortnött');
-        say(a,'Rummet är kallt. Väggklockan har stannat på tretton över tolv. På stolen hänger hans uniformsjacka. I innerfickan ett fotografi, vikt på mitten.\n\nNi två i backen nedanför Sandgrund, er första vinter. Du sitter på en kälke och skrattar så att du blundar. Han drar, vänd mot kameran.\n\nDär hans ansikte ska vara har fotot nötts bort, som av en tumme, natt efter natt. Det är din tumme. Du vet det, för du gör det nu.'); }},
+        say(a,'Rummet är kallt. Väggklockan har stannat. På stolen hänger hans uniformsjacka. I innerfickan ett fotografi, vikt på mitten.\n\nNi två i backen nedanför Sandgrund, er första vinter. Du sitter på en kälke och skrattar så att du blundar. Han drar, vänd mot kameran.\n\nDär hans ansikte ska vara har fotot nötts bort, som av en tumme, natt efter natt. Det är din tumme. Du vet det, för du gör det nu.'); }},
     {id:'klockan', x:.48, y:.2, label:'Väggklockan', when:s=>!s.f.e_kl,
-      act:(s,a)=>{ s.f.e_kl=1; a.sfx('tick'); say(a,'Väggklockan har stannat på tretton över tolv.\n\nSekundvisaren darrar, som om den försökte gå vidare men inte fick.\n\nDu tittar på den tills du märker att du andas i samma takt som den darrar.'); }}
+      act:(s,a)=>{ s.f.e_kl=1; a.sfx('tick'); say(a,'Väggklockan har stannat, på fel tid. I dammet på glaset har någon skrivit med fingret: <em>00.13</em>.\n\nSiffrorna är små och prydliga. Hans ettor har en liten flagga upptill. Den här har det också.\n\nDu tittar på dem tills du märker att du håller andan.'); }}
   ],
   [RADIO]: [
     {id:'mikrofonen', x:.58, y:.54, label:'Mikrofonen', key:true, when:s=>!s.k.e_radio,
@@ -163,30 +163,30 @@ const E_SPOTS = {
   ],
   bro_start: [
     {id:'alven', x:.82, y:.55, label:'Älven', key:true, when:s=>s.night>=4&&!s.k.e_alven,
-      act:(s,a)=>{ s.k.e_alven=1; a.sfx('swell'); a.note('Bron: det ångade ur älven. Vattnet var varmt. Ångan luktade saffran');
-        say(a,'Vid kanten, där isen är tunn, har en råk öppnat sig. Det ångar ur den, svagt, som ur en kopp. Du sticker ner handen. Vattnet är varmt. Som badvatten.\n\nÅngan luktar saffran. Som lussebullarna ni bakade i fjol, alldeles för många, och delade ut i trapphuset klockan elva på kvällen.\n\nDu vet inte varför du tänkte <em>ni</em>. Det har alltid bara varit du.'); }},
-    {id:'porten', x:.4, y:.55, label:'Värmeverkets port', key:true, when:s=>s.night>=4&&s.k.e_alven&&!s.k.e_porten,
-      act:(s,a)=>{ s.k.e_porten=1; a.sfx('breath'); a.note('Värmeverket: porten var igenfrusen. Därinne andades en maskin. Någon nynnade hans melodi');
-        say(a,'Värmeverkets plåtport är igenfrusen. Du lägger örat mot plåten.\n\n<!--ljud:breath-->Därinne andas något stort, långsamt, med ett djupt ljud i järnet. I takt med andetagen nynnar någon fyra toner. Melodin han nynnar när han diskar.\n\n<!--ljud:slam-->Du slår på porten med handflatan. Nynnandet slutar. Sedan börjar det igen. Lite fortare nu.'); }}
+      act:(s,a)=>{ s.k.e_alven=1; a.sfx('swell'); a.note('Bron: värme steg upp ur älven. Den luktade saffran');
+        say(a,'Nedanför broräcket ligger älven svart och öppen. Värme stiger upp mot ansiktet, som ur en kopp, fast ingen ånga syns.\n\nÅngan luktar saffran. Som lussebullarna ni bakade i fjol, alldeles för många, och delade ut i trapphuset klockan elva på kvällen.\n\nDu vet inte varför du tänkte <em>ni</em>. Det har alltid bara varit du.'); }},
+    {id:'porten', x:.4, y:.55, label:'Värmeverket', key:true, when:s=>s.night>=4&&s.k.e_alven&&!s.k.e_porten,
+      act:(s,a)=>{ s.k.e_porten=1; a.sfx('breath'); a.note('Värmeverket: bortom bron andades en maskin. Någon nynnade hans melodi');
+        say(a,'Bortom brofästet, i dimman, ligger Värmeverket. Du ser det inte härifrån. Men du hör det.\n\n<!--ljud:breath-->Där borta andas något stort, långsamt, med ett djupt ljud i järnet. I takt med andetagen nynnar någon fyra toner. Melodin han nynnar när han diskar.\n\nDu ropar ut i dimman. Nynnandet slutar. Sedan börjar det igen. Lite fortare nu.'); }}
   ],
   [FALL]: [
     {id:'vaggen', x:.5, y:.44, label:'Väggen', key:true, when:s=>s.night>=5&&!s.k.e_vagg,
-      act:(s,a)=>{ s.k.e_vagg=1; a.sfx('page'); a.note('Källaren under biblioteket: tolv rader om de försvunna. Den trettonde raden är nymålad och tom. Färgen var våt');
-        say(a,'Väggen i källaren. Tolv rader, en för varje försvunnen sedan 1913. Inga namn. <em>Urmakare, 41 år. Telefonist, 19 år. Pojke, 8 år.</em>\n\nUnder den tolfte har någon målat en trettonde rad. Vit, våt färg. Den är tom.\n\nDu lägger fingret på färgen. Den är varm. Avtrycket ser ut som början på en bokstav. R.'); }}
+      act:(s,a)=>{ s.k.e_vagg=1; a.sfx('page'); a.note('Källaren under biblioteket: efterlysningarna om de försvunna. Längst ut ett tomt papper. Någon hade tryckt in ett R');
+        say(a,'Väggen i källaren. Efterlysningar i en lång rad, en för varje försvunnen sedan 1913. Inga namn går att läsa. <em>Urmakare, 41 år. Telefonist, 19 år. Pojke, 8 år.</em>\n\nLängst ut, efter den sista, sitter ett tomt papper. Det är nytt. Det har inte hunnit gulna.\n\nDu lägger fingret på det. Det är varmt. Någon har tryckt in en bokstav med en nagel. R.'); }}
   ],
   [TORN_T]: [
     {id:'trappan', x:.5, y:.62, label:'Trappan', key:true, when:s=>s.night>=9&&!s.k.e_trappa,
       act:(s,a)=>{ s.k.e_trappa=1; a.sfx('breath'); a.note('Tornet: varje trappsteg hade en ristad siffra. På det trettonde låg hans gamla barnvante');
-        say(a,'Trappan upp i tornet är smal och brant. Varje steg har en siffra ristad i träet. Du räknar inte. Siffrorna räknar åt dig.\n\nPå det trettonde steget ligger en röd barnvante med en avklippt snodd.\n\nDen ska ligga i översta lådan i hallbyrån hemma. Han har sparat den sedan han var sex. Han ville aldrig prata om varför.'); }}
+        say(a,'Trappan upp i tornet är smal och brant. Varje steg har en siffra ristad i stenen. Du räknar inte. Siffrorna räknar åt dig.\n\nHögst upp, på det trettonde steget, där ljuset från fönstret inte når, ligger en röd barnvante med en avklippt snodd.\n\nDen ska ligga i översta lådan i hallbyrån hemma. Han har sparat den sedan han var sex. Han ville aldrig prata om varför.'); }}
   ],
   [TORN_U]: [
     {id:'hammaren', x:.58, y:.68, label:'Hammaren', key:true, when:s=>s.night>=9&&s.k.e_trappa&&!s.k.e_hammare,
-      act:(s,a)=>a.say('Urverket. Kugghjul stora som bord, och mitt i alltihop den tunga hammaren som slår slagen.\n\nDen är fastkedjad. Och runt kedjan, knuten med en dubbel knut, sitter en randig halsduk med ett lagat hål. Den hänger i din hall. Du såg den i kväll.\n\nKnuten är hans. Han lärde dig den er första vinter, i hallen, med dina händer i sina, för att din halsduk alltid trillade av. Du har knutit den varje morgon sedan dess.',
+      act:(s,a)=>a.say('Urverket. Kugghjul stora som bord, och under dem en rad hammare. Den sista är lindad i en rostig kedja, varv på varv.\n\nInnerst, under kedjan, känner du ull. En randig ylletråd, knuten med en dubbel knut. Garn från hans halsduk, den som hänger i din hall.\n\nKnuten är hans. Han lärde dig den er första vinter, i hallen, med dina händer i sina, för att din halsduk alltid trillade av. Du har knutit den varje morgon sedan dess.',
         ()=>MINNE(s,a,'e_hammare','Håll kvar morgonen',['','Hammaren drar i kedjan.','Morgonen glider undan.','Det är bara en knut.'],
           ()=>{ a.note('Urverket: hans knut höll hammaren. Jag minns morgonen i hallen. Hans kalla händer. Så här, nej, så här');
-            say(a,'Du minns morgonen. Hans händer, kalla från trapphuset, runt dina. Hans röst alldeles vid ditt öra: <em>så här. Nej. Så här.</em>\n\nKnuten håller. Hammaren lyfter, en centimeter, och stannar mot halsduken.\n\nDen slår inte.'); },
+            say(a,'Du minns morgonen. Hans händer, kalla från trapphuset, runt dina. Hans röst alldeles vid ditt öra: <em>så här. Nej. Så här.</em>\n\nKnuten håller. Det rycker i kedjan, du känner det i händerna, men ingenting ger efter.\n\nDen slår inte.'); },
           ()=>{ a.note('Urverket: det var en knut runt en kedja. Jag vet inte vem som lärde mig den');
-            say(a,'Det är en knut. Den är välgjord. Du kan den. Du vet inte varifrån.\n\nHammaren lyfter. Halsduken stramas åt, ullen knakar, och någonstans långt nere i stan slår en klocka ett slag för mycket.\n\nDu vet inte varför du gråter.'); })) }
+            say(a,'Det är en knut. Den är välgjord. Du kan den. Du vet inte varifrån.\n\nDu hör ullen knaka under kedjan, som när något stramas åt. Någonstans långt nere i stan slår en klocka ett slag för mycket.\n\nDu vet inte varför du gråter.'); })) }
   ],
   [KRYPTA]: [
     {id:'ljusen', x:.44, y:.5, label:'Ljusen', key:true, when:s=>s.night>=10&&!s.k.e_ljus,
