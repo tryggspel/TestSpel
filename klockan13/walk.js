@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE} from './story.js?v=47';
-import {ELLEN} from './ellen.js?v=21';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG} from './story.js?v=48';
+import {ELLEN} from './ellen.js?v=22';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -575,7 +575,9 @@ async function travel0(ex){
   const n=W0.nodes[ex.to];S.node=ex.to;S.visited[ex.to]=1;jFrom=null;
   {const a=W0.nodes[fromId],b=n,d=a&&a.cam.x<1000&&b.cam.x<1000?Math.hypot(a.cam.x-b.cam.x,a.cam.z-b.cam.z):25;const st=Math.max(1,Math.round(d/25));tick(st*STEP_S);S.f.road=(S.f.road||0)+st;}save();
   if(n.after&&!S.f[n.after.flag]){put(layer.B,await plate(n.after.img));layer.B.V=layer.A.V;}else{layer.B.img=null;layer.B.tex=null;layer.B.dep=null;}
+  strayStep(fromId,ex.to);
   arrive(ex.to);busy=false;hideSub();
+  if(strayEvent(ex.to))return;
   if(roadEvent(ex.to))return;
   // ett steg som beställdes medan du gick (tangent eller tryck på gatan) tas direkt, så att man kan gå i ett svep
   if(queued){const q=queued;queued=null;if($('card').hidden&&/^v\d/.test(ex.to)){setTimeout(()=>goRel(q),40);return;}}
@@ -605,6 +607,17 @@ function clearSpots(){$('spots').replaceChildren();exitEls=[];spotEls=[];}
 let nightEnding=false;
 const goalNode=()=>{const g=!S.done&&GAS_GOAL(S);return g?g.node:GOAL_NODE[stage(S)];};
 // Kusliga saker på långa gator (ROAD i story.js): efter ungefär 250 meter gata, högst två per natt, aldrig när du följer en vald väg.
+// Avvägar: varje steg som inte för dig närmare målet räknas. Efter tre steg bort från den blå färdriktningen,
+// minst sex steg från målet, kan ett av ekona från de försvunna komma (högst ett per natt, vart och ett en gång).
+const avOn=()=>INNER&&!S.done&&!nightEnding&&S.night>=2&&!route.length&&!routeGoal&&!gasOn(S);
+function strayStep(from,to){if(!avOn())return;const gid=goalNode();if(!gid||!W0.nodes[gid]||from===to)return;
+  const a=routeTo(gid,from),b=routeTo(gid,to);if(!a||!b)return;S.f.stray=b.length<a.length?0:(S.f.stray||0)+1;}
+function strayEvent(id){const n=W0.nodes[id];if(!avOn()||!n||!/^v\d/.test(id)||n.zone!=='gata'||id===HOME)return false;
+  if((S.f.stray||0)<3||S.f.avN||S.t>NIGHT_LEN-150||!$('card').hidden||spotsAt(id).length||GOAL_NODE.includes(id))return false;
+  const gid=goalNode(),p=gid&&routeTo(gid);if(!p||p.length<6)return false;
+  S.k.av=S.k.av||[];const left=AVVAG.filter(e=>e.from<=S.night&&!S.k.av.includes(e.id));if(!left.length)return false;
+  const e=left[Math.floor(Math.random()*left.length)];S.k.av.push(e.id);S.f.avN=1;S.f.stray=0;S.f.road=0;note(e.note);save();
+  AUDIO.play(e.sfx);cam.flick=.8;cam.glitch=.6;setTimeout(()=>{if(!busy&&$('card').hidden)showCard(e.txt);},700);return true;}
 function roadEvent(id){const n=W0.nodes[id];if(!INNER||S.done||nightEnding||S.night<2||route.length||routeGoal||!n||!/^v\d/.test(id)||n.zone!=='gata')return false;
   if((S.f.road||0)<10||(S.f.roadN||0)>=2||S.t>NIGHT_LEN-150||!$('card').hidden||spotsAt(id).length||GOAL_NODE.includes(id))return false;
   S.k.road=S.k.road||[];let left=ROAD.filter(r=>!S.k.road.includes(r.id));if(!left.length){S.k.road=[];left=ROAD;}
@@ -1673,7 +1686,7 @@ $('btnStart').addEventListener('click',begin);
     else if(began){$('introKick').textContent='DITT SPEL ÄR SPARAT';$('introLead').textContent='Natt '+S.night+' av '+NIGHTS+', klockan '+clock(S.t)+'. Du står vid '+W0.nodes[S.node].title+'. Nästa mål: '+GOALS[st0].charAt(0).toLowerCase()+GOALS[st0].slice(1)+'.';}}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),
+window.K13={get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),
