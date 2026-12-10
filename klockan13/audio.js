@@ -79,6 +79,8 @@ export function createAudio(){
   const side=()=>(Math.random()<.5?-1:1)*(.4+Math.random()*.5);
   function nz(t,dur,f,q,vol,dst,type='bandpass'){const n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(dst);env(g,t,.01,vol,dur);n.start(t,Math.random()*2);n.stop(t+dur+.1);return b;}
   function tone(t,f,dur,vol,dst,type='sine'){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(dst);env(g,t,.005,vol,dur);o.start(t);o.stop(t+dur+.05);return o;}
+  // cykelkedjan: ett tunt klick per länk
+  function chain(){if(!ctx)return;const t=now(),d=dst(.6,.05),o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=2100+Math.random()*500;g.gain.setValueAtTime(.022,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(g);g.connect(d);o.start(t);o.stop(t+.04);}
   const SFX={
     // resan över staden: ett sus som stiger när kameran lyfter och sjunker när den dyker, med ett dovt ryck
     rise(){const t=now(),d=out(0,.9),n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=1.1;b.frequency.setValueAtTime(260,t);b.frequency.exponentialRampToValueAtTime(2600,t+.42);const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+.55);n.start(t,Math.random()*2);n.stop(t+.6);thump(t,.22);},
@@ -168,7 +170,7 @@ export function createAudio(){
   };
   // tystnaden: hela staden (vind, drönare, ljudmiljöer) dör ut en stund, men de stora ljuden hörs ändå
   function duck(sec=2.5,to=.02){if(!ctx||muted)return;const t=now();master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(.9*to,t,.08);master.gain.setTargetAtTime(.9,t+sec,.6);}
-  function play(name,arg){try{if(!ctx)return;if(BIG[name])return BIG[name](arg);if(SFX[name])return SFX[name](arg);({glitch,steps,door,lantern,whisper,tick,step}[name]||(()=>{}))(arg);}catch{}}
+  function play(name,arg){try{if(!ctx)return;if(BIG[name])return BIG[name](arg);if(SFX[name])return SFX[name](arg);({glitch,steps,door,lantern,whisper,tick,step,chain}[name]||(()=>{}))(arg);}catch{}}
   // ---------- Mitt i City: gallerians musik, baklänges ----------
   let mall=null,mallP=null,scene=null,mallT=0,onSay=null;
   function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,master,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}

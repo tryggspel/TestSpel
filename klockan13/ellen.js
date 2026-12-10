@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=48';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=49';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -110,7 +110,7 @@ const E_SPOTS = {
   torget: [
     {id:'bank', x:.30, y:.69, label:'Bänken', key:true, when:s=>!s.k.e_banken,
       act:(s,a)=>{ s.k.e_banken=1; a.sfx('swell'); a.note('Stora Torget: på bänken hans kaffe från Stadshotellet. Varmt. I snön på bänken en grop efter någon som suttit där');
-        say(a,'Mitt på torget står någon under ett svart paraply, med ryggen mot dig. Annars är torget tomt. På bänken står en pappmugg från Stadshotellet. Den är varm genom vanten.\n\nTräet på bänken är varmt, som efter någon som har suttit här länge. Du sätter dig.\n\n<!--ljud:whisper-->En klocka börjar slå. Du räknar inte. Men alldeles bredvid dig räknar någon, tyst, med läpparna.'); }},
+        say(a,'Mitt på torget står något mörkt, högt som en människa, utan kanter. Annars är torget tomt. På bänken står en pappmugg från Stadshotellet. Den är varm genom vanten.\n\nTräet på bänken är varmt, som efter någon som har suttit här länge. Du sätter dig.\n\n<!--ljud:whisper-->En klocka börjar slå. Du räknar inte. Men alldeles bredvid dig räknar någon, tyst, med läpparna.'); }},
     {id:'bakom', x:.37, y:.6, label:'Bakom bänken', key:true, when:s=>s.night>=8&&!s.k.e_bakom,
       act:(s,a)=>a.choose('Du ställer dig bakom bänken. Du vet inte varför. Det är bara där man ska stå. Snön lägger sig på dina axlar.\n\n<!--ljud:breath-->På bänken ångar en pappmugg. Ångan stiger rakt upp. Ingen sitter där. Ändå hör du någon andas, alldeles framför muggen.\n\nDet ligger snö tjockt på dina axlar nu, som på någon som har väntat.',
         [['Lägg handen på bänken',()=>{ s.k.e_bakom=1; s.k.e_hand=1; a.sfx('breath'); a.note('Bakom bänken: jag lade handen på bänken. Den var varm, som en rygg');
@@ -340,7 +340,7 @@ function apply(){
     intro:{kick:'ÄLVGATAN · 13 DECEMBER', lead:'Varje natt vaknar du i hallen klockan 00.13. Varje natt minns du lite mindre av honom.', small:'I natt är det du som blir kvar.'},
     // kallstarten: över bilden av köksfönstret, där hon själv sitter
     cold:['Älvgatan, Karlstad<br><span>12 december 2026 · 23.41</span>','Han har nattpasset på Stadshotellet. Han brukar vara hemma strax efter ett.','Det är sju år sedan ni flyttade in i lägenheten han växte upp i. Han har aldrig velat byta.','Huset låter konstigt i natt.<br>Som om någon står i hallen och väntar.','<span>Om tretton minuter har han aldrig funnits</span>'],
-    coldImg:'img/hem_fonster_m.jpg',
+    coldImg:'img/hem_fonster_m.jpg', windowImg:'hem_fonster_e',
     horror:E_HORROR, face:['hem_hall',.72,.33,3.2], horrorEnd:{n:'hem_hall',u:.5,v:.42,z:1.04,title:{k:'Någon i hallen räknade till tretton',h:'Klockan 13',p:'Ellen'}},
     pro:{place:'Älvgatan, köket', time:'23:41',
       start:'Köket, 23.41. Du kan inte sova. Teet har kallnat. Du har hans tröja på dig, den du alltid tar när han jobbar natt.\n\nI hallen står lampan tänd. Du ser strimman under köksdörren.\n\nHuset har slutat låta. Kylskåpet, elementen, grannen ovanför. Allt har tystnat på en gång, som när ett rum lyssnar.',

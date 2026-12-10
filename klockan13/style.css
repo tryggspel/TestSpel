@@ -439,3 +439,21 @@ body.glance #spots,body.glance #goThere{opacity:0;pointer-events:none;transition
 #keysBody p{margin:14px 0 0;font:italic 14px/1.4 var(--serif,Georgia,serif);opacity:.75}
 #keysOk{display:block;margin:18px auto 0;font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--glass);border:1px solid rgba(232,182,106,.6);border-radius:999px;padding:12px 22px;cursor:pointer}
 @media (max-width:760px),(max-height:520px){#keysBox{padding:14px 16px}#keysBox h2{font-size:20px}#keysBody .cols{grid-template-columns:1fr}#keysBody dt{font-size:14px}#keysBody dl{gap:5px 12px}#keysOk{margin-top:12px}}
+
+/* nervtestet: det som lutar sig in från kanten, och texten som ljuger */
+#stareLure{position:fixed;top:0;bottom:0;width:42vw;opacity:0;pointer-events:none;transition:opacity .14s}
+#stareLure.l{left:0;background:radial-gradient(ellipse 70% 62% at 0% 55%,rgba(1,2,3,.97),rgba(1,2,3,.75) 45%,transparent 72%)}
+#stareLure.r{right:0;background:radial-gradient(ellipse 70% 62% at 100% 55%,rgba(1,2,3,.97),rgba(1,2,3,.75) 45%,transparent 72%)}
+#stareLure.in{opacity:1}
+#stare.fake #stareTxt{color:#f1ece2!important;font-style:normal!important}
+#stareBtn{will-change:transform}
+/* nattlinje 6 */
+#buss{position:fixed;inset:0;z-index:80;background:#000;touch-action:none;cursor:none}
+#buss canvas{position:absolute;inset:0;display:block}
+#bussSub{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 15vh);transform:translateX(-50%);width:min(820px,86vw);margin:0;text-align:center;font:italic 400 clamp(16px,2.3vw,26px)/1.35 var(--serif,Georgia,serif);color:rgba(240,234,222,.94);text-shadow:0 2px 14px #000,0 0 3px #000;opacity:0;transition:opacity .6s;pointer-events:none}
+#bussSub.in{opacity:1}
+#bussKeys{position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;font:600 10px/1.2 var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(233,228,216,.38);white-space:nowrap;pointer-events:none;animation:bussKeys 14s forwards}
+@keyframes bussKeys{0%,80%{opacity:1}100%{opacity:0}}
+#bussOff{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font:600 11px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(233,228,216,.7);background:rgba(10,12,14,.6);border:1px solid rgba(233,228,216,.25);border-radius:999px;padding:9px 14px;cursor:pointer}
+@media (max-width:760px){#bussKeys{white-space:normal;width:92vw;text-align:center;font-size:9px}}
+#routeBar button+button{margin-left:6px}
