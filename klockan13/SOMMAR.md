@@ -260,3 +260,13 @@ Sommaren behöver egna bilder, men de behöver inte ritas om från början. Vint
 4. Vada och hålla andan.
 5. Sommarbilder till resten, sedan dag 4–13.
 6. Cykeln och den blå flygningen.
+
+---
+
+## Tillägg: byggt efter manuset (vintern)
+- **Egen skugga** finns nu i vintern: den faller framför dig i snön när du går, stannar en halv sekund efter dig från natt 4, och kan få sällskap av en till från natt 8.
+- **Djup snö** vid älven och i parkerna: tyngre och långsammare steg, kameran lägre. Sommarens vadande bygger på samma kod.
+- **Cykeln** går på en vald väg (knappen Cykla eller B). I sommaren blir den lånecykeln med solen på ramen.
+- **Nattlinje 6** (`buss.js`) är den nya rörelsen: totalt mörker och fotografiska hinder ur spelets egna bilder. Sommarens motsvarighet bör vara samma färd i bländande ljus, där det som står på vägen inte syns förrän det kastar skugga.
+- **Gestalten** är en formlös skugga. I sommaren, där allt är ljust, är det den som blir den enda skuggan som faller åt fel håll.
+- Ellens nya manus står i `ELLEN.md`.
