@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=49';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=50';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -350,14 +350,14 @@ SPOT('kungsgatan', {id:'kuren', x:.885, y:.56, label:'Busskuren', key:true, when
 SPOT('stadshotellet', {id:'cykeln', x:.08, y:.62, label:'Gården', key:true, when:s=>s.night>=3&&!s.k.e_cykel,
   act:(s,a)=>{ s.k.e_cykel=1; a.sfx('chain'); a.note('Jag tog hans cykel från hotellets gård. Sadeln är för hög. Jag sänkte den inte');
     say(a,'Runt hörnet, på hotellets gård, står hans cykel i stället. Olåst. Han låser aldrig. Du har sagt till honom hundra gånger.\n\nSadeln är för hög. Du sänker den inte. Du cyklar med tårna, som ett barn på en vuxens cykel.\n\n<!--ljud:chain-->Kedjan tickar. Tolv klick per varv. Du räknar utan att vilja.\n<span class="help">Från och med nu cyklar du när du har valt en väg.</span>'); }});
-SPOT(BUSSEN, {id:'biljetten', x:.39, y:.55, label:'Bussen', key:true, when:s=>s.night>=3&&!s.k.e_biljett,
+SPOT(BUSSEN, {id:'biljetten', x:.55, y:.55, label:'Bussen', key:true, when:s=>s.night>=3&&!s.k.e_biljett,
   act:(s,a)=>{ s.k.e_biljett=1; a.sfx('static'); const skrev=!!(OTHER&&OTHER.k.st3); a.note('Nattlinje 6: på förarplatsen låg en klippt biljett med hans handstil. Det stod Älvgatan');
     say(a,'<!--ljud:hum-->Bussen står med motorn igång. Dörrarna är öppna. Ingen sitter vid ratten.\n\nPå förarplatsen ligger en biljett, klippt mitt i ett ord. Det är hans handstil. '+(skrev?'Han skrev <em>hem</em>.':'Det har stått <em>hem</em>.')+' Hålet har tagit bort allt utom det som nu står kvar: <em>Älvgatan</em>.\n\nHan försökte åka hem till dig. Bussen tog biljetten och lät honom stå kvar.'); }},
-  {id:'ratten', x:.39, y:.55, label:'Förarplatsen', key:true, when:s=>s.night>=8&&!s.k.e_kor,
+  {id:'ratten', x:.6, y:.5, label:'Förarplatsen', key:true, when:s=>s.night>=8&&!s.k.e_kor,
   act:(s,a)=>a.say('<!--ljud:hum-->Dörrarna står öppna. Ingen sitter vid ratten. Det luktar våt ull därinne, och hans rakvatten.\n\nNågonstans därute i mörkret står hans saker längs vägen. Varje sak är en rad som saknas i hans telefon.\n\nDu sätter dig. Bussen vet vart den ska. Det är du som måste bestämma var den stannar.',
     ()=>a.drive({mode:'ellen',rader:BUSS_RADER,after:r=>{ s.k.e_kor=1; s.k.e_rader=r.got||0; const n=s.k.e_rader;
       a.note(n?'Nattlinje 6: jag stannade vid '+SIFFRA[n]+' av hans saker. '+(n===1?'En rad':'Så många rader')+' i hans telefon är inte tomma längre':'Nattlinje 6: jag stannade inte vid något. Raderna i hans telefon är fortfarande tomma');
-      say(a,'Bussen står på Järnvägsgatan igen, med motorn igång. Du minns inte att du svängde.\n\n'+(n?'<!--ljud:buzz-->Hans telefon surrar i din ficka. '+(n>=6?'Alla rader utom den sista är fyllda.':SIFFRA[n][0].toUpperCase()+SIFFRA[n].slice(1)+' av de tomma raderna är inte tomma längre.')+'\n\n<em>'+esc(BUSS_RADER[n-1])+'</em>':'<!--ljud:buzz-->Hans telefon surrar i din ficka, en enda gång. Raderna är fortfarande tomma.\n\nDu körde förbi allt som var hans. Du vet inte varför du inte bromsade.')); }}))});
+      say(a,'Bussen står på Järnvägsgatan igen, med motorn igång. Du minns inte att du svängde.\n\n'+(n?'<!--ljud:buzz-->Hans telefon surrar i din ficka. '+(n>=6?'Alla rader utom den sista är fyllda.':(n===1?'En av de tomma raderna är inte tom längre.':SIFFRA[n][0].toUpperCase()+SIFFRA[n].slice(1)+' av de tomma raderna är inte tomma längre.'))+'\n\n<em>'+esc(BUSS_RADER[n-1])+'</em>':'<!--ljud:buzz-->Hans telefon surrar i din ficka, en enda gång. Raderna är fortfarande tomma.\n\nDu körde förbi allt som var hans. Du vet inte varför du inte bromsade.')); }}))});
 SPOT('mall_atrium', {id:'ropet', x:.5, y:.3, label:'Högtalaren', key:true, when:s=>s.night>=4&&!s.k.e_ropet,
   act:(s,a)=>{ s.k.e_ropet=1; a.sfx('chime'); a.note('Mitt i City: högtalaren ropade ut mitt namn. Rösten försökte låta som hans');
     say(a,'Gallerian är upplyst och tom. Rulltrappan går.\n\n<!--ljud:chime-->Högtalaren ropar ut ett namn till informationen. Det tar en stund innan du hör att det är ditt, och att rösten som ropar försöker låta som hans.\n\nDen har nästan fått till det. Den säger ditt namn som han gör när han är trött. Det är det enda den kan.'); }});

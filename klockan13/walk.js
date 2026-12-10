@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=49';
-import {ELLEN} from './ellen.js?v=24';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=50';
+import {ELLEN} from './ellen.js?v=25';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -674,7 +674,7 @@ async function travel0(ex){
   if(route.length){const e=exitsOf(S.node).find(x=>x.to===route[0]);routeBar();route.slice(0,4).forEach(id=>preload(nodeImg(id)));
     if(e){if($('card').hidden)setTimeout(()=>{if(!busy&&routeGoal&&$('card').hidden&&route[0]===e.to){route.shift();go(e);}},60);return;}
     route=[];routeGoal=null;routeBar();toast('Vägen tog slut här');}
-  else if(routeGoal){const g=routeGoal;routeGoal=null;routeBar();guideMark();goThereBtn();declSig='';if(g===ex.to&&!(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to])){toast('Framme: '+n.title);setTimeout(checkCall,2600);return;}}
+  else if(routeGoal){const g=routeGoal;routeGoal=null;routeBar();guideMark();goThereBtn();declSig='';if(g===ex.to&&!(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to])){toast('Framme: '+((LANDMARKS.find(l=>l[0]===ex.to)||[])[1]||n.title));setTimeout(checkCall,2600);return;}}
   if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if($('card').hidden&&S.node===ex.to)talk(NODE_TEXT[ex.to]);},700);}
   else{toast(n.title);
     // första gången du svänger in på en gata: en rad om gatan (som stigarnas berättarrader i Sutherland i regn)
@@ -1050,7 +1050,7 @@ function drawMap(){
 // Ligger målet utanför kartan pekar en pil mot det vid kanten, med avståndet. Tryck på kartan för den stora kartan med gatunamn.
 const isStory=m=>!/^v\d/.test(m.id)&&m.cam.x<1000&&m.zone!=='mall';
 // Viktiga platser: alltid utmärkta på kartan, med namn, och som knappar under den stora kartan (tryck för att gå dit)
-const MP_NODE='v39_40';   // Kungsgatan 6D
+const MP_NODE='v148_149';   // Kungsgatan 6D: bilden där kontorets skylt syns
 const LANDMARKS=[['torget','Stora Torget'],['olearys_ute',"O'Learys"],['mall_ute','Mitt i City'],['domkyrkan','Domkyrkan'],['freds','Rådhuset'],['stadshotellet','Stadshotellet'],['residenset','Residenset'],['alven','Klarälven'],['operan','Värmlandsoperan'],['bibl','Stadsbiblioteket'],['sandgrund','Sandgrund'],['museum','Värmlands Museum'],['udden','Sandgrundsudden'],[MP_NODE,'MusicPartner']];
 const isLmk=id=>LANDMARKS.some(l=>l[0]===id);
 function drawCity(c,R,big){
@@ -1102,7 +1102,7 @@ function drawCity(c,R,big){
 function renderLmk(){const box=$('lmk');if(!box)return;const n=W0.nodes[S.node],far=n.cam.x>1000;
   box.innerHTML=LANDMARKS.filter(([id])=>W0.nodes[id]).map(([id,name])=>{const m=W0.nodes[id],d=far?null:Math.round(Math.hypot(m.cam.x-n.cam.x,m.cam.z-n.cam.z)/10)*10;
     return `<button type="button" data-id="${id}"${id===S.node?' class="here"':''}><b>${name}</b>${d!=null&&id!==S.node?`<i>${d} m</i>`:id===S.node?'<i>här</i>':''}</button>`;}).join('');}
-function drawBig(){const c=$('bigMapC'),cs=Math.min(innerWidth,innerHeight)*.92,px=Math.round(cs*Math.min(2,devicePixelRatio||1));c.style.width=c.style.height=cs+'px';if(c.width!==px)c.width=c.height=px;drawCity(c,700,true);}
+function drawBig(){const c=$('bigMapC'),lh=$('lmk')?$('lmk').getBoundingClientRect().height:0,cs=Math.max(220,Math.min(innerWidth*.92,(innerHeight-lh-34)*.97)),px=Math.round(cs*Math.min(2,devicePixelRatio||1));c.style.width=c.style.height=cs+'px';if(c.width!==px)c.width=c.height=px;drawCity(c,700,true);}
 let bigT=null;
 // tryck på den stora kartan: gå dit. Närmast en av berättelsens platser (inom 16 px) går du dit, annars till närmaste gatupunkt.
 function pickOnMap(px,py){const T=bigT;if(!T)return null;const x=T.cx+(px-T.w/2)/T.s,z=T.cz+(py-T.h/2)/T.s,all=Object.values(W0.nodes).filter(m=>m.cam.x<1000&&m.zone!=='mall');
@@ -1116,7 +1116,7 @@ if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.in
     // går du redan: det nya målet tar över när du kommer fram till nästa bild
     if(busy){route=[];pendingPick=ids;const t=W0.nodes[ids[0]];toast('Går till '+t.title);return;}pickRoute(ids);});$('mapBox').style.pointerEvents='auto';$('mapBox').style.cursor='pointer';
   // kartan går alltid att öppna, också mitt i ett steg
-  $('mapBox').addEventListener('click',e=>{e.stopPropagation();b.hidden=false;drawBig();renderLmk();});
+  $('mapBox').addEventListener('click',e=>{e.stopPropagation();b.hidden=false;renderLmk();drawBig();});
   const rb=document.createElement('div');rb.id='routeBar';rb.hidden=true;rb.innerHTML='<span>Går till</span><b></b><em></em><button type="button" id="routeCyc">Cykla</button><button type="button">Stanna</button>';document.body.append(rb);
   rb.querySelector('#routeCyc').addEventListener('click',e=>{e.stopPropagation();cycle(!cyc.on);});
   rb.querySelector('button:last-child').addEventListener('click',e=>{e.stopPropagation();stopRoute();});

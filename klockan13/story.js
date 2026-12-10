@@ -854,7 +854,7 @@ const NEW_SPOTS = {
         ()=>{ s.k.st3=1; s.k.biljett=1; a.sfx('crack'); a.note('Järnvägsgatan: jag skrev hem på biljetten. Dörrarna stängdes framför mig. Hålet i biljetten sitter där Älvgatan ska stå');
           a.say('Du skriver: <em>hem</em>. Tången klipper av sig själv, ett torrt klick, som en gren som går av i kylan.\n\nDörrarna stängs framför dig. Bussen står kvar med motorn igång. Den väntar inte på dig. Den väntar på någon annan.\n\nDu tittar på biljetten. Hålet sitter mitt i ordet. Nu står det inte hem. Det står <em>Älvgatan</em>.'); },
         ['Tången rör sig inte.','Kläderna på sätena skulle alla till samma ställe. Dit man bor.','Skriv: hem.'])},
-    {id:'ratten', x:.6, y:.5, label:'Förarplatsen', when:s=>s.k.st3&&!s.f.kort&&s.night>=3,
+    {id:'ratten', x:.64, y:.5, label:'Förarplatsen', when:s=>!s.f.kort,
       act:(s,a)=>a.choose('<!--ljud:hum-->Bussdörrarna suckar upp när du kommer nära. Motorn går. Det sitter ingen vid ratten.\n\nLinje 6 hade en chaufför en gång. Han körde ut den sista turen 1979 och kom aldrig in igen.',[
         ['Sätt dig vid ratten',()=>a.drive()],
         ['Låt den stå',()=>a.say('Du låter den stå. Dörrarna stängs inte. Den har tid.')]])},
