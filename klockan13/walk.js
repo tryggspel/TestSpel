@@ -1051,7 +1051,7 @@ function drawMap(){
 const isStory=m=>!/^v\d/.test(m.id)&&m.cam.x<1000&&m.zone!=='mall';
 // Viktiga platser: alltid utmärkta på kartan, med namn, och som knappar under den stora kartan (tryck för att gå dit)
 const MP_NODE='v148_149';   // Kungsgatan 6D: bilden där kontorets skylt syns
-const LANDMARKS=[['torget','Stora Torget'],['olearys_ute',"O'Learys"],['mall_ute','Mitt i City'],['domkyrkan','Domkyrkan'],['freds','Rådhuset'],['stadshotellet','Stadshotellet'],['residenset','Residenset'],['alven','Klarälven'],['operan','Värmlandsoperan'],['bibl','Stadsbiblioteket'],['sandgrund','Sandgrund'],['museum','Värmlands Museum'],['udden','Sandgrundsudden'],[MP_NODE,'MusicPartner']];
+const LANDMARKS=[['torget','Stora Torget'],['olearys_ute',"O'Learys"],['mall_ute','Mitt i City'],['domkyrkan','Domkyrkan'],['freds','Rådhuset'],['stadshotellet','Stadshotellet'],['residenset','Residenset'],['alven','Klarälven'],['operan','Värmlandsoperan'],['bibl','Stadsbiblioteket'],['sandgrund','Sandgrund'],['museum','Värmlands Museum'],['udden','Sandgrundsudden'],[MP_NODE,'MusicPartner'],['v197_224','Nattlinje 6 (test)']];
 const isLmk=id=>LANDMARKS.some(l=>l[0]===id);
 function drawCity(c,R,big){
   const g=c.getContext('2d'),n=W0.nodes[S.node],w=c.width,h=c.height,s=w/R,k=w/240,cx=n.cam.x,cz=n.cam.z;
