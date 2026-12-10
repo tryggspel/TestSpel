@@ -4,9 +4,9 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=51';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=52';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
-import {POSTS,ECHOES} from './lore.js?v=10';
+import {POSTS,ECHOES} from './lore.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
 
 export const ELLEN = typeof location!=='undefined' && /[?&]ellen\b/.test(location.search);
@@ -383,7 +383,29 @@ SPOT('torget', {id:'sistaraden', x:.30, y:.62, label:'Hans telefon', key:true, w
   act:(s,a)=>a.ask('Du står vid bänken med hans telefon i handen.\n\nRaderna är hans. Alla utom den sista. Den är tom, och markören blinkar i den, som om telefonen väntade på just dig.\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('klockan13:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+s.k.e_rad);
     say(a,'Du skriver: <em>'+esc(s.k.e_rad)+'</em>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <em>Läst 00.13.</em>\n\nDet har inte gått en sekund. Han har väntat på den raden i tretton nätter.'); })});
 
+// ---------- Gator berättelsen annars aldrig går längs: fyra spår till ----------
+ADD(4, {id:'e_bodar', goal:'De röda bodarna på Västra Torggatan. Han köper alltid något där', node:'v81_80', hint:['Brända mandlar, varje december.','Åk till Västra Torggatan och rör vid bodarna.']});
+ADD(6, {id:'e_skylt', goal:'Museigatan. Någon har stått länge vid skylten', node:'v261_307', hint:['Han sparkar alltid med hälen mot det han väntar vid.','Åk till Museigatan och rör vid gatskylten.']});
+ADD(7, {id:'e_garage', goal:'Garageportarna på Karlbergsgatan. En av dem är varm', node:'v314_313', hint:['Gå längs dem med handen mot plåten.','Åk till Karlbergsgatan och rör vid garageportarna.']});
+ADD(10, {id:'e_lykta', goal:'Norra Strandgatan. En lykta lyser med fel färg', node:'v45_113', hint:['Det tickar i stolpen.','Gå till Norra Strandgatan och rör vid den gröna lyktan.']});
+SPOT('v81_80', {id:'bodarna', x:.72, y:.5, label:'Bodarna', key:true, when:s=>s.night>=4&&!s.k.e_bodar,
+  act:(s,a)=>{ s.k.e_bodar=1; a.sfx('step'); a.note('Västra Torggatan: det luktade bränt socker mellan de stängda bodarna. Struten i snön var varm');
+    say(a,'De röda bodarna står stängda, med luckorna nere. Här köper han brända mandlar varje december och äter upp dem innan han kommer hem.\n\n<!--ljud:step-->Snön knarrar mellan bodarna, som under någon som byter fot. Du går dit. Där står ingen.\n\nMen det luktar bränt socker. Varmt, nyss. I snön ligger en strut, hopknycklad, fortfarande varm i handen.'); }});
+SPOT('v261_307', {id:'skylten', x:.33, y:.45, label:'Gatskylten', key:true, when:s=>s.night>=6&&!s.k.e_skylt,
+  act:(s,a)=>{ s.k.e_skylt=1; a.sfx('bell'); a.note('Museigatan: skyltstolpen ringde som efter ett slag. Sedan ringde den en gång till, utan att jag rörde den');
+    say(a,'Gatskylten står ensam i snövallen. Någon har stått här och väntat. Länge.\n\nDu vet det för att du vet hur han väntar: han sparkar med hälen mot det han står vid. Stolpen ringer svagt när du rör den, som efter ett slag.\n\n<!--ljud:bell-->Den ringer en gång till. Du har inte rört den.'); }});
+SPOT('v314_313', {id:'garaget', x:.72, y:.62, label:'Garageportarna', key:true, when:s=>s.night>=7&&!s.k.e_garage,
+  act:(s,a)=>{ s.k.e_garage=1; a.sfx('hum'); a.note('Karlbergsgatan: en garageport var varm som en motorhuv. Därinne gick en diesel på tomgång. Någon frågade vart vi skulle');
+    say(a,'En rad garageportar, nedfällda, grå. Du går längs dem med handen mot plåten.\n\nEn av dem är varm. Inte ljummen. Varm, som en motorhuv efter en lång körning.\n\n<!--ljud:hum-->Därinne går en motor på tomgång. En gammal diesel. Någon vevar ner en ruta och frågar, trött och vänligt: <em>”Vart ska vi?”</em>'); }});
+SPOT('v45_113', {id:'lyktan', x:.89, y:.27, label:'Lyktan', key:true, when:s=>s.night>=10&&!s.k.e_lykta,
+  act:(s,a)=>{ s.k.e_lykta=1; a.sfx('tick'); a.note('Norra Strandgatan: en lykta lyste grönt. Det tickade i stolpen. Tretton slag, sedan om igen');
+    say(a,'En av lyktorna på gatan lyser grönt. De andra lyser som lyktor ska.\n\nDu ställer dig under den. Det är varmare där, som under lampan över köksbordet hemma.\n\n<!--ljud:tick-->Du lägger handen mot stolpen. Det tickar i den. Tretton slag. Sedan börjar det om.'); }});
+
 const E_WHY = {
+  e_bodar:{from:'Kontakt utan namn', txt:'västra torggatan. de röda bodarna. jag köpte mandlar åt dig'},
+  e_skylt:{from:'Kontakt utan namn', txt:'jag står vid skylten på museigatan. jag har stått här länge'},
+  e_garage:{from:'Kontakt utan namn', txt:'karlbergsgatan. garagen. någon erbjöd mig skjuts hem'},
+  e_lykta:{from:'Kontakt utan namn', txt:'en lykta på norra strandgatan lyser grönt. jag tror att den är min'},
   e_telefon:{from:'Kontakt utan namn', txt:'det surrar i snön utanför huset. det är min'},
   e_kur:{from:'Kontakt utan namn', txt:'jag står i busskuren på kungsgatan. jag har stått här länge'},
   e_cykel:{from:'Stadshotellet', txt:'Hej Ellen. Hans cykel står kvar på gården. Vill du hämta den?'},

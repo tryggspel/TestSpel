@@ -1,10 +1,10 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=51';
-import {ELLEN} from './ellen.js?v=26';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=52';
+import {ELLEN} from './ellen.js?v=27';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
-import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
+import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
 import {createAudio} from './audio.js?v=19';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -703,9 +703,10 @@ const avOn=()=>INNER&&!S.done&&!nightEnding&&S.night>=2&&!route.length&&!routeGo
 function strayStep(from,to){if(!avOn())return;const gid=goalNode();if(!gid||!W0.nodes[gid]||from===to)return;
   const a=routeTo(gid,from),b=routeTo(gid,to);if(!a||!b)return;S.f.stray=b.length<a.length?0:(S.f.stray||0)+1;}
 function strayEvent(id){const n=W0.nodes[id];if(!avOn()||!n||!/^v\d/.test(id)||n.zone!=='gata'||id===HOME)return false;
-  if((S.f.stray||0)<((S.f.ranN||0)>=3?1:3)||(S.f.avN||0)>=((S.f.ranN||0)>=6?2:1)||S.t>NIGHT_LEN-150||!$('card').hidden||spotsAt(id).length||GOAL_NODE.includes(id))return false;
+  const har=AVVAG.filter(e=>e.gata===n.title&&e.from<=S.night&&!(S.k.av||[]).includes(e.id));
+  if((S.f.stray||0)<(har.length||(S.f.ranN||0)>=3?1:3)||(S.f.avN||0)>=((S.f.ranN||0)>=6?2:1)||S.t>NIGHT_LEN-150||!$('card').hidden||spotsAt(id).length||GOAL_NODE.includes(id))return false;
   const gid=goalNode(),p=gid&&routeTo(gid);if(!p||p.length<6)return false;
-  S.k.av=S.k.av||[];const left=AVVAG.filter(e=>e.from<=S.night&&!S.k.av.includes(e.id));if(!left.length)return false;
+  S.k.av=S.k.av||[];const left=har.length?har:AVVAG.filter(e=>!e.gata&&e.from<=S.night&&!S.k.av.includes(e.id));if(!left.length)return false;
   const e=left[Math.floor(Math.random()*left.length)];S.k.av.push(e.id);S.f.avN=(S.f.avN||0)+1;S.f.stray=0;S.f.road=0;note(e.note);save();
   soundFrom(6);AUDIO.play(e.sfx);cam.flick=.8;cam.glitch=.6;setTimeout(()=>{if(!busy&&$('card').hidden)showCard(e.txt);},700);return true;}
 function roadEvent(id){const n=W0.nodes[id];if(!INNER||S.done||nightEnding||S.night<2||route.length||routeGoal||!n||!/^v\d/.test(id)||n.zone!=='gata')return false;

@@ -40,6 +40,11 @@ export const PAGES=[
   {id:'e6',node:'bro_start',x:.36,y:.86,d:'1987',txt:'EFTERLYSNING. Lärare, 34 år. Eleverna säger att han har slutat blinka. Han säger att han har väntat länge på sin tur.'},
   {id:'e7',node:'strand',x:.64,y:.86,d:'2003',txt:'Har du sett vår pappa? Han står i trädgården varje natt och tittar mot torget.\n\nNej, inte han. Den RIKTIGA.'},
   {id:'e8',node:'park1',x:.34,y:.86,d:'2019',txt:'SAKNAD. Ung kvinna, försvann från en bänk på Stora Torget vid midnatt. Hon kom aldrig hem. Ingen kom hem i hennes ställe.\n\nI år står det någon och väntar på torget.'},
+  {id:'e10',node:'v7_6',x:.30,y:.84,d:'1937',txt:'EFTERLYST. Tidningsbud, 15 år. Gick sin runda på Sandbäcksgatan natten till den 13 december. Alla tidningar blev utdelade.\n\nPojken som kom hem på morgonen kunde inte läsa.'},
+  {id:'e11',node:'v314_313',x:.34,y:.86,d:'1979',txt:'SAKNAD. Busschaufför, nattlinje 6. Körde ut sista turen och kom inte in. Bussen stod på Järnvägsgatan på morgonen med motorn igång.\n\nMannen som hämtade ut hans lön kunde inte namnet på en enda hållplats.'},
+  {id:'e12',node:'v317_176',x:.30,y:.86,d:'1995',txt:'EFTERLYSNING. Sjuksköterska, nattskift. Stämplade in klockan 21.00 och ut klockan 07.00, som alltid.\n\nPatienterna på avdelningen säger att hon stod i dörren hela natten och räknade deras andetag.'},
+  {id:'e13',node:'v261_307',x:.36,y:.80,d:'1999',txt:'EFTERLYST. Man, portier. Fotot och namnet har skrapats bort med något vasst.\n\nUnder står det med blyerts, i en barns handstil: <em>det där är inte pappa</em>'},
+  {id:'e14',node:'v45_113',x:.32,y:.86,d:'2011',txt:'SAKNAD. Student. Gick hem från Sandgrund efter midnatt. Kom hem, sov, gick till tentan.\n\nSkrev sitt namn fel på alla tre bladen. Samma fel varje gång.'},
   {id:'e9',node:'park2',x:.64,y:.86,d:'I natt',txt:'EFTERLYST. Okänd. Mörk jacka. Försvann från en bänk på Stora Torget i natt klockan 00.00.\n\nFotot är taget i natt. Det är du, på bänken, med slutna ögon. Någon stod alldeles bredvid och höll i kameran.'}
 ];
 
