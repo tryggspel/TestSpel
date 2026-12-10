@@ -35,7 +35,7 @@ function move(dx,dy){const list=(layer()||[]).filter(vis);if(!list.length)return
     const side=Math.abs(x*dy-y*dx),s=along+side*2.2;if(s<bs){bs=s;best=e;}}
   if(best)setFocus(best);}
 
-const held={};let stickT=0,stickDir='',aKey=false,pads=0,raf=0,active=false,tick=0,wasRing=false;
+const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,pads=0,raf=0,active=false,tick=0,wasRing=false;
 function press(i,on){
   if(i===0){                                                             // A
     if(on){const list=(layer()||[]).filter(vis);
@@ -43,6 +43,9 @@ function press(i,on){
       aKey=true;key(' ','Space');}
     else if(aKey){aKey=false;key(' ','Space','keyup');}
     return;}
+  // vänster avtryckare: luta dig in och se dig om (blicken). Höger avtryckare: spring.
+  if(i===6){key('c','KeyC',on?'keydown':'keyup');return;}
+  if(i===7){key('Shift','ShiftRight',on?'keydown':'keyup');return;}
   if(!on)return;
   if(i===1){if(open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card'))key('ArrowDown','ArrowDown');}   // B
   else if(i===3)key('m','KeyM');                                         // Y
@@ -54,6 +57,8 @@ function press(i,on){
 function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);if(!gp)return;
   gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on!==!!held[i]){held[i]=on;if(on)active=true;press(i,on);}});
   // styrspaken: ett steg när den förs ut, sedan upprepning medan den hålls
+  // höger spak: blickens riktning
+  const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.18||rsOn){rsOn=Math.hypot(rx,ry)>.18;window.K13?.lookAt?.(rsOn?rx:0,rsOn?ry:0);}
   const x=gp.axes[0]||0,y=gp.axes[1]||0,m=Math.hypot(x,y),now=performance.now();
   const dir=m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
   if(dir&&(dir!==stickDir||now-stickT>320)){active=true;stickT=now;move(dir==='r'?1:dir==='l'?-1:0,dir==='d'?1:dir==='u'?-1:0);}
