@@ -2,7 +2,7 @@
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=49';
-import {ELLEN} from './ellen.js?v=23';
+import {ELLEN} from './ellen.js?v=24';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=10';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -321,9 +321,10 @@ function drawOwnShadow(dt,t,k){if(STILL||!INNER||filmOn||!snow||document.body.cl
 // Cykeln: på en väg du valt (knappen Cykla, eller B) rullar du resten av sträckan i stället för att gå. Ingen gung, bara kedjan och farten.
 // I snön går det inte fort, och det är halt: ibland slinter hjulet.
 const cyc={on:false,k:0,t:0};
-function cycle(on){if(on&&(!routeGoal||INDOOR(W0.nodes[S.node]?.zone)))return;cyc.on=!!on;const b=$('routeCyc');if(b)b.textContent=cyc.on?'Gå':'Cykla';if(on){AUDIO.play('chain');toast('Du cyklar');}}
-function cycTick(dt){const act=cyc.on&&!!routeGoal;if(cyc.on&&!routeGoal)cycle(false);cyc.k+=((act&&busy&&walkV>0?1:0)-cyc.k)*Math.min(1,dt*3);
-  if(cyc.k>.4){cyc.t-=dt;if(cyc.t<=0){cyc.t=.13;AUDIO.play('chain');}if(Math.random()<dt*.07){cam.shake=.35;cam.lean=(Math.random()-.5)*.02;AUDIO.play('step',{kind:'snow',side:0});}}}
+function cycle(on){if(on&&(!routeGoal||INDOOR(W0.nodes[S.node]?.zone)))return;cyc.on=!!on;const b=$('routeCyc');if(b)b.textContent=cyc.on?'Gå':'Cykla';if(on){const ry=ROLE.wheels&&S&&ROLE.wheels(S)==='ryde';cyc.ryde=ry;if(!ry)AUDIO.play('chain');toast(ry?'Du åker':'Du cyklar');}}
+function cycTick(dt){if(!routeGoal)cyc.auto=null;else if(ROLE.wheels&&cyc.auto!==routeGoal&&!cyc.on&&S&&ROLE.wheels(S)&&!INDOOR(W0.nodes[S.node]?.zone)){cyc.auto=routeGoal;cycle(true);}
+  const act=cyc.on&&!!routeGoal;if(cyc.on&&!routeGoal)cycle(false);cyc.k+=((act&&busy&&walkV>0?1:0)-cyc.k)*Math.min(1,dt*3);
+  if(cyc.k>.4){cyc.t-=dt;if(cyc.t<=0){cyc.t=.13;if(!cyc.ryde)AUDIO.play('chain');}if(Math.random()<dt*.07){cam.shake=.35;cam.lean=(Math.random()-.5)*.02;AUDIO.play('step',{kind:'snow',side:0});}}}
 // andedräkten i kylan: en tunn ånga som stiger framför dig när du står still ute, tätare när du har sprungit
 function drawBreath(dt,k){if(STILL||!INNER||busy||filmOn){puffs.length=0;return;}
   puffT-=dt;if(puffT<=0){puffT=ranT>1?1.15:4.4+Math.random()*1.5;puffs.push({t:0,x:.5+(Math.random()-.5)*.05,d:(Math.random()-.5)*.03});}
@@ -797,7 +798,8 @@ function openPhone(){
   const st=stage(S),calls=S.log.filter(c=>CALLS[c]).map((c,i)=>`<details><summary>VMA · natt ${CALLS[c].night}, ${clock(CALLS[c].at)}</summary><p>${CALLS[c].txt.replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga meddelanden än.</p>';
   const posts=POSTS.filter(p=>S.posts[p.id]).map(p=>`<p>${postHtml(p).replace(/\n/g,'<br>')}</p>`).join('')||'<p class="none">Telefonerna ligger kvar där folk tappade dem. Leta i snön.</p>';
   const pages=PAGES.filter(p=>S.pages[p.id]).map(p=>`<details><summary>${p.d}</summary><p><em>${p.txt.replace(/\n/g,'<br>')}</em></p></details>`).join('')||'<p class="none">Inga efterlysningar än. De sitter på lyktstolparna, eller ligger i snön.</p>';
-  const notes=(S.notes||[]).slice().reverse().map(n=>`<p class="note"><small>Natt ${n.n} · ${clock(n.t)}</small>${n.txt}</p>`).join('')||'<p class="none">Det du ser i natt skrivs upp här, med klockslag.</p>';
+  let rad='';try{if(ROLE.id!=='ellen'){const r=localStorage.getItem('klockan13:rad');if(r)rad='<p class="note"><small>Inte din handstil</small><em>'+r.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</em></p>';}}catch{}
+  const notes=rad+(S.notes||[]).slice().reverse().map(n=>`<p class="note"><small>Natt ${n.n} · ${clock(n.t)}</small>${n.txt}</p>`).join('')||'<p class="none">Det du ser i natt skrivs upp här, med klockslag.</p>';
   const photos=(S.k.fraga||S.k.krypta)?`<h3>Bilder · gamla foton</h3><p class="phBtns photos"><button type="button" data-act="photo" data-i="1"><img src="img/foto1_m.jpg" alt=""></button><button type="button" data-act="photo" data-i="2"><img src="img/foto2_m.jpg" alt=""></button>${S.k.krypta?'<button type="button" data-act="photo" data-i="3"><img src="img/foto3_m.jpg" alt=""></button>':''}</p>`:'';
   const sms=Object.keys(S.sms||{}).map(k=>`<p class="sms"><small>${S.sms[k].from}</small>${S.sms[k].t}</p>`).join('');
   const when=S.at?new Date(S.at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'';
@@ -1319,9 +1321,9 @@ const api={
   epilog:(shots)=>setTimeout(()=>playFilm({shots,after:()=>finish()}),400),
   stare:o=>stare(o),
   // nattlinje 6: du kör den övergivna bussen (buss.js). Ett sidospår: inga nycklar, bara en anteckning och det du har med dig tillbaka.
-  drive:()=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./buss.js?v=2').then(m=>m.startBuss({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
-      AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;S.f.kort=1;S.k.buss=r.result;S.k.bussN=(S.k.bussN||0)+1;const R=BUSS_END[r.result]||BUSS_END.klev;note(R.note);save();hud();showCard(R.txt);
+  drive:(opt={})=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
+    import('./buss.js?v=3').then(m=>m.startBuss({mode:opt.mode,rader:opt.rader,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+      AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;if(opt.after){opt.after(r);save();hud();return;}S.f.kort=1;S.k.buss=r.result;S.k.bussN=(S.k.bussN||0)+1;const R=BUSS_END[r.result]||BUSS_END.klev;note(R.note);save();hud();showCard(R.txt);
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);hud();toast('Bussen startar inte.');});},
   caught:(txt)=>{S.f.caught=1;if(txt){S.f.caughtTxt=txt;showCard(txt);}S.t=NIGHT_LEN;save();showClock();setTimeout(maybeEndNight,600);}
 };

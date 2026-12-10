@@ -101,8 +101,8 @@ const E_SPOTS = {
   ],
   [WINDOW]: [
     {id:'fonstret', x:.5, y:.43, label:'Köksfönstret', key:true, when:s=>!s.k.e_fonster,
-      act:(s,a)=>{ s.k.e_fonster=1; a.sfx('static'); a.note('Köksfönstret utifrån: där inne satt jag vid bordet och skrev till honom. Det var jag. Jag stod ute i snön');
-        say(a,'Du står ute på gatan i nattlinnet och kappan. Snön når över anklarna. Du känner den inte.\n\nI det tända köket sitter någon och skriver i en telefon. Håret uppsatt med en penna. Hans tröja. Det är du.\n\n<!--ljud:buzz-->I din ficka surrar telefonen. Ditt sms, skickat 23.41, från dig till honom. Det har kommit fram till dig.'); }},
+      act:(s,a)=>{ s.k.e_fonster=1; a.sfx('static'); a.note('Köksfönstret utifrån: köket var tänt och tomt. Min stol var utdragen. Jag satt där för en minut sedan');
+        say(a,'Du står ute på gatan i nattlinnet och kappan. Snön når över anklarna. Du känner den inte.\n\nKöket är tänt och tomt bakom imman. Ingen sitter vid bordet. Där du satt för en minut sedan är glaset tätare, som efter någons andedräkt.\n\n<!--ljud:buzz-->I din ficka surrar telefonen. Ditt sms, skickat 23.41, från dig till honom. Det har kommit fram till dig.'); }},
     {id:'imman', x:.5, y:.43, label:'Imman', key:true, when:s=>s.night>=2&&!s.k.e_imma,
       act:(s,a)=>{ s.k.e_imma=1; const w=otherImma(); a.sfx('whisper'); a.note('Köksfönstret: någon hade skrivit i imman på utsidan av glaset: '+(w||'ELLEN'));
         say(a,'Glaset har immat, på utsidan, i den här kylan. Någon har skrivit i imman med ett finger, från gatan, där du står nu: <em>'+esc(w||'ELLEN')+'</em>\n\nDu känner igen handstilen. Den sitter på hundra lappar på kylskåpet. <em>Köpt mjölk. Glöm inte nyckeln. Puss.</em>\n\nInne i köket lyser lampan. Du släckte den innan du gick.'); }}
@@ -274,7 +274,7 @@ const E_ROAD = [
 const E_WHISPERS = ['vem väntar du på','det är ingen där','du dukade för två','lampan i hallen','vad hette han','tretton','gå och lägg dig','det har alltid bara varit du','vems stövlar','du räknar inte','högra sidan av sängen'];
 
 // de låsta dörrarna i Ellens stad
-const OPEN = {[HALL]:()=>true, reception:s=>s.night>=2, [RUM]:s=>!!s.k.e_nyckel, [RADIO]:s=>s.night>=7, [KIOSK]:()=>true, [FALL]:s=>s.night>=5, [TORN_T]:s=>s.night>=9, [TORN_U]:()=>true, [KRYPTA]:s=>s.night>=10};
+const OPEN = {[HALL]:()=>true, reception:s=>s.night>=2, [RUM]:s=>!!s.k.e_nyckel, [RADIO]:s=>s.night>=7, [KIOSK]:()=>true, [FALL]:s=>s.night>=5, [TORN_T]:s=>s.night>=9, [TORN_U]:()=>true, [KRYPTA]:s=>s.night>=10, verk:s=>s.night>=12, verk_kontroll:s=>s.night>=12};
 const LOCKED = 'Låst. Bakom dörren är det tyst, men det är en tystnad som lyssnar.';
 
 // filmen vid midnatt: tolv slag i hårda klipp. Ellen ska inte räkna. Någon i hallen gör det.
@@ -308,7 +308,94 @@ function actEndEllen(s){
   return 'Klockan slår ett.<br><br>Du står kvar på torget. Det har slutat snöa. Bänken är tom, muggen är kall.<br><br>Du väntar till morgonen. Ingen kommer.<br><br>Du vet inte vem du väntade på. Du vet bara att du skulle ha kommit ihåg det, och att det var viktigt, och att det inte går att få tillbaka.';
 }
 
+// ---------- Jakten genom staden (ELLEN.md) ----------
+// Nya mål i varje natt, på platser Ellen inte har varit. Spåren är Robins egna: det spelaren gjorde som Robin läses ur hans sparning.
+// Från natt 3 har hon hans cykel, från natt 5 elsparkcykeln på Tingvallabron: valda vägar går på hjul.
+// Natt 8 kör hon själv nattlinje 6, och ska stanna vid hans saker i stället för att väja.
+const ADD = (night,...st) => { const i=E_STEPS.findIndex(x=>x.id===(night===1?'ett':'ett'+night)); E_STEPS.splice(i,0,...st.map(x=>({...x,done:x.done||(s=>!!s.k[x.id])}))); };
+const SPOT = (node,...sp) => { E_SPOTS[node]=(E_SPOTS[node]||[]).concat(sp); };
+const BUSSEN = 'v197_224', BRON = 'v209_210';
+// hur mycket Robin glömde i spelarens eget spel: så många rader i hans telefon är tomma (minst två, högst sex)
+const tomma = () => Math.max(2,Math.min(6,(OTHER&&OTHER.k.gl)||3));
+const SIFFRA = ['noll','en','två','tre','fyra','fem','sex'];
+const Q_ROBIN = {var:'Var är jag?',vem:'Vem bar min jacka?',hem:'Hur kommer jag hem?',mamma:'Ser hon mig?',hur:'Hur länge har du stått här?',ansikten:'Hur många har den tagit?',torn:'Vad finns i Domkyrkans torn?'};
+const robinFraga = () => { const k=OTHER&&Object.keys(Q_ROBIN).find(id=>OTHER.k['q_'+id]); return Q_ROBIN[k]||'Vem bar min jacka?'; };
+const BUSS_RADER = ['Hon lagade fickan med grått garn för att det var det enda vi hade hemma. Jag sa aldrig att jag tyckte om det.',
+  'Hon sätter upp håret med en penna när hon tänker. Sedan letar hon efter pennan.',
+  'Vi skulle ha åkt till Sandgrund i somras. Jag jobbade. Jag jobbar alltid.',
+  'Hon räknar aldrig klockslagen. Jag frågade varför en gång. Hon bytte ämne.',
+  'Kaffet på bänken var till henne. Jag hann inte hem med det.',
+  'Om jag glömmer allt annat: hon heter Ellen.'];
+
+ADD(1, {id:'e_telefon', goal:'Det surrar under snön utanför huset', node:HOME, hint:['Du känner igen signalen.','Gå ut på Älvgatan och rör vid snön framför huset.']});
+ADD(2, {id:'e_kur', goal:'Busskuren på Kungsgatan. Han väntar alltid där', node:'kungsgatan', hint:['Glaset i kuren speglar gatan.','Gå till busskuren på Kungsgatan och rör vid glaset.']});
+ADD(3, {id:'e_cykel', goal:'Hans cykel står kvar vid Stadshotellet', node:'stadshotellet', hint:['Han låser den aldrig.','Gå till Stadshotellet och rör vid gården runt hörnet.']},
+       {id:'e_biljett', goal:'En buss står på Järnvägsgatan med motorn igång', node:BUSSEN, hint:['Linje 6 går inte på natten.','Ta cykeln till Järnvägsgatan och rör vid bussen.']});
+ADD(4, {id:'e_ropet', goal:'Mitt i City. Någon ropar ut ditt namn', node:'mall_atrium', hint:['Gallerian är upplyst. Den ska vara stängd.','Gå in i Mitt i City och rör vid högtalaren.']});
+ADD(5, {id:'e_ryde', goal:'En elsparkcykel står tänd mitt på Tingvallabron', node:BRON, hint:['Resan på skärmen är hans.','Gå ut på Tingvallabron och rör vid elsparkcykeln.']});
+ADD(6, {id:'e_museum', goal:'Värmlands museum. Det lyser i entrén', node:'museum', hint:['Museet har en ny utställning. Från i år.','Åk till Värmlands museum och rör vid entrén.']});
+ADD(8, {id:'e_kor', goal:'Nattlinje 6 väntar på dig. Ingen annan kan köra den', node:BUSSEN, hint:['Det som står på vägen är hans. Stanna vid det.','Åk till bussen på Järnvägsgatan och sätt dig vid ratten.']});
+ADD(9, {id:'e_staty', goal:'Statyn vid Rådhuset har en fråga åt dig', node:'freds', hint:['Det är inte din fråga.','Gå till statyn vid Rådhuset och rör vid den.']});
+ADD(10, {id:'e_stol', goal:'En stol står längst ut på Sandgrundsudden', node:'udden', hint:['Snön runt den är orörd.','Gå ut på Sandgrundsudden och rör vid stolen.']});
+ADD(12, {id:'e_kort', goal:'Värmeverket är öppet. Kontrollrummet', node:'verk_kontroll', hint:['Ett tidkort är nytt.','Gå in i Värmeverket vid bron, in i kontrollrummet, och rör vid tidkorten.']},
+        {id:'e_panna', goal:'Pannan i Värmeverket. Den är inte het', node:'verk', hint:['Lågan andas.','Gå till pannhallen i Värmeverket och rör vid pannan.']});
+{ const i=E_STEPS.findIndex(x=>x.id==='e_sista'); E_STEPS.splice(i,0,{id:'e_rad', goal:'Hans telefon. Den sista raden är din att skriva', node:'torget', done:s=>!!s.k.e_rad, hint:['Det du skriver läser han.','Gå till Stora Torget och rör vid telefonen.']}); }
+
+SPOT(HOME, {id:'hanstelefon', x:.5, y:.84, label:'Snön', key:true, when:s=>s.k.e_fonster&&!s.k.e_telefon,
+  act:(s,a)=>{ s.k.e_telefon=1; a.sfx('buzz'); a.note('Hans telefon låg i snön utanför huset. Sista anteckningen: Den bar min jacka. '+SIFFRA[tomma()]+' rader ovanför den var tomma');
+    say(a,'<!--ljud:buzz-->Det surrar under snön framför huset. Du gräver med handen. En telefon. Hans, med sprickan i hörnet som han aldrig lagade.\n\nDen är upplåst. Sista anteckningen är skriven i natt: <em>Den bar min jacka.</em>\n\nOvanför den står fler rader. '+SIFFRA[tomma()][0].toUpperCase()+SIFFRA[tomma()].slice(1)+' av dem är tomma. Inte raderade. Tomma, som sidor ingen har skrivit på än.'); }});
+SPOT('kungsgatan', {id:'kuren', x:.885, y:.56, label:'Busskuren', key:true, when:s=>s.night>=2&&!s.k.e_kur,
+  act:(s,a)=>{ s.k.e_kur=1; a.sfx('breath'); a.note('Busskuren på Kungsgatan: i glaset stod något mörkt där jag borde stå. Jag vände mig inte om');
+    say(a,'I busskurens glas står något mörkt, högt och smalt, där din spegelbild borde stå.\n\nDu känner igen det. Inte formen. Stillheten. Så stod det en i ert kök när du var liten, varje morgon, och väntade på att du skulle titta upp.\n\n<!--ljud:breath-->Du går därifrån utan att vända dig om. Det lärde du dig hemma, innan du kunde läsa.'); }});
+SPOT('stadshotellet', {id:'cykeln', x:.08, y:.62, label:'Gården', key:true, when:s=>s.night>=3&&!s.k.e_cykel,
+  act:(s,a)=>{ s.k.e_cykel=1; a.sfx('chain'); a.note('Jag tog hans cykel från hotellets gård. Sadeln är för hög. Jag sänkte den inte');
+    say(a,'Runt hörnet, på hotellets gård, står hans cykel i stället. Olåst. Han låser aldrig. Du har sagt till honom hundra gånger.\n\nSadeln är för hög. Du sänker den inte. Du cyklar med tårna, som ett barn på en vuxens cykel.\n\n<!--ljud:chain-->Kedjan tickar. Tolv klick per varv. Du räknar utan att vilja.\n<span class="help">Från och med nu cyklar du när du har valt en väg.</span>'); }});
+SPOT(BUSSEN, {id:'biljetten', x:.39, y:.55, label:'Bussen', key:true, when:s=>s.night>=3&&!s.k.e_biljett,
+  act:(s,a)=>{ s.k.e_biljett=1; a.sfx('static'); const skrev=!!(OTHER&&OTHER.k.st3); a.note('Nattlinje 6: på förarplatsen låg en klippt biljett med hans handstil. Det stod Älvgatan');
+    say(a,'<!--ljud:hum-->Bussen står med motorn igång. Dörrarna är öppna. Ingen sitter vid ratten.\n\nPå förarplatsen ligger en biljett, klippt mitt i ett ord. Det är hans handstil. '+(skrev?'Han skrev <em>hem</em>.':'Det har stått <em>hem</em>.')+' Hålet har tagit bort allt utom det som nu står kvar: <em>Älvgatan</em>.\n\nHan försökte åka hem till dig. Bussen tog biljetten och lät honom stå kvar.'); }},
+  {id:'ratten', x:.39, y:.55, label:'Förarplatsen', key:true, when:s=>s.night>=8&&!s.k.e_kor,
+  act:(s,a)=>a.say('<!--ljud:hum-->Dörrarna står öppna. Ingen sitter vid ratten. Det luktar våt ull därinne, och hans rakvatten.\n\nNågonstans därute i mörkret står hans saker längs vägen. Varje sak är en rad som saknas i hans telefon.\n\nDu sätter dig. Bussen vet vart den ska. Det är du som måste bestämma var den stannar.',
+    ()=>a.drive({mode:'ellen',rader:BUSS_RADER,after:r=>{ s.k.e_kor=1; s.k.e_rader=r.got||0; const n=s.k.e_rader;
+      a.note(n?'Nattlinje 6: jag stannade vid '+SIFFRA[n]+' av hans saker. '+(n===1?'En rad':'Så många rader')+' i hans telefon är inte tomma längre':'Nattlinje 6: jag stannade inte vid något. Raderna i hans telefon är fortfarande tomma');
+      say(a,'Bussen står på Järnvägsgatan igen, med motorn igång. Du minns inte att du svängde.\n\n'+(n?'<!--ljud:buzz-->Hans telefon surrar i din ficka. '+(n>=6?'Alla rader utom den sista är fyllda.':SIFFRA[n][0].toUpperCase()+SIFFRA[n].slice(1)+' av de tomma raderna är inte tomma längre.')+'\n\n<em>'+esc(BUSS_RADER[n-1])+'</em>':'<!--ljud:buzz-->Hans telefon surrar i din ficka, en enda gång. Raderna är fortfarande tomma.\n\nDu körde förbi allt som var hans. Du vet inte varför du inte bromsade.')); }}))});
+SPOT('mall_atrium', {id:'ropet', x:.5, y:.3, label:'Högtalaren', key:true, when:s=>s.night>=4&&!s.k.e_ropet,
+  act:(s,a)=>{ s.k.e_ropet=1; a.sfx('chime'); a.note('Mitt i City: högtalaren ropade ut mitt namn. Rösten försökte låta som hans');
+    say(a,'Gallerian är upplyst och tom. Rulltrappan går.\n\n<!--ljud:chime-->Högtalaren ropar ut ett namn till informationen. Det tar en stund innan du hör att det är ditt, och att rösten som ropar försöker låta som hans.\n\nDen har nästan fått till det. Den säger ditt namn som han gör när han är trött. Det är det enda den kan.'); }});
+SPOT(BRON, {id:'ryde', x:.28, y:.8, label:'Elsparkcykeln', key:true, when:s=>s.night>=5&&!s.k.e_ryde,
+  act:(s,a)=>{ s.k.e_ryde=1; a.sfx('tick'); a.note('Tingvallabron: en elsparkcykel med hans resa kvar på skärmen. Start Stadshotellet 00.13. Aldrig avslutad');
+    say(a,'Den står mitt på bron med lyset tänt, lutad mot räcket.\n\nSkärmen visar en resa som aldrig avslutades. <em>Start: Stadshotellet, 00.13.</em> Priset går fortfarande upp.\n\nDu kliver på. Styret är varmt. Det är nitton minusgrader och styret är varmt.\n<span class="help">Från och med nu åker du elsparkcykel när du har valt en väg.</span>'); }});
+SPOT('museum', {id:'entren', x:.42, y:.56, label:'Entrén', key:true, when:s=>s.night>=6&&!s.k.e_museum,
+  act:(s,a)=>{ s.k.e_museum=1; a.sfx('glass'); a.note('Värmlands museum: en ny utställning, med föremål från i år. En namnskylt från ett hotell');
+    say(a,'Museet är stängt. Det lyser i entrén ändå, ett enda rum längst in.\n\nPå glasdörren sitter ett anslag, tejpat från insidan. <em>Ny utställning. Föremål ur stadens historia: ett fickur, en biljettång, en namnskylt från ett hotell.</em>\n\n<!--fx:zoom-->Under står ett årtal. Det är i år. Museer ställer inte ut saker från i år.'); }});
+SPOT('freds', {id:'statyn', x:.91, y:.55, label:'Statyn', key:true, when:s=>s.night>=9&&!s.k.e_staty,
+  act:(s,a)=>{ s.k.e_staty=1; const q=robinFraga(); a.sfx('steps'); a.note('Statyn vid Rådhuset frågade mig: '+q+' Det var hans fråga');
+    say(a,'Statyn står med armarna lyfta, som den alltid har stått.\n\n<!--fx:freeze-->Du frågar ingenting. Den svarar ändå, inifrån stenen, med en fråga som inte är din: <em>”'+esc(q)+'”</em>\n\nDet är hans fråga. Den har sparat den åt dig.'); }});
+SPOT('udden', {id:'stolen', x:.63, y:.5, label:'Stolen', key:true, when:s=>s.night>=10&&!s.k.e_stol,
+  act:(s,a)=>{ s.k.e_stol=1; a.sfx('ice'); a.note('Sandgrundsudden: under isen knackade någon. Tre gånger, paus, tre gånger. Som han knackar på badrumsdörren');
+    say(a,'En stol står längst ut på udden, vänd mot vattnet.\n\nDu sätter dig. Sitsen är varm. <!--ljud:ice-->Under isen, alldeles nedanför dina fötter, knackar någon. Tre gånger. Paus. Tre gånger.\n\nDet är så han knackar på badrumsdörren när han vill veta om du är klar snart.'); }});
+SPOT('verk_kontroll', {id:'tidkorten', x:.27, y:.66, label:'Tidkorten', key:true, when:s=>s.night>=12&&!s.k.e_kort,
+  act:(s,a)=>{ s.k.e_kort=1; a.sfx('tick'); a.note('Värmeverket: ett tidkort är nytt. Stämplat in tretton nätter i rad, klockan 00.13, och aldrig ut');
+    say(a,'På väggen sitter kort i fack, rad efter rad. De flesta är gula och spröda.\n\nEtt är vitt. Det är stämplat in tretton nätter i rad, klockan 00.13, och aldrig ut.\n\n<!--ljud:tick-->Någonstans i rummet tickar en klocka till. Den väntar på att någon ska stämpla ut honom.'); }});
+SPOT('verk', {id:'pannan', x:.65, y:.62, label:'Pannan', key:true, when:s=>s.night>=12&&s.k.e_kort&&!s.k.e_panna,
+  act:(s,a)=>{ s.k.e_panna=1; a.sfx('whisper'); a.note('Pannan i Värmeverket var kroppsvarm. Någon där inne sa mitt namn, och: vänta tills klockan slår');
+    say(a,'Lågan bakom glaset i pannan är blå och liten. Den fladdrar inte. Den andas.\n\nDu lägger handen mot plåten. Den är inte het. Den är kroppsvarm.\n\n<!--ljud:whisper-->Inifrån, väldigt nära, som genom en tunn vägg: <em>”Ellen. Säg det inte än. Vänta tills klockan slår.”</em>'); }});
+SPOT('torget', {id:'sistaraden', x:.30, y:.62, label:'Hans telefon', key:true, when:s=>s.night>=13&&!s.k.e_rad,
+  act:(s,a)=>a.ask('Du står vid bänken med hans telefon i handen.\n\nRaderna är hans. Alla utom den sista. Den är tom, och markören blinkar i den, som om telefonen väntade på just dig.\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('klockan13:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+s.k.e_rad);
+    say(a,'Du skriver: <em>'+esc(s.k.e_rad)+'</em>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <em>Läst 00.13.</em>\n\nDet har inte gått en sekund. Han har väntat på den raden i tretton nätter.'); })});
+
 const E_WHY = {
+  e_telefon:{from:'Kontakt utan namn', txt:'det surrar i snön utanför huset. det är min'},
+  e_kur:{from:'Kontakt utan namn', txt:'jag står i busskuren på kungsgatan. jag har stått här länge'},
+  e_cykel:{from:'Stadshotellet', txt:'Hej Ellen. Hans cykel står kvar på gården. Vill du hämta den?'},
+  e_biljett:{from:'Värmlandstrafik', txt:'Linje 6 avgår 00:44 från Järnvägsgatan. En biljett är upphittad på förarplatsen.'},
+  e_ropet:{from:'Mitt i City', txt:'Ellen ombeds komma till informationen. Ellen till informationen.'},
+  e_ryde:{from:'Ryde', txt:'Din resa pågår fortfarande. Start: Stadshotellet 00.13. Fordonet står på Tingvallabron.'},
+  e_museum:{from:'Värmlands museum', txt:'Välkommen till vår nya utställning. Öppet i natt.'},
+  e_kor:{from:'Värmlandstrafik', txt:'Linje 6 saknar förare i natt. Du är uppsatt på passet.'},
+  e_staty:{from:'Kontakt utan namn', txt:'jag frågade statyn vid rådhuset en sak. den har inte svarat mig. fråga du'},
+  e_stol:{from:'Kontakt utan namn', txt:'sandgrundsudden. längst ut. vi skulle ha åkt dit i somras'},
+  e_kort:{from:'Karlstads Energi', txt:'Påminnelse: en anställd har inte stämplat ut. Värmeverket, kontrollrummet.'},
+  e_rad:{from:'Kontakt utan namn', txt:'torget. ta med min telefon. skriv något jag kan läsa'},
   e_banken:{from:'Kontakt utan namn', txt:'jag ställde kaffet på bänken på torget. det är fortfarande varmt'},
   e_gastbok:{from:'Stadshotellet', txt:'Hej Ellen. Han skrev något i gästboken i går natt. Vi tror att det är till dig.'},
   e_kiosk:{from:'Kontakt utan namn', txt:'kiosken på tingvallagatan. jag ringde därifrån en gång. svara'},
@@ -341,6 +428,8 @@ function apply(){
     // kallstarten: över bilden av köksfönstret, där hon själv sitter
     cold:['Älvgatan, Karlstad<br><span>12 december 2026 · 23.41</span>','Han har nattpasset på Stadshotellet. Han brukar vara hemma strax efter ett.','Det är sju år sedan ni flyttade in i lägenheten han växte upp i. Han har aldrig velat byta.','Huset låter konstigt i natt.<br>Som om någon står i hallen och väntar.','<span>Om tretton minuter har han aldrig funnits</span>'],
     coldImg:'img/hem_fonster_m.jpg', windowImg:'hem_fonster_e',
+    // hjul: hans cykel från natt 3, elsparkcykeln från natt 5. Valda vägar går på hjul.
+    wheels:s=>s.k.e_ryde?'ryde':s.k.e_cykel?'cykel':null,
     horror:E_HORROR, face:['hem_hall',.72,.33,3.2], horrorEnd:{n:'hem_hall',u:.5,v:.42,z:1.04,title:{k:'Någon i hallen räknade till tretton',h:'Klockan 13',p:'Ellen'}},
     pro:{place:'Älvgatan, köket', time:'23:41',
       start:'Köket, 23.41. Du kan inte sova. Teet har kallnat. Du har hans tröja på dig, den du alltid tar när han jobbar natt.\n\nI hallen står lampan tänd. Du ser strimman under köksdörren.\n\nHuset har slutat låta. Kylskåpet, elementen, grannen ovanför. Allt har tystnat på en gång, som när ett rum lyssnar.',

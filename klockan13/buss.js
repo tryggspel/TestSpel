@@ -32,7 +32,10 @@ const rnd=(i,k=1)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.f
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k;
 const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});
 
-export async function startBuss(o={}){
+// Ellens färd (mode:'ellen'): samma mörker, omvänd regel. Det som står på vägen är hans saker. Hon ska inte väja för dem, hon ska
+// stanna vid dem. Varje sak hon stannar vid ger tillbaka en rad i hans telefon (o.rader). Kör hon på eller förbi är den raden borta.
+const E_POS=[230,500,780,1060,1340,1620],E_TY=['bank','stol','kalke','bank','stol','kalke'],E_END=1850;
+export async function startBuss(o={}){const EL=o.mode==='ellen';
   const names=[...Object.keys(OBJ),'mark'],imgs={};(await Promise.all(names.map(n=>load('img/buss/'+n+'.jpg')))).forEach((im,i)=>{imgs[names[i]]=im;});
   // föremålen får en mjuk kant: de tonar ut i mörkret runt om, som det gör där lyktorna inte når
   for(const n of Object.keys(OBJ)){const im=imgs[n];if(!im)continue;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='destination-in';x.translate(c.width/2,c.height/2);x.scale(c.width/2,c.height/2);const gr=x.createRadialGradient(0,0,.42,0,0,.98);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.6,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(-1,-1,2,2);imgs[n]=c;}
@@ -40,9 +43,9 @@ export async function startBuss(o={}){
   const cv=document.createElement('canvas'),g=cv.getContext('2d');
   const box=document.createElement('div');box.id='buss';box.innerHTML='<p id="bussSub"></p><p id="bussKeys"></p><button id="bussOff" type="button">Kliv av</button>';box.prepend(cv);document.body.append(box);
   const sub=box.querySelector('#bussSub'),keys=box.querySelector('#bussKeys');
-  keys.textContent=o.touch?'Dra i sidled för att styra · två fingrar bromsar':'A D styr · S bromsar · Esc kliv av';
+  keys.textContent=EL?(o.touch?'Dra i sidled för att styra · två fingrar bromsar · stanna vid det som är hans':'A D styr · S bromsar · stanna vid det som är hans · Esc kliv av'):o.touch?'Dra i sidled för att styra · två fingrar bromsar':'A D styr · S bromsar · Esc kliv av';
   let W=0,H=0,dpr=1;const fit=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(dpr,0,0,dpr,0,0);};fit();addEventListener('resize',fit);
-  const st={z:0,x:0,v:8,steer:0,t:0,hits:0,brk:1,fade:1,fadeT:0,over:null,said:{},stop:{},ding:0,shake:0,flash:0,dark:0,endT:0,next:95,n:0,objs:[],ghost:null,gi:0,nextYr:''};
+  const st={z:0,x:0,v:8,steer:0,t:0,hits:0,brk:1,fade:1,fadeT:0,over:null,said:{},stop:{},ding:0,shake:0,flash:0,dark:0,endT:0,next:95,n:0,objs:[],ghost:null,gi:0,nextYr:'',got:0,ei:0};
   const K={};let touchX=null,touches=0,raf=0,last=performance.now(),subT=0;
   // ljud: motorn som stiger, STANNAR-klockan, bruset i radion, smällen
   let ac=null,eng=null,engG=null,mast=null;
@@ -70,14 +73,27 @@ export async function startBuss(o={}){
     if(touchX!=null){sx=clamp((touchX-W/2)/(W*.28),-1,1);if(touches>=2)brk=1;}
     return {brk,sx};}
   function finish(r){if(st.over)return;st.over=r;st.fadeT=1;st.endT=r==='klev'?.9:6.2;
+    if(r==='framme'){say('Lyktorna på Järnvägsgatan kommer emot dig ur mörkret. Bussen stannar av sig själv.',5);st.endT=5;return;}
     if(r==='krock'){say('Den tredje smällen är inte plåt. Sedan står allt stilla, och motorn går fortfarande.',5.5);tone(55,2.8,.45,'sawtooth',30);}
     else if(r==='stannade'){say('Du bromsar. Bakom dig reser sig alla på en gång. Dörrarna öppnas mot ingenting, och det blir lättare i bussen, säte för säte.',6);hiss(2,.25,500);}
     else if(r==='korde'){say('Skylten far förbi i mörkret: ÄNDHÅLLPLATS. Årtalet på den är i år. Lyktorna slocknar.',6);}}
-  function close(){cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);try{engG&&engG.gain.setTargetAtTime(0,ac.currentTime,.2);setTimeout(()=>ac&&ac.close(),700);}catch{}box.remove();done({result:st.over,hits:st.hits,dist:Math.round(st.z)});}
+  function close(){cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);try{engG&&engG.gain.setTargetAtTime(0,ac.currentTime,.2);setTimeout(()=>ac&&ac.close(),700);}catch{}box.remove();done({result:st.over,hits:st.hits,got:st.got,dist:Math.round(st.z)});}
   function hit(){st.hits++;st.shake=1;st.flash=1;st.dark=.5;st.v*=.72;tone(70,.5,.5,'square',35);hiss(.5,.5,300);setTimeout(()=>hiss(.9,.2,3800),120);if(st.hits>=3)finish('krock');else say(HITLINE[st.hits],5);}
 
-  function step(dt){const I=input();st.t+=dt;const endZone=st.z>END-300;
-    if(!st.over){
+  function stepEllen(dt,I){
+    const tgt=I.brk?0:10.5;st.v+=(tgt-st.v)*Math.min(1,dt*(tgt<st.v?1.9:.5));
+    st.steer+=(I.sx-st.steer)*Math.min(1,dt*6);st.x+=st.steer*(3.4+st.v*.16)*dt;if(Math.abs(st.x)>RW){st.x=clamp(st.x,-RW-.3,RW+.3);st.shake=Math.max(st.shake,.4);}
+    st.z+=st.v*dt;
+    if(st.t>1.5&&!st.said.a){st.said.a=1;say('Bussen vet vart den ska. Det är du som bestämmer var den stannar.');}
+    if(st.z>110&&!st.said.b){st.said.b=1;say('Det som står på vägen är hans. Kör inte på det. Kör inte förbi.');}
+    while(st.ei<E_POS.length&&st.z>E_POS[st.ei]-64){st.objs.push({ty:E_TY[st.ei],z:E_POS[st.ei],x:(rnd(st.ei,3)-.5)*2.2,i:st.ei});st.ei++;}
+    for(const ob of st.objs){const d=ob.z-st.z,O=OBJ[ob.ty];if(ob.done){if(ob.got)ob.fade=Math.min(1,(ob.fade||0)+dt*.5);continue;}
+      if(st.v<.9&&d>2.6&&d<16){ob.done=1;ob.got=1;st.got++;tone(660,.9,.14);setTimeout(()=>tone(880,1.4,.12),300);say((o.rader&&o.rader[st.got-1])||'En rad till.',7.5);}
+      else if(d<2.4){ob.done=1;if(Math.abs(ob.x-st.x)<O.hit+1.15){st.shake=1;st.flash=.8;tone(70,.5,.45,'square',35);hiss(.5,.4,300);say('Du körde över det. Den raden kommer inte tillbaka.',5.5);}else{hiss(.4,.2,900);say('Du körde förbi. Den raden är fortfarande tom.',5.5);}}}
+    st.objs=st.objs.filter(ob=>ob.z-st.z>-1&&!(ob.fade>=1));
+    if(st.z>=E_END)finish('framme');}
+  function step(dt){const I=input();st.t+=dt;const endZone=!EL&&st.z>END-300;
+    if(EL&&!st.over)stepEllen(dt,I);else if(!st.over){
       // gasen har fastnat: farten stiger med sträckan. Bromsen tar bara så länge den räcker (utom vid ändhållplatsen, där tar den)
       const base=11+9.5*clamp(st.z/END,0,1);let tgt=base;
       if(endZone){if(I.brk)tgt=0;}else if(I.brk&&st.brk>0){tgt=base*.58;st.brk=Math.max(0,st.brk-dt*.42);}else st.brk=Math.min(1,st.brk+dt*.16);
@@ -115,7 +131,7 @@ export async function startBuss(o={}){
       for(const p of [f,(f+.5)%1]){const sc=1+p*.9,a=1-Math.abs(2*p-1),w=bw*sc,h=bh*sc,ox=cx-st.x*W*.035-st.steer*W*.02;g.globalAlpha=a*lightK*.95;g.drawImage(M,ox-w/2,hor+(by-hor)*sc,w,h);}g.globalAlpha=1;}
     // det som står på vägen, längst bort först
     const list=st.objs.slice().sort((a,b)=>b.z-a.z);
-    for(const ob of list){const z=ob.z-st.z;if(z<.6)continue;const O=OBJ[ob.ty],im=imgs[ob.ty];if(!im)continue;const s=CAMD/z,w=s*O.w*k,h=w*im.height/im.width,X=cx+s*(ob.x-st.x)*k,Y=hor+s*CAMH*k,a=clamp(1.7*Math.exp(-z/15),0,1)*lightK;if(a<.02)continue;
+    for(const ob of list){const z=ob.z-st.z;if(z<.6)continue;const O=OBJ[ob.ty],im=imgs[ob.ty];if(!im)continue;const s=CAMD/z,w=s*O.w*k,h=w*im.height/im.width,X=cx+s*(ob.x-st.x)*k,Y=hor+s*CAMH*k,a=clamp(1.7*Math.exp(-z/15),0,1)*lightK*(1-(ob.fade||0));if(a<.02)continue;
       g.globalAlpha=a;g.drawImage(im,X-w/2,Y-h*O.foot,w,h);}
     g.globalAlpha=1;
     // mörkret som står i ljuset: det har ingen kontur, det tar bara bort det som lyser
@@ -132,7 +148,7 @@ export async function startBuss(o={}){
     g.fillText(String(Math.round(st.v*3.6)).padStart(2,'0')+' km/h',W*.08,H*.93);
     g.fillStyle=st.ding>0&&Math.sin(st.t*9)>-.3?'rgba(255,70,50,.95)':'rgba(90,30,24,.45)';g.fillText('STANNAR',W*.28,H*.93);
     if(st.nextYr){g.fillStyle='rgba(255,170,60,.8)';g.textAlign='right';g.fillText(st.nextYr==='ÄND'?'ÄNDHÅLLPLATS '+new Date().getFullYear():'NÄSTA  '+st.nextYr,W*.92,H*.93);}
-    g.textAlign='left';g.fillStyle='rgba(255,170,60,.55)';const bars=Math.round(st.brk*6);g.fillText('BROMS '+'▮'.repeat(bars)+'▯'.repeat(6-bars),W*.46,H*.93);
+    g.textAlign='left';g.fillStyle='rgba(255,170,60,.55)';if(EL)g.fillText('RADER '+'▮'.repeat(st.got)+'▯'.repeat(6-st.got),W*.46,H*.93);else{const bars=Math.round(st.brk*6);g.fillText('BROMS '+'▮'.repeat(bars)+'▯'.repeat(6-bars),W*.46,H*.93);}
     // korn, smällen, mörkret vid start och slut
     g.fillStyle='rgba(255,255,255,.05)';for(let j=0;j<380;j++)g.fillRect(Math.random()*W,Math.random()*H,1.3,1.3);
     if(st.flash>0){g.fillStyle=`rgba(255,250,240,${st.flash*.55})`;g.fillRect(0,0,W,H);}
