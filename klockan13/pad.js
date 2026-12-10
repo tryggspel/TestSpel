@@ -11,6 +11,7 @@ const open=id=>{const e=$(id);return e&&!e.hidden;};
 
 // det som går att välja just nu, lager för lager (det översta som syns vinner)
 function layer(){
+  if(open('keys'))return [$('keysOk')];
   if(open('cold'))return [...$('cold').querySelectorAll('button')];
   if(open('filmBox'))return null;                                    // filmen: A räknar slagen (mellanslag)
   if(!$('intro').classList.contains('out'))return [...$('intro').querySelectorAll('button,a')];
@@ -48,7 +49,7 @@ function press(i,on){
   if(i===4){key('q','KeyQ',on?'keydown':'keyup');return;}                 // vänster axelknapp: blicken bakåt
   if(i===7){key('Shift','ShiftRight',on?'keydown':'keyup');return;}
   if(!on)return;
-  if(i===1){if(open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card'))key('ArrowDown','ArrowDown');}   // B
+  if(i===1){if(open('keys')||open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card'))key('ArrowDown','ArrowDown');}   // B
   else if(i===3)key('m','KeyM');                                         // Y
   else if(i===2)key('n','KeyN');                                         // X
   else if(i===9)key('t','KeyT');                                         // Meny

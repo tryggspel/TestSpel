@@ -1314,12 +1314,26 @@ function weirdEvent(){
 // ---------- styrning ----------
 let dragging=false,dragged=false,lx=0,ly=0,dsum=0,downAt=0;
 // tryck på kartan, telefonen, sakerna eller vägrutan räknas aldrig som ett tryck på gatan
-let holdT=0;const inGameNow=()=>$('intro').classList.contains('out')&&$('end').hidden&&$('card').hidden&&!filmOn&&!busy;
+// Knapprutan: styrningen för det du spelar på (mus och tangentbord, handkontroll, pekskärm). Visas första gången du står fri i staden,
+// och igen med ? eller H. ?keys visar den alltid, automatiska tester (webdriver) slipper den.
+const KEYS_SEEN='klockan13:keys:1';
+function keysHTML(){const k=x=>'<kbd>'+x+'</kbd>',row=(a,b)=>'<dt>'+a+'</dt><dd>'+b+'</dd>',pad=[...(navigator.getGamepads?.()||[])].some(g=>g&&g.connected);
+  const kb='<h3>Mus och tangentbord</h3><dl>'+row('Gå',k('W')+' '+k('A')+' '+k('S')+' '+k('D')+' eller klicka på gatan')+row('Springa','håll '+k('Skift')+', eller klicka igen medan du går')+row('Se dig om','håll höger musknapp eller '+k('C'))+row('Kisa','mushjulet')+row('Blicken bakåt','håll '+k('Q'))+row('Vidare i texten',k('Mellanslag'))+row('Karta · telefon · fråga natten',k('M')+' '+k('T')+' '+k('N'))+row('Helskärm · den här rutan',k('F')+' '+k('H'))+'</dl>';
+  const gp='<h3>Handkontroll</h3><dl>'+row('Välj pil eller sak','vänster spak, sedan '+k('A'))+row('Springa','håll höger avtryckare')+row('Se dig om','håll vänster avtryckare, höger spak')+row('Blicken bakåt','håll vänster axelknapp')+row('Tillbaka',k('B'))+row('Karta · fråga natten',k('Y')+' '+k('X'))+row('Telefonen · helskärm',k('Meny')+' '+k('Vy'))+'</dl>';
+  const touch='<h3>Pekskärm</h3><dl>'+row('Gå','tryck på gatan eller på en pil')+row('Springa','tryck igen medan du går')+row('Se dig om','håll ett finger stilla, dra sedan')+row('Vidare i texten','tryck på rutan')+row('Karta','tryck på den lilla kartan')+'</dl>';
+  const tip='<p>Den blå pilen visar alltid vägen. Lämnar du den är du ensam om det.</p>';
+  return (DESK?'<div class="cols"><div>'+kb+'</div><div>'+gp+'</div></div>':(pad?gp:'')+touch)+tip;}
+function openKeys(){const b=$('keys');if(!b||!b.hidden)return;gaze.on=0;$('keysBody').innerHTML=keysHTML();b.hidden=false;try{localStorage.setItem(KEYS_SEEN,'1');}catch{}}
+function closeKeys(){const b=$('keys');if(b)b.hidden=true;}
+$('btnKeys')?.addEventListener('click',openKeys);$('keysOk')?.addEventListener('click',closeKeys);$('keys')?.addEventListener('click',e=>{if(e.target.id==='keys')closeKeys();});
+{let seen=false;try{seen=!!localStorage.getItem(KEYS_SEEN);}catch{}const force=/[?&]keys\b/.test(location.search);
+  if(force||(!seen&&!navigator.webdriver)){let ok=0;const iv=setInterval(()=>{if(!INNER||!S){return;}ok=inGameNow()&&!$('hud').hidden&&$('phone').hidden?ok+1:0;if(ok>=3){clearInterval(iv);openKeys();}},500);}}
+let holdT=0;const inGameNow=()=>$('intro').classList.contains('out')&&$('end').hidden&&$('card').hidden&&$('keys').hidden&&!filmOn&&!busy;
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,a'))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.target.closest('#card,#bigMap,#phone,#mapBox,#intro,#end')||!inGameNow())return;gaze.wheel=clamp(gaze.wheel*(e.deltaY<0?1.1:1/1.1),1,1.7);},{passive:true});
 addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase();if(k==='shift')shiftDown=false;if(k==='c'){gaze.on=0;brakeKey=false;}if(k==='q'&&glance)glance.up=true;});
 addEventListener('blur',()=>{shiftDown=false;gaze.on=0;brakeKey=false;if(glance)glance.up=true;});
-addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,input,#mapBox,#bigMap,#phone,#inv,#routeBar,#filmBox'))return;
+addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,input,#mapBox,#bigMap,#phone,#inv,#routeBar,#filmBox,#keys'))return;
   if(e.button===2){brakeKey=true;if(inGameNow())gaze.on=1;return;}
   clearTimeout(holdT);if(e.pointerType!=='mouse')holdT=setTimeout(()=>{if(dragging&&!dragged&&inGameNow()){gaze.on=1;dragged=true;}},380);
   dragging=true;dragged=false;dsum=0;lx=e.clientX;ly=e.clientY;downAt=performance.now();});
@@ -1334,7 +1348,9 @@ addEventListener('pointerup',e=>{clearTimeout(holdT);if(e.button===2||gaze.on){g
 addEventListener('pointercancel',()=>{dragging=false;gaze.on=0;clearTimeout(holdT);});
 // Tangentbordet (datorläget, fas 2): F helskärm, mellanslag/Enter vidare i texten och räkna slagen, M karta, T telefonen, N fråga natten,
 // pilar/WASD gå, Esc stänger kartan och telefonen. Ett nedtryckt finger som hålls kvar (repeat) räknas aldrig som flera tryck.
-addEventListener('keydown',e=>{if(e.target.closest('input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='shift'){shiftDown=true;return;}if(k==='c'){brakeKey=true;if(!e.repeat&&inGameNow())gaze.on=1;return;}if(k==='q'){if(!e.repeat)glanceBack();return;}if(k==='f'){e.preventDefault();toggleFull();return;}
+addEventListener('keydown',e=>{if(e.target.closest('input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(!$('keys').hidden){if(['escape','enter',' ','h'].includes(k)){e.preventDefault();if(!e.repeat)closeKeys();}return;}
+  if(k==='h'&&!e.repeat&&$('intro').classList.contains('out')&&$('end').hidden&&!filmOn&&$('card').hidden){e.preventDefault();openKeys();return;}
+  if(k==='shift'){shiftDown=true;return;}if(k==='c'){brakeKey=true;if(!e.repeat&&inGameNow())gaze.on=1;return;}if(k==='q'){if(!e.repeat)glanceBack();return;}if(k==='f'){e.preventDefault();toggleFull();return;}
   if(counting&&(k===' '||k==='enter')){e.preventDefault();if(!e.repeat)countTap();return;}
   const bm=$('bigMap'),mapOpen=bm&&!bm.hidden,inGame=$('intro').classList.contains('out')&&$('end').hidden&&!filmOn;
   if(k==='escape'){if(mapOpen){bm.hidden=true;e.preventDefault();return;}if(!$('phone').hidden){$('phone').hidden=true;e.preventDefault();return;}return;}

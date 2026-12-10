@@ -423,3 +423,19 @@ body.desk #dlgDots{bottom:calc(4.5% - 3px)}
 
 /* blicken bakåt: pilar och punkter hör till bilden framför dig */
 body.glance #spots,body.glance #goThere{opacity:0;pointer-events:none;transition:opacity .15s}
+
+/* knapprutan: styrningen, visas första gången och med ? eller H */
+#btnKeys{width:38px;padding:10px 0!important;font-size:14px!important}
+#keys{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,4,6,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#keys[hidden]{display:none}
+#keysBox{width:min(760px,100%);max-height:100%;overflow:auto;background:rgba(6,9,12,.94);border:1px solid var(--line);border-radius:22px;padding:22px 26px 20px;color:var(--ink);zoom:var(--ui,1)}
+#keysBox h2{margin:0 0 4px;font:500 26px/1.1 var(--serif,Georgia,serif);letter-spacing:.01em}
+#keysBox h3{margin:16px 0 6px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+#keysBody .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+#keysBody dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:baseline}
+#keysBody dt{font:15px/1.3 var(--serif,Georgia,serif);white-space:nowrap}
+#keysBody dd{margin:0;font:12px/1.4 var(--sans);opacity:.82;text-align:right}
+#keysBody kbd{display:inline-block;min-width:22px;padding:3px 7px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.06);font:600 11px/1.2 var(--sans);text-align:center;letter-spacing:.04em}
+#keysBody p{margin:14px 0 0;font:italic 14px/1.4 var(--serif,Georgia,serif);opacity:.75}
+#keysOk{display:block;margin:18px auto 0;font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--glass);border:1px solid rgba(232,182,106,.6);border-radius:999px;padding:12px 22px;cursor:pointer}
+@media (max-width:760px),(max-height:520px){#keysBox{padding:14px 16px}#keysBox h2{font-size:20px}#keysBody .cols{grid-template-columns:1fr}#keysBody dt{font-size:14px}#keysBody dl{gap:5px 12px}#keysOk{margin-top:12px}}
