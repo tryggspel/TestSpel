@@ -45,6 +45,7 @@ function press(i,on){
     return;}
   // vänster avtryckare: luta dig in och se dig om (blicken). Höger avtryckare: spring.
   if(i===6){key('c','KeyC',on?'keydown':'keyup');return;}
+  if(i===4){key('q','KeyQ',on?'keydown':'keyup');return;}                 // vänster axelknapp: blicken bakåt
   if(i===7){key('Shift','ShiftRight',on?'keydown':'keyup');return;}
   if(!on)return;
   if(i===1){if(open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card'))key('ArrowDown','ArrowDown');}   // B

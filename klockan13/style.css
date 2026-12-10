@@ -420,3 +420,6 @@ body.desk #dlgDots{bottom:calc(4.5% - 3px)}
 .spot.padf::after{animation:none;opacity:1;transform:scale(1.25);border:2px solid rgba(232,182,106,.95)}
 .exit.padf span,.spot.padf span{opacity:1!important}
 #lmk button.padf,#choices button.padf{background:rgba(232,182,106,.22)!important;border-color:var(--amber)!important}
+
+/* blicken bakåt: pilar och punkter hör till bilden framför dig */
+body.glance #spots,body.glance #goThere{opacity:0;pointer-events:none;transition:opacity .15s}

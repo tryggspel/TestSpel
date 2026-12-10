@@ -32,18 +32,22 @@ Gången i takt med fotsteg och underlag, handkamerans andning, äkta djup i bild
 4. **Tyngden.** När du stannar sjunker kroppen ihop ett ögonblick och rätar upp sig. Mer efter ett språng.
 5. **Andedräkten.** Ute i kylan stiger en tunn ånga framför dig när du står still. Efter ett språng kommer den tätt, och du hör dig själv flämta.
 
-### Nästa steg för rörelsen (i den ordning jag skulle bygga)
+### Byggt i andra omgången
+6. **Blicken bakåt.** Håll Q (vänster axelknapp): ett kast över axeln till bilden åt andra hållet, tillbaka när du släpper. Från natt 4 hörs ibland ett enda steg bakom dig när du vänder dig fram igen, en gång per natt.
+7. **Ljudet har riktning.** Avvägarnas och gatans händelser, och skriken i natten, kommer från vänster eller höger. Vänder du blicken dit ett skrik kom ifrån tystnar det tvärt.
+8. **Språnget kostar.** Den som har sprungit tre steg en natt möter avvägarnas ekon redan efter ett steg fel i stället för tre, och efter sex språngsteg kan två ekon komma samma natt. Hjärtat hörs när du stannar.
+9. **Flygningen lever.** Lyktorna slocknar där du har flugit förbi, så att ett spår av mörker följer dig. Håll blicken (C, höger musknapp, vänster avtryckare) för att bromsa över staden.
+10. **Ultrabred skärm.** På 21:9 fyller bilden hela bredden, och musen uppåt och nedåt flyttar blicken över den del av bilden som annars skärs bort.
 
-| Nr | Vad | Kräver nya bilder? | Kommentar |
-| --- | --- | --- | --- |
-| 1 | **Blicken bakåt** (håll Q / vänster axelknapp): ett snabbt kast över axeln till bilden bakom dig, och tillbaka | Nej, varje gata har redan bilden åt andra hållet | Skräckens viktigaste rörelse. Sällan står något annorlunda när du tittar tillbaka |
-| 2 | **Ljudet har riktning**: händelser hörs från vänster, höger eller bakom, och blicken dit dämpar eller förstärker | Nej | Gör blicken till ett verktyg, inte bara en vy |
-| 3 | **Språnget kostar**: den som springer hörs. Fler avvägshändelser, pulsen kvar länge | Nej | Farten blir ett val |
-| 4 | **Kartflygningen som blick**: under flygningen kan du hålla blicken och bromsa; staden under dig lever (lyktor som slocknar bakom dig) | Nej | Flygningen blir ett ögonblick där något kan hända |
-| 5 | **Egen skugga** (se sommaren) | Nej, ritas ovanpå bilden | Sommarens bärande rörelse |
-| 6 | **Vada och sjunka** (se sommaren) | Nej, kameran och ljudet gör jobbet | |
-| 7 | **Cykeln** (se sommaren) | Nej | Ersätter flygningen på korta sträckor |
-| 8 | **Ultrabred skärm (21:9)**: bilden fyller ut, blicken får mer yta | Nej | Steam-publiken har ofta bred skärm |
+### Nästa steg för rörelsen
+
+| Vad | Kräver nya bilder? | Kommentar |
+| --- | --- | --- |
+| **Blicken bakåt på mobilen** | Nej | Saknar gest i dag (Q och axelknapp finns) |
+| **Knappruta första gången** och inställningsblad | Nej | Annars hittar ingen blicken, språnget och kastet bakåt |
+| **Egen skugga** (se sommaren) | Nej, ritas ovanpå bilden | Sommarens bärande rörelse |
+| **Vada och sjunka** (se sommaren) | Nej | Kameran och ljudet gör jobbet |
+| **Cykeln** (se sommaren) | Nej | Ersätter flygningen på korta sträckor |
 
 ### Dator och Steam
 - **Styrning:** mus + tangentbord och handkontroll är nu fullständiga (gå, springa, blicka, karta, telefon). Det som saknas är en ruta som visar knapparna första gången, och ett inställningsblad (ljud, skakning av/på, textstorlek).

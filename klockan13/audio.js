@@ -105,7 +105,9 @@ export function createAudio(){
   };
   // ---------- de stora ögonblicken: egen buss förbi resten av ljudet (så att staden kan tystna medan detta hörs), med ett stort rum ----------
   let fxb=null,room=null;
-  function bus(){if(fxb)return fxb;fxb=ctx.createGain();fxb.gain.value=muted?0:1;fxb.connect(comp);
+  // riktningen: allt som låter de närmaste sekunderna kommer från vänster (-1) eller höger (1)
+  let panN=null;function panTo(p,sec=4){try{bus();if(!panN)return;const t=now();panN.pan.cancelScheduledValues(t);panN.pan.setTargetAtTime(p,t,.03);panN.pan.setTargetAtTime(0,t+sec,.4);}catch{}}
+  function bus(){if(fxb)return fxb;fxb=ctx.createGain();fxb.gain.value=muted?0:1;panN=ctx.createStereoPanner?ctx.createStereoPanner():null;if(panN){fxb.connect(panN);panN.connect(comp);}else fxb.connect(comp);
     // rummet: en lång efterklang (kyrka), räknad ur avklingande brus
     const len=Math.floor(ctx.sampleRate*4.2),b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
     room=ctx.createConvolver();room.buffer=b;const wet=ctx.createGain();wet.gain.value=.55;room.connect(wet);wet.connect(fxb);return fxb;}
@@ -193,5 +195,5 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {scream,start,toll,ring,play,duck,setMuted,setScene,mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }
