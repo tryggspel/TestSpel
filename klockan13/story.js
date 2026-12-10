@@ -733,6 +733,10 @@ export const BUSS_END = {
     txt:'Du står på trottoaren på Järnvägsgatan igen. Du vet inte hur du kom tillbaka. Skorna är torra.\n\n<!--ljud:hum-->Motorn går. Därinne sätter sig någon till rätta, och någon till.\n\nI fickan ligger en biljett du inte hade förut. <em>Ändhållplatsen. Enkel.</em> Den är klippt.'},
   krock:{note:'Nattlinje 6: jag körde på något i mörkret, tre gånger. Det tredje var inte plåt',
     txt:'<!--fx:blackout-->Du står på trottoaren på Järnvägsgatan igen. Du minns smällen. Inte vad det var.\n\nDet gör ont över bröstet, som efter ett bälte. Du hade inget bälte.\n\n<!--ljud:hum-->Bussen står kvar med motorn igång. Du går inte runt den för att titta efter.'},
+  diket:{note:'Nattlinje 6: gasen satt fast. Bussen gick av vägen i mörkret. Jag vaknade utanför den, där jag klev på',
+    txt:'<!--fx:blackout-->Du vaknar i snön på Järnvägsgatan, på rygg, utanför bussen. Där du klev på.\n\n<!--ljud:hum-->Motorn går. Det hörs någon därinne som sätter sig till rätta.\n\nDina händer är krampaktigt knutna, som om de fortfarande höll i en ratt. Det tar en stund att få upp dem.'},
+  slutet:{note:'Nattlinje 6: vägen tog slut. Jag bromsade. Det räckte inte. Jag vaknade utanför bussen, där jag klev på',
+    txt:'<!--fx:blackout-->Du vaknar i snön på Järnvägsgatan, på rygg, utanför bussen. Där du klev på.\n\nDu minns smällen. Du minns inte vad bussen slog i. Det fanns ingenting där att slå i.\n\n<!--ljud:hum-->Motorn går. I fickan ligger en biljett du inte hade förut. <em>Ändhållplatsen. Enkel.</em> Den är klippt.'},
   klev:{note:'Nattlinje 6: jag satte mig vid ratten och klev av igen',
     txt:'Du kliver av. Snön knarrar under skorna, som den ska.\n\n<!--ljud:hum-->Bussen står kvar med motorn igång. Den har tid.'}
 };

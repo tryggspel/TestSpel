@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=50';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=51';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=10';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -334,7 +334,7 @@ ADD(3, {id:'e_cykel', goal:'Hans cykel står kvar vid Stadshotellet', node:'stad
 ADD(4, {id:'e_ropet', goal:'Mitt i City. Någon ropar ut ditt namn', node:'mall_atrium', hint:['Gallerian är upplyst. Den ska vara stängd.','Gå in i Mitt i City och rör vid högtalaren.']});
 ADD(5, {id:'e_ryde', goal:'En elsparkcykel står tänd mitt på Tingvallabron', node:BRON, hint:['Resan på skärmen är hans.','Gå ut på Tingvallabron och rör vid elsparkcykeln.']});
 ADD(6, {id:'e_museum', goal:'Värmlands museum. Det lyser i entrén', node:'museum', hint:['Museet har en ny utställning. Från i år.','Åk till Värmlands museum och rör vid entrén.']});
-ADD(8, {id:'e_kor', goal:'Nattlinje 6 väntar på dig. Ingen annan kan köra den', node:BUSSEN, hint:['Det som står på vägen är hans. Stanna vid det.','Åk till bussen på Järnvägsgatan och sätt dig vid ratten.']});
+ADD(8, {id:'e_kor', goal:'Nattlinje 6 väntar på dig. Ingen annan kan köra den', node:BUSSEN, hint:['Hans telefon lyser till i snön längs vägen. Stanna där det lyser.','Åk till bussen på Järnvägsgatan och sätt dig vid ratten.']});
 ADD(9, {id:'e_staty', goal:'Statyn vid Rådhuset har en fråga åt dig', node:'freds', hint:['Det är inte din fråga.','Gå till statyn vid Rådhuset och rör vid den.']});
 ADD(10, {id:'e_stol', goal:'En stol står längst ut på Sandgrundsudden', node:'udden', hint:['Snön runt den är orörd.','Gå ut på Sandgrundsudden och rör vid stolen.']});
 ADD(12, {id:'e_kort', goal:'Värmeverket är öppet. Kontrollrummet', node:'verk_kontroll', hint:['Ett tidkort är nytt.','Gå in i Värmeverket vid bron, in i kontrollrummet, och rör vid tidkorten.']},
@@ -354,10 +354,10 @@ SPOT(BUSSEN, {id:'biljetten', x:.55, y:.55, label:'Bussen', key:true, when:s=>s.
   act:(s,a)=>{ s.k.e_biljett=1; a.sfx('static'); const skrev=!!(OTHER&&OTHER.k.st3); a.note('Nattlinje 6: på förarplatsen låg en klippt biljett med hans handstil. Det stod Älvgatan');
     say(a,'<!--ljud:hum-->Bussen står med motorn igång. Dörrarna är öppna. Ingen sitter vid ratten.\n\nPå förarplatsen ligger en biljett, klippt mitt i ett ord. Det är hans handstil. '+(skrev?'Han skrev <em>hem</em>.':'Det har stått <em>hem</em>.')+' Hålet har tagit bort allt utom det som nu står kvar: <em>Älvgatan</em>.\n\nHan försökte åka hem till dig. Bussen tog biljetten och lät honom stå kvar.'); }},
   {id:'ratten', x:.6, y:.5, label:'Förarplatsen', key:true, when:s=>s.night>=8&&!s.k.e_kor,
-  act:(s,a)=>a.say('<!--ljud:hum-->Dörrarna står öppna. Ingen sitter vid ratten. Det luktar våt ull därinne, och hans rakvatten.\n\nNågonstans därute i mörkret står hans saker längs vägen. Varje sak är en rad som saknas i hans telefon.\n\nDu sätter dig. Bussen vet vart den ska. Det är du som måste bestämma var den stannar.',
+  act:(s,a)=>a.say('<!--ljud:hum-->Dörrarna står öppna. Ingen sitter vid ratten. Det luktar våt ull därinne, och hans rakvatten.\n\nNågonstans därute i mörkret lyser hans telefon till i snön, gång på gång. Varje ljus är en rad som saknas i den.\n\nDu sätter dig. Bussen vet vart den ska. Det är du som måste bestämma var den stannar.',
     ()=>a.drive({mode:'ellen',rader:BUSS_RADER,after:r=>{ s.k.e_kor=1; s.k.e_rader=r.got||0; const n=s.k.e_rader;
-      a.note(n?'Nattlinje 6: jag stannade vid '+SIFFRA[n]+' av hans saker. '+(n===1?'En rad':'Så många rader')+' i hans telefon är inte tomma längre':'Nattlinje 6: jag stannade inte vid något. Raderna i hans telefon är fortfarande tomma');
-      say(a,'Bussen står på Järnvägsgatan igen, med motorn igång. Du minns inte att du svängde.\n\n'+(n?'<!--ljud:buzz-->Hans telefon surrar i din ficka. '+(n>=6?'Alla rader utom den sista är fyllda.':(n===1?'En av de tomma raderna är inte tom längre.':SIFFRA[n][0].toUpperCase()+SIFFRA[n].slice(1)+' av de tomma raderna är inte tomma längre.'))+'\n\n<em>'+esc(BUSS_RADER[n-1])+'</em>':'<!--ljud:buzz-->Hans telefon surrar i din ficka, en enda gång. Raderna är fortfarande tomma.\n\nDu körde förbi allt som var hans. Du vet inte varför du inte bromsade.')); }}))});
+      a.note(n?'Nattlinje 6: jag stannade vid '+SIFFRA[n]+' av ljusen i snön. '+(n===1?'En rad':'Så många rader')+' i hans telefon är inte tomma längre':'Nattlinje 6: jag stannade inte vid något. Raderna i hans telefon är fortfarande tomma');
+      say(a,'Bussen står på Järnvägsgatan igen, med motorn igång. Du minns inte att du svängde.\n\n'+(n?'<!--ljud:buzz-->Hans telefon surrar i din ficka. '+(n>=6?'Alla rader utom den sista är fyllda.':(n===1?'En av de tomma raderna är inte tom längre.':SIFFRA[n][0].toUpperCase()+SIFFRA[n].slice(1)+' av de tomma raderna är inte tomma längre.'))+'\n\n<em>'+esc(BUSS_RADER[n-1])+'</em>':'<!--ljud:buzz-->Hans telefon surrar i din ficka, en enda gång. Raderna är fortfarande tomma.\n\nDu körde förbi varje ljus. Du vet inte varför du inte bromsade.')); }}))});
 SPOT('mall_atrium', {id:'ropet', x:.5, y:.3, label:'Högtalaren', key:true, when:s=>s.night>=4&&!s.k.e_ropet,
   act:(s,a)=>{ s.k.e_ropet=1; a.sfx('chime'); a.note('Mitt i City: högtalaren ropade ut mitt namn. Rösten försökte låta som hans');
     say(a,'Gallerian är upplyst och tom. Rulltrappan går.\n\n<!--ljud:chime-->Högtalaren ropar ut ett namn till informationen. Det tar en stund innan du hör att det är ditt, och att rösten som ropar försöker låta som hans.\n\nDen har nästan fått till det. Den säger ditt namn som han gör när han är trött. Det är det enda den kan.'); }});
