@@ -302,29 +302,31 @@ function drawGest(dt,t,k){const G=GEST[layer.A.img];if(!G||STILL||!INNER||filmOn
 // Din egen skugga: en gatlykta bakom dig kastar den framför dig i snön när du går. Den följer stegen, blir längre och kortare
 // mellan lyktorna och bleknar när du står still. Från natt 4 stannar den en halv sekund efter dig. Från natt 8 kan den, en gång
 // per natt, få sällskap av en till när du har stått still en stund.
-// Din egen skugga, räknad som i ett riktigt 3D-spel: en gatlykta står bakom dig, och skuggan är det din kropp skymmer av dess ljus på marken.
-//   Lyktan är 5,2 m hög. Du är 1,82 m och ser från 1,65 m. En punkt på kroppen på höjden y kastar sin skugga d = D·y/(5,2−y) meter
-//   framför dig, där D är avståndet till lyktan bakom dig. Marken d meter bort ligger på bildraden  horisont + f·1,65/d.
-// Därför ser du aldrig en hel liten figur. Du ser ditt eget huvud och dina axlar, stora och nära, växa ut från bildens nederkant
-// när du går ifrån en lykta: först bara hjässan, sedan axlarna, till sist en lång blek skugga, tills nästa lykta tar över och den
-// försvinner. Lyktorna står på olika sidor av gatan, så skuggan faller snett åt olika håll. Den mörkar marken och är mjuk i kanten.
+// Din egen skugga, som i Red Dead Redemption 2: den kommer alltid ur scenens eget ljus, aldrig ur något påhittat.
+// Varje gatubild är mätt en gång (skugga.json): är marken närmast dig ljusare än marken längre bort står ljuset bakom eller bredvid dig,
+// och då faller din skugga framåt, åt det håll och i den färgton som bildens egna skuggor har. Står ljuset framför dig faller skuggan
+// bakom dig, och då ritas ingenting. Hellre ingen skugga än en som inte stämmer med bilden.
+// Formen räknas ut på marken: ljuset 5,2 m upp och D meter bakom dig, din kropp 1,82 m, ögonen 1,65 m. En punkt på höjden y kastar sin
+// skugga d = D·y/(5,2−y) meter framför dig, och marken d meter bort ligger på bildraden horisont + f·1,65/d. Därför ser du ditt eget
+// huvud och dina axlar från bildens nederkant, inte en liten figur. Kanten blir mjukare ju längre bort den faller, och kontrasten är låg.
 // Från natt 4 dröjer den en halv sekund efter dig. Från natt 8 kan den, en gång per natt, få sällskap av en till när du har stått still.
-const shade={a:0,ph:0,lag:0,two:0,still:0,D:6,tan:.14,sd:1};
+const shade={a:0,ph:0,lag:0,two:0,still:0,img:'',L:null,k:0};
+let SKUGGA=null;fetch('skugga.json?v=1').then(r=>r.ok?r.json():null).then(j=>{SKUGGA=j;}).catch(()=>{});
 function deepSnow(id){const z=W0&&W0.nodes[id]?.zone;return z==='alv'||z==='park';}
-function shadeFigure(sw){
+function shadeFigure(sw,br){
   if(!shade.c){shade.c=document.createElement('canvas');shade.c.width=240;shade.c.height=560;shade.x=shade.c.getContext('2d');}
   const c=shade.c,x=shade.x,m=60;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,240,560);x.save();try{x.filter='blur(3px)';}catch{}x.scale(2,2);
   x.fillStyle='#000';x.strokeStyle='#000';x.lineCap='round';x.lineJoin='round';
   // benen: det ena fram, det andra bak
   x.lineWidth=15;for(const sd of [-1,1]){const f=sd*sw;x.beginPath();x.moveTo(m+sd*7,150);x.quadraticCurveTo(m+sd*(8+f),206,m+sd*8+f*6,270-Math.max(0,-f)*14);x.stroke();}
-  // jackan, armarna i mottakt mot benen, halsen och huvudet
-  x.beginPath();x.moveTo(m-17,158);x.lineTo(m-21,86);x.quadraticCurveTo(m-21,66,m-8,62);x.lineTo(m+8,62);x.quadraticCurveTo(m+21,66,m+21,86);x.lineTo(m+17,158);x.closePath();x.fill();
-  x.lineWidth=10;for(const sd of [-1,1]){const f=-sd*sw;x.beginPath();x.moveTo(m+sd*19,78);x.quadraticCurveTo(m+sd*24,114,m+sd*21+f*6,150);x.stroke();}
-  x.fillRect(m-6,50,12,16);x.beginPath();x.ellipse(m,40,9.5,12,0,0,7);x.fill();x.restore();return c;}
-// D = meter till lyktan bakom dig, tan = hur snett den står, al = hur mörk skuggan är som mest
-function castShadow(D,tan,al,sw,k){if(al<.01||D<1.6)return;
-  const src=shadeFigure(sw),CW=240,CH=560,HL=5.2,HP=1.82,HE=1.65,MW=120/84;     // 84 ritenheter per meter i figuren, alltså 1,43 m bred duk
-  const f=W*.66,hor=H*.5,Wd=Math.round(W*.5),Hd=Math.round(H*.25);              // mellanbilden: halva upplösningen, bara nedre halvan av skärmen
+  // jackan (axlarna höjs lite när du andas in), armarna i mottakt mot benen, halsen och huvudet
+  const sy=62-br*1.6;x.beginPath();x.moveTo(m-16,158);x.lineTo(m-20,86);x.quadraticCurveTo(m-20,sy+4,m-8,sy);x.lineTo(m+8,sy);x.quadraticCurveTo(m+20,sy+4,m+20,86);x.lineTo(m+16,158);x.closePath();x.fill();
+  x.lineWidth=9;for(const sd of [-1,1]){const f=-sd*sw;x.beginPath();x.moveTo(m+sd*18,sy+16);x.quadraticCurveTo(m+sd*22,114,m+sd*19+f*6,150);x.stroke();}
+  x.fillRect(m-6,sy-12,12,16);x.beginPath();x.ellipse(m,sy-22,9.5,12,0,0,7);x.fill();x.restore();return c;}
+// D = meter till ljuset bakom dig, tan = hur snett det står, al = hur mörk skuggan är som mest, col = bildens egen skuggfärg
+function castShadow(D,tan,al,sw,br,col,k){if(al<.008||D<1.6)return;
+  const src=shadeFigure(sw,br),CW=240,CH=560,HL=5.2,HP=1.82,HE=1.65,MW=120/84;
+  const f=W*.66,hor=H*.5,Wd=Math.round(W*.5),Hd=Math.round(H*.25);
   if(!shade.d||shade.d.width!==Wd||shade.d.height!==Hd){shade.d=document.createElement('canvas');shade.d.width=Wd;shade.d.height=Hd;shade.y=shade.d.getContext('2d');}
   const d=shade.d,y=shade.y;y.globalCompositeOperation='source-over';y.clearRect(0,0,Wd,Hd);y.imageSmoothingEnabled=true;
   const step=2;let top=H;
@@ -332,26 +334,28 @@ function castShadow(D,tan,al,sw,k){if(al<.01||D<1.6)return;
     const sy=CH*(1-yb/HP),sy2=CH*(1-yb2/HP),ppm=f/dist,w=MW*ppm,X=W/2+f*tan-w/2;
     y.drawImage(src,0,sy2,CW,Math.max(.5,sy-sy2),X*.5,(Y-step-hor)*.5,w*.5,step*.5+.6);top=Y-step;}
   if(top>=H)return;
-  // blekare ju längre bort den faller, och mjukt slut uppe vid huvudet
-  y.globalCompositeOperation='destination-in';const t0=(top-hor)*.5,g=y.createLinearGradient(0,Hd,0,t0);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.82)');g.addColorStop(1,'rgba(0,0,0,.5)');y.fillStyle=g;y.fillRect(0,0,Wd,Hd);
-  fc.save();fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='high';fc.globalAlpha=al;try{fc.filter='blur('+((1.2+D*.11)*k).toFixed(1)+'px)';}catch{}
-  // mörkret är blåsvart: det som skuggan tar bort är lyktans varma ljus, kvar blir nattens
+  // samma färgton som bildens egna skuggor
+  y.globalCompositeOperation='source-in';y.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';y.fillRect(0,0,Wd,Hd);
+  // blekare ju längre bort den faller, och den löses upp mot huvudet
+  y.globalCompositeOperation='destination-in';const t0=(top-hor)*.5,g=y.createLinearGradient(0,Hd,0,t0);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.72)');g.addColorStop(.85,'rgba(0,0,0,.4)');g.addColorStop(1,'rgba(0,0,0,.16)');y.fillStyle=g;y.fillRect(0,0,Wd,Hd);
+  fc.save();fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='high';fc.globalAlpha=al;try{fc.filter='blur('+((2.5+D*.3)*k).toFixed(1)+'px)';}catch{}
   fc.drawImage(d,0,hor*k,W*k,H*.5*k);fc.restore();}
 function drawOwnShadow(dt,t,k){if(STILL||!INNER||filmOn||!snow||document.body.classList.contains('sky')||glance){shade.a=0;return;}
-  const z=W0.nodes[S.node]?.zone;if(INDOOR(z)){shade.a=0;return;}
-  const mov=gait.amp>.3&&walkV>0&&!cyc.on;if(mov)shade.lag=S.night>=4?.5:0;else shade.lag=Math.max(0,shade.lag-dt);
-  const alive=mov||shade.lag>0;shade.a+=((alive?1:0)-shade.a)*Math.min(1,dt*(alive?4:(shade.still>3.5?.5:0)));
-  if(mov){shade.ph+=dt*gait.rate*(1+.55*gait.run);shade.still=0;
-    // du går ifrån lyktan. Efter trettio meter har nästa tagit över, på andra sidan gatan.
-    shade.D+=dt*17*(1+.4*gait.run);if(shade.D>30){shade.D=1.8;shade.sd=-shade.sd;shade.tan=shade.sd*(.06+Math.random()*.22);}}
-  else shade.still+=dt;
-  if(S.night>=8&&!S.f.tva&&!S.done&&shade.still>9&&!busy&&$('card').hidden&&Math.random()<dt*.12){S.f.tva=1;save();shade.two=4.5;AUDIO.play('breath');}
+  const z=W0.nodes[S.node]?.zone;if(INDOOR(z)||!SKUGGA){shade.a=0;return;}
+  // ljuset i den bild du står i just nu. Byts bilden tonar den gamla skuggan ut och den nya in.
+  const im=layer.A.img,L=SKUGGA[im]||null;
+  const mov=gait.amp>.3&&walkV>0&&!cyc.on;if(mov){shade.ph+=dt*gait.rate*(1+.55*gait.run);shade.still=0;}else shade.still+=dt;
+  if(im!==shade.img){shade.a+=(0-shade.a)*Math.min(1,dt*9);if(shade.a<.04){shade.img=im;shade.L=L;shade.a=0;}}
+  else{// under själva förflyttningen (bilden rusar förbi) syns den bara de första ögonblicken, medan du tar klivet
+    if(mov)shade.lag=S.night>=4?.5:.12;else shade.lag=Math.max(0,shade.lag-dt);
+    const want=shade.L&&!busy?1:(shade.L&&shade.lag>0?1:0);shade.a+=(want-shade.a)*Math.min(1,dt*(want?2.2:7));}
+  if(S.night>=8&&!S.f.tva&&!S.done&&shade.still>9&&!busy&&$('card').hidden&&shade.L&&shade.L[0]>.25&&Math.random()<dt*.12){S.f.tva=1;save();shade.two=4.5;AUDIO.play('breath');}
   shade.two=Math.max(0,shade.two-dt);const a2=Math.min(1,shade.two)*Math.min(1,(4.5-shade.two)*2);
-  // styrkan: ingen alls precis under lyktan, tydligast några meter ifrån, borta när nästa lykta är närmare
-  const D=shade.D,str=clamp((D-9)/5,0,1)*clamp((30-D)/9,0,1);
-  if(shade.a>.02)castShadow(D,shade.tan,shade.a*str*.7,Math.sin(shade.ph*Math.PI)*(mov?1:.15),k);
-  // den andra skuggan: en lykta till, som inte finns, och en kropp som står stilla bredvid din
-  if(a2>.02)castShadow(13,-.2,a2*.4,0,k);}
+  const P=shade.L;if(!P||shade.a<.01)return;
+  const br=Math.sin(t*.9)*.5+.5,sw=mov?Math.sin(shade.ph*Math.PI):Math.sin(t*.45)*.06,col=[P[2],P[3],P[4]];
+  castShadow(P[5],P[1],shade.a*P[0]*.5,sw,br,col,k);
+  // den andra skuggan: en kropp till, som står stilla bredvid din, i samma ljus
+  if(a2>.02)castShadow(P[5]*.9,P[1]+(P[1]>0?-.22:.22),a2*P[0]*.42,0,0,col,k);}
 // Cykeln: på en väg du valt (knappen Cykla, eller B) rullar du resten av sträckan i stället för att gå. Ingen gung, bara kedjan och farten.
 // I snön går det inte fort, och det är halt: ibland slinter hjulet.
 const cyc={on:false,k:0,t:0};
@@ -1953,7 +1957,7 @@ $('btnStart').addEventListener('click',begin);
     else if(began){$('introKick').textContent='DITT SPEL ÄR SPARAT';$('introLead').textContent='Natt '+S.night+' av '+NIGHTS+', klockan '+clock(S.t)+'. Du står vid '+W0.nodes[S.node].title+'. Nästa mål: '+GOALS[st0].charAt(0).toLowerCase()+GOALS[st0].slice(1)+'.';}}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get shadeState(){return {a:shade.a,D:shade.D,tan:shade.tan,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
+window.K13={get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),
