@@ -457,3 +457,15 @@ body.glance #spots,body.glance #goThere{opacity:0;pointer-events:none;transition
 #bussOff{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font:600 11px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(233,228,216,.7);background:rgba(10,12,14,.6);border:1px solid rgba(233,228,216,.25);border-radius:999px;padding:9px 14px;cursor:pointer}
 @media (max-width:760px){#bussKeys{white-space:normal;width:92vw;text-align:center;font-size:9px}}
 #routeBar button+button{margin-left:6px}
+
+/* Håll andan: hela skärmen är utmaningen. Ingen knapp, ingen ring. */
+#stare.andan{pointer-events:auto;cursor:none;touch-action:none;justify-content:flex-end;padding-bottom:calc(max(18px,env(safe-area-inset-bottom)) + 7vh)}
+#stare.andan canvas{position:absolute;inset:0;width:100%;height:100%;zoom:1!important;pointer-events:none}
+#stare.andan p{position:relative;z-index:1;text-align:center;max-width:min(820px,88vw)}
+#stare.andan #stareTxt{font-size:clamp(18px,2.6vw,26px);letter-spacing:.02em;opacity:.9;transition:opacity .6s}
+#stare.andan.held #stareTxt{opacity:.25}
+#stare.andan #stareNear{opacity:0;transition:opacity .5s}#stare.andan #stareNear.in{opacity:1}
+#stare.andan #stareHelp{font:600 11px/1.5 var(--sans)!important;font-style:normal!important;letter-spacing:.12em;text-transform:uppercase;color:rgba(233,228,216,.55)!important;transition:opacity 1.2s}
+#stare.andan #stareHelp.ut{opacity:0}
+
+body.andas #mapBox,body.andas #routeBar,body.andas #goThere,body.andas #toast{opacity:0!important;pointer-events:none}

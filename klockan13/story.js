@@ -285,7 +285,7 @@ const ACT2_SPOTS = {
     {id:'rulltrappa', x:0.42, y:0.52, label:'Rulltrapporna', key:true, when:s=>s.night>=4&&s.k.vagg&&!s.k.jakt,
       act:(s,a)=>{a.sfx('glitch');a.mirror('mall_timmen',2600);
         a.say('Rulltrapporna går, steg efter steg, fast huset har varit stängt i timmar. Det är det som är fel. Att de aldrig stannar.\n\n<!--ljud:tapeStop-->Musiken i högtalarna saktar in, som ett band som tar slut, och tystnar.\n\n<!--rv-->Längst ner i atriet, bakom en pelare, står något. För lång. För smal. Det har inte rört sig. Du har inte tittat bort.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
-          ()=>a.stare({win:()=>{s.k.jakt=1;a.note('Mitt i City: något stod bakom pelaren. Jag tittade inte bort');a.mirror('mall_atrium',1800);
+          ()=>a.stare({classic:true,win:()=>{s.k.jakt=1;a.note('Mitt i City: något stod bakom pelaren. Jag tittade inte bort');a.mirror('mall_atrium',1800);
               a.say('Ögonen svider. Du blinkar inte. Till slut är det den som vänder bort ansiktet.\n\n<!--rv--><!--ljud:forwards-->Den är borta. Musiken i högtalarna börjar spela igen. Framlänges nu, för första gången i natt, som om den har hittat rätt håll.\n\nDär den stod hör du blöta, bara fötter mot stengolvet, med alldeles för långt mellan stegen. Hissen plingar och åker uppåt, fast huset bara har två våningar. Displayen stannar på <em>13</em>.');},
             lose:()=>a.caught()}));}}
   ],
@@ -732,8 +732,8 @@ export const BUSS_END = {
     txt:'Du står på trottoaren på Järnvägsgatan igen, med händerna kvar i luften som om du höll i en ratt.\n\n<!--ljud:hum-->Motorn går. Det är tystare därinne nu, och lättare, som i ett hus där gästerna just har gått.\n\nI fickan ligger en biljett du inte hade förut. <em>Ändhållplatsen. Tur och retur.</em>'},
   korde:{note:'Nattlinje 6: jag körde förbi ändhållplatsen. Årtalet på skylten var i år',
     txt:'Du står på trottoaren på Järnvägsgatan igen. Du vet inte hur du kom tillbaka. Skorna är torra.\n\n<!--ljud:hum-->Motorn går. Därinne sätter sig någon till rätta, och någon till.\n\nI fickan ligger en biljett du inte hade förut. <em>Ändhållplatsen. Enkel.</em> Den är klippt.'},
-  krock:{note:'Nattlinje 6: jag körde på något i mörkret, tre gånger. Det tredje var inte plåt',
-    txt:'<!--fx:blackout-->Du står på trottoaren på Järnvägsgatan igen. Du minns smällen. Inte vad det var.\n\nDet gör ont över bröstet, som efter ett bälte. Du hade inget bälte.\n\n<!--ljud:hum-->Bussen står kvar med motorn igång. Du går inte runt den för att titta efter.'},
+  krock:{note:'Nattlinje 6: något kom emot mig i mörkret och jag hann inte undan. Jag vaknade utanför bussen, där jag klev på',
+    txt:'<!--fx:blackout-->Du vaknar i snön på Järnvägsgatan, på rygg, utanför bussen. Där du klev på.\n\nDet ringer i öronen. Du minns ljuset, och att ingen satt bakom det.\n\n<!--ljud:hum-->Motorn går. Dina händer är krampaktigt knutna, som om de fortfarande höll i en ratt.'},
   diket:{note:'Nattlinje 6: gasen satt fast. Bussen gick av vägen i mörkret. Jag vaknade utanför den, där jag klev på',
     txt:'<!--fx:blackout-->Du vaknar i snön på Järnvägsgatan, på rygg, utanför bussen. Där du klev på.\n\n<!--ljud:hum-->Motorn går. Det hörs någon därinne som sätter sig till rätta.\n\nDina händer är krampaktigt knutna, som om de fortfarande höll i en ratt. Det tar en stund att få upp dem.'},
   slutet:{note:'Nattlinje 6: vägen tog slut. Jag bromsade. Det räckte inte. Jag vaknade utanför bussen, där jag klev på',
