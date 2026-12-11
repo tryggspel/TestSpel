@@ -688,7 +688,7 @@ export const ROAD = [
   {id:'bil', sfx:'siren', txt:'En bil står parkerad, helt insnöad. Radion är på därinne fast ingen sitter i den.\n\n<em>”…sågs senast på den här gatan, iklädd mörk jacka. Den som har sett…”</em>\n\nRösten läser upp din jacka. Den läser upp din mössa.'},
   {id:'lapp', sfx:'page', txt:'En efterlysning på en lyktstolpe. Pappret är blött men texten är torr.\n\n<em>FÖRSVUNNEN. Sågs senast här. Datum: i morgon.</em>\n\nFotot är taget bakifrån. Någon står i snön med kaffe i handen.'},
   {id:'port', sfx:'breath', txt:'En port står på glänt. Inifrån trapphuset hörs någon andas, långsamt och tungt, alldeles innanför.\n\nDu går förbi.\n\nBakom dig stängs porten. Mycket försiktigt, som när man inte vill väcka någon.'},
-  {id:'kalke', sfx:'roll', txt:'Kälken är borta. Kvar i snön är spåret efter medarna, och bredvid det spår efter någon som drog.\n\nSpåren går in under porten. Porten är igenmurad.'}
+  {id:'kalke', sfx:'roll', txt:'Medar mot is, bakom dig. Någon drar en kälke över gatan, långsamt, och stannar när du stannar.\n\nDu vänder dig om. Gatan är tom.\n\nSedan dras den vidare, in under en port. Porten är igenmurad.'}
 ];
 
 // Avvägar: den som lämnar den blå färdriktningen och går vilse i staden möter ekon av de tolv som försvann, ett i taget.
