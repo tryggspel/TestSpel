@@ -1059,6 +1059,30 @@ ROAD.push(
   sp(VERK_K,'skift').act=(s,a)=>{ s.k.skift=1; a.sfx('whisper'); a.note('Skiftschemat i värmeverket: de försvunna gick på Timmens skift. Sista raden: Skift 13, R. Ek. Jag');
     a.say('Skiftschemat. Gulnade kort i rader, ett för varje vinter då låset inte höll.\n<em>Skift 1. Urmakare och maskinist, 41 år. 1913.</em>\n<em>Skift 2. Telefonist, 19 år. 1926.</em>\n<em>Skift 3. Tidningsbud, 15 år. 1937.</em>\n\nDu känner igen dem från väggen i källaren under biblioteket. De försvann inte. De gick på Timmens skift och kom aldrig hem.\n\nDet trettonde kortet är nytt, i din handstil: <em>Skift 13. Nattportier. R. Ek.</em>'); };
 
+  // ---- pannhallen i tre dimensioner (hall.js): du går själv genom hallen med en ficklampa. Saknas tekniken gäller det gamla sättet. ----
+  const TAGEN='Lampan slocknar. Det står alldeles intill dig nu, och det har ditt namn i munnen.\n\nNågonstans i den riktiga staden glömmer någon vad du heter, mitt i en mening.';
+  const hall3d=(s,a,opt,win,lose,old)=>{ if(!a.hall) return old();
+    a.hall({...opt,p0:gasP(s)},r=>{ if(!r||r.result==='ingen3d') return old();
+      if(r.p!=null) s.f.gas=s.t-Math.min(.98,r.p)*GAS_RISE;
+      if(r.result==='klar') return win(); if(r.result==='tagen') return lose(); if(r.result==='tryck') return a.gasFail();
+      a.say('Du backar ut ur hallen. Bakom dig stiger trycket vidare.'); }); };
+  for(const n of [1,2,3]){ const v=sp(VERK,'v'+n), old=v.act;
+    v.act=(s,a)=>hall3d(s,a,{task:'ventil',order:gasTask(s).order,known:!!s.f.vlog},
+      ()=>GAS_OK(s,a,'Du vrider det sista hjulet. Det tar emot, sedan släpper det med ett ljud som en suck genom alla rör samtidigt.'),
+      ()=>{glNow(s);a.caught(TAGEN);}, ()=>old(s,a)); }
+  { const m=sp(VERK_C,'morker'), old=m.act;
+    m.act=(s,a)=>hall3d(s,a,{task:'kabel'},
+      ()=>{ s.f.hittat=1; s.f.strom_av=0; GAS_OK(s,a,'Vattnet är så kallt att du slutar känna fötterna. Vevens handtag är halt.\n\nDu vevar. Ett varv, två. Pumpen hostar, och sedan går den.\n\nBakom dig, i mörkret, slår någon på strömmen igen. Lampan lyser rött. Du hörde inga steg.'); },
+      ()=>{glNow(s);a.caught('Du rör dig. Vattnet slutar röra sig.\n\nSedan är det alldeles bakom dig, och det har ditt namn i munnen.');}, ()=>old(s,a)); }
+  { const l=sp(VERK,'laga'), old=l.act;
+    l.act=(s,a)=>hall3d(s,a,{task:'laga',near:s.night===10?['','Rösten i elden: ”Kommer du ihåg kaffet?”','”Jag sa att jag strax skulle komma tillbaka.”','”Robban. Släpp inte.”']:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.']},
+      ()=>{s.f.lagaut=0;a.mirror('verk',1800);GAS_OK(s,a,s.night===10?'<!--rv-->Det smäller dovt. Blått ljus fyller det runda fönstret. Rösten i elden tystnar mitt i ett ord.':'<!--rv-->Det smäller dovt. Blått ljus fyller det runda fönstret och lågan står stilla.\n\nAndningen bakom pannan har slutat. Ett tag hör du bara elden.');},
+      ()=>{glNow(s);a.caught('Lågan slocknar. Rösten i elden säger något mer, men du hör inte vad.\n\nNågonstans i den riktiga staden glömmer någon vad du heter, mitt i en mening.');}, ()=>old(s,a)); }
+  { const k=sp(VERK,'spak'), old=k.act;
+    k.act=(s,a)=>hall3d(s,a,{task:'spak',near:['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken. Den är din egen, fast äldre.']},
+      ()=>GAS_OK(s,a,'Trycket faller. Stegen bakom dig går därifrån, långsamt. Nu vet du vad det betyder att hålla, och vad det kostar.'),
+      ()=>{glNow(s);a.caught('Spaken slits ur dina händer. Stegen bakom dig kommer närmare, och stannar alldeles intill.\n\nNågonstans i den riktiga staden glömmer någon vad du heter, mitt i en mening.');}, ()=>old(s,a)); }
+
   // ---- tornet natt 11: kedjan, tillsammans med pappan ----
   Object.assign(STEPS.find(x=>x.id==='kedjan'),{goal:'Någon i tornet orkar inte hålla längre. Gå upp till kedjan',hint:['Det knakar i en kedja högt uppe i tornet. Någon håller emot, och orkar inte.','Gå upp till urverket i tornet och rör vid kedjan. Håll den.']});
   Object.assign(sp(TORN_U,'kedjan'),{when:s=>s.night>=11&&!s.k.kedjan,
