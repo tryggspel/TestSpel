@@ -198,7 +198,7 @@ export const PROLOGUE = {
   start:'Stadshotellet, 23.58. Sista timmen av nattpasset.\n\nI gästboken står kvällens sista rad, i din handstil. Du minns inte att du skrev den: <em>Rum 13. Ingen gäst.</em>\n\n<!--ljud:buzz-->Telefonen surrar i fickan.',
   sms:'Kommer du hem efter passet? Jag kan inte sova. Huset låter konstigt i natt.',
   replies:[['ett','Jag kommer vid ett. Sov nu.'],['nyckel','Lägg dig. Jag har nyckel.'],['konstigt','Vad låter konstigt?']],
-  after:{ett:'Hon svarar direkt: ”Okej. Väck mig när du kommer.”',nyckel:'Hon svarar direkt: ”Okej. Jag låter lampan i hallen vara tänd.”',konstigt:'Hon svarar efter en lång stund: ”Som om någon står i hallen och väntar. Det är säkert ingenting.”'},
+  after:{ett:'Hon svarar direkt: <span class="smsb"><small>Ellen</small>Okej. Väck mig när du kommer.</span>',nyckel:'Hon svarar direkt: <span class="smsb"><small>Ellen</small>Okej. Jag låter lampan i hallen vara tänd.</span>',konstigt:'Hon svarar efter en lång stund: <span class="smsb"><small>Ellen</small>Som om någon står i hallen och väntar. Det är säkert ingenting.</span>'},
   out:'Du tar kaffet och går ut. Stora Torget är fullt av folk. Du sätter dig på samma bänk som för tjugosju år sedan. Du har aldrig tänkt på det förut.\n\nKlockan blir tolv. Alla klockor i stan slår på en gång. Någon räknar högt.\n<span class="help">Tryck vidare. När klockorna börjar slå: tryck en gång för varje slag.</span>'
 };
 // Vem du spelar (ellen.js byter innehållet när ?ellen används). Standard: nattportieren.

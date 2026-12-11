@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=56';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=57';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -268,7 +268,7 @@ const E_ROAD = [
   {id:'e_bil', sfx:'siren', txt:'En polisbil står tyst vid trottoaren med blåljusen på. Inget ljud.\n\nI baksätet ligger en grå filt, vikt. Precis som filten han beskrev, den enda gången han berättade om 1999.\n\nNär du går förbi glider rutan ner en centimeter. Ingen sitter i bilen.'},
   {id:'e_skor', sfx:'whisper', txt:'Mitt i gångbanan står ett par små kängor, uppställda, som framför en dörr.\n\nDu kliver runt dem. Tio meter senare står de framför dig igen. Lite större.'},
   {id:'e_kassa', sfx:'buzz', txt:'Din telefon surrar. Ett kvitto från Stadshotellets personalkafé:\n\n<em>2 kaffe. Betalt med ditt kort. 00.13.</em>\n\nDu har inte varit där i natt. Du har ingen anledning att vara där. Du köper aldrig två.'},
-  {id:'e_fonster', sfx:'static', txt:'Alla fönster längs gatan är mörka utom ett. Där står någon med ryggen mot fönstret och håller upp en telefon mot glaset, utåt, mot dig.\n\nSkärmen visar ett sms som skrivs medan du tittar:\n\n<em>Kommer du hem efter passet?</em>'}
+  {id:'e_fonster', sfx:'static', txt:'Alla fönster längs gatan är mörka utom ett. Där står någon med ryggen mot fönstret och håller upp en telefon mot glaset, utåt, mot dig.\n\nSkärmen visar ett sms som skrivs medan du tittar:\n\n<span class="smsb ut">Kommer du hem efter passet?</span>'}
 ];
 
 const E_WHISPERS = ['vem väntar du på','det är ingen där','du dukade för två','lampan i hallen','vad hette han','tretton','gå och lägg dig','det har alltid bara varit du','vems stövlar','du räknar inte','högra sidan av sängen'];
@@ -381,7 +381,7 @@ SPOT('verk', {id:'pannan', x:.65, y:.62, label:'Pannan', key:true, when:s=>s.nig
     say(a,'Lågan bakom glaset i pannan är blå och liten. Den fladdrar inte. Den andas.\n\nDu lägger handen mot plåten. Den är inte het. Den är kroppsvarm.\n\n<!--ljud:whisper-->Inifrån, väldigt nära, som genom en tunn vägg: <em>”Ellen. Säg det inte än. Vänta tills klockan slår.”</em>'); }});
 SPOT('torget', {id:'sistaraden', x:.30, y:.62, label:'Hans telefon', key:true, when:s=>s.night>=13&&!s.k.e_rad,
   act:(s,a)=>a.ask('Du står vid bänken med hans telefon i handen.\n\nRaderna är hans. Alla utom den sista. Den är tom, och markören blinkar i den, som om telefonen väntade på just dig.\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('klockan13:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+s.k.e_rad);
-    say(a,'Du skriver: <em>'+esc(s.k.e_rad)+'</em>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <em>Läst 00.13.</em>\n\nDet har inte gått en sekund. Han har väntat på den raden i tretton nätter.'); })});
+    say(a,'Du skriver: <span class="smsb ut">'+esc(s.k.e_rad)+'</span>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <span class="smsk">Läst 00.13</span>\n\nDet har inte gått en sekund. Han har väntat på den raden i tretton nätter.'); })});
 
 // ---------- Gator berättelsen annars aldrig går längs: fyra spår till ----------
 ADD(4, {id:'e_bodar', goal:'De röda bodarna på Västra Torggatan. Han köper alltid något där', node:'v81_80', hint:['Brända mandlar, varje december.','Åk till Västra Torggatan och rör vid bodarna.']});
@@ -457,9 +457,9 @@ function apply(){
       start:'Köket, 23.41. Du kan inte sova. Teet har kallnat. Du har hans tröja på dig, den du alltid tar när han jobbar natt.\n\nI hallen står lampan tänd. Du ser strimman under köksdörren.\n\nHuset har slutat låta. Kylskåpet, elementen, grannen ovanför. Allt har tystnat på en gång, som när ett rum lyssnar.',
       smsKick:'Sms · till honom', sms:'Du tar telefonen. Du skriver till honom.',
       replies:Object.entries(SMS_TXT),
-      after:k=>{ const r=(OTHER&&ROBIN_REPLY[OTHER.k.svar])||SMS_REPLY[k]; return 'Du skriver: <em>'+esc(SMS_TXT[k])+'</em>\n\nHan svarar direkt: <em>'+esc(r)+'</em>\n\nDu ser att han skriver något mer. Tre prickar. De försvinner. De kommer tillbaka. De försvinner.'; },
+      after:k=>{ const r=(OTHER&&ROBIN_REPLY[OTHER.k.svar])||SMS_REPLY[k]; return 'Du skriver: <span class="smsb ut">'+esc(SMS_TXT[k])+'</span>\n\nHan svarar direkt: <span class="smsb"><small>Robin</small>'+esc(r)+'</span>\n\nDu ser att han skriver något mer. Tre prickar. De försvinner. De kommer tillbaka. De försvinner.'; },
       bed:'Du lägger dig. Hans sida av sängen är kall. Lampan i hallen får vara tänd.\n\nKlockan blir tolv. Kyrkklockorna slår, genom fönstret, som alltid. Du räknar inte. Du har aldrig räknat.\n<span class="help">Tryck vidare. Rör sedan inte skärmen medan klockan slår.</span>',
       wake:n=>'Du står i hallen. Du vet inte hur du kom hit från sängen.\n\n'+(n>0?'Du räknade. Du har aldrig räknat förut. Du kom till '+n+', och någon alldeles innanför dörren räknade vidare åt dig. <em>Tretton.</em>':'Du räknade inte. Någon annan gjorde det, här i hallen, alldeles innanför dörren, med hans röst. <em>Tretton.</em>')+' Telefonen säger <em>00.13</em>. Ytterdörren är låst, nyckeln sitter i på insidan. På mattan står hans blöta vinterstövlar. Han skulle komma vid ett.\n\nDu vet vem han är. Det är bara namnet som inte kommer.\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser. Klockan går bara när du går.</span>'},
-    countLabel:'Räkna inte', firstSms:'<em>räknade du också?</em>', firstSmsFrom:'Sms · kontakt utan namn', firstToast:'Det som står i telefonen är det enda du kan lita på.'});
+    countLabel:'Räkna inte', firstSms:'räknade du också?', firstSmsFrom:'Sms · kontakt utan namn', firstToast:'Det som står i telefonen är det enda du kan lita på.'});
 }
 if(ELLEN) apply();

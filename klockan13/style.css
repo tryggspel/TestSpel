@@ -469,3 +469,9 @@ body.glance #spots,body.glance #goThere{opacity:0;pointer-events:none;transition
 #stare.andan #stareHelp.ut{opacity:0}
 
 body.andas #mapBox,body.andas #routeBar,body.andas #goThere,body.andas #toast{opacity:0!important;pointer-events:none}
+
+/* sms i korttexten: alltid som bubblor i en telefon, aldrig som gul text. Inkommande till vänster, det du skriver till höger. */
+#cardText .smsb{display:block;width:fit-content;max-width:min(88%,470px);margin:10px auto 6px 0;padding:9px 15px 10px;border-radius:17px 17px 17px 5px;background:rgba(56,60,68,.94);color:#f2efe8;font:400 clamp(15px,1.45vw,18px)/1.4 var(--sans);font-style:normal;text-align:left;text-shadow:none;letter-spacing:0;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#cardText .smsb.ut{margin:10px 0 6px auto;border-radius:17px 17px 5px 17px;background:#2c6bd1;color:#fff}
+#cardText .smsb small{display:block;font:600 11px/1.2 var(--sans);letter-spacing:.04em;color:rgba(242,239,232,.55);margin-bottom:3px}
+#cardText .smsk{display:block;text-align:right;font:400 12px/1.2 var(--sans);color:rgba(233,228,216,.55);text-shadow:none;margin-top:4px}

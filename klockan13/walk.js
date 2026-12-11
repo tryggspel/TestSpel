@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=56';
-import {ELLEN} from './ellen.js?v=31';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=57';
+import {ELLEN} from './ellen.js?v=32';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -1903,8 +1903,8 @@ async function prologue(){
   $('hud').hidden=true;$('mapBox').hidden=true;clearSpots();$('placeName').textContent='Stadshotellet';$('placeTime').textContent='23:58';
   await wait(1400);await cardP(PROLOGUE.start);clearSpots();
   AUDIO.play('buzz');try{navigator.vibrate?.([60,80,60]);}catch{}
-  DLG.kickNext='Sms · Ellen';const k=await choiceP(PROLOGUE.sms,PROLOGUE.replies);S.k.svar=k;save();clearSpots();
-  await cardP('Du skriver: <em>'+PROLOGUE.replies.find(r=>r[0]===k)[1]+'</em>\n\n'+PROLOGUE.after[k]);clearSpots();
+  DLG.kickNext='Sms · Ellen';const k=await choiceP('<span class="smsb"><small>Ellen</small>'+PROLOGUE.sms+'</span>',PROLOGUE.replies);S.k.svar=k;save();clearSpots();
+  await cardP('Du skriver: <span class="smsb ut">'+PROLOGUE.replies.find(r=>r[0]===k)[1]+'</span>\n\n'+PROLOGUE.after[k]);clearSpots();
   await cardP(PROLOGUE.out);clearSpots();
   S.node='torget';busy=false;
   const n=await playHorror(true);
