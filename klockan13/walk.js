@@ -312,14 +312,31 @@ function drawOwnShadow(dt,t,k){if(STILL||!INNER||filmOn||!snow||document.body.cl
   if(S.night>=8&&!S.f.tva&&!S.done&&shade.still>9&&!busy&&$('card').hidden&&Math.random()<dt*.12){S.f.tva=1;save();shade.two=4.5;AUDIO.play('breath');}
   shade.two=Math.max(0,shade.two-dt);const a2=Math.min(1,shade.two)*Math.min(1,(4.5-shade.two)*2);
   const A=Math.max(shade.a,a2)*.34;if(A<.01)return;
-  // skuggan är en lång strimma som smalnar av uppåt i bilden: två ben närmast dig som går ihop till en kropp, och sedan bara mörker
-  const one=(ox,al,sway)=>{const L=(.24+.1*Math.sin(shade.len))*H*k,bx=(W*.5+ox)*k,by=H*1.03*k,sw=Math.sin(shade.ph*Math.PI)*sway,w=W*k*.016;
-    fc.save();fc.translate(bx,by);fc.rotate(-.04+ox/W*.5);fc.lineCap='round';fc.lineJoin='round';
-    const g=fc.createLinearGradient(0,0,0,-L*1.2);g.addColorStop(0,'rgba(4,6,10,'+(al*.3).toFixed(3)+')');g.addColorStop(.5,'rgba(4,6,10,'+(al*.2).toFixed(3)+')');g.addColorStop(1,'rgba(4,6,10,0)');fc.strokeStyle=g;
-    for(let i=0;i<5;i++){const lw=w*(3.4-i*.62);fc.lineWidth=lw;
-      fc.globalAlpha=.42;for(const sd of [-1,1]){fc.beginPath();fc.moveTo(sd*w*(1.5+sw*sd*.7),0);fc.quadraticCurveTo(sd*w*.9,-L*.2,sw*w*.25,-L*.36);fc.stroke();}fc.globalAlpha=1;
-      fc.lineWidth=lw*1.25;fc.beginPath();fc.moveTo(sw*w*.25,-L*.3);fc.quadraticCurveTo(sw*w*.5,-L*.8,sw*w*.8,-L*1.18);fc.stroke();}
-    fc.restore();};
+  // Skuggan är en människas. Siluetten (ben, jacka, armar, huvud) ritas liten och mjuk i en egen duk, med benen och armarna i gångens
+  // takt, och läggs sedan ut på marken i tunna skivor: störst vid dina fötter, smalare och blekare ju längre bort den faller.
+  const one=(ox,al,sway)=>{
+    if(!shade.c){shade.c=document.createElement('canvas');shade.c.width=240;shade.c.height=560;shade.x=shade.c.getContext('2d');}
+    const c=shade.c,x=shade.x,cw=240,ch=560,m=60,sw=Math.sin(shade.ph*Math.PI)*sway;
+    x.clearRect(0,0,cw,ch);x.save();try{x.filter='blur(5px)';}catch{}x.scale(2,2);
+    x.fillStyle='#04060a';x.strokeStyle='#04060a';x.lineCap='round';x.lineJoin='round';
+    // benen: det ena fram, det andra bak
+    x.lineWidth=15;for(const sd of [-1,1]){const f=sd*sw;x.beginPath();x.moveTo(m+sd*7,150);x.quadraticCurveTo(m+sd*(8+f),206,m+sd*8+f*6,270-Math.max(0,-f)*14);x.stroke();}
+    // jackan
+    x.beginPath();x.moveTo(m-17,158);x.lineTo(m-21,86);x.quadraticCurveTo(m-21,66,m-8,62);x.lineTo(m+8,62);x.quadraticCurveTo(m+21,66,m+21,86);x.lineTo(m+17,158);x.closePath();x.fill();
+    // armarna, i mottakt mot benen
+    x.lineWidth=10;for(const sd of [-1,1]){const f=-sd*sw;x.beginPath();x.moveTo(m+sd*19,78);x.quadraticCurveTo(m+sd*24,114,m+sd*21+f*6,150);x.stroke();}
+    // hals och huvud
+    x.fillRect(m-6,50,12,16);x.beginPath();x.ellipse(m,40,9.5,12,0,0,7);x.fill();
+    x.restore();
+    // lägg ut siluetten i perspektiv i en mellanbild (skivorna får överlappa där, den är ogenomskinlig), tona den bortåt, och rita den sedan en enda gång
+    if(!shade.d){shade.d=document.createElement('canvas');shade.d.width=480;shade.d.height=800;shade.y=shade.d.getContext('2d');}
+    const d=shade.d,y=shade.y,dw=480,dh=800,N=140,lean=-.03+ox/W*.6;
+    y.globalCompositeOperation='source-over';y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';y.clearRect(0,0,dw,dh);
+    for(let i=0;i<N;i++){const t=1-(i+.5)/N,w=dw*(1-.52*t),dy=dh-dh*Math.pow(t,.94)-dh/N;y.drawImage(c,0,i*ch/N,cw,ch/N+.6,dw/2-w/2+lean*dh*t,dy,w,dh/N*1.6);}
+    y.globalCompositeOperation='destination-in';const gr=y.createLinearGradient(0,dh,0,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.5,'rgba(0,0,0,.72)');gr.addColorStop(.85,'rgba(0,0,0,.36)');gr.addColorStop(1,'rgba(0,0,0,.2)');y.fillStyle=gr;y.fillRect(0,0,dw,dh);
+    const L=(.36+.03*Math.sin(shade.len))*H*k,bw=Math.min(W*.15,H*.27)*k,bx=(W*.5+ox)*k,by=H*1.005*k;
+    fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='high';fc.globalAlpha=Math.min(.78,al*2.1);fc.drawImage(d,bx-bw/2,by-L,bw,L);
+    fc.globalAlpha=1;};
   if(shade.a>.02)one(0,A,1);if(a2>.02)one(W*.07,a2*.3,0);}
 // Cykeln: på en väg du valt (knappen Cykla, eller B) rullar du resten av sträckan i stället för att gå. Ingen gung, bara kedjan och farten.
 // I snön går det inte fort, och det är halt: ibland slinter hjulet.
