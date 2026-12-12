@@ -795,17 +795,18 @@ for(const [node,list] of Object.entries(OL_SPOTS)) SPOTS[node] = (SPOTS[node]||[
         if(r.result==='tagen'){ s.k.ol3=1; s.k.ol3miss=1; a.sfx('glitch'); a.note('O\'Learys: jag väntade för länge. Det som stod på banan kom ända fram');
           return a.say('Ljuset över banan slocknar. Det står alldeles intill dig, och det är kallare än klotet.\n\n<!--ljud:steps-->När lamporna tänds igen är banan tom. Små blöta steg går förbi dig i mörkret, så nära att det drar kallt om benen, och ut genom dörren.'); }
         a.say('Du lägger tillbaka klotet och backar från banan. Skärmarna lyser kvar. <em>13</em>.'); })); }; }
-// ---------- Sandgrundsudden: spöet vid stolen ----------
-// Flugfisket i Klarälven framför Stadshotellet (fiske/, samma fiske som i Sutherland i regn). Ett sidospår: inga nycklar, bara det du drar upp.
+// ---------- Stranden: vattnet under ekan ----------
+// Flugfisket (fiske/, samma fiske som i Sutherland i regn) vid en tjärn som inte finns på kartan. Vägen dit går under den upp- och nervända ekan på stranden, natt 2 till 4 (natt 5 ligger där bara en grop i snön).
+// Ett sidospår: inga nycklar, bara det du drar upp.
 // De två första gångerna är det fisk. Sedan drar det nedåt, och i håven ligger sådant någon har tappat. Den sista gången håvar du inte.
-const FISKE_NOTE={fisk:'Älven: en öring ur det svarta vattnet, kall som sten. Jag släppte tillbaka den',vante:'Älven: det jag drog upp var en barnvante. Den var torr på insidan',
-  nyckel:'Älven: en hotellnyckel på mässingsbricka. 313. Den var varm',slut:'Älven: den sista gången håvade jag inte. Fönstren i hotellet slocknade, alla utom ett. Det knackade under isen'};
-SPOTS.alven=(SPOTS.alven||[]).concat([{id:'spo', x:.33, y:.9, label:'Spöet', when:s=>s.night>=2&&!s.k.fiskeSlut,
-  act:(s,a)=>{ if(!a.fiske) return a.say('Ett flugspö ligger på kajkanten, riggat. Flugan är blöt.\n\nDu låter det ligga.');
-    const go=()=>a.fiske({n:s.k.fiske||0},r=>{ const got=(r&&r.got)||[]; for(const g of got) if(FISKE_NOTE[g]) a.note(FISKE_NOTE[g]); if(r&&r.n!=null) s.k.fiske=r.n;
-      if(r&&r.result==='slut'){ s.k.fiskeSlut=1; a.sfx('crack'); return a.say('Du står uppe på gatan. Du minns inte att du sprang.\n\nSpöet ligger kvar på kajkanten. Linan går rakt ner i det svarta, spänd.\n\nDen rycker. En gång.'); }
-      a.say(got.length?'Du lägger tillbaka spöet på kajkanten, som det låg. Flugan är fortfarande blöt.':'Du lägger tillbaka spöet på kajkanten, som det låg.'); });
-    if(!s.k.fiskeSett){ s.k.fiskeSett=1; return a.say('Nedanför dig, på kajkanten, ligger ett flugspö. Riggat. Rullen är isig men linan löper. Flugan är blöt, som om någon just har lyft den ur vattnet.\n\nDet är minus sex grader. Ingen fiskar med fluga i december.\n\nDu tar spöet ändå. Det känns som om det väntades av dig.', go); }
+const FISKE_NOTE={fisk:'Tjärnen under ekan: en öring ur det svarta vattnet, kall som sten. Jag släppte tillbaka den',vante:'Tjärnen under ekan: det jag drog upp var en barnvante. Den var torr på insidan. En gran på andra sidan var borta',
+  nyckel:'Tjärnen under ekan: en hotellnyckel på mässingsbricka. 313. Den var varm',slut:'Tjärnen under ekan: den sista gången håvade jag inte. Granarna gick in i dimman. Linan gick uppåt. Det knackade ovanifrån'};
+SPOTS.strand=(SPOTS.strand||[]).concat([{id:'spo', x:.23, y:.66, label:'Ekan', when:s=>s.night>=2&&s.night<=4&&!s.k.fiskeSlut,
+  act:(s,a)=>{ if(!a.fiske) return a.say('Under ekan lyser en lykta. Du låter den vara.');
+    const go=()=>a.fiske({n:s.k.fiske||0,p:'t'},r=>{ const got=(r&&r.got)||[]; for(const g of got) if(FISKE_NOTE[g]) a.note(FISKE_NOTE[g]); if(r&&r.n!=null) s.k.fiske=r.n;
+      if(r&&r.result==='slut'){ s.k.fiskeSlut=1; a.sfx('crack'); return a.say('Du ligger på rygg i snön bredvid ekan. Du minns inte att du kröp ut.\n\nDu lyfter på relingen. Där under finns bara snö nu, hårt packad, som om den har legat där hela vintern.\n\nDu har flugan i handen. Linan går från den rakt ner i snön. Den är spänd.'); }
+      a.say(got.length?'Du kryper ut under ekan igen. Snön är som den var. Dina ärmar är våta.':'Du kryper ut under ekan igen. Snön är som den var.'); });
+    if(!s.k.fiskeSett){ s.k.fiskeSett=1; return a.say('En eka ligger uppochner i snön, med en tänd lykta vid kanten. Du lyfter på relingen.\n\nDär under finns ingen snö. Där finns gräs, och en slänt som går nedåt, längre än en båt är djup. Längst ner ligger ett vatten, svart och stilla.\n\nI gräset ligger ett flugspö, riggat. Flugan är blöt. Du tar det och kryper in.', go); }
     go(); }}]);
 // fler saker på långa gator
 ROAD.push(

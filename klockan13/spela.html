@@ -31,15 +31,15 @@ const touch=!matchMedia('(hover:hover) and (pointer:fine)').matches;
 const NEAR=['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.'];
 const STEG=['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken.'];
 const ORD=[[3,1,2],[2,3,1],[1,3,2],[3,2,1]];
-const fiske=q=>new Promise(ok=>{const f=document.createElement('iframe');f.allow='gamepad; autoplay';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;background:#000';f.src='fiske/index.html?v=2'+q;const on=e=>{if(e.source!==f.contentWindow||!e.data||!e.data.k13fiske)return;removeEventListener('message',on);f.remove();ok(e.data);};addEventListener('message',on);f.addEventListener('load',()=>{try{f.contentWindow.focus();}catch{}});document.body.append(f);});
+const fiske=q=>new Promise(ok=>{const f=document.createElement('iframe');f.allow='gamepad; autoplay';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;background:#000';f.src='fiske/index.html?v=3&p=t'+q;const on=e=>{if(e.source!==f.contentWindow||!e.data||!e.data.k13fiske)return;removeEventListener('message',on);f.remove();ok(e.data);};addEventListener('message',on);f.addEventListener('load',()=>{try{f.contentWindow.focus();}catch{}});document.body.append(f);});
 const SPEL=[
  ['Nattlinje 6','Kör bussen ut ur staden. Vid sista lyktan fastnar gasen.',()=>import('./buss.js?v=6').then(m=>m.startBuss({touch}))],
  ['Nattlinje 6 · stanna där det lyser','Den lugna färden. Sex ljus i snön.',()=>import('./buss.js?v=6').then(m=>m.startBuss({mode:'ellen',touch}))],
  ['Bana 13 · hel serie','Tio rutor, tio käglor, riktig poängräkning.',()=>import('./bowl.js?v=3').then(m=>m.startBowl({mode:'fri',touch}))],
  ['Bana 13 · sportolja','Samma serie på jämn olja. Banan förlåter mindre.',()=>import('./bowl.js?v=3').then(m=>m.startBowl({mode:'fri',oil:'sport',touch}))],
  ['Bana 13 · natten','Tretton käglor, tre slag. Något står bakom käglorna.',()=>import('./bowl.js?v=3').then(m=>m.startBowl({mode:'natt',touch}))],
- ['Klarälven · fritt fiske','Flugfiske framför Stadshotellet. Bara fisk.',()=>fiske('&fri=1')],
- ['Klarälven · natten','Samma vatten. Det är inte bara fisk där.',()=>fiske('&n=0')],
+ ['Tjärnen · fritt fiske','Flugfiske vid tjärnen under ekan. Bara fisk.',()=>fiske('&fri=1')],
+ ['Tjärnen · natten','Samma vatten. Det är inte bara fisk där.',()=>fiske('&n=0')],
  ['Pannhallen · ventilerna','Tre hjul i rätt ordning, medan trycket stiger.',()=>import('./hall.js?v=1').then(m=>m.startHall({task:'ventil',order:ORD[Math.floor(Math.random()*ORD.length)],known:true,p0:.15,touch}))],
  ['Pannhallen · vattnet','Strömmen är bruten. Hitta brytaren och pumpen på ljudet.',()=>import('./hall.js?v=1').then(m=>m.startHall({task:'kabel',p0:.15,touch}))],
  ['Pannhallen · tändlågan','Håll lågan stilla i luckan.',()=>import('./hall.js?v=1').then(m=>m.startHall({task:'laga',near:NEAR,p0:.2,touch}))],
