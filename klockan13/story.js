@@ -783,6 +783,18 @@ const OL_SPOTS = {
   ]
 };
 for(const [node,list] of Object.entries(OL_SPOTS)) SPOTS[node] = (SPOTS[node]||[]).concat(list);
+// Bana 13 i tre dimensioner (bowl.js): tretton käglor, tre slag, och det som står bakom käglorna. Det gamla sättet finns kvar som reserv.
+{ const b=OL_SPOTS.ol_bowl[0], old=b.act;
+  b.act=(s,a)=>{ if(!a.bowl) return old(s,a);
+    a.say('Bara en bana är tänd. Längst bort, där käglorna borde stå, står tretton par barnkängor, uppställda i triangel. Blöta av smält snö.\n\nKlotet ligger mitt på banan, täckt av rimfrost. Alla skärmar ovanför banorna lyser rött. <em>13</em>.\n\nDu tar upp klotet. Det är så kallt att det bränner i handen.',
+      ()=>a.bowl({mode:'natt'},r=>{ if(!r||r.result==='ingen3d') return old(s,a);
+        if(r.result==='klar'){ s.k.ol3=1; a.sfx('crack'); a.note('O\'Learys: tretton käglor på bana 13. Jag slog ner alla. Tavlan skrev mina initialer');
+          return a.say('Tretton käglor ligger. Svepet tar dem, en efter en, och ställer inte upp några nya.\n\nKlotet kommer inte tillbaka. Returen står tom.\n\nPå skärmarna, i den lilla rutan där spelarens namn ska stå: <em>R. E.</em>'); }
+        if(r.result==='kvar'){ s.k.ol3=1; s.k.ol3miss=1; a.sfx('glitch'); a.note('O\'Learys: det stod kvar på bana 13 när ljuset kom tillbaka. Sedan hörde jag kängorna gå');
+          return a.say((r.left===1?'En kägla står kvar när ljuset kommer tillbaka.':'Det står käglor kvar när ljuset kommer tillbaka.')+' Svepet rör sig inte.\n\n<!--ljud:steps-->Sedan hör du kängorna. Små steg, blöta, över banan, mot dig. De stannar en meter framför dig. Där finns ingenting.\n\nSedan går de förbi dig, så nära att det drar kallt om benen, och ut genom dörren.'); }
+        if(r.result==='tagen'){ s.k.ol3=1; s.k.ol3miss=1; a.sfx('glitch'); a.note('O\'Learys: jag väntade för länge. Det som stod på banan kom ända fram');
+          return a.say('Ljuset över banan slocknar. Det står alldeles intill dig, och det är kallare än klotet.\n\n<!--ljud:steps-->När lamporna tänds igen är banan tom. Små blöta steg går förbi dig i mörkret, så nära att det drar kallt om benen, och ut genom dörren.'); }
+        a.say('Du lägger tillbaka klotet och backar från banan. Skärmarna lyser kvar. <em>13</em>.'); })); }; }
 // fler saker på långa gator
 ROAD.push(
   {id:'kor', sfx:'whisper', txt:'Ur en dagvattenbrunn hörs barn som sjunger. Det är ingen sång. Det är räkning, i kör, långsamt, med en melodi som en psalm.\n\nDe kommer till tolv. De väntar.\n\nDu inser att de väntar på dig.'},
