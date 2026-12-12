@@ -1167,9 +1167,13 @@ function drawCity(c,R,big){
   const [x,y]=P(cx,cz),a=n.cam.yaw*Math.PI/180,fx=-Math.sin(a),fz=-Math.cos(a),L=(big?7:9)*k;
   g.fillStyle='#fff';g.strokeStyle='rgba(8,12,16,.9)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x+fx*L,y+fz*L);g.lineTo(x-fx*L*.6-fz*L*.6,y-fz*L*.6+fx*L*.6);g.lineTo(x-fx*L*.25,y-fz*L*.25);g.lineTo(x-fx*L*.6+fz*L*.6,y-fz*L*.6-fx*L*.6);g.closePath();g.stroke();g.fill();
 }
+// TEST: genvägar i kartan rakt in i de nya 3D-momenten. Rör inte berättelsen eller sparningen. Tas bort efter test (TESTSPEL, data-test nedan).
+const TESTSPEL=[['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
+  ['Värmeverket · tändlågan (test)',a=>a.hall({task:'laga',p0:.2,near:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.']},TESTSVAR)],['Värmeverket · spaken (test)',a=>a.hall({task:'spak',p0:.2,near:['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken.']},TESTSVAR)]];
+const TESTSVAR=r=>toast('Test: '+({klar:'klarat',kvar:'käglor kvar',tagen:'det tog dig',tryck:'trycket nådde toppen',klev:'du gick ut',ingen3d:'3D-läget gick inte att starta'}[r&&r.result]||'slut')+(r&&r.score!=null?' · '+r.score+' poäng':''));
 function renderLmk(){const box=$('lmk');if(!box)return;const n=W0.nodes[S.node],far=n.cam.x>1000;
   box.innerHTML=LANDMARKS.filter(([id])=>W0.nodes[id]).map(([id,name])=>{const m=W0.nodes[id],d=far?null:Math.round(Math.hypot(m.cam.x-n.cam.x,m.cam.z-n.cam.z)/10)*10;
-    return `<button type="button" data-id="${id}"${id===S.node?' class="here"':''}><b>${name}</b>${d!=null&&id!==S.node?`<i>${d} m</i>`:id===S.node?'<i>här</i>':''}</button>`;}).join('');}
+    return `<button type="button" data-id="${id}"${id===S.node?' class="here"':''}><b>${name}</b>${d!=null&&id!==S.node?`<i>${d} m</i>`:id===S.node?'<i>här</i>':''}</button>`;}).join('')+TESTSPEL.map(([name],i)=>`<button type="button" data-test="${i}"><b>${name}</b></button>`).join('');}
 function drawBig(){const c=$('bigMapC'),lh=$('lmk')?$('lmk').getBoundingClientRect().height:0,cs=Math.max(220,Math.min(innerWidth*.92,(innerHeight-lh-34)*.97)),px=Math.round(cs*Math.min(2,devicePixelRatio||1));c.style.width=c.style.height=cs+'px';if(c.width!==px)c.width=c.height=px;drawCity(c,700,true);}
 let bigT=null;
 // tryck på den stora kartan: gå dit. Närmast en av berättelsens platser (inom 16 px) går du dit, annars till närmaste gatupunkt.
@@ -1177,7 +1181,7 @@ function pickOnMap(px,py){const T=bigT;if(!T)return null;const x=T.cx+(px-T.w/2)
   const d=m=>Math.hypot(m.cam.x-x,m.cam.z-z),story=all.filter(isStory).sort((a,b)=>d(a)-d(b))[0];if(story&&d(story)*T.s<16*(T.w/400))return [story.id];
   const near=all.filter(m=>/^v\d/.test(m.id)).sort((a,b)=>d(a)-d(b));if(!near.length||d(near[0])>45)return null;return near.filter(m=>d(m)<d(near[0])+2).map(m=>m.id);}
 if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.innerHTML='<canvas id="bigMapC"></canvas><div id="lmk"></div><small>Tryck på en plats eller gata för att gå dit · tryck utanför för att stänga</small>';document.body.append(b);
-  b.querySelector('#lmk').addEventListener('click',e=>{const t=e.target.closest('button[data-id]');e.stopPropagation();if(!t)return;b.hidden=true;const id=t.dataset.id;
+  b.querySelector('#lmk').addEventListener('click',e=>{const tt=e.target.closest('button[data-test]');if(tt){e.stopPropagation();b.hidden=true;if(busy){toast('Vänta tills du står still');return;}TESTSPEL[+tt.dataset.test][1](api);return;}const t=e.target.closest('button[data-id]');e.stopPropagation();if(!t)return;b.hidden=true;const id=t.dataset.id;
     if(id===S.node){toast('Du är redan här');return;}if(busy){route=[];pendingPick=[id];toast('Går till '+W0.nodes[id].title);return;}pickRoute([id]);});
   b.addEventListener('click',e=>{const c=e.target,r=c.getBoundingClientRect(),k=c.width/(r.width||1);b.hidden=true;if(c.id!=='bigMapC')return;
     const ids=pickOnMap((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(!ids){toast('Ingen gata där');return;}
