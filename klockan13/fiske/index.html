@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sandgrundsudden</title>
+<link rel="stylesheet" href="sutherland.css?v=1">
+<link rel="stylesheet" href="k13.css?v=1">
+</head>
+<body class="fishing">
+<main class="viewer" id="viewer"><div class="stage" id="stage"><img id="imgA" class="on" src="img/udden.jpg" alt="" decoding="async"></div></main>
+<canvas id="cv" class="cv" aria-hidden="true"></canvas>
+<div class="scrim-bottom"></div>
+<div class="hint" id="hint" hidden></div>
+<div class="bottom">
+  <p class="cap" id="cap"></p>
+  <div class="fishrow" id="fishrow">
+    <div class="chips" id="flies" role="group" aria-label="Fluga"></div>
+    <button class="cast" id="castBtn" type="button">Kasta</button>
+  </div>
+</div>
+<button id="mBox" hidden></button><button id="btnSound" aria-pressed="false" hidden></button>
+<div class="sheet" id="boxSheet" hidden><div class="sheet-card" role="dialog" aria-modal="true"><h2 id="boxTitle">Flugasken</h2><p class="src" id="boxNote"></p><div class="box" id="boxGrid"></div><button class="close" id="boxClose">Stäng</button></div></div>
+<button id="k13Out" type="button">Gå därifrån</button>
+<div id="k13Ret" hidden></div><p id="k13Keys" hidden></p>
+<div id="k13Card" hidden><p id="k13CardText"></p></div>
+<script src="shim.js?v=1"></script>
+<script src="fishai.js?v=1"></script>
+<script src="sound.js?v=1"></script>
+<script src="gear.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="flybox.js?v=1"></script>
+<script src="fight.js?v=1"></script>
+<script src="k13.js?v=1"></script>
+</body>
+</html>
