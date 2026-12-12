@@ -82,15 +82,16 @@ function setCommon(p, t, LW) {
   gl.uniform3f(uni(p, "TD"), dx / n, dy / n, 1 / n); gl.uniform1f(uni(p, "TI"), S.torchLv);
 }
 var keys = {}, pb = {}, last = performance.now(), acc = 0, frames = 0, t0 = performance.now();
-addEventListener("keydown", function (e) { var k = e.key.toLowerCase(); if (k === "f") S.torch ^= 1; if (k === "s") S.snow = (S.snow + 1) % 3; if (k === "l") killNext(); if (k === "p") S.par ^= 1; if (k === "h") document.body.classList.toggle("ren"); if (k === "r") S.dead = [0, 0, 0, 0, 0, 0], S.kill = -1, S.target = [0, 0, 0, 0, 0, 0]; });
+addEventListener("keydown", function (e) { var k = e.key.toLowerCase(); if (k === "f") S.torch ^= 1; if (k === "s") S.snow = (S.snow + 1) % 3; if (k === "l") killNext(); if (k === "p") S.par ^= 1; if (k === "h") document.body.classList.toggle("ren"); if (k === "escape" || k === "backspace") back(); if (k === "r") S.dead = [0, 0, 0, 0, 0, 0], S.kill = -1, S.target = [0, 0, 0, 0, 0, 0]; });
 addEventListener("pointermove", function (e) { S.aim = [e.clientX / innerWidth, e.clientY / innerHeight]; S.camT = [(e.clientX / innerWidth - 0.5) * 0.02, (e.clientY / innerHeight - 0.5) * 0.008]; });
 S.target = [0, 0, 0, 0, 0, 0]; S.camT = [0, 0]; S.torchLv = 1; var ORDER = [2, 5, 1, 4, 3, 0];
+function back() { if (history.length > 1) history.back(); else location.href = "index.html"; }
 function killNext() { S.kill++; if (S.kill >= ORDER.length) { S.kill = -1; S.target = [0, 0, 0, 0, 0, 0]; return; } S.target[ORDER[S.kill]] = 1; }
 function pad(dt) { var gp = Array.prototype.find.call(navigator.getGamepads ? navigator.getGamepads() : [], function (p) { return p && p.connected; }); if (!gp) return;
   var dz = function (v) { return Math.abs(v) < 0.14 ? 0 : v; }, e = function (i) { var on = gp.buttons[i] && gp.buttons[i].pressed, was = pb[i]; pb[i] = on; return on && !was; };
   S.aim[0] = Math.min(1, Math.max(0, S.aim[0] + dz(gp.axes[0]) * dt * 0.55)); S.aim[1] = Math.min(1, Math.max(0, S.aim[1] + dz(gp.axes[1]) * dt * 0.55));
   S.camT = [dz(gp.axes[2] || 0) * 0.012, dz(gp.axes[3] || 0) * 0.005];
-  if (e(0)) S.torch ^= 1; if (e(2)) killNext(); if (e(3)) S.snow = (S.snow + 1) % 3; if (e(1)) S.par ^= 1; if (e(9)) document.body.classList.toggle("ren"); }
+  if (e(0)) S.torch ^= 1; if (e(2)) killNext(); if (e(3)) S.snow = (S.snow + 1) % 3; if (e(1)) S.par ^= 1; if (e(9)) document.body.classList.toggle("ren"); if (e(8)) back(); }
 function frame(now) {
   var dt = Math.min(0.05, (now - last) / 1000); last = now; pad(dt); size();
   for (var i = 0; i < 6; i++) { var tg = S.target[i], d = S.dead[i]; if (tg > d) { var k = Math.min(1, d + dt * 0.55); S.dead[i] = k; } else if (tg < d) S.dead[i] = Math.max(0, d - dt * 2); }
@@ -112,7 +113,7 @@ Promise.all([load("img/torget.jpg"), load("img/torget_d.jpg")]).then(function (i
   vaoQ = gl.createVertexArray(); gl.bindVertexArray(vaoQ); var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   var a = new Float32Array(N * 4), seed = 1234567; function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } for (var i = 0; i < a.length; i++) a[i] = rnd();
   vaoS = gl.createVertexArray(); gl.bindVertexArray(vaoS); var b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-  document.getElementById("keys").textContent = "Mus eller vänster spak: ficklampan · höger spak: kameran · F / A: ficklampa · L / X: släck en lykta · S / Y: snö · P / B: kamerarörelse · H / Start: göm text";
+  document.getElementById("keys").textContent = "Mus eller vänster spak: ficklampan · höger spak: kameran · F / A: ficklampa · L / X: släck en lykta · S / Y: snö · P / B: kamerarörelse · H / Start: göm text · Esc / Visa-knappen: tillbaka till spelet";
   requestAnimationFrame(frame);
 }).catch(function (e) { document.getElementById("hud").textContent = "Fel: " + e.message; console.error(e); });
 </script>
