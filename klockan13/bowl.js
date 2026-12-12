@@ -123,6 +123,18 @@ export function makeWorld(n=10,K={}){
   W.quiet=()=>W.pins.every(p=>p.out||p.held||p.sleep);
   return W;}
 
+// ---------- käglornas ljud ----------
+// Trä som slås ger ingen ton. Det ger ett brett, kort brus från själva stöten, några hårt dämpade resonanser i kroppen och en dov duns.
+// Varje slags stöt (klot mot kägla, kägla mot kägla, kägla mot banan, kägla mot sargen) får sin egen vågform, i flera varianter.
+const HITS={bp:{ng:11,tn:.02,fc:1700,hp:140,base:[330,450],mode:.5,tm:.034,th:92,ta:.4,tt:.06},pp:{ng:9,tn:.015,fc:1900,hp:260,base:[520,760],mode:.62,tm:.024,th:215,ta:.2,tt:.028},
+  pf:{ng:10,tn:.017,fc:1500,hp:170,base:[300,420],mode:.5,tm:.028,th:140,ta:.3,tt:.038},pw:{ng:10,tn:.022,fc:1000,hp:100,base:[230,310],mode:.4,tm:.034,th:105,ta:.42,tt:.055}};
+export function hitWave(sr,kind,seed){const H=HITS[kind],n=Math.floor(sr*.3),a=new Float32Array(n);let s=(seed*9301+49297)%233280;const r=()=>(s=(s*9301+49297)%233280)/233280;
+  const base=H.base[0]+(H.base[1]-H.base[0])*r(),RAT=[1,1.71+r()*.1,2.58+r()*.2,3.7+r()*.4,5.1+r()*.5],ph=RAT.map(()=>r()*6.28),kl=1-Math.exp(-6.2832*H.fc/sr),kh=1-Math.exp(-6.2832*H.hp/sr);let lp=0,lp2=0,hp=0,pk=0;
+  for(let i=0;i<n;i++){const t=i/sr;let x=(r()*2-1)*Math.exp(-t/H.tn)*(1-Math.exp(-t/.0004));lp+=(x-lp)*kl;lp2+=(lp-lp2)*kl;hp+=(lp2-hp)*kh;let y=(lp2-hp)*H.ng;
+    for(let k=0;k<5;k++)y+=H.mode/(1+k*.9)*Math.sin(6.2832*base*RAT[k]*t+ph[k])*Math.exp(-t/(H.tm/(1+k*.55)));
+    y+=H.ta*Math.sin(6.2832*H.th*t*(1-t*1.6))*Math.exp(-t/H.tt)*(1-Math.exp(-t/.002));a[i]=y;pk=Math.max(pk,Math.abs(y));}
+  for(let i=0;i<n;i++)a[i]*=.9/pk*(i>n-400?(n-i)/400:1);return a;}
+
 // ---------- bilden ----------
 const LIGHT=`
 uniform vec3 uCam;uniform vec4 uLp[8];uniform vec4 uLc[8];uniform vec4 uDark;uniform float uPre;uniform float uAmb;uniform vec4 uPb[15];uniform vec4 uPh[15];uniform int uPn;uniform vec3 uScr;uniform float uLampK;
@@ -348,7 +360,7 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
   // grannbanan: någon annan spelar där, med samma fysik
   const NB=NATT?null:{W:makeWorld(10),ms:{pt:0},ph:'wait',t:7+Math.random()*6,n:0,hitT:null,doneT:null};
   // ---------- ljudet ----------
-  let ac=null,mast=null,rev=null,nbuf=null,rollG=null,rollF=null,rollP=null,rumG=null,dkG=null,machG=null,machP=null;
+  let HB=null,tumE=0,tumG=null,ac=null,mast=null,rev=null,nbuf=null,rollG=null,rollF=null,rollP=null,rumG=null,dkG=null,machG=null,machP=null;
   const pan=(x,y,z)=>{const p=ac.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=2.2;p.rolloffFactor=1;p.maxDistance=60;if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=-z;}else p.setPosition(x,y,-z);p.connect(mast);p.connect(rev);return p;};
   const mvPan=(p,x,y,z)=>{const t=ac.currentTime;if(p.positionX){p.positionX.setTargetAtTime(x,t,.04);p.positionY.setTargetAtTime(y,t,.04);p.positionZ.setTargetAtTime(-z,t,.04);}else p.setPosition(x,y,-z);};
   try{ac=new (window.AudioContext||window.webkitAudioContext)();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;lim.connect(ac.destination);
@@ -359,6 +371,8 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
     {const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=170;const g=ac.createGain();g.gain.value=NATT?.05:.09;noise().connect(f);f.connect(g);g.connect(mast);}
     {rollF=ac.createBiquadFilter();rollF.type='lowpass';rollF.frequency.value=400;rollG=ac.createGain();rollG.gain.value=0;rollP=pan(0,.1,0);rollP.refDistance=3.5;noise().connect(rollF);rollF.connect(rollG);rollG.connect(rollP);
       const bf=ac.createBiquadFilter();bf.type='bandpass';bf.frequency.value=74;bf.Q.value=1.2;rumG=ac.createGain();rumG.gain.value=0;noise().connect(bf);bf.connect(rumG);rumG.connect(rollP);}
+    HB={};for(const k of ['bp','pp','pf','pw']){HB[k]=[];for(let i=0;i<6;i++){const a=hitWave(ac.sampleRate,k,i*7+3),b=ac.createBuffer(1,a.length,ac.sampleRate);b.copyToChannel(a,0);HB[k].push(b);}}
+    {tumG=ac.createGain();tumG.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=620;noise().connect(f);f.connect(tumG);const f2=ac.createBiquadFilter();f2.type='bandpass';f2.frequency.value=1300;f2.Q.value=.7;const g2=ac.createGain();g2.gain.value=.35;noise().connect(f2);f2.connect(g2);g2.connect(tumG);tumG.connect(pan(0,.1,HEAD+.6));}
     {machG=ac.createGain();machG.gain.value=0;machP=pan(0,.6,HEAD+.3);const os=ac.createOscillator();os.type='sawtooth';os.frequency.value=58;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=420;os.connect(f);f.connect(machG);const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=900;nf.Q.value=.8;const ng=ac.createGain();ng.gain.value=.35;noise().connect(nf);nf.connect(ng);ng.connect(machG);machG.connect(machP);os.start();}
     if(!NATT){const g=ac.createGain();g.gain.value=.05;for(const [f,q,r] of [[420,1.2,.13],[760,1.6,.21],[1250,2,.17]]){const bf=ac.createBiquadFilter();bf.type='bandpass';bf.frequency.value=f;bf.Q.value=q;const a=ac.createGain();a.gain.value=.6;const lf=ac.createOscillator();lf.frequency.value=r;const lg=ac.createGain();lg.gain.value=.4;lf.connect(lg);lg.connect(a.gain);lf.start();noise().connect(bf);bf.connect(a);a.connect(g);}g.connect(pan(-5,1.4,-8));g.connect(pan(5,1.4,-9));}
     if(NATT){dkG=ac.createGain();dkG.gain.value=0;for(const q of [41,43.6]){const os=ac.createOscillator();os.frequency.value=q;const g=ac.createGain();g.gain.value=.5;os.connect(g);g.connect(dkG);os.start();}
@@ -367,7 +381,8 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
   const T=()=>ac.currentTime;
   const tone=(f,d,v=.2,type='sine',f2,dst)=>{if(!ac)return;const t=T(),os=ac.createOscillator(),q=ac.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(f2)os.frequency.exponentialRampToValueAtTime(f2,t+d);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,t+d);os.connect(q);q.connect(dst||mast);if(!dst)q.connect(rev);os.start(t);os.stop(t+d+.05);};
   const hiss=(d,v=.2,f=1200,Qv=1,dst,ty='bandpass',at=.002)=>{if(!ac)return;const n=ac.createBufferSource();n.buffer=nbuf;n.loop=true;const fl=ac.createBiquadFilter();fl.type=ty;fl.frequency.value=f;fl.Q.value=Qv;const q=ac.createGain(),t=T();q.gain.setValueAtTime(.0001,t);q.gain.linearRampToValueAtTime(v,t+at);q.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(fl);fl.connect(q);q.connect(dst||mast);if(!dst)q.connect(rev);n.start(t,Math.random());n.stop(t+d+.05);};
-  const clack=(x,y,z,v,big)=>{if(!ac)return;const p=pan(x,y,z);hiss(.06+Math.random()*.07,v,1300+Math.random()*2300,3.2,p);tone(620+Math.random()*900,.06,v*.3,'triangle',0,p);if(big){tone(130,.16,v*.7,'sine',55,p);hiss(.2,v*.5,380,.8,p);}};
+  // en stöt: rätt vågform för det som slog i, lite olika varje gång
+  const clack=(x,y,z,v,kind)=>{if(!ac||!HB)return;const k=kind===true?'bp':HB[kind]?kind:'pp',L=HB[k],s=ac.createBufferSource();s.buffer=L[(Math.random()*L.length)|0];s.playbackRate.value=.88+Math.random()*.26;const g=ac.createGain();g.gain.value=v*(k==='bp'?1.5:1.1);s.connect(g);g.connect(pan(x,y,z));s.start();tumE+=v*.22;};
   const clunk=(x,z,v=.4)=>{if(!ac)return;const p=pan(x,.5,z);tone(96,.22,v,'triangle',60,p);hiss(.09,v*.5,700,1,p);};
   const rumble=(weak,strong,ms=90)=>{for(const gp of pads()){const va=gp.vibrationActuator;if(!va||!va.playEffect)continue;try{va.playEffect('dual-rumble',{duration:ms,weakMagnitude:clamp(weak,0,1),strongMagnitude:clamp(strong,0,1)});}catch{}}};
 
@@ -447,14 +462,14 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
       else if(e.k==='gut'){if(ac&&!st.mute){const p=pan(e.x,0,e.z);tone(110,.25,.5,'triangle',70,p);hiss(.15,.3,520,2,p);}rumble(.6,.3,180);}
       else if(e.k==='pit'){if(ac&&!st.mute){const p=pan(e.x,0,e.z);tone(62,.3,.5,'sine',38,p);hiss(.3,.25,260,.7,p,'lowpass');}}
       else{if(e.k==='bp'&&st.hitT==null){st.hitT=st.t;st.hitW=W.t;if(st.slowArm)st.slow=.7;rumble(1,1,280);st.shake=Math.max(st.shake,.2);}
-        if(!st.mute&&n<5&&(e.k!=='pf'||e.j>.35)){n++;clack(e.x,e.y,e.z,clamp(e.j*(e.k==='bp'?.13:.3),.05,1),e.k==='bp');}}}W.ev.length=0;}
+        if(!st.mute&&n<8&&(e.k!=='pf'||e.j>.2)){n++;clack(e.x,e.y,e.z,clamp(e.j*(e.k==='bp'?.13:.3),.05,1),e.k);}}}W.ev.length=0;}
   function neighbour(dt){const N=NB,Wn=N.W;
     if(N.ph==='wait'){if((N.t-=dt)<0){const b0=14+Math.random()*5,x=xOfBoard(b0);Wn.ev.length=0;Wn.throwBall({x,ang:Math.atan((xOfBoard(b0-4-Math.random()*2)-x)/ARROWS),v:7.4+Math.random()*1.2,rev:26+Math.random()*14,rot:.75,side:-1,grip:.14});N.ph='roll';N.hitT=null;N.doneT=null;N.before=Wn.standing().length;
         if(ac){const p=pan(PITCH,.1,6);hiss(2.3,.1,330,.7,p,'lowpass',.3);}}}
     else if(N.ph==='roll'){Wn.step(dt);const B=Wn.ball;if(B.hit&&N.hitT==null)N.hitT=st.t;if(B.done&&N.doneT==null)N.doneT=st.t;
       if(N.hitT!=null?st.t-N.hitT>3.6:N.doneT!=null&&st.t-N.doneT>1){const stand=Wn.standing().length,rer=stand===0||N.n===1;N.n=rer?0:1;N.ms={pt:0,rerack:rer};N.ph='sweep';}}
     else if(N.ph==='sweep'){Wn.step(dt);if(machine(Wn,N.ms,dt,PITCH,.5)){N.ph='wait';N.t=5+Math.random()*9;}}
-    let n=0;for(const e of Wn.ev)if(e.k!=='land'&&e.k!=='gut'&&e.k!=='pit'&&n<3&&(e.k!=='pf'||e.j>.4)){n++;clack(e.x+PITCH,e.y,e.z,clamp(e.j*.12,.03,.5),e.k==='bp');}Wn.ev.length=0;}
+    let n=0;for(const e of Wn.ev)if(e.k!=='land'&&e.k!=='gut'&&e.k!=='pit'&&n<3&&(e.k!=='pf'||e.j>.4)){n++;clack(e.x+PITCH,e.y,e.z,clamp(e.j*.12,.03,.5),e.k);}Wn.ev.length=0;}
   function snapshot(){const P=W.pins,a=new Float32Array(P.length*13),B=W.ball;for(let i=0;i<P.length;i++){const p=P[i];a.set([p.ex,p.ey,p.ez,p.ux,p.uy,p.uz,p.fx,p.fy,p.fz,p.x,p.y,p.z,p.out?1:0],i*13);}
     st.rec.push({t:W.t,p:a,b:B&&B.z<BK?[B.x,B.y,B.z,B.qx,B.qy,B.qz,B.qw]:null});if(st.rec.length>420)st.rec.shift();}
   function step(dt){st.t+=dt;st.pt+=dt;if(subT>0){subT-=dt;if(subT<=0)sub.classList.remove('in');}if(bigT>0){bigT-=dt;if(bigT<=0)bigEl.classList.remove('in');}if(statT>0){statT-=dt;if(statT<=0)statEl.classList.remove('in');}
@@ -506,6 +521,7 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
     // klotets ljud
     if(ac){const B=W.ball,on=B&&!B.done&&B.land&&!st.mute&&!st.rp,sp=on?Math.hypot(B.vx,B.vz):0,t=T();rollG.gain.setTargetAtTime(on?clamp(sp/9,0,1)*(B.gut?.5:.6):0,t,st.mute?.01:.05);rumG.gain.setTargetAtTime(on?clamp(sp/9,0,1)*.9:0,t,st.mute?.01:.05);
       if(on){rollF.frequency.setTargetAtTime(B.gut?620:240+sp*85,t,.05);mvPan(rollP,B.x,.1,B.z);if(B.z-camP[2]<7&&(st.rt=(st.rt||0)+dt)>.1){st.rt=0;rumble(.22*(1-(B.z-camP[2])/7),0,110);}}
+      tumE*=Math.exp(-dt*2.4);if(tumG)tumG.gain.setTargetAtTime(st.mute||st.rp?0:Math.min(.4,tumE*.5),t,.04);
       const l=ac.listener,lz=st.view==='aim'||st.view==='roll'?camP[2]:Math.min(camP[2],6);if(l.positionX){l.positionX.value=camP[0];l.positionY.value=camP[1];l.positionZ.value=-lz;}else l.setPosition(camP[0],camP[1],-lz);
       if(!NATT&&(st.far-=dt)<0){st.far=9+Math.random()*14;const x=-PITCH*(1+Math.floor(Math.random()*3)),p=pan(x,.1,9);hiss(2.4,.07,300,.7,p,'lowpass',.6);setTimeout(()=>{if(!st.over)for(let i=0;i<6;i++)setTimeout(()=>clack(x,.2,HEAD,.2,i===0),i*40);},2300);}}
     const tx=NATT?'Slag '+Math.min(3,st.bi+1)+' av 3':st.ph==='end'?'Slut · '+st.total:'Ruta '+(st.fr+1)+' · '+st.total;if(info.textContent!==tx)info.textContent=tx;
@@ -595,6 +611,6 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
   let slow=0;
   function loop(now){const raw=(now-last)/1000,dt=clamp(raw,0,.05);last=now;if(raw>.024)slow++;else slow=Math.max(0,slow-.25);if(slow>40&&scale>.5){scale=Math.max(.5,scale-.15);slow=0;fit();}
     if(step(dt)){try{draw(dt);}catch(err){console.error(err);}raf=requestAnimationFrame(loop);}}
-  if(o.debug)window.BOWL={st,W,NB,finish,K,throwNow,camP,BALLS,get scale(){return scale;},res:()=>[RW,RH],hdr:HDR,msaa:()=>!!(T_M&&T_M.ok)};
+  if(o.debug)window.BOWL={st,W,NB,ljud:()=>({hits:HB?Object.keys(HB).map(k=>k+':'+HB[k].length).join(' '):null,tum:+tumE.toFixed(2),ctx:ac&&ac.state}),finish,K,throwNow,camP,BALLS,get scale(){return scale;},res:()=>[RW,RH],hdr:HDR,msaa:()=>!!(T_M&&T_M.ok)};
   raf=requestAnimationFrame(loop);
 });}
