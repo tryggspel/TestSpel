@@ -6,16 +6,20 @@
 <title>Klockan 13 · prov: 3D-lager på Stora torget</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#knappar{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+#knappar button{font:600 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(233,228,216,.9);background:rgba(10,12,14,.62);border:1px solid rgba(233,228,216,.3);border-radius:999px;padding:13px 16px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.pek #knappar{display:flex}body.pek #keys{display:none}body.pek{cursor:auto}body.pek #hud{font-size:10px}
 #hud{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));font:600 12px/1.6 system-ui,sans-serif;letter-spacing:.08em;color:rgba(233,228,216,.8);text-shadow:0 1px 5px #000;white-space:pre;pointer-events:none}
 #keys{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(233,228,216,.55);text-shadow:0 1px 5px #000;text-align:center;pointer-events:none}
-body.ren #hud,body.ren #keys{display:none}
+body.ren #hud,body.ren #keys{display:none}body.ren #knappar button:not([data-k="h"]){display:none}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="hud"></div>
 <div id="keys"></div>
+<div id="knappar"><button data-k="f">Ficklampa</button><button data-k="l">Släck lykta</button><button data-k="s">Snö</button><button data-k="h">Text</button><button data-k="escape">Tillbaka</button></div>
 <script>
 /* Prov: ett 3D-lager ovanpå spelets fotografiska bild. Bilden (3840 punkter) ritas orörd i full upplösning; djupkartan ger varje bildpunkt en plats i rummet.
    Ur den platsen räknas: ficklampans ljus (når längre på nära snö än på fasader långt bort), lyktor som slocknar och tar sitt ljus på snön med sig,
@@ -82,8 +86,13 @@ function setCommon(p, t, LW) {
   gl.uniform3f(uni(p, "TD"), dx / n, dy / n, 1 / n); gl.uniform1f(uni(p, "TI"), S.torchLv);
 }
 var keys = {}, pb = {}, last = performance.now(), acc = 0, frames = 0, t0 = performance.now();
-addEventListener("keydown", function (e) { var k = e.key.toLowerCase(); if (k === "f") S.torch ^= 1; if (k === "s") S.snow = (S.snow + 1) % 3; if (k === "l") killNext(); if (k === "p") S.par ^= 1; if (k === "h") document.body.classList.toggle("ren"); if (k === "escape" || k === "backspace") back(); if (k === "r") S.dead = [0, 0, 0, 0, 0, 0], S.kill = -1, S.target = [0, 0, 0, 0, 0, 0]; });
-addEventListener("pointermove", function (e) { S.aim = [e.clientX / innerWidth, e.clientY / innerHeight]; S.camT = [(e.clientX / innerWidth - 0.5) * 0.02, (e.clientY / innerHeight - 0.5) * 0.008]; });
+function act(k) { if (k === "f") S.torch ^= 1; if (k === "s") S.snow = (S.snow + 1) % 3; if (k === "l") killNext(); if (k === "p") S.par ^= 1; if (k === "h") document.body.classList.toggle("ren"); if (k === "escape" || k === "backspace") back(); if (k === "r") S.dead = [0, 0, 0, 0, 0, 0], S.kill = -1, S.target = [0, 0, 0, 0, 0, 0]; }
+addEventListener("keydown", function (e) { act(e.key.toLowerCase()); });
+// telefon: dra med fingret för ficklampan, knappar för resten. Texten göms bara delvis, så att knapparna alltid finns kvar
+if (matchMedia("(pointer:coarse)").matches) document.body.classList.add("pek");
+document.getElementById("knappar").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) act(b.dataset.k); });
+addEventListener("pointerdown", function (e) { if (e.target === cv) S.aim = [e.clientX / innerWidth, e.clientY / innerHeight]; });
+addEventListener("pointermove", function (e) { if (e.target !== cv) return; S.aim = [e.clientX / innerWidth, e.clientY / innerHeight]; S.camT = [(e.clientX / innerWidth - 0.5) * 0.02, (e.clientY / innerHeight - 0.5) * 0.008]; });
 S.target = [0, 0, 0, 0, 0, 0]; S.camT = [0, 0]; S.torchLv = 1; var ORDER = [2, 5, 1, 4, 3, 0];
 function back() { if (history.length > 1) history.back(); else location.href = "index.html"; }
 function killNext() { S.kill++; if (S.kill >= ORDER.length) { S.kill = -1; S.target = [0, 0, 0, 0, 0, 0]; return; } S.target[ORDER[S.kill]] = 1; }
