@@ -990,7 +990,7 @@
       var dd = Math.hypot(st.land.x - R0.x, st.land.y - R0.y), belly = (st.drag * 1.8 + (st.cast && st.cast.soft ? 0.5 * Math.max(0, 1 - (t - st.land.t) / 6) : 0)) * Math.sign(DRIFT.windX || 1);
       var mf = st.mendFx && t - st.mendFx.t0 < 0.9 ? 1 - (t - st.mendFx.t0) / 0.9 : 0;
       for (i = 0; i <= N; i++) {
-        var s2 = i / N, dr = s2 * dd, z = dr < 3.5 ? R0.z * (1 - dr / 3.5) + 0.02 * (dr / 3.5) : 0.02;
+        var s2 = i / N, dr = (1 - s2) * dd, z = dr < 3.5 ? R0.z * (1 - dr / 3.5) + 0.02 * (dr / 3.5) : 0.02;
         pts.push({ x: st.land.x + (R0.x - st.land.x) * s2 + (belly * Math.sin(Math.PI * s2) + mf * 1.4 * (st.mendFx ? st.mendFx.dir : 0) * Math.sin(Math.PI * s2 * 2)) * Math.min(1, dd / 8), y: st.land.y + (R0.y - st.land.y) * s2, z: z });
       }
     } else if (st.phase === "ready" && st.aim) {              // linan som ligger ute på vattnet
@@ -1007,7 +1007,7 @@
     var tp = tipScreen();
     var hx = innerWidth * 0.78, hy = innerHeight + 30, bend = casting ? -26 * clampN(Math.abs(C.w) / 400, 0, 1) : 12;
     g.beginPath(); g.moveTo(hx * dpr, hy * dpr); g.quadraticCurveTo(((hx + tp.x) / 2 + bend) * dpr, ((hy + tp.y) / 2) * dpr, tp.x * dpr, tp.y * dpr);
-    g.lineWidth = 4.2 * dpr; g.strokeStyle = "#171a18"; g.lineCap = "round"; g.stroke(); g.lineWidth = 1.3 * dpr; g.strokeStyle = "#5b4a35"; g.stroke();
+    g.lineWidth = 4.2 * dpr; g.strokeStyle = "#171a18"; g.lineCap = "round"; g.stroke(); g.lineWidth = 1.3 * dpr; g.strokeStyle = "#8a7556"; g.stroke();
     if ((st.phase === "ready" || casting) && CASTMODE !== "sikt") { if (CASTMODE === "rytm") drawRhythm(t); else drawDial(t); }
     if (HK.drawRelease) HK.drawRelease(t);
     drawExtras(t);

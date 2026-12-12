@@ -1,5 +1,5 @@
 /* Klockan 13: det som Sutherlands fiske behöver runt omkring sig. Fiskets egna filer (game.js, fight.js, flybox.js, gear.js, fishai.js, sound.js)
-   är oförändrade kopior. Här finns plåten (uddens bild), ståndplatsen med vattenmask och kamera, och den del av världen som fisket frågar efter. */
+   är kopior med två ändringar i game.js: linan under drivningen lyfter nu mot stavtoppen (den lyfte vid flugan), och staven har en ljusare kärna så att den syns mot nattvattnet. Här finns plåten (älven framför Stadshotellet), ståndplatsen med vattenmask och kamera, och den del av världen som fisket frågar efter. */
 (function () {
   "use strict";
   var IMG_W = 1920, IMG_H = 1080, stage = document.getElementById("stage"), viewer = document.getElementById("viewer");
@@ -13,11 +13,11 @@
   var PLATE = window.PLATE = { view: view, hooks: {}, fit: fit, apply: apply, coverScale: coverScale, metrics: { casts: 0, fights: 0 }, getNode: function () { return "fish"; } };
   window.addEventListener("resize", fit);
 
-  /* ståndplatsen: längst ut på Sandgrundsudden. Vattnet är det svarta bortom isen; stolen står i vägen och räknas som land. */
-  var STANCE = { eye: 1.8, camCy: 255, bearing: 300, snags: [],
-    maskPoly: [[0, 236], [1920, 226], [1920, 640], [1728, 578], [1459, 536], [1171, 505], [768, 501], [326, 530], [0, 572]],
-    rocks: [[[1136, 410], [1290, 410], [1290, 565], [1136, 565]]] };
-  var SPOT = { id: 913, name: "Sandgrundsudden", species: "Öring", mix: [["Öring", 0.7], ["Gädda", 0.3]], bug: "midge",
+  /* ståndplatsen: kajkanten vid Klarälven, mitt emot Stadshotellet. Öppet vatten hela vägen fram till fötterna; isen ligger längre ut, och ekan och flaken räknas som land. */
+  var STANCE = { eye: 1.6, camCy: 468, bearing: 90, snags: [],
+    maskPoly: [[0, 860], [160, 835], [330, 805], [460, 790], [455, 735], [640, 705], [800, 690], [1140, 645], [1500, 650], [1920, 660], [1920, 1080], [0, 1080]],
+    rocks: [[[798, 598], [1140, 598], [1122, 670], [818, 670]], [[90, 968], [500, 962], [505, 1014], [90, 1016]]] };
+  var SPOT = { id: 913, name: "Klarälven", species: "Öring", mix: [["Öring", 0.7], ["Gädda", 0.3]], bug: "midge",
     climate: "December, strax efter midnatt: minus sex grader, vattnet en grad, vindstilla" };
   function rasterPoly(poly, w, h) { var a = new Uint8Array(w * h), bw = 1920 / w, bh = 1080 / h;
     for (var r = 0; r < h; r++) for (var c = 0; c < w; c++) { var x = (c + 0.5) * bw, y = (r + 0.5) * bh, inside = false;

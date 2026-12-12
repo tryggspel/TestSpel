@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=60';
-import {ELLEN} from './ellen.js?v=35';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=61';
+import {ELLEN} from './ellen.js?v=36';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -1169,7 +1169,7 @@ function drawCity(c,R,big){
 }
 // TEST: genvägar i kartan rakt in i de nya 3D-momenten. Rör inte berättelsen eller sparningen. Tas bort efter test (TESTSPEL, data-test nedan).
 const TESTSPEL=[['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
-  ['Udden · fisket från början (test)',a=>a.fiske({n:0},TESTSVAR)],['Udden · fritt fiske (test)',a=>a.fiske({fri:1},TESTSVAR)],
+  ['Älven · fisket från början (test)',a=>a.fiske({n:0},TESTSVAR)],['Älven · fritt fiske (test)',a=>a.fiske({fri:1},TESTSVAR)],
   ['Värmeverket · tändlågan (test)',a=>a.hall({task:'laga',p0:.2,near:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.']},TESTSVAR)],['Värmeverket · spaken (test)',a=>a.hall({task:'spak',p0:.2,near:['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken.']},TESTSVAR)]];
 const TESTSVAR=r=>toast('Test: '+({klar:'klarat',kvar:'käglor kvar',tagen:'det tog dig',tryck:'trycket nådde toppen',klev:'du gick ut',slut:'du håvade inte',ingen3d:'3D-läget gick inte att starta'}[r&&r.result]||'slut')+(r&&r.score!=null?' · '+r.score+' poäng':''));
 function renderLmk(){const box=$('lmk');if(!box)return;const n=W0.nodes[S.node],far=n.cam.x>1000;
@@ -1403,9 +1403,9 @@ const api={
     import('./bowl.js?v=3').then(m=>m.startBowl({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(r);save();hud();showClock();
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
-  // Sandgrundsudden: flugfisket från Sutherland i regn, i en egen ram (fiske/). Svaret kommer som ett meddelande när du går därifrån.
+  // Klarälven: flugfisket från Sutherland i regn, i en egen ram (fiske/). Svaret kommer som ett meddelande när du går därifrån.
   fiske:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);const f=document.createElement('iframe');f.id='fiske';f.allow='gamepad; autoplay';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;background:#000';
-    f.src='fiske/index.html?v=1&n='+((opt&&opt.n)||0)+(opt&&opt.fri?'&fri=1':'')+(AUDIO.muted?'&muted=1':'');
+    f.src='fiske/index.html?v=2&n='+((opt&&opt.n)||0)+(opt&&opt.fri?'&fri=1':'')+(AUDIO.muted?'&muted=1':'');
     const on=e=>{if(e.source!==f.contentWindow||!e.data||!e.data.k13fiske)return;removeEventListener('message',on);f.remove();AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(e.data);save();hud();showClock();};
     addEventListener('message',on);f.addEventListener('load',()=>{try{f.contentWindow.focus();}catch{}});document.body.append(f);},
   gasFail:()=>{S.k.gl=(S.k.gl||0)+1;S.k['gl'+S.night]=1;S.f.gasOk=1;S.f.caught=1;S.f.caughtTxt=GAS_FAIL;S.t=NIGHT_LEN;save();showClock();showCard(GAS_FAIL);setTimeout(maybeEndNight,600);},

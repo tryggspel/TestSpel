@@ -1,5 +1,5 @@
-/* Klockan 13 ovanpå Sutherlands fiske. Fisket självt är orört; här finns bara det som hör till udden:
-   handkontrollen (som trycker där ett finger skulle ha tryckt), det som sitter på kroken, ljusen på andra sidan älven och vägen tillbaka till berättelsen.
+/* Klockan 13 ovanpå Sutherlands fiske. Fisket självt är orört; här finns bara det som hör till älven:
+   handkontrollen (som trycker där ett finger skulle ha tryckt), det som sitter på kroken, hotellets fönster på andra sidan och vägen tillbaka till berättelsen.
    Adressen bär läget: ?n=antal fångster hittills, ?fri=1 fritt fiske (bara fisk), ?muted=1 tyst. */
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
   var CARDS = {
     vante: ["Det som ligger i håven är ingen fisk.", "En vante. Barnstorlek, stickad, stel av is. Flugan sitter i tummen.", "Den är torr på insidan."],
     nyckel: ["Det väger mer än det borde.", "En nyckel på en mässingsbricka, av den sort hotellet har. Siffrorna är nötta, men du känner dem med tummen: <em>313</em>.", "Den är varm."],
-    slut: ["Det slutar dra. Linan slaknar och blir liggande på vattnet.", "Sedan hör du isen. Långa toner som kommer närmare, in mot udden, under ringarna.", "Det knackar. Underifrån, alldeles framför dina fötter."]
+    slut: ["Det slutar dra. Linan slaknar och blir liggande på vattnet.", "Sedan hör du isen. Långa toner som kommer närmare, in mot kajen, under ringarna.", "Det knackar. Underifrån, mot kajstenen alldeles nedanför dina fötter."]
   };
   var AFTER = ["Den var kall som sten i handen.", "Den här kämpade knappt. Som om något redan hade tröttat ut den."];
   var startFight0 = HK.startFight;
@@ -27,7 +27,7 @@
     if (f) { if (kind === "fisk") { if (!FRI) { f.species = "Öring"; f.size = Math.min(f.size, 1.15); f.big = false; } } else { f.species = "Det"; f.size = kind === "slut" ? 2.5 : 1.8; f.big = true; } }
     startFight0(rise);
     if (kind !== "fisk") G.say("<b>Något sitter.</b> Det rusar inte utåt. Det drar nedåt, tungt och jämnt. Håll Rulla och håll nålen i det gröna.");
-    lightsOut(kind === "slut" ? 9 : kind === "fisk" ? 0 : K.n);
+    if (kind !== "fisk") lightsOut(kind === "slut" ? 3 : kind === "nyckel" ? 2 : 1);
   };
   var say0 = G.say;
   G.say = function (m) {
@@ -52,7 +52,7 @@
     if (C.i < C.beats.length) { $("k13CardText").innerHTML = C.beats[C.i]; if (C.kind === "slut") { rumble(0.2 + 0.3 * C.i, 0.5 + 0.25 * C.i, 400); if (C.i === 2) knock(); } return; }
     $("k13Card").hidden = true; $("k13Card").classList.remove("in"); K.card = null;
     if (C.kind === "slut") { out("slut"); return; }
-    say0("Du lägger det i snön bredvid stolen. Linan är hel. Flugan är hel.");
+    say0("Du lägger det på kajstenen bredvid dig. Linan är hel. Flugan är hel.");
   }
   $("k13Card").addEventListener("click", cardNext);
   function knock() { try { var A = new (window.AudioContext || window.webkitAudioContext)(); if (MUTED) return; [0, 0.42, 0.84].forEach(function (d) { var o = A.createOscillator(), g = A.createGain(), t = A.currentTime + d; o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.16); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 0.35); }); } catch (e) {} }
@@ -68,13 +68,16 @@
     if (st.phase === "ready" && K.cur === "fisk") K.cur = null;
   }
 
-  /* ---------- ljusen på andra sidan älven: för varje sak du drar upp slocknar några ---------- */
-  var LIGHTS = [[150, 182, 90], [468, 200, 70], [336, 178, 110], [570, 204, 70], [706, 186, 120], [342, 285, 60], [706, 268, 70], [745, 188, 60], [1090, 196, 60]], lamps = [];
-  LIGHTS.forEach(function (L) { var d = document.createElement("i"); d.className = "k13Dark"; d.style.cssText = "left:" + (L[0] - L[2]) + "px;top:" + (L[1] - L[2] * 0.7) + "px;width:" + L[2] * 2 + "px;height:" + L[2] * 1.4 + "px;background-position:" + -(L[0] - L[2]) + "px " + -(L[1] - L[2] * 0.7) + "px"; $("stage").appendChild(d); lamps.push(d); });
-  function lightsOut(n) { lamps.forEach(function (d, i) { d.classList.toggle("on", i < n); }); }
-  lightsOut(FRI ? 0 : Math.max(0, K.n - 1));
+  /* ---------- hotellets fönster: först slocknar de i spegelbilden, medan de riktiga lyser. Till sist slocknar huset också, utom ett fönster på tredje våningen ---------- */
+  // varje ruta: [x, y, bredd, höjd, nivå, väntan i sekunder]. Bilden med de släckta fönstren är genomskinlig överallt utom i fönstren.
+  var WIN = [], cols = [840, 922, 1010, 1100, 1190, 1278, 1372, 1472], w1 = [2.6, 0, 4.4, 1.2, 6.1, 3.3, 5.2], w2 = [1.4, 5.0, 0, 3.6, 2.3, 6.2, 4.4];
+  for (var ci = 0; ci < 7; ci++) { var xa = cols[ci], xb = cols[ci + 1], sy = Math.round(788 - ((xa + xb) / 2 - 800) * 31 / 680); WIN.push([xa, sy, xb - xa, 900 - sy, 1, w1[ci]]); WIN.push([xa, 655, xb - xa, sy - 655, 2, w2[ci]]); }
+  [[155, 190, 50, 60, 0.8], [900, 250, 50, 60, 2.4], [950, 250, 50, 60, 0], [1062, 176, 46, 60, 5.6], [1066, 330, 50, 76, 3.4], [1330, 192, 40, 54, 1.6], [1382, 192, 38, 54, 4.5], [1422, 194, 40, 54, 6.4]].forEach(function (r) { WIN.push([r[0], r[1], r[2], r[3], 3, r[4]]); });
+  var lamps = WIN.map(function (r) { var d = document.createElement("i"); d.className = "k13Dark"; d.style.cssText = "left:" + r[0] + "px;top:" + r[1] + "px;width:" + r[2] + "px;height:" + r[3] + "px;background-position:" + -r[0] + "px " + -r[1] + "px"; $("stage").appendChild(d); return d; }), lightLevel = 0;
+  function lightsOut(n, now) { lightLevel = n; lamps.forEach(function (d, i) { var on = WIN[i][4] <= n; d.style.transitionDelay = on && !now ? WIN[i][5] + "s" : "0s"; d.classList.toggle("on", on); }); }
+  lightsOut(FRI ? 0 : K.n >= 4 ? 2 : K.n >= 3 ? 1 : 0, true);
 
-  /* ---------- det som inte hör hemma på udden göms: väder, andra vatten, kastsätt ---------- */
+  /* ---------- det som inte hör hemma vid älven göms: väder, andra vatten, kastsätt ---------- */
   function tidy() { Array.prototype.forEach.call($("flies").children, function (b) { if (/^(Förhållanden|Andra vatten|Kast:|Foto:)/.test(b.textContent)) b.style.display = "none"; }); }
   new MutationObserver(tidy).observe($("flies"), { childList: true }); tidy();
 
@@ -123,6 +126,6 @@
   else if (SO) { var z0 = SO.start; SO.start = function () { z0(); try { SO.zone("snow"); } catch (e) {} }; }
   window.K13 = { out: out, K: K, cur: cur, lightsOut: lightsOut, kindNow: kindNow };
   P.fit(); if (P.hooks.onEnter) P.hooks.onEnter();
-  say0("<b>Sandgrundsudden.</b> Spöet stod lutat mot stolen, riggat, med flugan blöt. Det svarta bortom isen är öppet vatten. Sikta dit och kasta.");
+  say0("<b>Klarälven.</b> Spöet låg på kajkanten, riggat, med flugan blöt. Vattnet är öppet ända fram till isen. Sikta på det svarta och kasta.");
   requestAnimationFrame(loop);
 })();
