@@ -40,10 +40,10 @@ const SPEL=[
  ['Bana 13 · natten','Tretton käglor, tre slag. Något står bakom käglorna.',()=>import('./bowl.js?v=3').then(m=>m.startBowl({mode:'natt',touch}))],
  ['Tjärnen · fritt fiske','Flugfiske vid tjärnen under ekan. Bara fisk.',()=>fiske('&fri=1')],
  ['Tjärnen · natten','Samma vatten. Det är inte bara fisk där.',()=>fiske('&n=0')],
- ['Pannhallen · ventilerna','Tre hjul i rätt ordning, medan trycket stiger.',()=>import('./hall.js?v=1').then(m=>m.startHall({task:'ventil',order:ORD[Math.floor(Math.random()*ORD.length)],known:true,p0:.15,touch}))],
- ['Pannhallen · vattnet','Strömmen är bruten. Hitta brytaren och pumpen på ljudet.',()=>import('./hall.js?v=1').then(m=>m.startHall({task:'kabel',p0:.15,touch}))],
- ['Pannhallen · tändlågan','Håll lågan stilla i luckan.',()=>import('./hall.js?v=1').then(m=>m.startHall({task:'laga',near:NEAR,p0:.2,touch}))],
- ['Pannhallen · spaken','Håll emot när den sliter.',()=>import('./hall.js?v=1').then(m=>m.startHall({task:'spak',near:STEG,p0:.2,touch}))]
+ ['Värmeverket · ventilerna','Vrid tills det tar emot och stanna där. Tre hjul i rätt ordning.',()=>import('./verk.js?v=1').then(m=>m.startHall({task:'ventil',order:ORD[Math.floor(Math.random()*ORD.length)],known:true,p0:.15,touch}))],
+ ['Värmeverket · vattnet','Slå ifrån brytaren och veva pumpen. Stå still när det slutar droppa.',()=>import('./verk.js?v=1').then(m=>m.startHall({task:'kabel',p0:.15,touch}))],
+ ['Värmeverket · tändlågan','Släpp på gas tills röret sjunger, och slå gnistan då.',()=>import('./verk.js?v=1').then(m=>m.startHall({task:'laga',near:NEAR,p0:.2,touch}))],
+ ['Värmeverket · spaken','Håll emot åt det håll spaken drar.',()=>import('./verk.js?v=1').then(m=>m.startHall({task:'spak',near:STEG,p0:.2,touch}))]
 ];
 const UT={klar:'Klarat.',framme:'Framme.',tagen:'Det tog dig.',tryck:'Trycket nådde toppen.',klev:'Du gick ut.',slut:'Du håvade inte.',krock:'Krock.',diket:'Av vägen.',slutet:'Vägen tog slut.',ingen3d:'Den här webbläsaren klarar inte 3D-läget.'};
 const rad=document.getElementById('rad'),svar=document.getElementById('svar');let igang=false;
