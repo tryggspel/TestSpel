@@ -94,7 +94,10 @@ export async function startHall(o={}){const task=o.task||'ventil',KAB=task==='ka
   const cv=document.createElement('canvas');const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.debug});
   if(!gl)return {result:'ingen3d'};
   const sc=SCEN[KAB?'kabel':LAGA?'slackt':'hall'];
-  const [iA,iB,iD]=await Promise.all([load('img/'+sc.a+'.jpg'),sc.b?load('img/'+sc.b+'.jpg'):null,load('img/'+sc.a+'_d.jpg')]);
+  // Telefoner och surfplattor får bilderna i 2048 punkters bredd. Två 4K-bilder med alla sina förminskningar tar över 100 MB i grafikminnet,
+  // ovanpå spelets egna bilder, och det klarar inte Safari på iPhone: sidan blir svart eller laddas om.
+  const liten=o.touch||!matchMedia('(hover:hover) and (pointer:fine)').matches||Math.max(screen.width,screen.height)*(devicePixelRatio||1)<2300,sfx=liten?'_m.jpg':'.jpg';
+  const [iA,iB,iD]=await Promise.all([load('img/'+sc.a+sfx),sc.b?load('img/'+sc.b+sfx):null,load('img/'+sc.a+'_d.jpg')]);
   if(!iA||!iD||(sc.b&&!iB))return {result:'ingen3d'};
   // djupet läses också här, så att lampan, mörkret och greppen vet var i rummet saker står
   const dc=document.createElement('canvas');dc.width=iD.naturalWidth;dc.height=iD.naturalHeight;const dx=dc.getContext('2d',{willReadFrequently:true});dx.drawImage(iD,0,0);const dd=dx.getImageData(0,0,dc.width,dc.height).data;

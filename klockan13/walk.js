@@ -1432,7 +1432,7 @@ const api={
   stare:o=>stare(o),
   // värmeverket: pannhallen i tre dimensioner (hall.js). Svaret går tillbaka till berättelsen, som avgör vad det betyder.
   hall:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./verk.js?v=1').then(m=>m.startHall({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+    import('./verk.js?v=2').then(m=>m.startHall({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(r);save();hud();showClock();
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
   // bana 13 på O'Learys: bowlingen i tre dimensioner (bowl.js)
