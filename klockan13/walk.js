@@ -6,7 +6,7 @@ import {ELLEN} from './ellen.js?v=37';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=20';
+import {createAudio} from './audio.js?v=21';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -619,6 +619,7 @@ function drawGasFog(){if(!INNER||S.done)return;const a=Math.min(.42,(S.k.gl||0)*
 function drawSnow(dt,t,walkV){
   fc.clearRect(0,0,fx.width,fx.height);const k=fx.width/W;ambTick(dt);drawGest(dt,t,k);drawOwnShadow(dt,t,k);drawPrints(t);drawRoadFx(t);drawGasFog();if(!snow)return;
   const sd=dt*(1-FX.freeze),sdir=snow.dir*(FX.up?-1:1);for(const f of flakes){f.y+=f.v*sd*sdir*(FX.up?1.6:1)+walkV*f.z*dt*.25;f.x+=Math.sin(t*.6*f.w+f.ph)*.0009*f.w*(1-FX.freeze)+(f.x-.5)*walkV*f.z*dt*.5;
+    if(wk.sky>0){const a=wk.sky*(.25+f.z)*dt*.85;f.x+=(f.x-.5)*a;f.y+=(f.y-.5)*a-f.v*sd*sdir*wk.sky*.85;if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(true),{x:.5+(Math.random()-.5)*.5,y:.5+(Math.random()-.5)*.5});}
     if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(false),{x:Math.random()});
     const px=(f.x+cam.par[0]*f.z*.012)*W*k,py=(f.y+cam.par[1]*f.z*.008)*H*k,s=f.s*k;if(gst.box&&f.z<.62){const B=gst.box,ex=(px-B[0])/B[2],ey=(py-B[1])/B[3];if(ex*ex+ey*ey<1)continue;}fc.globalAlpha=.25+f.z*.6;fc.drawImage(sprite,px-s,py-s,s*2,s*2);}
   fc.globalAlpha=1;drawKick(dt,k);drawBreath(dt,k);
@@ -1940,6 +1941,37 @@ function nextEventAt(){const ts=[...Object.entries(CALLS).filter(([id,c])=>c.nig
 function waitTo(t){if(busy)return;const to=Math.min(t,nextEventAt());cam.fade=1;cam.fadeT=0;AUDIO.play('tick');S.t=Math.max(S.t,to);showClock();save();toast(S.t>=NIGHT_LEN?'Du väntar. Klockan börjar slå ett.':'Du väntar. Klockan är '+clock(S.t)+'.');
   if(S.t>=NIGHT_LEN)setTimeout(maybeEndNight,1400);else setTimeout(()=>{checkCall();checkSms();hud();},1400);}
 
+// ---------- uppvaknandet ----------
+// Varje natt börjar i svart. Du ligger på bänken och ser rakt upp i snön. Ögonlocken går isär, du blinkar, bilden klarnar och ljudet
+// med den, och så sätter du dig upp: blicken tippar ned mot torget. Första gången tar det nio sekunder, sedan ungefär hälften, och ett
+// tryck hoppar över. Det ändrar sig: från natt 8 andas någon som inte är du, natt 11 lutar sig något över dig mellan två blinkningar,
+// och den sista natten sitter du redan upp.
+const wk={on:false,skip:false,sky:0};
+function lidsEl(){let e=$('lids');if(!e){e=document.createElement('div');e.id='lids';e.innerHTML='<b></b><i></i><i></i>';document.body.append(e);}return e;}
+function lidSet(o){const e=lidsEl();e.children[1].style.transform='translateY('+(-o*112).toFixed(2)+'%)';e.children[2].style.transform='translateY('+(o*112).toFixed(2)+'%)';}
+async function wakeUp(n){
+  if(ELLEN||!INNER||!layer.A.tex||S.node!==START)return;
+  const full=!S.k.vaknat,sit=n>=13,two=full||n===11;S.k.vaknat=1;
+  wk.on=true;wk.skip=false;busy=true;document.body.classList.add('est');const e=lidsEl();e.classList.remove('over');e.hidden=false;lidSet(0);
+  const stop=()=>{wk.skip=true;};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);
+  const T=ms=>new Promise(r=>{const t0=performance.now();(function f(){if(wk.skip||performance.now()-t0>=ms)r();else setTimeout(f,30);})();});
+  const A=(sec,fn)=>wk.skip?(fn(1),Promise.resolve()):anim(sec,k=>{if(wk.skip){fn(1);return true;}fn(k);});
+  est.z=est.zT=1;const home=homeRect(),sky=zoomAt(home,.5,0,2.3),blur=b=>{for(const L of [layer.A,layer.B]){L.X[1]=b;L.X[2]=b>0?1:.5;}};
+  let open=0;const OP=.76,blink=async to=>{await A(.11,k=>lidSet(open*(1-k)));await T(180);to();await A(.32,k=>lidSet(open*ease.out(k)));};
+  layer.A.V=sit?home:sky;layer.A.P=[0,0,.35,0];cam.lean=sit?0:.075;blur(sit?.5:.9);wk.sky=sit?0:1;AUDIO.muffle(1);cam.fade=1;cam.fadeT=0;
+  AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13)cam.glitch=.6;});
+  await T(full?1400:650);if(!wk.skip)AUDIO.play('breath');
+  await A(full?1.6:1.05,k=>{open=OP*ease.io(k);lidSet(open);});
+  await T(full?1250:750);
+  if(n>=8&&!sit&&!wk.skip){AUDIO.side?.(-1,3);AUDIO.play('breath');}
+  await blink(()=>{blur(sit?.25:.5);AUDIO.muffle(.55);if(n===11)e.classList.add('over');});
+  if(two){await T(n===11?900:1100);await blink(()=>{blur(sit?.1:.24);AUDIO.muffle(.25);e.classList.remove('over');});}
+  await T(full?850:500);
+  if(!sit){const b0=layer.A.X[1];if(n>=4&&n<8&&!wk.skip)cam.flick=.5;await A(full?2.7:1.9,k=>{const q=ease.io(k);layer.A.V=sky.map((v,i)=>v+(home[i]-v)*q);cam.lean=.075*(1-q);blur(b0*(1-q));wk.sky=1-q;AUDIO.muffle(.25*(1-q));open=OP+(1-OP)*q;lidSet(open);});}
+  else await A(1.3,k=>{open=OP+(1-OP)*k;lidSet(open);blur(.1*(1-k));AUDIO.muffle(.25*(1-k));});
+  AUDIO.muffle(0);blur(0);cam.lean=0;wk.sky=0;layer.A.V=homeRect();if(layer.B.tex)layer.B.V=layer.A.V;e.classList.remove('over');e.hidden=true;
+  removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true);document.body.classList.remove('est');busy=false;wk.on=false;placeSpots();wake();}
+
 // När nattens sista uppgift är klar slår klockan ett av sig själv (ingen väntan på bänken). Det som skulle ha kommit senare i natt hamnar i telefonen.
 let ndT=0;function checkNightDone(){if(!INNER||!W0||S.done||nightEnding||ndT)return;const st=STEPS[stage(S)];if(!st||!/^ett/.test(st.id)||gasOn(S))return;
   {const gp=Object.entries(CALLS).find(([id,c])=>c.gas&&c.night===S.night&&!S.calls[id]&&(!c.when||c.when(S)));if(gp){if(S.t<gp[1].at){S.t=gp[1].at;save();showClock();}setTimeout(checkCall,1500);return;}}
@@ -1959,8 +1991,8 @@ async function endNight(){nightEnding=true;busy=true;route=[];routeGoal=null;rou
     S.night=n+1;S.t=0;S.f={};S.pend=null;S.node=START;
     if(n===8)S.k.akt2=1;
     if(n>=13){S.k.slut=S.k.slut||'tid';save();nightEnding=false;finish();return;}
-    save();busy=true;await show(START);busy=false;showClock();bedFor(START);est.z=1.17;est.zT=1;est.k=.28;document.body.classList.add('est');cam.fadeT=0;
-    AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13){cam.glitch=.8;}});await wait(13*450+600);document.body.classList.remove('est');wake();
+    save();busy=true;await show(START);busy=false;showClock();bedFor(START);if(!ELLEN){S.f.gst=S.night>=10?2:S.night>=6?1:0;}
+    if(!ELLEN&&INNER)await wakeUp(S.night);else{cam.fadeT=0;AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13){cam.glitch=.8;}});await wait(13*450+600);}
     nightEnding=false;DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});}});}
 // det som spelet har lagt till i världen: hotellets reception (prologen) och köksfönstret hemma på Älvgatan
 function addStoryNodes(){for(const [id,v] of Object.entries(NODE_KIMG))if(W0.nodes[id])W0.nodes[id].kImg=v;const H=W0.nodes[HOME];if(!H)return;
@@ -2097,7 +2129,7 @@ $('btnStart').addEventListener('click',begin);
     else if(began){$('introKick').textContent='DITT SPEL ÄR SPARAT';$('introLead').textContent='Natt '+S.night+' av '+NIGHTS+', klockan '+clock(S.t)+'. Du står vid '+W0.nodes[S.node].title+'. Nästa mål: '+GOALS[st0].charAt(0).toLowerCase()+GOALS[st0].slice(1)+'.';}}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={wake,gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
+window.K13={wake,wakeUp:n=>wakeUp(n),get wk(){return {on:wk.on,sky:wk.sky};},gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),

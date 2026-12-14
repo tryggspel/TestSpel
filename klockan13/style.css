@@ -488,3 +488,11 @@ body.still #placeName,body.still #placeTime,body.still #goal:not(.new),body.stil
 .spot.veil::after,.spot.veil.guide::after{inset:4px;border:1px solid rgba(190,215,235,.5);box-shadow:none;animation:none;opacity:0;transition:opacity .6s}
 .spot.veil:hover::after,.spot.veil.padf::after{opacity:.6}
 @media (hover:none){.spot.veil::after,.spot.veil.guide::after{opacity:.22}}
+/* uppvaknandet: ögonlocken (mörker med mjuk kant, välvda som ett öga) och det som lutar sig över dig natt 11 */
+#lids{position:fixed;inset:0;z-index:31;pointer-events:none;overflow:hidden}
+#lids[hidden]{display:none}
+#lids i{position:absolute;left:-12%;right:-12%;height:58%;background:#000;box-shadow:0 0 7vh 6vh #000;will-change:transform}
+#lids i:nth-child(2){top:-6%;border-radius:0 0 50% 50%/0 0 26% 26%}
+#lids i:nth-child(3){bottom:-6%;border-radius:50% 50% 0 0/26% 26% 0 0}
+#lids b{position:absolute;left:14%;right:14%;top:-34%;height:84%;background:radial-gradient(ellipse at 50% 36%,rgba(2,3,5,.94) 0 28%,rgba(2,3,5,.6) 50%,rgba(2,3,5,0) 72%);opacity:0}
+#lids.over b{opacity:1}

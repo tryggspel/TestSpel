@@ -7,14 +7,14 @@ const MALL={mall_ute:[.32,1100,.3],mall_gang:[.6,3200,.45],mall_atrium:[.9,7000,
 const MALL_SAY={tapeStop:'(musiken saktar in, som ett band som tar slut. Sedan tystnad.)',chime:'(ding-dong i högtalarna. Ingen säger något. Någon står vid mikrofonen och väntar.)',forwards:'(låten spelar framlänges nu. Långsamt. Som om den har hittat rätt håll.)'};
 
 export function createAudio(){
-  let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null,bed=null,hush=1,crossNext=0;
+  let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null,bed=null,hush=1,crossNext=0,mf=null;
   const bedO={indoor:false,night:1,street:0,cross:0};
   const now=()=>ctx.currentTime;
   function noise(){if(noiseBuf)return noiseBuf;const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf=b;}
   function start(){
     if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
     master=ctx.createGain();master.gain.value=muted?0:.9;
-    comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp);comp.connect(ctx.destination);
+    comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;mf=ctx.createBiquadFilter();mf.type='lowpass';mf.frequency.value=20000;mf.Q.value=.5;master.connect(mf);mf.connect(comp);comp.connect(ctx.destination);
     amb=ctx.createGain();amb.gain.value=0;amb.connect(master);amb.gain.linearRampToValueAtTime(1,now()+6);
     // drönare: två lågt stämda sågtänder genom lågpass, långsamt andande
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;lp.Q.value=.7;const dg=ctx.createGain();dg.gain.value=.06;lp.connect(dg);dg.connect(amb);
@@ -45,6 +45,8 @@ export function createAudio(){
     bed.sg.gain.setTargetAtTime(bedO.indoor||n>=7?0:.011*(bedO.street||0),t,.9);}
   // står du stilla sjunker vinden undan, så att platsens egna ljud kommer fram
   function still(on){hush=on?.42:1;setBed();}
+  // uppvaknandet: allt hörs dovt, som genom vatten (k = 1), och klarnar (k = 0)
+  function muffle(k){if(!ctx||!mf)return;mf.frequency.setTargetAtTime(20000*Math.pow(.015,Math.max(0,Math.min(1,k))),now(),.18);}
   function tickAt(t,lv){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700+3600*lv;lp.connect(amb);
     const n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=1650;b.Q.value=7;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(lp);env(g,t,.001,.09*lv,.03);n.start(t,Math.random()*2);n.stop(t+.07);
     const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.setValueAtTime(980,t);o.frequency.exponentialRampToValueAtTime(700,t+.03);o.connect(og);og.connect(lp);env(og,t,.001,.022*lv,.035);o.start(t);o.stop(t+.08);}
@@ -226,5 +228,5 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }
