@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T13:18:51.861350+00:00",
+  "updated": "2026-12-14T19:08:16.837533+00:00",
   "source": "OpenStreetMap API 0.6 map extract",
   "bbox": [
     13.4974,
@@ -9,7 +9,7 @@
   ],
   "counts": {
     "buildings": 266,
-    "roads": 584,
+    "roads": 586,
     "environment": 41,
     "trees": 277
   }
