@@ -6,7 +6,7 @@ import {ELLEN} from './ellen.js?v=37';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=21';
+import {createAudio} from './audio.js?v=22';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -322,18 +322,24 @@ function drawGest(dt,t,k){
   // skuggan den kastar. På torget ligger den mot dig, oavsett var lyktorna står, och den kryper närmare så länge du står kvar.
   {const torg=layer.A.img==='torget'&&gestOn(),L=LJUS&&LJUS[layer.A.img],lean=torg?-.06:(L?clamp((u-L[0])*1.6,-.5,.5):0),fy=Y+ry*(n?.86:.92);
     if(torg&&!busy&&$('card').hidden)gst.creep=Math.min(.42,gst.creep+dt*.0045);
-    if(torg){gst.box=[X,Y,rx*1.5,ry*1.05];fc.save();fc.translate(X,fy);fc.scale(1,.2);const hr=rx*(6.5+n),hg=fc.createRadialGradient(0,0,0,0,0,hr);hg.addColorStop(0,'rgba(5,7,12,'+(.3+.05*n).toFixed(3)+')');hg.addColorStop(.5,'rgba(5,7,12,'+(.13+.03*n).toFixed(3)+')');hg.addColorStop(1,'rgba(5,7,12,0)');fc.fillStyle=hg;fc.fillRect(-hr,-hr,hr*2,hr*2);fc.restore();}
+    if(torg){gst.box=[X,Y+ry*.25,rx*(n?2.4:1.5),ry*(n?.9:1.05)];fc.save();fc.translate(X,fy);fc.scale(1,.2);const hr=rx*(6.5+n),hg=fc.createRadialGradient(0,0,0,0,0,hr);hg.addColorStop(0,'rgba(5,7,12,'+(.3+.05*n).toFixed(3)+')');hg.addColorStop(.5,'rgba(5,7,12,'+(.13+.03*n).toFixed(3)+')');hg.addColorStop(1,'rgba(5,7,12,0)');fc.fillStyle=hg;fc.fillRect(-hr,-hr,hr*2,hr*2);fc.restore();}
     const reach=torg?(toScreen(u,Math.min(1.06,G[1]+G[3]+.1+gst.creep+.05*gestK))[1]*k-fy):0;
-    const len=Math.max(reach,ry*(n?1.4:4.2+2.6*gestK))*(1+.02*Math.sin(t*.4)),bx=X+lean*len,w0=rx*(n?1.05:.9),w1=rx*(n?1.9:2.6)+rx*gestK+(torg?len*.07:0);
+    const len=Math.max(reach,ry*(n?1.4:4.2+2.6*gestK))*(1+.02*Math.sin(t*.4)),bx=X+lean*len,w0=rx*(n?2.3:.9),w1=rx*(n?3.4:2.6)+rx*gestK+(torg?len*.1:0);
     const g=fc.createLinearGradient(0,fy,0,fy+len);g.addColorStop(0,'rgba(6,9,16,'+(.46+.2*gestK+.05*n).toFixed(3)+')');g.addColorStop(.6,'rgba(6,9,16,'+(.28+.12*gestK+.04*n).toFixed(3)+')');g.addColorStop(1,'rgba(6,9,16,0)');
-    const xa=Math.min(X-w0,bx-w1),xb=Math.max(X+w0,bx+w1);softShape(xa,fy,xb-xa,len,Math.max(1.5,rx*(n?.3:.45)),c=>{c.fillStyle=g;c.beginPath();c.moveTo(X-w0,fy);c.lineTo(X+w0,fy);c.lineTo(bx+w1,fy+len);c.lineTo(bx-w1,fy+len);c.closePath();c.fill();});}
+    const xa=Math.min(X-w0,bx-w1),xb=Math.max(X+w0,bx+w1);softShape(xa,fy,xb-xa,len,Math.max(1.5,rx*(n?.8:.45)),c=>{c.fillStyle=g;c.beginPath();c.moveTo(X-w0,fy);c.lineTo(X+w0,fy);c.lineTo(bx+w1,fy+len);c.lineTo(bx-w1,fy+len);c.closePath();c.fill();});}
   // massan: tät i mitten, utan kant, smalare uppåt. Närmare dig är den tätare och täcker den som står i bilden.
   // På torget ritas den för sig, får samma filmkorn som bilden (annars ser den ritad ut bredvid fotografiet) och läggs sedan in.
   // Den lutar långsamt, upptill mest, och mer åt bänkens håll ju närmare den står.
-  const torg2=layer.A.img==='torget'&&gestOn(),bw=Math.ceil(rx*7),bh=Math.ceil(ry*4.4),ox=Math.round(X-bw/2),oy=Math.round(Y-ry*3.1);
+  const torg2=layer.A.img==='torget'&&gestOn(),bw=Math.ceil(rx*(n?11:7)),bh=Math.ceil(ry*(n?5.6:4.4)),ox=Math.round(X-bw/2),oy=Math.round(Y-ry*3.1);
   let c=fc;if(torg2&&bw>8&&bh>8){if(!gst.c)gst.c=document.createElement('canvas');if(gst.c.width!==bw||gst.c.height!==bh){gst.c.width=bw;gst.c.height=bh;}c=gst.c.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,bw,bh);c.translate(-ox,-oy);}
   const sway=torg2?Math.sin(t*.16)*.45+Math.sin(t*.07+1.3)*.3-n*.4:0;
-  const NB=n?15:7;
+  // Närmare dig är den ingen pelare. Den är som något i en lång kappa: smal upptill, bredare nedåt, och nederkanten löses upp mot snön
+  // utan att sluta någonstans. Kanten är ojämn och rör sig, och ena sidan hänger lägre än den andra.
+  if(n){const ROWS=10;for(let j=0;j<ROWS;j++){const q=j/(ROWS-1),sh=q<.8,hw=sh?rx*(2.7-1.6*q/.8):rx*(1.02-(q-.8)/.2*.34),m=sh?3:1,al=a0*(.28+.72*Math.min(1,q*2.1));
+    for(let i=0;i<m;i++){const o=m>1?(i/(m-1)-.5)*2:0,ph=t*(.2+j*.027)+j*1.9+i*2.3,skew=o*(1+.35*Math.sin(t*.09+j*.7))+.18*Math.sin(t*.05+2),
+      cx=X+skew*hw*.6+Math.sin(ph)*rx*.2+sway*rx*q*q,cy=Y+ry*(.86-q*1.72)+Math.cos(ph*.8)*ry*.02+(sh?o*ry*.05*(1-q):0),r=hw*(m>1?.8:1.12)*(1+.1*Math.sin(ph*1.3));
+      const g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(2,3,5,'+al.toFixed(3)+')');g.addColorStop(.5,'rgba(2,3,5,'+(al*.6).toFixed(3)+')');g.addColorStop(1,'rgba(2,3,5,0)');c.fillStyle=g;c.fillRect(cx-r,cy-r,r*2,r*2);}}}
+  const NB=n?0:7;
   for(let j=0;j<NB;j++){const q=j/(NB-1),ph=t*(.23+j*.031)+j*1.9,cx=X+Math.sin(ph)*rx*(n?.3:.55)+sway*rx*q*q,cy=n?Y+ry*(.8-q*1.62)+Math.cos(ph*.8)*ry*.025:Y+ry*(.75-j*.3*grow)+Math.cos(ph*.8)*ry*.06,
       r=n?rx*(1.5-q*.72)*(1+.12*Math.sin(ph*1.3))*grow:rx*(1.9-j*.13)*(1+.25*Math.sin(ph*1.3))*grow;
     const g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(2,3,5,'+a0.toFixed(3)+')');if(n)g.addColorStop(.5,'rgba(2,3,5,'+(a0*.6).toFixed(3)+')');g.addColorStop(1,'rgba(2,3,5,0)');c.fillStyle=g;c.fillRect(cx-r,cy-r,r*2,r*2);}
@@ -359,7 +365,10 @@ function drawGest(dt,t,k){
 const shade={a:0,ph:0,lag:0,two:0,still:0,img:'',L:null,k:0};
 // Mjukning. Chrome och Firefox har ett oskärpefilter i ritytan; Safari på iPhone har det inte, och då blev skuggan hård och kantig.
 // Där det saknas krymps bilden och förstoras igen i två steg, vilket ger samma mjuka kant.
-const CF=(()=>{try{if(/[?&]nofilter\b/.test(location.search))return false;const c=document.createElement('canvas').getContext('2d');c.filter='blur(2px)';return c.filter==='blur(2px)';}catch{return false;}})();
+// Safari kan ha egenskapen utan att den gör något, så det räcker inte att fråga: en vit ruta ritas med oskärpa och en punkt strax utanför den läses av.
+// På iPhone och iPad (där alla webbläsare är Safari under skalet) används alltid ersättningen.
+const CF=(()=>{try{if(/[?&]nofilter\b/.test(location.search)||/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))return false;
+  const cv=document.createElement('canvas');cv.width=cv.height=24;const c=cv.getContext('2d',{willReadFrequently:true});c.filter='blur(3px)';c.fillStyle='#fff';c.fillRect(8,8,8,8);return c.getImageData(5,12,1,1).data[3]>8;}catch{return false;}})();
 const soft={a:null,b:null};
 function softDraw(img,dx,dy,dw,dh,px){
   if(CF){try{fc.filter='blur('+px.toFixed(1)+'px)';}catch{}fc.drawImage(img,dx,dy,dw,dh);return;}
@@ -1948,6 +1957,8 @@ function waitTo(t){if(busy)return;const to=Math.min(t,nextEventAt());cam.fade=1;
 // och den sista natten sitter du redan upp.
 const wk={on:false,skip:false,sky:0};
 function lidsEl(){let e=$('lids');if(!e){e=document.createElement('div');e.id='lids';e.innerHTML='<b></b><i></i><i></i>';document.body.append(e);}return e;}
+function skyEl(){let e=$('sky');if(!e){e=document.createElement('div');e.id='sky';e.hidden=true;e.innerHTML='<img alt=""><i></i>';$('fx').before(e);e.firstChild.src='img/himmel'+(W*DPR<1500?'_m':'')+'.jpg?v=1';}return e;}
+function skySet(e,o){for(const k in o)e.style.setProperty('--'+k,o[k]);}
 function lidSet(o){const e=lidsEl();e.children[1].style.transform='translateY('+(-o*112).toFixed(2)+'%)';e.children[2].style.transform='translateY('+(o*112).toFixed(2)+'%)';}
 async function wakeUp(n){
   if(ELLEN||!INNER||!layer.A.tex||S.node!==START)return;
@@ -1958,17 +1969,26 @@ async function wakeUp(n){
   const A=(sec,fn)=>wk.skip?(fn(1),Promise.resolve()):anim(sec,k=>{if(wk.skip){fn(1);return true;}fn(k);});
   est.z=est.zT=1;const home=homeRect(),sky=zoomAt(home,.5,0,2.3),blur=b=>{for(const L of [layer.A,layer.B]){L.X[1]=b;L.X[2]=b>0?1:.5;}};
   let open=0;const OP=.76,blink=async to=>{await A(.11,k=>lidSet(open*(1-k)));await T(180);to();await A(.32,k=>lidSet(open*ease.out(k)));};
+  const sk=sit?null:skyEl();if(sk){sk.hidden=false;sk.style.opacity=1;sk.style.transform='';skySet(sk,{b:'16px',c:'64%',r:'-4deg',s:1.06,l:.85});}
   layer.A.V=sit?home:sky;layer.A.P=[0,0,.35,0];cam.lean=sit?0:.075;blur(sit?.5:.9);wk.sky=sit?0:1;AUDIO.muffle(1);cam.fade=1;cam.fadeT=0;
+  // himlen vrider sig långsamt och hålet kommer närmare, hela tiden
+  const tS=performance.now(),turn=sk?anim(40,()=>{if(!wk.on||sk.hidden)return true;const q=(performance.now()-tS)/1000;skySet(sk,{r:(-4+q*.9).toFixed(2)+'deg',s:(1.06+q*.022).toFixed(4)});}):null;
   AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13)cam.glitch=.6;});
-  await T(full?1400:650);if(!wk.skip)AUDIO.play('breath');
-  await A(full?1.6:1.05,k=>{open=OP*ease.io(k);lidSet(open);});
-  await T(full?1250:750);
-  if(n>=8&&!sit&&!wk.skip){AUDIO.side?.(-1,3);AUDIO.play('breath');}
-  await blink(()=>{blur(sit?.25:.5);AUDIO.muffle(.55);if(n===11)e.classList.add('over');});
-  if(two){await T(n===11?900:1100);await blink(()=>{blur(sit?.1:.24);AUDIO.muffle(.25);e.classList.remove('over');});}
-  await T(full?850:500);
-  if(!sit){const b0=layer.A.X[1];if(n>=4&&n<8&&!wk.skip)cam.flick=.5;await A(full?2.7:1.9,k=>{const q=ease.io(k);layer.A.V=sky.map((v,i)=>v+(home[i]-v)*q);cam.lean=.075*(1-q);blur(b0*(1-q));wk.sky=1-q;AUDIO.muffle(.25*(1-q));open=OP+(1-OP)*q;lidSet(open);});}
-  else await A(1.3,k=>{open=OP+(1-OP)*k;lidSet(open);blur(.1*(1-k));AUDIO.muffle(.25*(1-k));});
+  await T(full?1500:700);
+  // tystnaden: stadens grund tas bort helt. Kvar är din andning, och det som viskar.
+  if(!sit)AUDIO.bedLevel(0);if(!wk.skip)AUDIO.play('breath');
+  await A(full?1.7:1.1,k=>{open=OP*ease.io(k);lidSet(open);AUDIO.muffle(1-.6*k);});
+  await T(full?1500:800);
+  if(!sit&&!wk.skip){AUDIO.side?.(1,3);AUDIO.play('whisper');}
+  if(n>=8&&!sit&&!wk.skip){await T(500);AUDIO.side?.(-1,3);AUDIO.play('breath');}
+  await blink(()=>{blur(sit?.25:.5);if(sk)skySet(sk,{b:'6px',c:'46%',l:.95});if(n===11)e.classList.add('over');});
+  if(two){await T(n===11?900:1300);if(!sit&&!wk.skip)AUDIO.play('whisper');await T(full?700:300);await blink(()=>{blur(sit?.1:.24);if(sk)skySet(sk,{b:'1.5px',c:'30%',l:1});e.classList.remove('over');});}
+  await T(full?1100:600);if(!sit&&!wk.skip)AUDIO.play('heart',1);await T(full?700:350);
+  if(!sit){const b0=layer.A.X[1];if(n>=4&&n<8&&!wk.skip)cam.flick=.5;AUDIO.bedLevel(1);
+    await A(full?2.7:1.9,k=>{const q=ease.io(k);layer.A.V=sky.map((v,i)=>v+(home[i]-v)*q);cam.lean=.075*(1-q);blur(b0*(1-q));wk.sky=1-q;AUDIO.muffle(.4*(1-q));open=OP+(1-OP)*q;lidSet(open);
+      sk.style.transform='translateY('+(-q*92).toFixed(2)+'%)';sk.style.opacity=(1-sstep(.55,1,q)).toFixed(3);});}
+  else await A(1.3,k=>{open=OP+(1-OP)*k;lidSet(open);blur(.1*(1-k));AUDIO.muffle(.4*(1-k));});
+  if(sk){sk.hidden=true;sk.style.transform='';}AUDIO.bedLevel(1);
   AUDIO.muffle(0);blur(0);cam.lean=0;wk.sky=0;layer.A.V=homeRect();if(layer.B.tex)layer.B.V=layer.A.V;e.classList.remove('over');e.hidden=true;
   removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true);document.body.classList.remove('est');busy=false;wk.on=false;placeSpots();wake();}
 

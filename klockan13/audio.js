@@ -46,6 +46,7 @@ export function createAudio(){
   // står du stilla sjunker vinden undan, så att platsens egna ljud kommer fram
   function still(on){hush=on?.42:1;setBed();}
   // uppvaknandet: allt hörs dovt, som genom vatten (k = 1), och klarnar (k = 0)
+  function bedLevel(v){if(!ctx||!amb)return;amb.gain.cancelScheduledValues(now());amb.gain.setTargetAtTime(v,now(),.35);}
   function muffle(k){if(!ctx||!mf)return;mf.frequency.setTargetAtTime(20000*Math.pow(.015,Math.max(0,Math.min(1,k))),now(),.18);}
   function tickAt(t,lv){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700+3600*lv;lp.connect(amb);
     const n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=1650;b.Q.value=7;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(lp);env(g,t,.001,.09*lv,.03);n.start(t,Math.random()*2);n.stop(t+.07);
@@ -228,5 +229,5 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }
