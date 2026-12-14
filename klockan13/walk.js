@@ -303,7 +303,7 @@ function drawGest(dt,t,k){const G=GEST[layer.A.img];if(!G||STILL||!INNER||filmOn
   // skuggan den kastar: lång, från där den står och ner mot dig, bort från bildens lykta. Den blir längre när du ser på den.
   {const L=LJUS&&LJUS[layer.A.img],lean=L?clamp((u-L[0])*1.6,-.5,.5):0,fy=Y+ry*.92,len=ry*(4.2+2.6*gestK)*(1+.03*Math.sin(t*.4)),bx=X+lean*len,w0=rx*.9,w1=rx*(2.6+gestK);
     const g=fc.createLinearGradient(0,fy,0,fy+len);g.addColorStop(0,'rgba(6,9,16,'+(.42+.2*gestK).toFixed(3)+')');g.addColorStop(.55,'rgba(6,9,16,'+(.2+.12*gestK).toFixed(3)+')');g.addColorStop(1,'rgba(6,9,16,0)');
-    fc.save();try{fc.filter='blur('+Math.max(1.5,rx*.45).toFixed(1)+'px)';}catch{}fc.fillStyle=g;fc.beginPath();fc.moveTo(X-w0,fy);fc.lineTo(X+w0,fy);fc.lineTo(bx+w1,fy+len);fc.lineTo(bx-w1,fy+len);fc.closePath();fc.fill();fc.restore();}
+    const xa=Math.min(X-w0,bx-w1),xb=Math.max(X+w0,bx+w1);softShape(xa,fy,xb-xa,len,Math.max(1.5,rx*.45),c=>{c.fillStyle=g;c.beginPath();c.moveTo(X-w0,fy);c.lineTo(X+w0,fy);c.lineTo(bx+w1,fy+len);c.lineTo(bx-w1,fy+len);c.closePath();c.fill();});}
   for(let j=0;j<7;j++){const ph=t*(.23+j*.031)+j*1.9,cx=X+Math.sin(ph)*rx*.55,cy=Y+ry*(.75-j*.3*grow)+Math.cos(ph*.8)*ry*.06,r=rx*(1.9-j*.13)*(1+.25*Math.sin(ph*1.3))*grow;
     const g=fc.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(2,3,5,'+a0.toFixed(3)+')');g.addColorStop(1,'rgba(2,3,5,0)');fc.fillStyle=g;fc.fillRect(cx-r,cy-r,r*2,r*2);}
   // röken som stiger ur den
@@ -321,6 +321,24 @@ function drawGest(dt,t,k){const G=GEST[layer.A.img];if(!G||STILL||!INNER||filmOn
 // huvud och dina axlar från bildens nederkant, inte en liten figur. Kanten blir mjukare ju längre bort den faller, och kontrasten är låg.
 // Från natt 4 dröjer den en halv sekund efter dig. Från natt 8 kan den, en gång per natt, få sällskap av en till när du har stått still.
 const shade={a:0,ph:0,lag:0,two:0,still:0,img:'',L:null,k:0};
+// Mjukning. Chrome och Firefox har ett oskärpefilter i ritytan; Safari på iPhone har det inte, och då blev skuggan hård och kantig.
+// Där det saknas krymps bilden och förstoras igen i två steg, vilket ger samma mjuka kant.
+const CF=(()=>{try{if(/[?&]nofilter\b/.test(location.search))return false;const c=document.createElement('canvas').getContext('2d');c.filter='blur(2px)';return c.filter==='blur(2px)';}catch{return false;}})();
+const soft={a:null,b:null};
+function softDraw(img,dx,dy,dw,dh,px){
+  if(CF){try{fc.filter='blur('+px.toFixed(1)+'px)';}catch{}fc.drawImage(img,dx,dy,dw,dh);return;}
+  if(!soft.a){soft.a=document.createElement('canvas');soft.b=document.createElement('canvas');}
+  const q=Math.max(1,px*1.5),tw=Math.max(6,Math.round(dw/q)),th=Math.max(6,Math.round(dh/q)),a=soft.a,b=soft.b;
+  if(img.width<=tw*1.3){fc.drawImage(img,dx,dy,dw,dh);return;}
+  a.width=tw*2;a.height=th*2;const ax=a.getContext('2d');ax.imageSmoothingEnabled=true;ax.imageSmoothingQuality='high';ax.drawImage(img,0,0,tw*2,th*2);
+  b.width=tw;b.height=th;const bx=b.getContext('2d');bx.imageSmoothingEnabled=true;bx.imageSmoothingQuality='high';bx.drawImage(a,0,0,tw,th);
+  ax.clearRect(0,0,tw*2,th*2);ax.drawImage(b,0,0,tw*2,th*2);
+  fc.drawImage(a,dx,dy,dw,dh);}
+// en form (ritad av draw) med mjuk kant, även utan filter
+function softShape(x0,y0,bw,bh,px,draw){
+  if(CF){fc.save();try{fc.filter='blur('+px.toFixed(1)+'px)';}catch{}draw(fc);fc.restore();return;}
+  if(!soft.s)soft.s=document.createElement('canvas');const m=px*3,q=Math.max(1,px*.75),c=soft.s;c.width=Math.max(4,Math.ceil((bw+2*m)/q));c.height=Math.max(4,Math.ceil((bh+2*m)/q));
+  const x=c.getContext('2d');x.setTransform(1/q,0,0,1/q,-(x0-m)/q,-(y0-m)/q);draw(x);softDraw(c,x0-m,y0-m,bw+2*m,bh+2*m,px);}
 // Ljusdis: bildens starkaste lykta (mätt en gång per bild, ljus.json) får svaga strålar genom dimman, som motljus i dis.
 // Strålarna dras ur bildens egna ljusa punkter av samma skuggare som kyrkfönstrets ljus, så inget ritas ovanpå bilden.
 let LJUS=null;fetch('ljus.json?v=1').then(r=>r.ok?r.json():null).then(j=>{LJUS=j;}).catch(()=>{});
@@ -362,8 +380,8 @@ function castShadow(D,tan,al,sw,br,col,k){if(al<.008||D<1.6)return;
   let m=z.createLinearGradient(0,Hd,0,mid);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');z.globalCompositeOperation='destination-in';z.fillStyle=m;z.fillRect(0,0,Wd,Hd);
   m=y.createLinearGradient(0,Hd,0,mid);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');y.globalCompositeOperation='destination-in';y.fillStyle=m;y.fillRect(0,0,Wd,Hd);
   fc.save();fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='high';fc.globalAlpha=al;
-  try{fc.filter='blur('+((3+D*.34)*k).toFixed(1)+'px)';}catch{}fc.drawImage(d,0,hor*k,W*k,H*.5*k);
-  try{fc.filter='blur('+(1.3*k).toFixed(1)+'px)';}catch{}fc.drawImage(e,0,hor*k,W*k,H*.5*k);fc.restore();}
+  softDraw(d,0,hor*k,W*k,H*.5*k,(3+D*.34)*k);
+  softDraw(e,0,hor*k,W*k,H*.5*k,1.3*k);fc.restore();}
 function drawOwnShadow(dt,t,k){if(STILL||!INNER||filmOn||!snow||document.body.classList.contains('sky')||glance){shade.a=0;return;}
   const z=W0.nodes[S.node]?.zone;if(INDOOR(z)||!SKUGGA){shade.a=0;return;}
   // ljuset i den bild du står i just nu. Byts bilden tonar den gamla skuggan ut och den nya in.
@@ -1774,7 +1792,7 @@ async function playHorror(countMode){
 
 // ---------- stillhet ----------
 // Står du stilla en stund drar sig gränssnittet undan, vinden sjunker och kameran åker mycket långsamt in. Minsta rörelse tar tillbaka allt.
-let lastIn=performance.now(),stilla=false;
+let lastIn=performance.now(),stilla=false,sizeT=0;
 function wake(){lastIn=performance.now();if(!stilla)return;stilla=false;document.body.classList.remove('still');AUDIO.still(false);est.zT=1;est.k=.9;}
 function stillTick(now,dt){
   if(!busy)est.z+=(est.zT-est.z)*Math.min(1,dt*est.k);
@@ -1782,13 +1800,15 @@ function stillTick(now,dt){
   const hinder=busy||filmOn||nightEnding||revealing||$('hud').hidden||!$('card').hidden||!$('phone').hidden||document.querySelector('#bigMap:not([hidden]),#keys:not([hidden]),#intro:not(.out)')||document.body.classList.contains('est');
   if(hinder){if(stilla)wake();lastIn=Math.max(lastIn,now-5000);return;}
   if(stilla)return;
-  stilla=true;document.body.classList.add('still');AUDIO.still(true);est.zT=1.05;est.k=.045;}
+  stilla=true;document.body.classList.add('still');AUDIO.still(true);if(FINE){est.zT=1.05;est.k=.045;}}
+const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
 for(const ev of ['pointermove','pointerdown','keydown','wheel','touchstart'])addEventListener(ev,wake,{passive:true,capture:true});
 // ---------- huvudloop ----------
 let last=performance.now(),T0=last;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-T0)/1000;cycTick(dt);stepAnims(dt*(skyC&&!skyC.hidden?(brakeKey&&skyCruise?.28:1):busy&&walkV>0&&!filmOn?(cyc.k>.4?1.9:(running()?1.5:1)*(gait.deep>.5?.72:1)):1));lookTick(dt);
   stillTick(now,dt);
+  if((innerWidth!==W||innerHeight!==H)&&now-sizeT>250){sizeT=now;readSafe();resize();if(!busy){placeSpots();declutter();}}
   if(!busy){cam.pan+=(cam.panT-cam.pan)*Math.min(1,dt*6);cam.tilt=(cam.tilt||0)+((DESK&&!STILL?cam.parT[1]*.85:0)-(cam.tilt||0))*Math.min(1,dt*2.5);layer.A.V=dlgCam(dt);if(layer.B.tex)layer.B.V=layer.A.V;}
   if(STILL)cam.parT=[0,0];else if(!tiltOK&&!dragging&&gaze.z<1.01){const br=[Math.sin(t*.13)*.25,Math.sin(t*.09+1)*.15];cam.parT[0]+=(br[0]-cam.parT[0])*dt*.15;cam.parT[1]+=(br[1]-cam.parT[1])*dt*.15;}
   cam.par[0]+=(cam.parT[0]-cam.par[0])*Math.min(1,dt*3.5);cam.par[1]+=(cam.parT[1]-cam.par[1])*Math.min(1,dt*3.5);
