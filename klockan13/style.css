@@ -488,16 +488,20 @@ body.still #placeName,body.still #placeTime,body.still #goal:not(.new),body.stil
 .spot.veil::after,.spot.veil.guide::after{inset:4px;border:1px solid rgba(190,215,235,.5);box-shadow:none;animation:none;opacity:0;transition:opacity .6s}
 .spot.veil:hover::after,.spot.veil.padf::after{opacity:.6}
 @media (hover:none){.spot.veil::after,.spot.veil.guide::after{opacity:.22}}
-/* uppvaknandet: ögonlocken (mörker med mjuk kant, välvda som ett öga) och det som lutar sig över dig natt 11 */
+/* uppvaknandet: ögonlocken är två svarta fält med mjuk kant (bara förflyttning, inget som räknas om i varje bildruta),
+   mörkret som kryper in är färdiga övertoningar som byts medan ögonen är slutna, och natt 11 lutar sig något över dig */
 #lids{position:fixed;inset:0;z-index:31;pointer-events:none;overflow:hidden}
 #lids[hidden]{display:none}
-#lids i{position:absolute;left:-12%;right:-12%;height:58%;background:#000;box-shadow:0 0 7vh 6vh #000;will-change:transform}
-#lids i:nth-child(2){top:-6%;border-radius:0 0 50% 50%/0 0 26% 26%}
-#lids i:nth-child(3){bottom:-6%;border-radius:50% 50% 0 0/26% 26% 0 0}
+#lids i{position:absolute;left:0;right:0;height:62%;background:#000;will-change:transform}
+#lids i:nth-child(2){top:-8%}
+#lids i:nth-child(3){bottom:-8%}
+#lids i::after{content:"";position:absolute;left:0;right:0;height:9vh}
+#lids i:nth-child(2)::after{top:100%;margin-top:-1px;background:linear-gradient(#000,rgba(0,0,0,0))}
+#lids i:nth-child(3)::after{bottom:100%;margin-bottom:-1px;background:linear-gradient(rgba(0,0,0,0),#000)}
+#lids u{position:absolute;inset:0;text-decoration:none;opacity:0}
+#lids[data-d="0"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 46%,rgba(0,0,0,.9) 68%,#000 90%)}
+#lids[data-d="1"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 30%,rgba(0,0,0,.92) 50%,#000 70%)}
+#lids[data-d="2"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 17%,rgba(0,0,0,.94) 34%,#000 52%)}
+body:not(.est) #lids u{opacity:0}
 #lids b{position:absolute;left:14%;right:14%;top:-34%;height:84%;background:radial-gradient(ellipse at 50% 36%,rgba(2,3,5,.94) 0 28%,rgba(2,3,5,.6) 50%,rgba(2,3,5,0) 72%);opacity:0}
 #lids.over b{opacity:1}
-/* himlen i uppvaknandet: svart, molnen vrider sig, och mörkret kryper in från kanterna */
-#sky{position:fixed;inset:0;overflow:hidden;background:#000;pointer-events:none;will-change:transform,opacity}
-#sky[hidden]{display:none}
-#sky img{position:absolute;left:-10%;top:-10%;width:120%;height:120%;object-fit:cover;filter:blur(var(--b,0px)) brightness(var(--l,1)) contrast(1.08);transform:rotate(var(--r,0deg)) scale(var(--s,1.06));transition:filter .5s}
-#sky i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 0,rgba(0,0,0,0) calc(var(--c,64%) - 18%),rgba(0,0,0,.9) var(--c,64%),#000 calc(var(--c,64%) + 22%))}
