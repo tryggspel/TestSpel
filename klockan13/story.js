@@ -594,7 +594,7 @@ const GEST_NOTE = {2:'Den stod där igen. Jag hörde ett trettonde steg',3:'Den 
 const LAPP = {1:'Vänta här. Jag kommer strax tillbaka.',2:'Du gick hem utan mig.',3:'Jag har din nyckel nu. Den passar.',4:'Hon sa godnatt till mig i går. Hon märkte ingenting.',5:'Jag har lärt mig hur du går.',6:'Någon ringde till dig. Jag svarade. De märkte ingen skillnad.',7:'Jag skriver med din hand nu. Ser du?',8:'Jag har slutat behöva sova. Du har inte.',9:'Snart är det jag som sitter på bänken och du som står.',10:'Du har glömt hur hennes röst låter. Jag minns den.',11:'Det finns bara plats för en av oss på fotot.',12:'Gå inte hem i natt. Jag är redan där.',13:'Nu.'};
 export const SPOTS = {
   torget: [
-    {id:'figur', x:.504, y:.565, label:'Gestalten', key:true, when:s=>!s.f.torgetB,
+    {id:'figur', x:.504, y:.565, label:'Gestalten', key:true, cls:'veil', when:s=>!s.f.torgetB,
       act:(s,a)=>{a.sfx('glitch');a.reveal();s.f.torgetB=1;const first=!s.k.figur;s.k.figur=1;a.note(first?'Den bar min jacka. Spåren var mina. De gick mot Kungsgatan':'Gestalten: '+(GEST_NOTE[Math.min(13,s.night)]||GEST_NOTE[2]));
         a.say(first?'Mitt på torget står ett mörker. Högt som en människa, utan kanter, som en skugga som har rest sig ur snön. Du ser ingen jacka, ingen halsduk, inget ansikte. Ändå vet du vad den har på sig. Det är dina kläder.\n\n<!--rv--><!--fx:blink-->Du blinkar. Den är borta. Där den stod ligger ett paraply i snön, uppochner.\n\nBortom det börjar spår mot Kungsgatan. Samma storlek som dina. Samma slitna klack.':(GEST[Math.min(13,s.night)]||GEST[2]));}},
     {id:'bank', x:.30, y:.69, label:'Bänken',
