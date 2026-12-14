@@ -480,14 +480,16 @@ body.est #lbox i{transform:none}
 body.est #hud,body.est #mapBox,body.est #spots,body.est #inv,body.est #routeBar{opacity:0!important;pointer-events:none!important}
 /* stillhet: gränssnittet drar sig undan när du står stilla. Telefonen som ringer och ett nytt mål syns alltid. */
 #placeName,#placeTime,#goal,#hudBtns button,#goThere,#routeBar{transition:opacity .9s}
-body.still #placeName,body.still #placeTime,body.still #goal:not(.new),body.still #hudBtns button:not(.ringing),body.still #mapBox,body.still #inv,body.still #goThere:not(.gas),body.still #routeBar{opacity:0}
+@media (hover:hover) and (pointer:fine){body.still #placeName,body.still #placeTime,body.still #goal:not(.new),body.still #hudBtns button:not(.ringing),body.still #mapBox,body.still #inv,body.still #goThere:not(.gas),body.still #routeBar{opacity:0}}
+body.pad.still #placeName,body.pad.still #placeTime,body.pad.still #goal:not(.new),body.pad.still #hudBtns button:not(.ringing),body.pad.still #mapBox,body.pad.still #inv,body.pad.still #goThere:not(.gas),body.pad.still #routeBar{opacity:0}
 @media (hover:hover) and (pointer:fine){body.still #spots{opacity:.14;transition:opacity 1.6s}}
-/* Gestalten har ingen skylt: ingen ring och inget namn över den. Med mus eller handkontroll tänds en svag ring när du pekar på den, på pekskärm ligger en tunn ring kvar. */
+/* Gestalten har ingen namnskylt över sig. Men när den är det du ska gå fram till lyser den blå ringen som på alla andra mål,
+   annars vet man inte vad man ska göra. Övriga nätter: en svag ring när du pekar på den, och en tunn ring på pekskärm. */
 .spot.veil span,.spot.veil.guide span{display:none!important}
-.spot.veil::before,.spot.veil.guide::before{opacity:0;animation:none;background:none}
-.spot.veil::after,.spot.veil.guide::after{inset:4px;border:1px solid rgba(190,215,235,.5);box-shadow:none;animation:none;opacity:0;transition:opacity .6s}
-.spot.veil:hover::after,.spot.veil.padf::after{opacity:.6}
-@media (hover:none){.spot.veil::after,.spot.veil.guide::after{opacity:.22}}
+.spot.veil:not(.guide)::before{opacity:0;animation:none;background:none}
+.spot.veil:not(.guide)::after{inset:4px;border:1px solid rgba(190,215,235,.5);box-shadow:none;animation:none;opacity:0;transition:opacity .6s}
+.spot.veil:not(.guide):hover::after,.spot.veil:not(.guide).padf::after{opacity:.6}
+@media (hover:none){.spot.veil:not(.guide)::after{opacity:.3}}
 /* uppvaknandet: ögonlocken är två svarta fält med mjuk kant (bara förflyttning, inget som räknas om i varje bildruta),
    mörkret som kryper in är färdiga övertoningar som byts medan ögonen är slutna, och natt 11 lutar sig något över dig */
 #lids{position:fixed;inset:0;z-index:31;pointer-events:none;overflow:hidden}
