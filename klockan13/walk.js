@@ -628,7 +628,7 @@ function drawGasFog(){if(!INNER||S.done)return;const a=Math.min(.42,(S.k.gl||0)*
 function drawSnow(dt,t,walkV){
   fc.clearRect(0,0,fx.width,fx.height);const k=fx.width/W;ambTick(dt);drawGest(dt,t,k);drawOwnShadow(dt,t,k);drawPrints(t);drawRoadFx(t);drawGasFog();if(!snow)return;
   const sd=dt*(1-FX.freeze),sdir=snow.dir*(FX.up?-1:1);for(const f of flakes){f.y+=f.v*sd*sdir*(FX.up?1.6:1)+walkV*f.z*dt*.25;f.x+=Math.sin(t*.6*f.w+f.ph)*.0009*f.w*(1-FX.freeze)+(f.x-.5)*walkV*f.z*dt*.5;
-    if(wk.sky>0){const a=wk.sky*(.25+f.z)*dt*.85;f.x+=(f.x-.5)*a;f.y+=(f.y-.5)*a-f.v*sd*sdir*wk.sky*.85;if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(true),{x:.5+(Math.random()-.5)*.5,y:.5+(Math.random()-.5)*.5});}
+    if(wk.sky>0){const a=wk.sky*(.25+f.z)*dt*.85*(1-FX.freeze);f.x+=(f.x-.5)*a;f.y+=(f.y-.5)*a-f.v*sd*sdir*wk.sky*.85;if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(true),{x:.5+(Math.random()-.5)*.5,y:.5+(Math.random()-.5)*.5});}
     if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(false),{x:Math.random()});
     const px=(f.x+cam.par[0]*f.z*.012)*W*k,py=(f.y+cam.par[1]*f.z*.008)*H*k,s=f.s*k;if(gst.box&&f.z<.62){const B=gst.box,ex=(px-B[0])/B[2],ey=(py-B[1])/B[3];if(ex*ex+ey*ey<1)continue;}fc.globalAlpha=.25+f.z*.6;fc.drawImage(sprite,px-s,py-s,s*2,s*2);}
   fc.globalAlpha=1;drawKick(dt,k);drawBreath(dt,k);
@@ -1960,46 +1960,54 @@ function lidsEl(){let e=$('lids');if(!e){e=document.createElement('div');e.id='l
 function lidSet(o){const e=lidsEl();e.children[1].style.transform='translate3d(0,'+(-o*112).toFixed(2)+'%,0)';e.children[2].style.transform='translate3d(0,'+(o*112).toFixed(2)+'%,0)';}
 // mörkret som kryper in från kanterna: tre färdiga lägen som bara byts när ögonen är slutna
 function duskSet(k){const e=lidsEl();e.dataset.d=k;}
+// Drömmen: lösryckta fragment med svart emellan. Bänken under lyktan där någon sitter med ryggen mot dig, himlen över den, någon som
+// kryper i snön i dimman, samma himmel när lyktan har slocknat och snön står still i luften. Varje fragment driver långsamt och bryts
+// tvärt. Sist kommer torget fram ur oskärpan: du är vaken. Första gången visas alla, sedan två eller tre i en ordning som beror på natten.
 async function wakeUp(n,o={}){
   if(ELLEN||!INNER||!layer.A.tex||S.node!==START)return;
-  const full=!S.k.vaknat,sit=n>=13,two=full||n===11;S.k.vaknat=1;
+  const full=!S.k.vaknat,sit=n>=13;S.k.vaknat=1;
   // svart direkt, innan något annat händer, så att ingen annan bild hinner synas
-  wk.on=true;wk.skip=false;busy=true;cam.fade=1;cam.fadeT=1;{const fbx=$('filmBox');if(fbx&&!filmOn){fbx.classList.remove('in');fbx.hidden=true;}}document.body.classList.add('est');const e=lidsEl();e.classList.remove('over');duskSet(0);lidSet(0);e.lastChild.style.opacity='';e.hidden=false;
+  wk.on=true;wk.skip=false;busy=true;cam.fade=1;cam.fadeT=1;{const fbx=$('filmBox');if(fbx&&!filmOn){fbx.classList.remove('in');fbx.hidden=true;}}
+  document.body.classList.add('est');const e=lidsEl();e.classList.remove('over');duskSet('x');lidSet(0);e.lastChild.style.opacity='';e.hidden=false;
   const stop=()=>{wk.skip=true;};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);
   const T=ms=>new Promise(r=>{const t0=performance.now();(function f(){if(wk.skip||performance.now()-t0>=ms)r();else setTimeout(f,30);})();});
   const A=(sec,fn)=>wk.skip?(fn(1),Promise.resolve()):anim(sec,k=>{if(wk.skip){fn(1);return true;}fn(k);});
-  est.z=est.zT=1;const home=homeRect(),up=zoomAt(home,.5,0,2.3);
-  // himlen läggs som en vanlig bild i motorns andra lager (det lager som annars håller platsens "efter"-bild, som sparas undan och läggs tillbaka)
-  const keepB={img:layer.B.img,tex:layer.B.tex,dep:layer.B.dep,F:layer.B.F,fl:layer.B.fl,V:layer.B.V,P:layer.B.P,X:layer.B.X};let sp=null;
-  if(!sit){try{sp=await Promise.race([plate('himmel'),wait(6000).then(()=>null)]);}catch{sp=null;}}
-  const SKY=!!sp;if(SKY){pinned.add('himmel');put(layer.B,sp);cam.org=0;cam.mix=1;}
-  const skyV=z=>zoomAt([.5,.5,1,1],.5,.47,z);
-  const blur=b=>{layer.A.X[1]=b;layer.A.X[2]=b>0?1:.5;if(SKY){layer.B.X[1]=b*1.9;layer.B.X[2]=b>0?1:.5;}};
-  let open=0;const OP=.76,blink=async to=>{await A(.12,k=>lidSet(open*(1-k)));lidSet(0);await T(200);to();await T(40);await A(.34,k=>lidSet(open*ease.out(k)));};
-  layer.A.V=sit?home:up;layer.A.P=[0,0,.35,0];if(SKY){layer.B.V=skyV(1.1);layer.B.P=[0,0,.35,0];}cam.lean=sit?0:.075;blur(sit?.5:.9);wk.sky=sit?0:1;AUDIO.muffle(1);
-  // hålet i molnen kommer långsamt närmare, hela tiden
-  const tS=performance.now();if(SKY)anim(60,()=>{if(!wk.on||cam.mix<.02)return true;const q=(performance.now()-tS)/1000;layer.B.V=skyV(1.1+q*.028);});
+  est.z=est.zT=1;const home=homeRect(),full0=homeRect(1,0),Z=(cx,cy,z)=>fitRect([cx,cy,full0[2]/z,full0[3]/z]);
+  // bilderna läggs som vanliga bilder i motorns andra lager (det som annars håller platsens "efter"-bild, som sparas undan och läggs tillbaka)
+  const keepB={img:layer.B.img,tex:layer.B.tex,dep:layer.B.dep,F:layer.B.F,fl:layer.B.fl,V:layer.B.V,P:layer.B.P,X:layer.B.X};
+  const NAMES=['bank','himmel','himmel_s','syn'];let PL={};
+  if(!sit){try{const r=await Promise.race([Promise.all(NAMES.map(x=>plate(x).catch(()=>null))),wait(7000).then(()=>[])]);NAMES.forEach((x,i)=>PL[x]=r[i]||null);}catch{}}
+  const OK=NAMES.some(x=>PL[x]);if(OK)for(const x of NAMES)pinned.add(x);
+  // ett fragment: bild, var blicken börjar och slutar (u, v, zoom), hur länge, oskärpa, mörker i kanterna, och vad som hörs
+  const FR={
+    bank:{p:'bank',a:[.5,.7,1],b:[.36,.3,1.5],s:full?4.6:2.4,bl:.04,d:'x'},
+    himmel:{p:'himmel',a:[.42,.4,1.1],b:[.46,.45,1.28],s:full?2.6:1.7,bl:.32,d:0,snow:1,sfx:'breath'},
+    syn:{p:'syn',a:[.5,.6,1.08],b:[.53,.72,1.5],s:full?2.2:1.5,bl:.12,d:1,sfx:'heart'},
+    morker:{p:'himmel_s',a:[.44,.42,1.2],b:[.47,.45,1.32],s:full?2.4:1.6,bl:.2,d:1,snow:1,frys:1,sfx:'whisper'}};
+  const ORD=sit?[]:full?['bank','himmel','syn','morker']:[['bank','syn'],['himmel','morker'],['bank','morker'],['syn','himmel','morker']][n%4];
+  const cut=async ms=>{lidSet(0);await T(ms);};
+  layer.A.P=[0,0,.35,0];cam.lean=0;wk.sky=0;AUDIO.muffle(1);cam.fade=0;cam.fadeT=0;
   if(o.toll!==false)AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13)cam.glitch=.6;});
-  await T(o.toll===false?900:full?1500:700);cam.fade=1;cam.fadeT=0;
-  // tystnaden: stadens grund tas bort helt. Kvar är din andning, och det som viskar.
-  if(!sit)AUDIO.bedLevel(0);if(!wk.skip)AUDIO.play('breath');
-  await A(full?1.7:1.1,k=>{open=OP*ease.io(k);lidSet(open);AUDIO.muffle(1-.6*k);});
-  await T(full?1500:800);
-  if(!sit&&!wk.skip){AUDIO.side?.(1,3);AUDIO.play('whisper');}
-  if(n>=8&&!sit&&!wk.skip){await T(500);AUDIO.side?.(-1,3);AUDIO.play('breath');}
-  await blink(()=>{blur(sit?.25:.5);if(!sit)duskSet(1);if(n===11)e.classList.add('over');});
-  if(two){await T(n===11?900:1300);if(!sit&&!wk.skip)AUDIO.play('whisper');await T(full?700:300);await blink(()=>{blur(sit?.1:.2);if(!sit)duskSet(2);e.classList.remove('over');});}
-  await T(full?1100:600);if(!sit&&!wk.skip)AUDIO.play('heart',1);await T(full?700:350);
-  if(!sit){const b0=layer.A.X[1];if(n>=4&&n<8&&!wk.skip)cam.flick=.5;AUDIO.bedLevel(1);
-    // du sätter dig upp: ett sista, långsamt blundande, och när ögonen går upp igen ser du torget. Blicken fortsätter ned.
-    await A(.5,k=>lidSet(open*(1-ease.io(k))));lidSet(0);if(SKY){cam.mix=0;}duskSet(0);blur(b0);await T(260);
-    await A(full?2.6:1.9,k=>{const q=ease.io(k);layer.A.V=up.map((v,i)=>v+(home[i]-v)*q);cam.lean=.075*(1-q);blur(b0*(1-q));wk.sky=1-q;AUDIO.muffle(.4*(1-q));open=Math.min(1,k*1.6);lidSet(ease.out(open));e.lastChild.style.opacity=(1-sstep(.25,1,q)).toFixed(3);});}
-  else await A(1.3,k=>{open=OP+(1-OP)*k;lidSet(open);blur(.1*(1-k));AUDIO.muffle(.4*(1-k));});
-  AUDIO.bedLevel(1);AUDIO.muffle(0);cam.mix=0;cam.org=0;
+  await T(o.toll===false?800:full?1400:700);
+  // tystnaden: stadens grund tas bort helt. Kvar är din andning, hjärtat, och det som viskar.
+  if(!sit)AUDIO.bedLevel(0);
+  let i=0;for(const k of ORD){const f=FR[k],p=PL[f.p];if(!p||wk.skip)continue;
+    put(layer.B,p);layer.B.P=[0,0,.35,0];layer.B.X=[0,f.bl*1.9,1,0];cam.org=0;cam.mix=1;const a=Z(...f.a),b=Z(...f.b);layer.B.V=a;
+    duskSet(f.d);wk.sky=f.snow?1:0;FX.freezeT=f.frys?1:0;if(!f.frys)FX.freeze=0;else FX.freeze=1;e.classList.toggle('over',n===11&&k==='himmel');
+    AUDIO.muffle(1-.12*i);lidSet(1);
+    if(f.sfx&&!wk.skip){if(f.sfx!=='heart')AUDIO.side?.(i%2?-1:1,3);setTimeout(()=>{if(wk.on&&!wk.skip)AUDIO.play(f.sfx,f.sfx==='heart'?2:undefined);},350);}
+    if(n>=8&&i===1&&!wk.skip){AUDIO.side?.(-1,3);AUDIO.play('breath');}
+    await A(f.s,q=>{layer.B.V=a.map((v,j)=>v+(b[j]-v)*q);});
+    await cut(i===ORD.length-1?(full?1100:700):(full?420:300)+(i%2)*160);i++;}
+  // du vaknar: torget kommer fram ur oskärpan, och ljudet klarnar
+  e.classList.remove('over');cam.mix=0;duskSet('x');FX.freezeT=0;FX.freeze=0;wk.sky=0;layer.A.V=zoomAt(home,.5,.5,1.08);layer.A.X[1]=.7;layer.A.X[2]=1;
+  if(n>=4&&n<8&&!wk.skip)cam.flick=.5;AUDIO.bedLevel(1);lidSet(1);cam.fade=1;cam.fadeT=0;
+  {const v0=layer.A.V;await A(sit?1.6:full?3:2.1,k=>{const q=ease.out(k);layer.A.V=v0.map((v,j)=>v+(home[j]-v)*q);layer.A.X[1]=.7*(1-q);AUDIO.muffle(.5*(1-q));});}
+  AUDIO.bedLevel(1);AUDIO.muffle(0);cam.mix=0;cam.org=0;FX.freezeT=0;
   // det andra lagret får tillbaka det det hade
-  if(SKY){Object.assign(layer.B,keepB);pinned.delete('himmel');}
+  if(OK){Object.assign(layer.B,keepB);for(const x of NAMES)pinned.delete(x);}
   for(const L of [layer.A,layer.B])if(L.X){L.X[1]=0;L.X[2]=.5;}
-  cam.lean=0;wk.sky=0;layer.A.V=homeRect();if(layer.B.tex)layer.B.V=layer.A.V;e.classList.remove('over');duskSet(0);e.hidden=true;e.lastChild.style.opacity='';
+  cam.lean=0;wk.sky=0;layer.A.V=homeRect();if(layer.B.tex)layer.B.V=layer.A.V;e.classList.remove('over');duskSet('x');e.hidden=true;
   removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true);document.body.classList.remove('est');busy=false;wk.on=false;placeSpots();wake();}
 
 // När nattens sista uppgift är klar slår klockan ett av sig själv (ingen väntan på bänken). Det som skulle ha kommit senare i natt hamnar i telefonen.
@@ -2062,7 +2070,7 @@ async function coldOpen(){
 }
 async function prologue(){
   for(const h of (ROLE.horror||HORROR))for(const s of [srcOf(h[0]),depthOf(h[0])])loadImg(s).catch(()=>{});
-  for(const s of [srcOf('himmel'),depthOf('himmel'),srcOf('torget'),depthOf('torget')])loadImg(s).catch(()=>{});
+  for(const x of ['bank','himmel','himmel_s','syn','torget'])for(const s of [srcOf(x),depthOf(x)])loadImg(s).catch(()=>{});
   await coldOpen();
   if(ROLE.pro){const R=ROLE.pro;busy=true;S.t=0;S.f={};S.fs=0;await show(WINDOW);shown=true;cam.fadeT=.25;
     $('hud').hidden=true;$('mapBox').hidden=true;clearSpots();$('placeName').textContent=R.place;$('placeTime').textContent=R.time;

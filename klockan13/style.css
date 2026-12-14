@@ -497,13 +497,13 @@ body.pad.still #placeName,body.pad.still #placeTime,body.pad.still #goal:not(.ne
 #lids i{position:absolute;left:0;right:0;height:62%;background:#000;will-change:transform}
 #lids i:nth-child(2){top:-8%}
 #lids i:nth-child(3){bottom:-8%}
-#lids i::after{content:"";position:absolute;left:0;right:0;height:9vh}
+#lids i::after{content:none}
 #lids i:nth-child(2)::after{top:100%;margin-top:-1px;background:linear-gradient(#000,rgba(0,0,0,0))}
 #lids i:nth-child(3)::after{bottom:100%;margin-bottom:-1px;background:linear-gradient(rgba(0,0,0,0),#000)}
 #lids u{position:absolute;inset:0;text-decoration:none;opacity:0}
-#lids[data-d="0"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 46%,rgba(0,0,0,.9) 68%,#000 90%)}
-#lids[data-d="1"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 30%,rgba(0,0,0,.92) 50%,#000 70%)}
-#lids[data-d="2"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 17%,rgba(0,0,0,.94) 34%,#000 52%)}
+#lids[data-d="0"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 58%,rgba(0,0,0,.85) 82%,#000 100%)}
+#lids[data-d="1"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 46%,rgba(0,0,0,.9) 68%,#000 88%)}
+#lids[data-d="2"] u{opacity:1;background:radial-gradient(ellipse at 50% 47%,rgba(0,0,0,0) 34%,rgba(0,0,0,.92) 56%,#000 76%)}
 body:not(.est) #lids u{opacity:0}
 #lids b{position:absolute;left:14%;right:14%;top:-34%;height:84%;background:radial-gradient(ellipse at 50% 36%,rgba(2,3,5,.94) 0 28%,rgba(2,3,5,.6) 50%,rgba(2,3,5,0) 72%);opacity:0}
 #lids.over b{opacity:1}
