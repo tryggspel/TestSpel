@@ -881,7 +881,8 @@ function hud(){setTimeout(checkNightDone,0);forgetCheck();
   for(const sp of spots){if(sp.when&&!sp.when(S))continue;
     const b=document.createElement('button');b.type='button';b.className='spot'+(sp.key?' key':'')+(sp.cls?' '+sp.cls:'')+(S.seen[id+':'+sp.id]&&!sp.cls?' seen':'');b.setAttribute('aria-label',sp.label);
     const l=document.createElement('span');l.textContent=sp.label;b.append(l);
-    b.addEventListener('click',e=>{e.stopPropagation();if(dragged)return;S.seen[id+':'+sp.id]=1;save();useSpot(sp);});box.append(b);spotEls.push([b,sp]);
+    // medan en film, drömmen eller en förflyttning pågår går punkterna inte att trycka på (ett tryck på ett klockslag öppnade annars en punkt på torget)
+    b.addEventListener('click',e=>{e.stopPropagation();if(dragged||busy||filmOn||wk.on)return;S.seen[id+':'+sp.id]=1;save();useSpot(sp);});box.append(b);spotEls.push([b,sp]);
     setTimeout(()=>b.classList.add('on'),400+Math.random()*900);
   }
   placeSpots();drawMap();guideMark();declutter();setTimeout(checkFilm,1200);
@@ -1969,7 +1970,10 @@ async function wakeUp(n,o={}){
   // svart direkt, innan något annat händer, så att ingen annan bild hinner synas
   wk.on=true;wk.skip=false;busy=true;cam.fade=1;cam.fadeT=1;{const fbx=$('filmBox');if(fbx&&!filmOn){fbx.classList.remove('in');fbx.hidden=true;}}
   document.body.classList.add('est');const e=lidsEl();e.classList.remove('over');duskSet('x');lidSet(0);e.lastChild.style.opacity='';e.hidden=false;
-  const stop=()=>{wk.skip=true;};addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);
+  // Drömmen hoppas över med knappen eller Esc, inte med vilket tryck som helst: under filmen före trycker man en gång per klockslag,
+  // och ett sent tryck hoppade annars över hela drömmen. Knappen kommer fram efter en stund.
+  const stop=ev=>{if(ev&&ev.type==='keydown'&&ev.key!=='Escape')return;wk.skip=true;};let sb=$('wkSkip');if(!sb){sb=document.createElement('button');sb.id='wkSkip';sb.type='button';sb.textContent='Hoppa över';document.body.append(sb);}
+  sb.hidden=true;sb.onclick=ev=>{ev.stopPropagation();stop();};const sbT=setTimeout(()=>{if(wk.on&&!wk.skip)sb.hidden=false;},full?3500:1800);addEventListener('keydown',stop,true);
   const T=ms=>new Promise(r=>{const t0=performance.now();(function f(){if(wk.skip||performance.now()-t0>=ms)r();else setTimeout(f,30);})();});
   const A=(sec,fn)=>wk.skip?(fn(1),Promise.resolve()):anim(sec,k=>{if(wk.skip){fn(1);return true;}fn(k);});
   est.z=est.zT=1;const home=homeRect(),full0=homeRect(1,0),Z=(cx,cy,z)=>fitRect([cx,cy,full0[2]/z,full0[3]/z]);
@@ -2008,7 +2012,7 @@ async function wakeUp(n,o={}){
   if(OK){Object.assign(layer.B,keepB);for(const x of NAMES)pinned.delete(x);}
   for(const L of [layer.A,layer.B])if(L.X){L.X[1]=0;L.X[2]=.5;}
   cam.lean=0;wk.sky=0;layer.A.V=homeRect();if(layer.B.tex)layer.B.V=layer.A.V;e.classList.remove('over');duskSet('x');e.hidden=true;
-  removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true);document.body.classList.remove('est');busy=false;wk.on=false;placeSpots();wake();}
+  clearTimeout(sbT);sb.hidden=true;removeEventListener('keydown',stop,true);document.body.classList.remove('est');busy=false;wk.on=false;placeSpots();wake();}
 
 // När nattens sista uppgift är klar slår klockan ett av sig själv (ingen väntan på bänken). Det som skulle ha kommit senare i natt hamnar i telefonen.
 let ndT=0;function checkNightDone(){if(!INNER||!W0||S.done||nightEnding||ndT)return;const st=STEPS[stage(S)];if(!st||!/^ett/.test(st.id)||gasOn(S))return;
