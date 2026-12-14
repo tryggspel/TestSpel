@@ -475,3 +475,10 @@ body.andas #mapBox,body.andas #routeBar,body.andas #goThere,body.andas #toast{op
 #cardText .smsb.ut{margin:10px 0 6px auto;border-radius:17px 17px 5px 17px;background:#2c6bd1;color:#fff}
 #cardText .smsb small{display:block;font:600 11px/1.2 var(--sans);letter-spacing:.04em;color:rgba(242,239,232,.55);margin-bottom:3px}
 #cardText .smsk{display:block;text-align:right;font:400 12px/1.2 var(--sans);color:rgba(233,228,216,.55);text-shadow:none;margin-top:4px}
+/* natten börjar: svarta fält medan klockan slår och bilden öppnar sig */
+body.est #lbox i{transform:none}
+body.est #hud,body.est #mapBox,body.est #spots,body.est #inv,body.est #routeBar{opacity:0!important;pointer-events:none!important}
+/* stillhet: gränssnittet drar sig undan när du står stilla. Telefonen som ringer och ett nytt mål syns alltid. */
+#placeName,#placeTime,#goal,#hudBtns button,#goThere,#routeBar{transition:opacity .9s}
+body.still #placeName,body.still #placeTime,body.still #goal:not(.new),body.still #hudBtns button:not(.ringing),body.still #mapBox,body.still #inv,body.still #goThere:not(.gas),body.still #routeBar{opacity:0}
+@media (hover:hover) and (pointer:fine){body.still #spots{opacity:.14;transition:opacity 1.6s}}

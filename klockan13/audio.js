@@ -7,7 +7,8 @@ const MALL={mall_ute:[.32,1100,.3],mall_gang:[.6,3200,.45],mall_atrium:[.9,7000,
 const MALL_SAY={tapeStop:'(musiken saktar in, som ett band som tar slut. Sedan tystnad.)',chime:'(ding-dong i högtalarna. Ingen säger något. Någon står vid mikrofonen och väntar.)',forwards:'(låten spelar framlänges nu. Långsamt. Som om den har hittat rätt håll.)'};
 
 export function createAudio(){
-  let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null;
+  let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null,bed=null,hush=1,crossNext=0;
+  const bedO={indoor:false,night:1,street:0,cross:0};
   const now=()=>ctx.currentTime;
   function noise(){if(noiseBuf)return noiseBuf;const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf=b;}
   function start(){
@@ -21,13 +22,36 @@ export function createAudio(){
     const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.07;lg.gain.value=60;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
     // vind: bandpassat brus med svepande frekvens
     const ns=ctx.createBufferSource();ns.buffer=noise();ns.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.6;
-    const wg=ctx.createGain();wg.gain.value=.05;ns.connect(bp);bp.connect(wg);wg.connect(amb);ns.start();
-    const wl=ctx.createOscillator(),wlg=ctx.createGain();wl.frequency.value=.045;wlg.gain.value=320;wl.connect(wlg);wlg.connect(bp.frequency);wl.start();
-    const wl2=ctx.createOscillator(),wlg2=ctx.createGain();wl2.frequency.value=.11;wlg2.gain.value=.03;wl2.connect(wlg2);wlg2.connect(wg.gain);wl2.start();
+    const wg=ctx.createGain();wg.gain.value=.05;ns.connect(bp);bed={dg,wg,bp};bp.connect(wg);wg.connect(amb);ns.start();
+    const wl=ctx.createOscillator(),wlg=ctx.createGain();wl.frequency.value=.045;wlg.gain.value=320;wl.connect(wlg);wlg.connect(bp.frequency);wl.start();bed.wlg=wlg;
+    const wl2=ctx.createOscillator(),wlg2=ctx.createGain();wl2.frequency.value=.11;wlg2.gain.value=.03;wl2.connect(wlg2);wlg2.connect(wg.gain);wl2.start();bed.wlg2=wlg2;
     // högt, svagt pip som kommer och går (tinnitus i kylan)
     const hi=ctx.createOscillator(),hg=ctx.createGain();hi.frequency.value=3520;hg.gain.value=0;hi.connect(hg);hg.connect(amb);hi.start();
-    const hl=ctx.createOscillator(),hlg=ctx.createGain();hl.frequency.value=.023;hlg.gain.value=.0035;hl.connect(hlg);hlg.connect(hg.gain);hl.start();
+    const hl=ctx.createOscillator(),hlg=ctx.createGain();hl.frequency.value=.023;hlg.gain.value=.0035;hl.connect(hlg);hlg.connect(hg.gain);hl.start();bed.hlg=hlg;
+    // gatans eget lager: lyktornas surr (nätbrum med övertoner, svagt fladdrande). Övergångsställets tickande läggs ut av crossTick.
+    const sg=ctx.createGain();sg.gain.value=0;sg.connect(amb);const slp=ctx.createBiquadFilter();slp.type='lowpass';slp.frequency.value=760;slp.connect(sg);
+    for(const [f,a] of [[100,1],[200,.42],[300,.2],[500,.07],[700,.03]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.detune.value=(Math.random()-.5)*6;g.gain.value=a;o.connect(g);g.connect(slp);o.start();}
+    const sl=ctx.createOscillator(),slg=ctx.createGain();sl.frequency.value=.31;slg.gain.value=.0025;sl.connect(slg);slg.connect(sg.gain);sl.start();bed.sg=sg;
+    setInterval(crossTick,300);setBed();
   }
+  // Grunden följer platsen och natten. Inomhus hörs vinden bara genom väggarna. Natt för natt tystnar staden, ett lager i taget:
+  // övergångsstället slutar ticka (natt 4), lyktorna slutar surra (natt 7), vinden lägger sig (natt 10). Kvar blir drönaren och pipet i öronen.
+  const WIND=[1,1,1,1,1,1,1,.92,.8,.34,.24,.18,.12];
+  function setBed(o){Object.assign(bedO,o||{});if(!ctx||!bed)return;const t=now(),n=Math.max(1,Math.min(13,bedO.night||1)),k=(n-1)/12;
+    const wind=(bedO.indoor?.2:1)*WIND[n-1]*hush;
+    bed.wg.gain.setTargetAtTime(.05*wind,t,1.1);bed.wlg2.gain.setTargetAtTime(.03*wind,t,1.1);
+    bed.bp.frequency.setTargetAtTime(bedO.indoor?230:500,t,1.1);bed.wlg.gain.setTargetAtTime(bedO.indoor?90:320,t,1.1);
+    bed.hlg.gain.setTargetAtTime(.0035+.0045*k,t,2);bed.dg.gain.setTargetAtTime(.06*(1+.3*k),t,2);
+    bed.sg.gain.setTargetAtTime(bedO.indoor||n>=7?0:.011*(bedO.street||0),t,.9);}
+  // står du stilla sjunker vinden undan, så att platsens egna ljud kommer fram
+  function still(on){hush=on?.42:1;setBed();}
+  function tickAt(t,lv){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700+3600*lv;lp.connect(amb);
+    const n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=1650;b.Q.value=7;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(lp);env(g,t,.001,.09*lv,.03);n.start(t,Math.random()*2);n.stop(t+.07);
+    const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.setValueAtTime(980,t);o.frequency.exponentialRampToValueAtTime(700,t+.03);o.connect(og);og.connect(lp);env(og,t,.001,.022*lv,.035);o.start(t);o.stop(t+.08);}
+  function crossTick(){if(!ctx||ctx.state!=='running')return;const lv=bedO.indoor||bedO.night>=4||muted?0:(bedO.cross||0);if(lv<=0){crossNext=0;return;}
+    const t=now();if(crossNext<t)crossNext=t+.15;
+    // tredje natten hoppar den över slag: något håller på att ta slut
+    while(crossNext<t+.7){if(!(bedO.night===3&&Math.random()<.24))tickAt(crossNext,lv);crossNext+=.8;}}
   function env(g,t,a,peak,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);}
   // kyrkklocka: oharmoniska deltoner med lång avklingning
   function bell(t=now(),f=196,vol=.32){
@@ -107,6 +131,7 @@ export function createAudio(){
       const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;o.connect(lp);lp.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.setValueAtTime(.05,t+2.3);g.gain.linearRampToValueAtTime(0,t+3);o.start(t);o.stop(t+3.1);}},
     static(){const t=now(),d=out(side()*.4,.8);for(let i=0;i<4;i++)nz(t+i*.22+Math.random()*.08,.12,2200+Math.random()*1500,.6,.09,d);tone(t+.9,1000,.25,.03,d,'square');},
     vma(){const t=now(),d=out(0,.7);for(let i=0;i<3;i++){tone(t+i*.5,853,.22,.06,d,'square');tone(t+i*.5+.22,960,.22,.06,d,'square');}},
+    chime(){const t=now(),d=out(0,.6);tone(t,659.3,1.5,.05,d);tone(t+.6,523.3,2,.05,d);},
     page(){const t=now(),d=out(0,.8);nz(t,.25,3500,.8,.06,d,'highpass');nz(t+.18,.2,2500,.8,.04,d,'highpass');}
   };
   // ---------- de stora ögonblicken: egen buss förbi resten av ljudet (så att staden kan tystna medan detta hörs), med ett stort rum ----------
@@ -201,5 +226,5 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

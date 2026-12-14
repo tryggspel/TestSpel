@@ -1260,3 +1260,11 @@ Object.assign(NIGHT_END,{
     'Museigatan, den röda kiosken. Någon har sparat en kopp åt dig.','breath','Museigatan: bakom luckan på den röda kiosken sa någon: sista natten i morgon, Robban. Jag har sparat en kopp åt dig',
     'En liten röd kiosk står ensam vid vägen, med luckan nere.\n\nDet luktar kaffe härifrån. Nybryggt. Och våt ull.\n\n<!--ljud:breath-->Bakom luckan säger någon, lågt, som till ett barn som inte får vakna: <em>”Sista natten i morgon, Robban. Jag har sparat en kopp åt dig.”</em>');
 }
+
+// Världen minns: det du gjorde tidigare i natt hörs en gång till när klockan slår ett (ett slag till i nattens sista ruta).
+export const MINNS = {
+  7: s=>s.k.op3miss?'Långt borta, bakom stängda dörrar, applåderar någon fortfarande.':'',
+  9: s=>s.k.journal==='struken'?'Någonstans skriver en penna samma rad en gång till.':'',
+  10: s=>s.k.ol3miss?'Nere på gatan går ett par kängor förbi bänken. De stannar inte.':'',
+  12: s=>s.k.akt==='tagen'?'Akten i din ficka väger fortfarande ingenting.':''
+};

@@ -57,7 +57,8 @@ function press(i,on){
   else if(i===12)move(0,-1);else if(i===13)move(0,1);else if(i===14)move(-1,0);else if(i===15)move(1,0);
 }
 function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);if(!gp)return;
-  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on!==!!held[i]){held[i]=on;if(on)active=true;press(i,on);}});
+  gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on!==!!held[i]){held[i]=on;if(on){active=true;window.K13?.wake?.();}press(i,on);}});
+  if(Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.3||Math.hypot(gp.axes[2]||0,gp.axes[3]||0)>.3)window.K13?.wake?.();
   // styrspaken: ett steg när den förs ut, sedan upprepning medan den hålls
   // höger spak: blickens riktning
   const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.18||rsOn){rsOn=Math.hypot(rx,ry)>.18;window.K13?.lookAt?.(rsOn?rx:0,rsOn?ry:0);}
@@ -76,4 +77,7 @@ addEventListener('gamepadconnected',()=>{pads++;document.body.classList.add('pad
 addEventListener('gamepaddisconnected',()=>{pads=Math.max(0,pads-1);if(!pads){cancelAnimationFrame(raf);raf=0;setFocus(null);document.body.classList.remove('pad');}});
 // musen eller fingret tar över: markeringen försvinner tills kontrollen används igen
 addEventListener('pointermove',()=>{active=false;if(cur)setFocus(null);},{passive:true});
-window.K13PAD={press,move,get cur(){return cur;}};
+// skak: de tunga ljuden känns i handen (bara när en kontroll är ansluten och kan skaka)
+function rumble(strong=.5,weak=.3,ms=200){try{const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected),va=gp&&gp.vibrationActuator;if(!va||!va.playEffect)return false;
+  va.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:Math.min(1,strong),weakMagnitude:Math.min(1,weak)}).catch(()=>{});return true;}catch{return false;}}
+window.K13PAD={press,move,rumble,get cur(){return cur;}};

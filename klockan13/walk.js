@@ -1,17 +1,23 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END} from './story.js?v=62';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=63';
 import {ELLEN} from './ellen.js?v=37';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=19';
+import {createAudio} from './audio.js?v=20';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
 const $=id=>document.getElementById(id);
 const AUDIO=createAudio();
+// Handkontrollen känner de tunga ljuden: klockslag, smällar, hjärtslag. [stark, svag, ms, antal, mellanrum ms]
+const RUMBLE={boom:[.9,.5,420],bell13:[1,.6,650],crack:[.5,.9,260],slam:[.7,.4,200],glitch:[.15,.55,120],swell:[.45,.3,900],steps:[.6,.2,140,5,620],heart:[.55,.1,130,0,1050],thump:[.6,.3,180],pins:[.4,.6,300],roll:[.25,.2,900],cart:[.2,.5,500],door:[.6,.3,220]};
+const rumble=(s,w,ms)=>window.K13PAD?.rumble?.(s,w,ms);
+{const p0=AUDIO.play,t0=AUDIO.toll;
+ AUDIO.play=(n,a)=>{const r=RUMBLE[n];if(r&&!AUDIO.muted){const k=n==='heart'?(a||4):r[3]||1;for(let i=0;i<k;i++)setTimeout(()=>{rumble(r[0],r[1],r[2]);if(n==='heart')setTimeout(()=>rumble(r[0]*.6,0,110),220);},i*(r[4]||0));}return p0(n,a);};
+ AUDIO.toll=(c=13,g=1.75,on)=>t0(c,g,i=>{if(!AUDIO.muted)rumble(i===13?.9:.5,i===13?.5:.22,i===13?520:Math.min(300,g*400));on?.(i);});}
 // ?steg2 = provstycket för steg 2 (en bild per riktning var 25:e meter längs Kungsgatan). Egen värld och egen sparplats; spelet i övrigt är orört.
 // Standard = hela innerstaden (world-inner.json, bilder i img/inner). ?inner ger samma sak (gamla länkar fungerar).
 // ?klassisk = den första versionen (world.json). Egen sparplats per version.
@@ -422,7 +428,8 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function fitRect(r){const k=Math.min(1,1/Math.max(r[2],1e-3),1/Math.max(r[3],1e-3)),vx=r[2]*k,vy=r[3]*k;return [clamp(r[0],vx/2,1-vx/2),clamp(r[1],vy/2,1-vy/2),vx,vy];}
 function zoomAt(r,u,v,Z){return fitRect([u+(r[0]-u)/Z,v+(r[1]-v)/Z,r[2]/Z,r[3]/Z]);}
 // vilovyn: hela bildens bredd eller höjd (det som räcker för att fylla skärmen), lite inzoomad, och panorerad med pan (−1…1)
-function homeRect(z=1.05,pan=cam.pan){const sAR=W/H;let w=1,h=1;if(sAR<IMG_AR)w=sAR/IMG_AR;else h=IMG_AR/sAR;w/=z;h/=z;const cx=.5+pan*Math.max(0,(1-w)/2);return fitRect([cx,.5+(cam.tilt||0)*Math.max(0,(1-h)/2),w,h]);}
+const est={z:1,zT:1,k:.8};
+function homeRect(z=1.05,pan=cam.pan){const sAR=W/H;let w=1,h=1;if(sAR<IMG_AR)w=sAR/IMG_AR;else h=IMG_AR/sAR;w/=z*est.z;h/=z*est.z;const cx=.5+pan*Math.max(0,(1-w)/2);return fitRect([cx,.5+(cam.tilt||0)*Math.max(0,(1-h)/2),w,h]);}
 function toScreen(u,v,r=layer.A.V){return [((u-r[0])/r[2]+.5)*W,((v-r[1])/r[3]+.5)*H];}
 function resize(){uiScale();DPR=Math.min(devicePixelRatio||1,BIG?2:1.6);W=innerWidth;H=innerHeight;const k=Math.min(1,(DESK&&BIG?3840:2560)/(W*DPR));cv.width=Math.round(W*DPR*k);cv.height=Math.round(H*DPR*k);fx.width=Math.round(W*Math.min(DPR,1.5));fx.height=Math.round(H*Math.min(DPR,1.5));if(gl)gl.viewport(0,0,cv.width,cv.height);if(!busy&&layer.A.tex)layer.A.V=homeRect();}
 
@@ -597,10 +604,21 @@ async function show(id){mirImg=null;
   cam.mix=0;cam.org=0;arrive(id);
 }
 // Ljudet byter plats en stund innan bilden gör det (som en J-klippning i film): det du ska se hör du först.
-let audioAt=null;function sceneTo(id){if(audioAt!==id){audioAt=id;AUDIO.setScene(id);}}
+let audioAt=null;function sceneTo(id){if(audioAt!==id){audioAt=id;AUDIO.setScene(id);}bedFor(id);}
+// var övergångsstället hörs (det står vid Kungsgatan), och hur nära
+const CROSS={kungsgatan:1,torget:.8,kung_ost:.55,kung_vast:.55,freds:.5,torg_ost:.42};
+function bedFor(id){const n=W0?.nodes[id];if(!n)return;const ind=INDOOR(n.zone);AUDIO.setBed({indoor:ind,night:S.night,street:ind?0:n.zone==='gata'||n.zone==='torg'?1:.35,cross:ind?0:CROSS[id]||0});}
+// Världen minns: det som hördes de första nätterna och sedan slutar. En rad, en gång, första gången du går där det borde ha hörts.
+const ABSENT=[
+ [4,'tick',(id,n)=>(CROSS[id]||0)>=.5,'Övergångsstället vid Kungsgatan tickade de första nätterna. Rött, för ingen.\n\nI natt tickar det inte.'],
+ [7,'surr',(id,n)=>n.zone==='gata'||n.zone==='torg','Lyktorna har surrat varje natt.\n\nDu märker det först nu, när surret är borta.'],
+ [10,'vind',(id,n)=>n.zone==='gata','Vinden har lagt sig, natt för natt.\n\nDina steg är det högsta som hörs.']];
+function absentNote(id){if(ELLEN||!INNER)return false;const n=W0.nodes[id];if(!n||INDOOR(n.zone))return false;
+  const a=ABSENT.find(a=>S.night>=a[0]&&!S.seen['abs:'+a[1]]&&a[2](id,n));if(!a)return false;
+  S.seen['abs:'+a[1]]=1;save();setTimeout(()=>{if($('card').hidden&&S.node===id&&!busy)talk(a[3]);},900);return true;}
 function arrive(id){
   const n=W0.nodes[id];FX.nudge=0;clearTimeout(cartT);if(FLOWS[nodeImg(id)]?.some(f=>f.mode==='nudge'))cartT=setTimeout(()=>{if(S.node===id&&!busy)cartRoll();},6500+Math.random()*4000);sceneTo(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
-  hud();for(const e of n.exits){preload(nodeImg(e.to));if(!S.visited[e.to])viasOf(e).forEach(preload);}
+  hud();bedFor(id);for(const e of n.exits){preload(nodeImg(e.to));if(!S.visited[e.to])viasOf(e).forEach(preload);}
   nextEvent=performance.now()+rand(9000,16000);
 }
 
@@ -742,6 +760,7 @@ async function travel0(ex){
     route=[];routeGoal=null;routeBar();toast('Vägen tog slut här');}
   else if(routeGoal){const g=routeGoal;routeGoal=null;routeBar();guideMark();goThereBtn();declSig='';if(g===ex.to&&!(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to])){toast('Framme: '+((LANDMARKS.find(l=>l[0]===ex.to)||[])[1]||n.title));setTimeout(checkCall,2600);return;}}
   if(NODE_TEXT[ex.to]&&!S.seen['cap:'+ex.to]){S.seen['cap:'+ex.to]=1;save();setTimeout(()=>{if($('card').hidden&&S.node===ex.to)talk(NODE_TEXT[ex.to]);},700);}
+  else if(absentNote(ex.to)){}
   else{toast(n.title);
     // första gången du svänger in på en gata: en rad om gatan (som stigarnas berättarrader i Sutherland i regn)
     const st=STREET_TEXT[n.title];if(INNER&&st&&!S.seen['gata:'+n.title]&&W0.nodes[fromId].title!==n.title){S.seen['gata:'+n.title]=1;save();setTimeout(()=>{if(S.node===ex.to&&!busy)showSub(st,7500);},500);}}
@@ -1284,7 +1303,7 @@ function showBeat(i){
   const ch=$('choices');if(cardChoices&&last){ch.innerHTML=cardChoices.map((c,j)=>`<button type="button" data-c="${j}">${c[0]}</button>`).join('');ch.hidden=true;nx.textContent='';clearTimeout(DLG.tCh);DLG.tCh=setTimeout(()=>{if(cardChoices&&DLG.i===i){ch.hidden=false;placeDlg();}},Math.max(0,DLG.end-performance.now()-200));}else{ch.hidden=true;ch.innerHTML='';}
   const ask=!!(cardAsk&&last);$('answer').hidden=!ask;$('ansTime').hidden=!ask;stopAskTimer();
   if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
-  if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
+  if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);if(i>0&&!b.held){b.held=1;DLG.holdUntil=Math.max(DLG.holdUntil||0,performance.now()+Math.min(2200,ms*.75));AUDIO.duck(Math.min(2.2,ms*.00075),.14);}}
   // flera ljud i samma slag spelas efter varandra, ungefär i takt med texten
   if(b.fx&&b.fx.length&&!b.fxDone){b.fxDone=1;b.fx.forEach((f,j)=>setTimeout(()=>{if(AUDIO.mallFx&&['tapeStop','forwards','chime'].includes(f))AUDIO.mallFx(f);else AUDIO.play(f,f==='roll'?2.6:undefined);},j*2600));}
   if(b.vfx&&!b.vfxDone){b.vfxDone=1;beatFx(b.vfx);}
@@ -1753,10 +1772,23 @@ async function playHorror(countMode){
   await show(S.node);filmOn=false;busy=false;cam.fadeT=0;return countN;
 }
 
+// ---------- stillhet ----------
+// Står du stilla en stund drar sig gränssnittet undan, vinden sjunker och kameran åker mycket långsamt in. Minsta rörelse tar tillbaka allt.
+let lastIn=performance.now(),stilla=false;
+function wake(){lastIn=performance.now();if(!stilla)return;stilla=false;document.body.classList.remove('still');AUDIO.still(false);est.zT=1;est.k=.9;}
+function stillTick(now,dt){
+  if(!busy)est.z+=(est.zT-est.z)*Math.min(1,dt*est.k);
+  if(!stilla&&now-lastIn<8000)return;
+  const hinder=busy||filmOn||nightEnding||revealing||$('hud').hidden||!$('card').hidden||!$('phone').hidden||document.querySelector('#bigMap:not([hidden]),#keys:not([hidden]),#intro:not(.out)')||document.body.classList.contains('est');
+  if(hinder){if(stilla)wake();lastIn=Math.max(lastIn,now-5000);return;}
+  if(stilla)return;
+  stilla=true;document.body.classList.add('still');AUDIO.still(true);est.zT=1.05;est.k=.045;}
+for(const ev of ['pointermove','pointerdown','keydown','wheel','touchstart'])addEventListener(ev,wake,{passive:true,capture:true});
 // ---------- huvudloop ----------
 let last=performance.now(),T0=last;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-T0)/1000;cycTick(dt);stepAnims(dt*(skyC&&!skyC.hidden?(brakeKey&&skyCruise?.28:1):busy&&walkV>0&&!filmOn?(cyc.k>.4?1.9:(running()?1.5:1)*(gait.deep>.5?.72:1)):1));lookTick(dt);
+  stillTick(now,dt);
   if(!busy){cam.pan+=(cam.panT-cam.pan)*Math.min(1,dt*6);cam.tilt=(cam.tilt||0)+((DESK&&!STILL?cam.parT[1]*.85:0)-(cam.tilt||0))*Math.min(1,dt*2.5);layer.A.V=dlgCam(dt);if(layer.B.tex)layer.B.V=layer.A.V;}
   if(STILL)cam.parT=[0,0];else if(!tiltOK&&!dragging&&gaze.z<1.01){const br=[Math.sin(t*.13)*.25,Math.sin(t*.09+1)*.15];cam.parT[0]+=(br[0]-cam.parT[0])*dt*.15;cam.parT[1]+=(br[1]-cam.parT[1])*dt*.15;}
   cam.par[0]+=(cam.parT[0]-cam.par[0])*Math.min(1,dt*3.5);cam.par[1]+=(cam.parT[1]-cam.par[1])*Math.min(1,dt*3.5);
@@ -1860,13 +1892,14 @@ async function endNight(){nightEnding=true;busy=true;route=[];routeGoal=null;rou
   AUDIO.toll(1,2,()=>{cam.glitch=1;cam.shake=.8;FX.flash=.35;});await wait(900);cam.fadeT=1;
   const n=S.night;await wait(1600);busy=false;
   let endTxt=S.f.caught?(S.f.caughtTxt?'Klockan slår ett.':(ROLE.caught||CAUGHT_END)):NIGHT_END[n]||'Klockan slår ett.';
+  if(!gasOn(S)&&!S.f.caught&&!ELLEN){const mt=MINNS[n]?.(S);if(mt&&endTxt.split(/\n{2,}/).length<3)endTxt+='\n\n'+mt;}
   if(gasOn(S)){S.k.gl=(S.k.gl||0)+1;S.k['gl'+n]=1;S.f.gasOk=1;endTxt=GAS_FAIL+'\n\n'+endTxt;save();}
   showCard(endTxt,{after:async()=>{
     S.night=n+1;S.t=0;S.f={};S.pend=null;S.node=START;
     if(n===8)S.k.akt2=1;
     if(n>=13){S.k.slut=S.k.slut||'tid';save();nightEnding=false;finish();return;}
-    save();busy=true;await show(START);busy=false;showClock();cam.fadeT=0;
-    AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13){cam.glitch=.8;}});await wait(13*450+600);
+    save();busy=true;await show(START);busy=false;showClock();bedFor(START);est.z=1.17;est.zT=1;est.k=.28;document.body.classList.add('est');cam.fadeT=0;
+    AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13){cam.glitch=.8;}});await wait(13*450+600);document.body.classList.remove('est');wake();
     nightEnding=false;DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});}});}
 // det som spelet har lagt till i världen: hotellets reception (prologen) och köksfönstret hemma på Älvgatan
 function addStoryNodes(){for(const [id,v] of Object.entries(NODE_KIMG))if(W0.nodes[id])W0.nodes[id].kImg=v;const H=W0.nodes[HOME];if(!H)return;
@@ -2003,7 +2036,7 @@ $('btnStart').addEventListener('click',begin);
     else if(began){$('introKick').textContent='DITT SPEL ÄR SPARAT';$('introLead').textContent='Natt '+S.night+' av '+NIGHTS+', klockan '+clock(S.t)+'. Du står vid '+W0.nodes[S.node].title+'. Nästa mål: '+GOALS[st0].charAt(0).toLowerCase()+GOALS[st0].slice(1)+'.';}}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
+window.K13={wake,get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),
