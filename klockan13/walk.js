@@ -300,7 +300,7 @@ let gestK=0;
 // vänt bort blicken eller varit någon annanstans. Du ser den aldrig röra sig. Den står kvar i samma siktlinje, så den större massan
 // täcker den som finns i bilden. Högst tre steg per natt; i sista steget står den nära bänken. (S.f.gst = steg i natt)
 const gst={cool:0,creep:0,away:0,ov:0,was:null,box:null,c:null,nz:null};
-const GFEET=[.606,.672,.76,.885];
+const GFEET=[.606,.668,.735,.805];
 const gestOn=()=>INNER&&!ELLEN&&S&&S.node==='torget'&&!S.f.torgetB;
 function gestStep(sedd){if(!gestOn()||layer.A.img!=='torget'||busy||filmOn||nightEnding||ending)return false;const now=performance.now(),n=S.f.gst||0;if(n>=3||now<gst.cool)return false;
   S.f.gst=n+1;save();gst.cool=now+24000;gst.creep=0;gst.away=0;setTimeout(()=>{if(!busy)placeSpots();},60);
@@ -322,9 +322,9 @@ function drawGest(dt,t,k){
   // skuggan den kastar. På torget ligger den mot dig, oavsett var lyktorna står, och den kryper närmare så länge du står kvar.
   {const torg=layer.A.img==='torget'&&gestOn(),L=LJUS&&LJUS[layer.A.img],lean=torg?-.06:(L?clamp((u-L[0])*1.6,-.5,.5):0),fy=Y+ry*(n?.86:.92);
     if(torg&&!busy&&$('card').hidden)gst.creep=Math.min(.42,gst.creep+dt*.0045);
-    if(torg){gst.box=[X,Y+ry*.25,rx*(n?2.4:1.5),ry*(n?.9:1.05)];fc.save();fc.translate(X,fy);fc.scale(1,.2);const hr=rx*(6.5+n),hg=fc.createRadialGradient(0,0,0,0,0,hr);hg.addColorStop(0,'rgba(5,7,12,'+(.3+.05*n).toFixed(3)+')');hg.addColorStop(.5,'rgba(5,7,12,'+(.13+.03*n).toFixed(3)+')');hg.addColorStop(1,'rgba(5,7,12,0)');fc.fillStyle=hg;fc.fillRect(-hr,-hr,hr*2,hr*2);fc.restore();}
+    if(torg){gst.box=[X,Y+ry*.25,rx*(n?1.9:1.5),ry*(n?.9:1.05)];fc.save();fc.translate(X,fy);fc.scale(1,.2);const hr=rx*(6.5+n),hg=fc.createRadialGradient(0,0,0,0,0,hr);hg.addColorStop(0,'rgba(5,7,12,'+(.3+.05*n).toFixed(3)+')');hg.addColorStop(.5,'rgba(5,7,12,'+(.13+.03*n).toFixed(3)+')');hg.addColorStop(1,'rgba(5,7,12,0)');fc.fillStyle=hg;fc.fillRect(-hr,-hr,hr*2,hr*2);fc.restore();}
     const reach=torg?(toScreen(u,Math.min(1.06,G[1]+G[3]+.1+gst.creep+.05*gestK))[1]*k-fy):0;
-    const len=Math.max(reach,ry*(n?1.4:4.2+2.6*gestK))*(1+.02*Math.sin(t*.4)),bx=X+lean*len,w0=rx*(n?2.3:.9),w1=rx*(n?3.4:2.6)+rx*gestK+(torg?len*.1:0);
+    const len=Math.max(reach,ry*(n?1.4:4.2+2.6*gestK))*(1+.02*Math.sin(t*.4)),bx=X+lean*len,w0=rx*(n?1.7:.9),w1=rx*(n?2.8:2.6)+rx*gestK+(torg?len*.1:0);
     const g=fc.createLinearGradient(0,fy,0,fy+len);g.addColorStop(0,'rgba(6,9,16,'+(.46+.2*gestK+.05*n).toFixed(3)+')');g.addColorStop(.6,'rgba(6,9,16,'+(.28+.12*gestK+.04*n).toFixed(3)+')');g.addColorStop(1,'rgba(6,9,16,0)');
     const xa=Math.min(X-w0,bx-w1),xb=Math.max(X+w0,bx+w1);softShape(xa,fy,xb-xa,len,Math.max(1.5,rx*(n?.8:.45)),c=>{c.fillStyle=g;c.beginPath();c.moveTo(X-w0,fy);c.lineTo(X+w0,fy);c.lineTo(bx+w1,fy+len);c.lineTo(bx-w1,fy+len);c.closePath();c.fill();});}
   // massan: tät i mitten, utan kant, smalare uppåt. Närmare dig är den tätare och täcker den som står i bilden.
@@ -332,13 +332,13 @@ function drawGest(dt,t,k){
   // Den lutar långsamt, upptill mest, och mer åt bänkens håll ju närmare den står.
   const torg2=layer.A.img==='torget'&&gestOn(),bw=Math.ceil(rx*(n?11:7)),bh=Math.ceil(ry*(n?5.6:4.4)),ox=Math.round(X-bw/2),oy=Math.round(Y-ry*3.1);
   let c=fc;if(torg2&&bw>8&&bh>8){if(!gst.c)gst.c=document.createElement('canvas');if(gst.c.width!==bw||gst.c.height!==bh){gst.c.width=bw;gst.c.height=bh;}c=gst.c.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,bw,bh);c.translate(-ox,-oy);}
-  const sway=torg2?Math.sin(t*.16)*.45+Math.sin(t*.07+1.3)*.3-n*.4:0;
+  const sway=torg2?Math.sin(t*.16)*.22+Math.sin(t*.07+1.3)*.14-n*.1:0;
   // Närmare dig är den ingen pelare. Den är som något i en lång kappa: smal upptill, bredare nedåt, och nederkanten löses upp mot snön
   // utan att sluta någonstans. Kanten är ojämn och rör sig, och ena sidan hänger lägre än den andra.
-  if(n){const ROWS=10;for(let j=0;j<ROWS;j++){const q=j/(ROWS-1),sh=q<.8,hw=sh?rx*(2.7-1.6*q/.8):rx*(1.02-(q-.8)/.2*.34),m=sh?3:1,al=a0*(.28+.72*Math.min(1,q*2.1));
+  if(n){const ROWS=10;for(let j=0;j<ROWS;j++){const q=j/(ROWS-1),sh=q<.8,hw=sh?rx*(2.05-1.05*q/.8):rx*(1.0-(q-.8)/.2*.34),m=sh?3:1,al=a0*(.3+.7*Math.min(1,q*2.4));
     for(let i=0;i<m;i++){const o=m>1?(i/(m-1)-.5)*2:0,ph=t*(.2+j*.027)+j*1.9+i*2.3,skew=o*(1+.35*Math.sin(t*.09+j*.7))+.18*Math.sin(t*.05+2),
       cx=X+skew*hw*.6+Math.sin(ph)*rx*.2+sway*rx*q*q,cy=Y+ry*(.86-q*1.72)+Math.cos(ph*.8)*ry*.02+(sh?o*ry*.05*(1-q):0),r=hw*(m>1?.8:1.12)*(1+.1*Math.sin(ph*1.3));
-      const g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(2,3,5,'+al.toFixed(3)+')');g.addColorStop(.5,'rgba(2,3,5,'+(al*.6).toFixed(3)+')');g.addColorStop(1,'rgba(2,3,5,0)');c.fillStyle=g;c.fillRect(cx-r,cy-r,r*2,r*2);}}}
+      const g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(2,3,5,'+Math.min(1,al*(i===1||m===1?1.35:.8)).toFixed(3)+')');g.addColorStop(.42,'rgba(2,3,5,'+(al*(i===1||m===1?.85:.45)).toFixed(3)+')');g.addColorStop(1,'rgba(2,3,5,0)');c.fillStyle=g;c.fillRect(cx-r,cy-r,r*2,r*2);}}}
   const NB=n?0:7;
   for(let j=0;j<NB;j++){const q=j/(NB-1),ph=t*(.23+j*.031)+j*1.9,cx=X+Math.sin(ph)*rx*(n?.3:.55)+sway*rx*q*q,cy=n?Y+ry*(.8-q*1.62)+Math.cos(ph*.8)*ry*.025:Y+ry*(.75-j*.3*grow)+Math.cos(ph*.8)*ry*.06,
       r=n?rx*(1.5-q*.72)*(1+.12*Math.sin(ph*1.3))*grow:rx*(1.9-j*.13)*(1+.25*Math.sin(ph*1.3))*grow;
@@ -1957,7 +1957,7 @@ function waitTo(t){if(busy)return;const to=Math.min(t,nextEventAt());cam.fade=1;
 // och den sista natten sitter du redan upp.
 const wk={on:false,skip:false,sky:0};
 function lidsEl(){let e=$('lids');if(!e){e=document.createElement('div');e.id='lids';e.innerHTML='<b></b><i></i><i></i>';document.body.append(e);}return e;}
-function skyEl(){let e=$('sky');if(!e){e=document.createElement('div');e.id='sky';e.hidden=true;e.innerHTML='<img alt=""><i></i>';$('fx').before(e);e.firstChild.src='img/himmel'+(W*DPR<1500?'_m':'')+'.jpg?v=1';}return e;}
+function skyEl(){let e=$('sky');if(!e){e=document.createElement('div');e.id='sky';e.hidden=true;e.innerHTML='<img alt=""><i></i>';$('fx').before(e);e.firstChild.src='img/himmel'+(W*DPR<1500?'_m':'')+'.jpg?v=2';}return e;}
 function skySet(e,o){for(const k in o)e.style.setProperty('--'+k,o[k]);}
 function lidSet(o){const e=lidsEl();e.children[1].style.transform='translateY('+(-o*112).toFixed(2)+'%)';e.children[2].style.transform='translateY('+(o*112).toFixed(2)+'%)';}
 async function wakeUp(n){
