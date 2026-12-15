@@ -652,7 +652,9 @@ function vgSpot(){return vg.g&&!busy&&nodeImg(S.node)===layer.A.img?vg.g:null;}
 function vgReach(){S.f.vgN=(S.f.vgN||0)+1;S.f.vg=null;vg.g=null;cam.fade=1;cam.fadeT=0;AUDIO.duck(2.2,.03);AUDIO.side?.(Math.random()<.5?-1:1,3);AUDIO.play('breath');setTimeout(()=>AUDIO.play('heart',2),900);
   note('Den följer efter mig genom staden. Jag ser den aldrig gå. Den står bara närmare');save();}
 const OS_TXT='Lyktorna slocknar längs gatan, en i taget, mot dig.\n\nSteg i snön. De kommer närmare, går förbi dig och fortsätter. Du ser ingen.\n\nLyktorna tänds igen. Du ser på klockan. Du vet inte varför du vill minnas tiden.';
-function osNode(){if(!vg.route)vg.route=hops('kung_vast','kung_ost')||[];const r=vg.route;if(r.length<2)return null;const i=Math.floor((S.t+S.night*17)/38)%(2*r.length-2);return r[i<r.length?i:2*r.length-2-i];}
+// rutten: hela Kungsgatan, från den västligaste punkten till den östligaste. Den går även när du står still (klockan i spelet går bara när du går).
+function osNode(){if(!vg.route){const ks=Object.keys(W0.nodes).filter(id=>/Kungsgatan/.test(W0.nodes[id].title||'')&&W0.nodes[id].cam.x<1000&&!INDOOR(W0.nodes[id].zone)).sort((a,b)=>W0.nodes[a].cam.x-W0.nodes[b].cam.x);vg.route=(ks.length>1&&hops(ks[0],ks[ks.length-1]))||hops('kung_vast','kung_ost')||[];}
+  const r=vg.route;if(r.length<2)return null;const i=Math.floor((S.t+S.night*17)/38+performance.now()/4000)%(2*r.length-2);return r[i<r.length?i:2*r.length-2-i];}
 function osRun(){vg.osCool=performance.now()+90000;S.f.osN=(S.f.osN||0)+1;busy=true;clearSpots();prints=null;
   runRoadFx('osynlig').then(()=>{busy=false;hud();const first=!S.k.osSett;S.k.osSett=1;note('Något gick förbi mig på '+W0.nodes[S.node].title+', '+clock(S.t)+'. Lyktorna slocknade framför det och tändes bakom det');save();if(first&&$('card').hidden)showCard(OS_TXT);});}
 function vgTick(){
