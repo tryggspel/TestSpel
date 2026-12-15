@@ -32,12 +32,12 @@ function bygg(seg){const P=[],S0=-46;let x=0,y=0,z=0,h=0,pt=0,k=0;const tot=seg.
 
 // ---------- ytorna ----------
 // [bildnamn, skrovlighetens faktor, metall, färgton (rgb, hur mycket av den)]
-const MAT={bet:['bet',1,0],tegel:['tegel',1,0],golv:['golv',.95,0],ror:['ror',.8,0,[.3,.35,.29,.5]],rost:['rost',.9,.35],durk:['durk',.8,.5],stal:['rost',.42,.9,[.78,.76,.72,.92]],svart:['ror',.75,0,[.05,.05,.055,.95]],gummi:['rost',1.1,0,[.035,.035,.04,.97]],
+export const MAT={bet:['bet',1,0],tegel:['tegel',1,0],golv:['golv',.95,0],ror:['ror',.8,0,[.3,.35,.29,.5]],rost:['rost',.9,.35],durk:['durk',.8,.5],stal:['rost',.42,.9,[.78,.76,.72,.92]],svart:['ror',.75,0,[.05,.05,.055,.95]],gummi:['rost',1.1,0,[.035,.035,.04,.97]],
   massing:['ror',.55,1,[1.25,.86,.36,1]],emalj:['ror',.6,0,[.95,.07,.04,.93]],gul:['ror',.8,0,[1.3,.82,.1,.85]],motor:['motor',.9,.25],lykta:['lykta',.9,.3],dunk:['dunk',.9,.1],skap:['skap',.9,.2],komp:['komp',.9,.25],skylt:['@skylt',.5,0],tavla:['@tavla',.5,0],vatten:['@vatten',.06,0]};
 
 // ---------- formerna: hörn samlas per yta och per fyrtio meter spår ----------
 const HW=1.6,HV=1.9,HT=2.9;
-function mesh(){const B={};let key='0';
+export function mesh(){const B={};let key='0';
   const get=m=>B[m+':'+key]||(B[m+':'+key]={m,k:+key,V:[],I:[],n:0});
   const o={B,seg(k){key=String(k);},
    v(m,p,n,u,w){const b=get(m);b.V.push(p[0],p[1],p[2],n[0],n[1],n[2],u,w);return b.n++;},
@@ -59,7 +59,7 @@ function mesh(){const B={};let key='0';
        for(let j=0;j<=seg;j++){const w=2*Math.PI*j/seg,e=[0,1,2].map(k=>a[k]*Math.cos(w)+b[k]*Math.sin(w)),n=F.d(...[0,1,2].map(k=>e[k]*nr+t[k]*nh));[[r0,h0,0],[r1,h1,dl]].forEach(([r,h,d],q)=>{R[q].push(o.v(m,F.p(...[0,1,2].map(k=>c[k]+e[k]*r+t[k]*h)),n,j/seg*Math.max(.15,Math.max(r0,r1)*6)*us,(len+d)*us));});}
        for(let j=0;j<seg;j++)o.q(m,R[0][j],R[0][j+1],R[1][j+1],R[1][j]);len+=dl;}},
    bult(m,F,c,ax,r=.012,h=.01){o.svarv(m,F,c,ax,[[r,0],[r,h*.8],[r*.8,h],[0,h]],6);}};return o;}
-const IDF={p:(x,y,z)=>[x,y,z],d:(x,y,z)=>[x,y,z]};
+export const IDF={p:(x,y,z)=>[x,y,z],d:(x,y,z)=>[x,y,z]};
 
 // ---------- skuggprogrammen ----------
 // Mörkret i tunneln: en plats där ljuset tar slut. Samma funktion används längs blicken (så syns den) och längs ljuset (så kastar den skugga).

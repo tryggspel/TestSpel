@@ -2,7 +2,7 @@
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=68';
-import {ELLEN} from './ellen.js?v=41';
+import {ELLEN} from './ellen.js?v=42';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -1307,7 +1307,7 @@ function drawCity(c,R,big){
   g.fillStyle='#fff';g.strokeStyle='rgba(8,12,16,.9)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x+fx*L,y+fz*L);g.lineTo(x-fx*L*.6-fz*L*.6,y-fz*L*.6+fx*L*.6);g.lineTo(x-fx*L*.25,y-fz*L*.25);g.lineTo(x-fx*L*.6+fz*L*.6,y-fz*L*.6-fx*L*.6);g.closePath();g.stroke();g.fill();
 }
 // TEST: genvägar i kartan rakt in i de nya 3D-momenten. Rör inte berättelsen eller sparningen. Tas bort efter test (TESTSPEL, data-test nedan).
-const TESTSPEL=[['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
+const TESTSPEL=[['Radiohuset · rösten under bruset (test)',a=>a.rost(TESTSVAR)],['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
   ['Tjärnen · fisket från början (test)',a=>a.fiske({n:0,p:'t'},TESTSVAR)],['Tjärnen · sista kastet (test)',a=>a.fiske({n:4,p:'t'},TESTSVAR)],['Tjärnen · fritt fiske (test)',a=>a.fiske({fri:1,p:'t'},TESTSVAR)],['Stora torget · 3D-lager (prov)',()=>{save();location.href='prov3d.html?v=2';}],
   ['Värmeverket · tändlågan (test)',a=>a.hall({task:'laga',p0:.2,near:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.']},TESTSVAR)],['Värmeverket · spaken (test)',a=>a.hall({task:'spak',p0:.2,near:['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken.']},TESTSVAR)]];
 const TESTSVAR=r=>toast('Test: '+({klar:'klarat',kvar:'käglor kvar',tagen:'det tog dig',tryck:'trycket nådde toppen',klev:'du gick ut',slut:'du håvade inte',ingen3d:'3D-läget gick inte att starta'}[r&&r.result]||'slut')+(r&&r.score!=null?' · '+r.score+' poäng':''));
@@ -1534,9 +1534,12 @@ const api={
   stare:o=>stare(o),
   // värmeverket: pannhallen i tre dimensioner (hall.js). Svaret går tillbaka till berättelsen, som avgör vad det betyder.
   hall:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./kulvert.js?v=2').then(m=>m.startKulvert({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+    import('./kulvert.js?v=3').then(m=>m.startKulvert({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(r);save();hud();showClock();
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
+  // lurarna i radiohuset (rost.js)
+  rost:cb=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);const ut=()=>{AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;};
+    import('./rost.js?v=1').then(m=>m.startRost({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{ut();cb(r);save();hud();showClock();}).catch(err=>{console.error(err);ut();cb({result:'ingen3d'});save();hud();});},
   // bana 13 på O'Learys: bowlingen i tre dimensioner (bowl.js)
   bowl:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
     import('./bowl.js?v=3').then(m=>m.startBowl({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{

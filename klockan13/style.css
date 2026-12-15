@@ -528,3 +528,14 @@ body:not(.est) #lids u{opacity:0}
 #kulvLever b:nth-of-type(1){top:-14px}#kulvLever b:nth-of-type(2){bottom:-14px}
 #kulvBak{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(30px,env(safe-area-inset-bottom));font:600 11px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(233,228,216,.7);background:rgba(10,12,14,.6);border:1px solid rgba(233,228,216,.25);border-radius:999px;padding:12px 16px;touch-action:none}
 @media (max-width:760px){#kulvKeys{white-space:normal;width:80vw;text-align:center;font-size:9px}}
+
+/* Rösten under bruset (rost.js) */
+#rost{position:fixed;inset:0;z-index:80;background:#000;touch-action:none;cursor:none;transition:opacity .6s}
+#rost.ut{opacity:0}
+#rost canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#rostOrd{position:absolute;left:60%;top:17%;transform:translateX(-50%);margin:0;font:italic 400 clamp(26px,5.2vw,74px)/1 var(--serif,Georgia,serif);color:rgba(214,226,232,.82);opacity:0;pointer-events:none;white-space:nowrap;text-shadow:0 0 26px rgba(150,190,205,.25)}
+#rostSub{position:absolute;left:50%;top:49%;transform:translateX(-50%);width:min(760px,80vw);margin:0;text-align:center;font:italic 400 clamp(15px,2vw,24px)/1.3 var(--serif,Georgia,serif);color:rgba(240,234,222,.95);text-shadow:0 2px 14px #000,0 0 4px #000,0 0 2px #000;opacity:0;transition:opacity .6s;pointer-events:none}
+#rostSub.in{opacity:1}
+#rostKeys{position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;font:600 10px/1.2 var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(233,228,216,.5);white-space:nowrap;pointer-events:none;animation:bussKeys 16s forwards}
+#rostOff{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font:600 11px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(233,228,216,.7);background:rgba(10,12,14,.6);border:1px solid rgba(233,228,216,.25);border-radius:999px;padding:9px 14px;cursor:pointer}
+#rostTala{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;border:2px solid rgba(210,170,96,.7);background:rgba(120,18,12,.75);color:#f2e6d4;font:700 11px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;touch-action:none}

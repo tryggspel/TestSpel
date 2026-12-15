@@ -17,6 +17,13 @@ const otherImma = () => { const im=OTHER&&OTHER.imma||{}; const v=Object.keys(im
 const otherHall = () => (OTHER&&OTHER.k.hallord&&String(OTHER.k.hallord).trim())||'';
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+// lurarna i radiohuset: sök rösten under bruset (rost.js). Svaret är detsamma som för minnesproven. Utan 3D används det gamla provet.
+const ROSTEN = (s,a,near,win,lose) => { const old=()=>MINNE(s,a,'e_lurar','Håll kvar rösten',near,win,lose); if(!a.rost) return old();
+  a.rost(r=>{ if(!r||r.result==='ingen3d') return old();
+    if(r.result==='klar'){ s.k.e_lurar=1; s.k.minne=(s.k.minne||0)+1; return win(); }
+    if(r.result==='tappad'){ s.k.e_lurar=1; s.k.gl=(s.k.gl||0)+1; a.sfx('glitch'); return lose(); }
+    say(a,'Du tar av dig lurarna. I dem, på bordet, räknar någon vidare.'); }); };
+
 // minnesprov: håll kvar det du minns medan något drar i det
 const MINNE = (s,a,flag,title,near,win,lose) => a.stare({title,btn:'Håll kvar',near,
   win:()=>{ s.k[flag]=1; s.k.minne=(s.k.minne||0)+1; win(); },
@@ -48,7 +55,7 @@ N(6,
   {id:'e_313', goal:'Gå upp i rum 313', node:RUM, hint:['Jackan hänger på stolen.','Gå trappan upp till 313 och rör vid jackan på stolen.']});
 N(7,
   {id:'e_radio', goal:'Radiohuset på Drottninggatan. Du ska vara i sändning', node:RADIO, hint:['Lampan ON AIR lyser. Mikrofonen väntar på dig.','Gå till radiohuset på Drottninggatan och rör vid mikrofonen.']},
-  {id:'e_lurar', goal:'Lyssna på sändningen', node:RADIO, hint:['Under din röst finns en till.','Rör vid hörlurarna i radiohuset. Håll kvar.']});
+  {id:'e_lurar', goal:'Lyssna på sändningen', node:RADIO, hint:['Under din röst finns en till.','Rör vid hörlurarna i radiohuset. Han andas in före sju.']});
 N(8,
   {id:'e_bakom', goal:'Stå bakom bänken på torget', node:'torget', hint:['Snön ska ligga på dina axlar när det är klart.','Gå till Stora Torget och rör vid platsen bakom bänken.']});
 N(9,
@@ -147,9 +154,9 @@ const E_SPOTS = {
         say(a,'Du säger: <em>'+esc(s.k.e_radio)+'</em>\n\nDin röst går ut över stan. Du hör den i lurarna, med en halv sekunds fördröjning, som en annan kvinna som härmar dig.\n\nI lurarna fortsätter sändningen. Ingen talar. Men någon lyssnar, så nära mikrofonen på andra sidan att du hör när han sväljer.'); }) },
     {id:'lurarna', x:.47, y:.8, label:'Hörlurarna', key:true, when:s=>s.k.e_radio&&!s.k.e_lurar,
       act:(s,a)=>a.say('Du sätter på dig hörlurarna. Din egen röst, i repris. Och under den, så lågt att du måste hålla andan, en till.\n\nNågon räknar. Långsamt, en siffra i taget, med pauser.\n\nHan andas in före sju. Han har alltid gjort det, när han räknar pengar i kassan, när han räknar trappsteg i mörkret.',
-        ()=>MINNE(s,a,'e_lurar','Håll kvar rösten',['','Rösten går under bruset.','Den låter som vem som helst.','Det är bara brus.'],
+        ()=>ROSTEN(s,a,['','Rösten går under bruset.','Den låter som vem som helst.','Det är bara brus.'],
           ()=>{ a.note('Hörlurarna: under min röst räknade han. Han andades in före sju. Jag kände igen honom');
-            say(a,'Rösten kommer till tolv. Den väntar.\n\nDu säger det i mikrofonen, utan att tänka: <em>tretton</em>.\n\nDet blir alldeles tyst i lurarna. Tyst, som i ett rum där någon just har hört sitt namn. Sedan bryts sändningen.'); },
+            say(a,'Du sa det i mikrofonen, utan att tänka: <em>tretton</em>.\n\nDet blev alldeles tyst i lurarna. Tyst, som i ett rum där någon just har hört sitt namn. Sedan bryts sändningen.'); },
           ()=>{ a.note('Hörlurarna: någon räknade under min röst. Jag kände inte igen den');
             say(a,'Rösten räknar vidare. Den är vänlig, och trött, och främmande.\n\nNär den kommer till tolv tar du av dig lurarna. Du vill inte höra resten. Du vet inte vem det är, och det känns som ett svek att lyssna på en främling räkna mitt i natten.\n\nPå mixerbordet ligger lappen kvar. Namnet på den är ditt. Bara ditt.'); })) }
   ],
