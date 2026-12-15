@@ -287,6 +287,8 @@ export function createAudio(){
     // rören skriker genom hallen och tystnar tvärt
     ror(){const d=musOut({vol:.7,wet:1}),t=now()+.05,g=ctx.createGain(),b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=7;b.frequency.setValueAtTime(1300,t);b.frequency.exponentialRampToValueAtTime(3400,t+1.7);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.25);g.gain.setValueAtTime(.22,t+1.75);g.gain.linearRampToValueAtTime(0,t+1.78);
       for(const f of [1310,1397,1865,2110]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+1.7);o.connect(b);o.start(t);o.stop(t+1.8);}},
+    // en gatlykta som dör: brummet sjunker och slocknar, glaset knäpper till i kylan
+    lampa(v=.5){const d=musOut({vol:v,wet:.7,lp:2600,keep:true}),t=now();for(const [f,a] of [[100,.16],[200,.08],[303,.04]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.34,t+.42);g.gain.setValueAtTime(a,t);g.gain.setValueAtTime(a*.3,t+.04);g.gain.setValueAtTime(a,t+.07);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g);g.connect(d);o.start(t);o.stop(t+.5);}tone(t+.16,3100+Math.random()*900,.25,.02,d);},
     // något i tornet som tickar, för långsamt för att vara ett ur
     torntick(){const d=musOut({vol:.8,wet:1,lp:2400}),t=now()+.6;for(let i=0;i<5;i++){const tt=t+i*1.7;tone(tt,620,.07,.1,d,'triangle');knock(tt,.25,d);}}
   };

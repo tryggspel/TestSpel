@@ -394,7 +394,7 @@ export const gasOn = s => s.f.gas!=null && !s.f.gasOk;
 export const gasP = s => gasOn(s) ? Math.min(1,Math.max(0,(s.t-s.f.gas)/GAS_RISE)) : 0;
 const ROM = ['','I','II','III'];
 export const GAS_GOAL = s => { const g=gasTask(s); if(!g||!gasOn(s)) return null;
-  if(g.task==='ventil') return {node:s.f.vlog?VERK:VERK_K, txt:s.f.vlog?'Öppna ventilerna i pannhallen i rätt ordning':'Trycket stiger. Ordningen för ventilerna står i loggboken'};
+  if(g.task==='ventil') return {node:s.f.vlog?VERK:VERK_K, txt:s.f.vlog?'Gå ner i kulverten och stäng av ångan':'Trycket stiger. Ordningen för ventilerna står i loggboken'};
   if(g.task==='kabel') return {node:VERK_C, txt:s.f.hittat?'Strömmen är bruten. Gå fram till pumpen och veva igång den':'Pumpen i kabelrummet har stannat. Lyssna i mörkret och gå mot rätt ljud'};
   if(g.task==='stampel') return {node:VERK_K, txt:'Trycket stiger. Stämpla nattskiftets kort i rätt ordning'};
   if(g.task==='spak') return {node:VERK, txt:'Trycket stiger. Maskinen behöver någon vid spaken'};
@@ -442,7 +442,7 @@ const VERK_SPOTS = {
           return a.say('Den är större än du trodde. Nitat järn, rör åt alla håll. På en mässingsskylt: <em>Regulator. Karlstads stads värmeverk. 1913.</em>\n\n<!--ljud:breath-->Den andas. Långsamt in, långsamt ut. Nålen på den största mätaren darrar mot rött: <em>13</em>.\n\nDet som läcker ur marken under stan går genom den här maskinen och blir värme. Det som inte går genom den går någon annanstans.'); }
         if(!gasOn(s)) return a.say(s.f.gasOk?'Maskinen andas jämnt. Nålen vilar. Det droppar från taket, ett ljud som ett ur.':'Maskinen andas jämnt. Nålen vilar.\n\nI natt. Än så länge.');
         const g=gasTask(s),p=Math.round(gasP(s)*100);
-        a.say('Nålen står på '+p+' %. Den darrar uppåt medan du tittar.\n\n'+(g.task==='ventil'?'Ventilerna sitter nere i kulverten under älven. Tre kammare. Ordningen spelar roll, det står ett varningsmärke vid nedgången: <em>Se loggen.</em>':g.task==='kabel'?'Pumpen har stannat. Den står längst in i kulverten, och strömmen dit är bruten. Nedgången går genom kabelrummet under golvet.':g.task==='stampel'?'Från kontrollrummet hörs en stämpelklocka slå, gång på gång, som om ingen hade stämplat in.':g.task==='spak'?'Regulatorn klarar sig inte själv i natt. Pumpen längst in i kulverten måste vevas igång för hand, och maskinen hostar.':'Lågan i det runda fönstret under pannan har slocknat. De tre tändlågorna sitter nere i kulverten, och där är det mörkt i natt.')); }},
+        a.say('Nålen står på '+p+' %. Den darrar uppåt medan du tittar.\n\n'+(g.task==='ventil'?'Ångan har brutit ut nere i kulverten under älven och stänger tunneln på tre ställen. Vid varje ställe sitter tre hjul, och bara ett är rätt. Det står ett varningsmärke vid nedgången: <em>Se loggen.</em>':g.task==='kabel'?'Pumpen har stannat. Den står längst in i kulverten, och strömmen dit är bruten. Nedgången går genom kabelrummet under golvet.':g.task==='stampel'?'Från kontrollrummet hörs en stämpelklocka slå, gång på gång, som om ingen hade stämplat in.':g.task==='spak'?'Regulatorn klarar sig inte själv i natt. Pumpen längst in i kulverten måste vevas igång för hand, och maskinen hostar.':'Lågan i det runda fönstret under pannan har slocknat. De tre tändlågorna sitter nere i kulverten, och där är det mörkt i natt.')); }},
     VALVE(1), VALVE(2), VALVE(3),
     {id:'laga', x:.64, y:.62, label:'Tändlågan', key:true, when:s=>gasOn(s)&&gasTask(s)?.task==='laga',
       act:(s,a)=>a.say('Luckan till eldstaden är iskall. Bakom den: mörker, och ett väsande, som en kran som inte är stängd.\n\nDu tar fram tändaren. Du måste hålla lågan stilla tills gasen tar.\n\nBakom pannan andas något. Det har slutat när du har tänt.',
@@ -1094,7 +1094,7 @@ ROAD.push(
       a.say('Du går upp ur kulverten igen. Bakom dig stiger trycket vidare.'); }); };
   for(const n of [1,2,3]){ const v=sp(VERK,'v'+n), old=v.act;
     v.act=(s,a)=>hall3d(s,a,{task:'ventil',order:gasTask(s).order,known:!!s.f.vlog},
-      ()=>GAS_OK(s,a,'Du vrider det sista hjulet. Det tar emot, sedan släpper det med ett ljud som en suck genom alla rör samtidigt.'),
+      ()=>GAS_OK(s,a,'Järnporten slår igen bakom dig. Trycket faller.\n\nPå andra sidan hör du något bromsa in i snabba, bara steg. Sedan en hand, som långsamt stryker över järnet.'),
       ()=>{glNow(s);a.caught(TAGEN);}, ()=>old(s,a)); }
   if(typeof WebGL2RenderingContext!=='undefined'){ const v1=sp(VERK,'v1'); v1.label='Nedgången till kulverten'; for(const n of [2,3]){ const v=sp(VERK,'v'+n), w0=v.when; v.when=s=>false; }
     sp(VERK_C,'morker').label='Vagnen på spåret'; sp(VERK,'laga').label='Nedgången till kulverten'; sp(VERK,'spak').label='Nedgången till kulverten'; }

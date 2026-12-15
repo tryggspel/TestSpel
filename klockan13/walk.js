@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=67';
-import {ELLEN} from './ellen.js?v=40';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=68';
+import {ELLEN} from './ellen.js?v=41';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=24';
+import {createAudio} from './audio.js?v=25';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -67,6 +67,8 @@ uniform vec3 look,mot;uniform float life;
 uniform vec4 ray;uniform vec3 rayc;uniform float flash;
 // knuff: hur långt saker som rullar av sig själva (kundvagnen) har hunnit rulla, 0–1
 uniform float nudge;
+// mörkret som rullar längs gatan: allt som ligger längre bort än fronten har slocknat (djupet: 0 längst bort, 1 närmast)
+uniform float natt;
 // bowlingklotet: BL rullande klot (u, v, radie, synlighet), BS klotet som ligger still i bilden (u, v, radie, dolt), BD (förskjutning för att måla bort det, rotation, bildens bredd/höjd); BLI = lagret
 uniform vec4 BL,BS,BD;uniform int BLI;
 uniform mat3 FH0[6],FI0[6],FH1[6],FI1[6];uniform vec4 FP0[6],FP1[6];uniform int FN0,FN1;
@@ -175,6 +177,7 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   col=mix(col,fc*(.85+.3*n),clamp(fog*far*(.06+.28*n),0.,.32));
   float n2=fbm(s*vec2(2.3,2.6)+vec2(t*.045,t*.006)-P.xy*6.);
   col=mix(col,fc*1.06,smoothstep(.5,.9,n2)*smoothstep(.85,.3,d)*fog*.14);
+  if(natt>-.05){float w=max(natt,0.)*.34;float dk=smoothstep(natt+.03+w*.5,natt-.05-w,d+(n-.5)*.1*smoothstep(0.,.3,natt));col=mix(col,col*vec3(.030,.036,.044)+col*col*col*.035,dk);}
   if(X.x>.001){float tt=mix(1.2,-.35,X.x),cov=smoothstep(tt-.22,tt+.04,1.-d+(n-.5)*.35)*smoothstep(0.,.1,X.x);col=mix(col,fc*(.93+.14*n2),cov);}
   float ob=max(max(-q.x,q.x-1.),max(-q.y,q.y-1.));col=mix(col,fc*(.93+.14*n2),smoothstep(0.,.035,ob));
   return col;
@@ -209,7 +212,7 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -582,7 +585,10 @@ function footAt(x,y,ang,r,a,left){
   fc.strokeStyle='rgba(214,220,228,.18)';fc.lineWidth=Math.max(.5,r*.07);fc.beginPath();fc.ellipse(r*.04,-r*.05,r*.62,r*1.55,0,3.6,5.9);fc.stroke();
   fc.restore();fc.filter='none';fc.globalAlpha=1;}
 // Händelserna på gatan som syns i bilden: kälken som glider ut och dras tillbaka, lyktorna som slocknar mot dig, stegen bredvid dig.
-let roadFx=null;const sledImg=new Image();
+let roadFx=null,nattFront=-1;const sledImg=new Image();
+// lyktorna dör en i taget, längst bort först: fronten hoppar framåt i bildens djup, och går tillbaka samma väg när det har passerat
+const NATTSTEG=[.05,.11,.19,.31,.5,1.15];
+const nattUt=(x,sek)=>{let f=-.15;NATTSTEG.forEach((v,i)=>{f+=(v-(i?NATTSTEG[i-1]:-.15))*sstepN((x-i*sek)/.13);});return f;};const sstepN=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
 const easeO=x=>1-Math.pow(1-x,3),easeI=x=>x*x*x;
 function runRoadFx(kind){return new Promise(res=>{
   const start=()=>{roadFx={kind,t0:(performance.now()-T0)/1000,done:res,snd:{}};};
@@ -590,7 +596,7 @@ function runRoadFx(kind){return new Promise(res=>{
 const ROAD_FX_LEN={kalke:10.5,lyktor:7,steg:7.5,osynlig:7};
 function drawRoadFx(t){if(!roadFx)return;const el=t-roadFx.t0,k=fx.width/W,L=ROAD_FX_LEN[roadFx.kind]||5;
   const once=(id,f)=>{if(!roadFx.snd[id]){roadFx.snd[id]=1;f();}};
-  if(el>=L){const d=roadFx.done;roadFx=null;d();return;}
+  if(el>=L){const d=roadFx.done;roadFx=null;nattFront=-1;fx.style.opacity='';d();return;}
   if(roadFx.kind==='kalke'){
     // ut från höger, baklänges, saktar in och stannar; repet ligger slakt; repet spänns; den dras långsamt tillbaka in i mörkret
     once('a',()=>AUDIO.play('roll'));
@@ -609,15 +615,13 @@ function drawRoadFx(t){if(!roadFx)return;const el=t-roadFx.t0,k=fx.width/W,L=ROA
     if(mv>.05){fc.save();fc.fillStyle='rgba(230,234,240,.5)';for(let i=0;i<14;i++){const ph=(el*3+i*.37)%1,px=(sx+w*(.1+(i%7)*.12)+ph*W*.03)*k,py=(gy-ph*h*.25)*k;fc.globalAlpha=(1-ph)*.6*mv*fa;fc.beginPath();fc.arc(px,py,(1+ph*2)*k,0,7);fc.fill();}fc.restore();}
   }else if(roadFx.kind==='lyktor'||roadFx.kind==='osynlig'){
     if(roadFx.kind==='osynlig'){for(let i=0;i<9;i++)if(el>.5+i*.55)once('w'+i,()=>AUDIO.play('step',{kind:'snow',side:i<5?(i%2?.4:-.4):(i%2?3:2),vol:i<5?.1+i*.08:.5-(i-5)*.1}));if(el>3.2)once('br',()=>{AUDIO.side?.(1,3);AUDIO.play('breath');});}
-    // mörkret kommer från gatans slut mot dig i fyra ryck; lyktan ovanför dig surrar; sedan tänds allt igen på en gång
-    const steps=4,st=Math.min(steps,Math.floor(el/.85)+1),on=el>5.6;
-    for(let i=1;i<=st;i++)once('s'+i,()=>{AUDIO.play('crack',{vol:.4});cam.flick=.25;});
-    if(on){once('on',()=>{AUDIO.play('buzz');cam.flick=1;});return;}
-    const cx=W*.5*k,cy=H*.42*k,R=(.05+st*.17)*Math.max(W,H)*k;
-    fc.save();const g=fc.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'rgba(2,3,5,.93)');g.addColorStop(.75,'rgba(2,3,5,.88)');g.addColorStop(1,'rgba(2,3,5,'+(st>=steps?.8:0)+')');fc.fillStyle=g;fc.fillRect(0,0,fx.width,fx.height);
-    // lyktan ovanför dig surrar och håller
-    if(st>=steps){const fl=.55+Math.sin(el*47)*.15+Math.sin(el*13)*.1;const lg=fc.createRadialGradient(cx,-H*.1*k,0,cx,-H*.1*k,H*.9*k);lg.addColorStop(0,'rgba(255,190,120,'+(.25*fl)+')');lg.addColorStop(1,'rgba(255,190,120,0)');fc.fillStyle=lg;fc.fillRect(0,0,fx.width,fx.height);}
-    fc.restore();
+    // mörkret rullar längs gatans djup mot dig, en lykta i taget. Den osynlige går förbi i mörkret och lyktorna tänds bakom honom, närmast först.
+    const OS=roadFx.kind==='osynlig',sek=.5,ut=.25+NATTSTEG.length*sek,hem=OS?ut+1.15:5.6;
+    NATTSTEG.forEach((v,i)=>{if(el>.25+i*sek)once('s'+i,()=>{AUDIO.play('lampa',.25+i*.15);cam.flick=.12+i*.05;});});
+    if(el<hem)nattFront=nattUt(el-.25,sek);
+    else if(OS){const q=Math.min(1,(el-hem)/1.7);once('on',()=>AUDIO.play('buzz'));nattFront=lerp(1.15,-.2,1-Math.pow(1-q,2.2));}
+    else{once('on',()=>{AUDIO.play('buzz');cam.flick=1;});nattFront=-1;}
+    fx.style.opacity=String(1-.82*sstepN((nattFront-.35)/.6));
   }else if(roadFx.kind==='steg'){
     // spår av bara fötter dyker upp ett i taget, bakifrån och fram, ända fram bredvid dig. Det sista hamnar för nära.
     const N=7;for(let i=0;i<N;i++){const at=.6+i*.72+(i===N-1?.9:0),ap=el-at;if(ap<0)break;once('f'+i,()=>AUDIO.play('step',{kind:'snow',side:i%2?1:-1,vol:.22+i*.04}));
@@ -1530,7 +1534,7 @@ const api={
   stare:o=>stare(o),
   // värmeverket: pannhallen i tre dimensioner (hall.js). Svaret går tillbaka till berättelsen, som avgör vad det betyder.
   hall:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./kulvert.js?v=1').then(m=>m.startKulvert({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+    import('./kulvert.js?v=2').then(m=>m.startKulvert({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(r);save();hud();showClock();
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
   // bana 13 på O'Learys: bowlingen i tre dimensioner (bowl.js)
@@ -1918,7 +1922,7 @@ function frame(now){
   if(now>nextEvent)weirdEvent();
   FX.flash=Math.max(0,FX.flash-dt*1.6);FX.freeze+=(FX.freezeT-FX.freeze)*Math.min(1,dt*4);const bl=ballTick(now);
   const look=STILL||(STARE&&STARE.andan&&STARE.held)?[0,0,0]:body(dt,t);
-  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);
+  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);gl.uniform1f(U.natt,nattFront);
     gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
