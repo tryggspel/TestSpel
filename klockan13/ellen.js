@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=64';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=65';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -167,7 +167,7 @@ const E_SPOTS = {
         say(a,'Nedanför broräcket ligger älven svart och öppen. Värme stiger upp mot ansiktet, som ur en kopp, fast ingen ånga syns.\n\nÅngan luktar saffran. Som lussebullarna ni bakade i fjol, alldeles för många, och delade ut i trapphuset klockan elva på kvällen.\n\nDu vet inte varför du tänkte <em>ni</em>. Det har alltid bara varit du.'); }},
     {id:'porten', x:.4, y:.55, label:'Värmeverket', key:true, when:s=>s.night>=4&&s.k.e_alven&&!s.k.e_porten,
       act:(s,a)=>{ s.k.e_porten=1; a.sfx('breath'); a.note('Värmeverket: bortom bron andades en maskin. Någon nynnade hans melodi');
-        say(a,'Bortom brofästet, i dimman, ligger Värmeverket. Du ser det inte härifrån. Men du hör det.\n\n<!--ljud:breath-->Där borta andas något stort, långsamt, med ett djupt ljud i järnet. I takt med andetagen nynnar någon fyra toner. Melodin han nynnar när han diskar.\n\nDu ropar ut i dimman. Nynnandet slutar. Sedan börjar det igen. Lite fortare nu.'); }}
+        say(a,'Bortom brofästet, i dimman, ligger Värmeverket. Du ser det inte härifrån. Men du hör det.\n\n<!--ljud:breath--><!--ljud:nynna-->Där borta andas något stort, långsamt, med ett djupt ljud i järnet. I takt med andetagen nynnar någon fyra toner. Melodin han nynnar när han diskar.\n\n<!--ljud:nynna2-->Du ropar ut i dimman. Nynnandet slutar. Sedan börjar det igen. Lite fortare nu.'); }}
   ],
   [FALL]: [
     {id:'vaggen', x:.5, y:.44, label:'Väggen', key:true, when:s=>s.night>=5&&!s.k.e_vagg,

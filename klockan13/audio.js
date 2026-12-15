@@ -200,9 +200,99 @@ export function createAudio(){
     // ett lågt, utdraget andetag, alldeles nära
     breath(){const t=now()+.05,d=dst(1,.3),n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(500,t);b.frequency.linearRampToValueAtTime(900,t+1.2);b.Q.value=1.6;const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.5);g.gain.linearRampToValueAtTime(0,t+1.7);n.start(t);n.stop(t+1.8);}
   };
+  // ---------- musik och ljud som texten berättar om: det som står i rutan ska också höras ----------
+  // Allt går genom en egen ratt, så att det kan tystna mitt i en ton (när rutan stängs eller texten säger det).
+  let mus=null;
+  function stopMus(fade=.25){if(!mus||!ctx)return;const m=mus;mus=null;m.tm.forEach(clearTimeout);try{const t=now();m.g.gain.cancelScheduledValues(t);m.g.gain.setValueAtTime(m.g.gain.value,t);m.g.gain.linearRampToValueAtTime(0,t+fade);}catch{}setTimeout(()=>{try{m.g.disconnect();}catch{}},fade*1000+200);}
+  // o: vol, pan, wet (rummet), lp (dämpat, långt bort eller bakom glas), hp (tunt och plåtigt), keep (lägg till utan att tysta det som spelar)
+  function musOut(o={}){if(!o.keep)stopMus(.2);const g=ctx.createGain();g.gain.value=o.vol??1;let n=g;
+    if(o.lp){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;n.connect(f);n=f;}
+    if(o.hp){const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=o.hp;n.connect(f);n=f;}
+    if(o.pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=o.pan;n.connect(p);n=p;}
+    n.connect(dst(1,o.wet??.4));const m={g,tm:[]};if(!o.keep)mus=m;else if(mus)mus.tm.push(setTimeout(()=>{try{g.disconnect();}catch{}},60000));return g;}
+  const later=(ms,f)=>{const id=setTimeout(()=>{try{f();}catch{}},ms);if(mus)mus.tm.push(id);return id;};
+  const HZ=n=>440*Math.pow(2,(n-69)/12);
+  // speldosans tand: ren ton med ett hårt litet anslag och en oharmonisk överton
+  function tine(t,f,vol,d,dec=1.5){for(const [m,a,dc] of [[1,1,dec],[2.76,.22,dec*.35],[5.4,.08,.12]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*m;o.connect(g);g.connect(d);env(g,t,.002,vol*a,dc);o.start(t);o.stop(t+dc+.1);}}
+  // vissling: ren ton som glider in, lite vibrato, luft runt
+  function whistle(t,f,dur,vol,d){const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();o.frequency.setValueAtTime(f*.955,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);l.frequency.value=5.6;lg.gain.value=f*.006;l.connect(lg);lg.connect(o.frequency);
+    o.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.setValueAtTime(vol,t+dur-.06);g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);l.start(t);o.stop(t+dur+.05);l.stop(t+dur+.05);
+    const n=ctx.createBufferSource();n.buffer=noise();const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=14;const ng=ctx.createGain();n.connect(b);b.connect(ng);ng.connect(d);ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(vol*.5,t+.04);ng.gain.linearRampToValueAtTime(0,t+dur);n.start(t,Math.random()*2);n.stop(t+dur+.05);}
+  // positivets pipa: ihålig ton som svajar, med ett litet blås i anslaget
+  function pipe(t,f,dur,vol,d,wow=0){for(const [m,ty,a] of [[1,'square',.5],[2,'triangle',.35],[.5,'triangle',.25]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type=ty;o.frequency.value=f*m;o.detune.value=wow+(Math.random()-.5)*8;o.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.035);g.gain.setValueAtTime(vol*a,t+Math.max(.05,dur-.05));g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);o.stop(t+dur+.05);}
+    nz(t,.05,f*2,2,vol*.25,d);}
+  // röst utan ord: sågtänder genom munnens formanter. barn = ljusare formanter
+  function voice(t,f,dur,vol,d,o={}){const F=o.barn?[[620,9,1],[1350,10,.5],[3200,12,.12]]:o.hum?[[260,5,1],[700,6,.08]]:[[520,9,1],[1050,10,.45],[2700,12,.1]],at=o.at??.12,mix=ctx.createGain();mix.gain.setValueAtTime(0,t);mix.gain.linearRampToValueAtTime(vol,t+at);mix.gain.setValueAtTime(vol,t+Math.max(at,dur-(o.rel??.12)));mix.gain.linearRampToValueAtTime(0,t+dur);mix.connect(d);
+    const src=ctx.createGain();for(const dv of (o.n===1?[0]:[-11,0,9])){const os=ctx.createOscillator();os.type='sawtooth';os.frequency.value=f;os.detune.value=dv+(Math.random()-.5)*6;if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=4.8+Math.random();lg.gain.value=f*.007;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.1);}os.connect(src);os.start(t);os.stop(t+dur+.1);}
+    for(const [ff,q,a] of F){const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=ff;b.Q.value=q;const g=ctx.createGain();g.gain.value=a;src.connect(b);b.connect(g);g.connect(mix);}}
+  function knock(t,vol,d){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(95,t+.06);o.connect(g);g.connect(d);env(g,t,.002,vol,.09);o.start(t);o.stop(t+.15);nz(t,.03,900,1.2,vol*.5,d);}
+  function ringBurst(t,dur,vol,d,f1=1150,f2=1380,rate=20){const o1=ctx.createOscillator(),o2=ctx.createOscillator(),am=ctx.createOscillator(),amg=ctx.createGain(),g=ctx.createGain(),v=ctx.createGain();o1.frequency.value=f1;o2.frequency.value=f2;am.type='square';am.frequency.value=rate;amg.gain.value=.5;am.connect(amg);amg.connect(g.gain);g.gain.value=.5;o1.connect(g);o2.connect(g);g.connect(v);v.connect(d);
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.02);v.gain.setValueAtTime(vol,t+dur-.04);v.gain.linearRampToValueAtTime(0,t+dur);for(const o of [o1,o2,am]){o.start(t);o.stop(t+dur+.05);}}
+  // Stilla natt (Gruber 1818), i åttondelar: [ton, längd]
+  const STILLA=[[79,3],[81,1],[79,2],[76,6],[79,3],[81,1],[79,2],[76,6],[86,4],[86,2],[83,6],[84,4],[84,2],[79,6],[81,4],[81,2],[84,3],[83,1],[81,2],[79,3],[81,1],[79,2],[76,6]];
+  // de fyra tonerna: Robins melodi. Någon visslar den på stan, och någon nynnar den i Värmeverket.
+  const FYRA=[[0,1],[3,1],[2,1],[-5,2]];
+  function fyra(t0,base,unit,fn){let t=t0;for(const [n,l] of FYRA){fn(t,HZ(base+n),l*unit*.92);t+=l*unit;}return t;}
+  // positivets vals i moll: de tre första tonerna är de som hörs natten innan
+  const VALS=[[62,1],[65,1],[69,1],[69,2],[67,1],[65,1],[64,1],[62,1],[64,3],[60,1],[64,1],[67,1],[67,2],[65,1],[64,1],[62,1],[61,1],[62,3],
+              [65,1],[69,1],[74,1],[74,2],[72,1],[70,1],[69,1],[67,1],[69,3],[70,1],[69,1],[67,1],[65,2],[64,1],[62,1],[64,1],[61,1],[62,3]];
+  const VALSBAS=[38,38,38,33,36,36,33,38,38,38,43,38,43,38,33,38];
+  // psalmen ur brunnen: tolv toner, en per siffra. Den slutar utan att komma hem.
+  const PSALM=[62,62,64,65,64,62,65,67,69,67,65,64];
+  const MUS={
+    tyst(){stopMus(.15);},
+    // Granen: julsången går för långsamt och allt långsammare, och sjunker när fjädern tar slut
+    speldosa(){const d=musOut({vol:.9,wet:.35,lp:5200}),t0=now()+.15;let t=t0,k=1;const N=STILLA.length;
+      STILLA.forEach(([n,l],i)=>{const sag=i>N-8?Math.pow(2,-(i-(N-8))*.035/1.2):1;tine(t,HZ(n+12)*sag,.075,d,1.7);if(i===0||l>=4||i%4===0)tine(t,HZ(n-12)*sag,.03,d,2);t+=l*.3*k;k*=1.045;});},
+    // Den stannar mitt i en ton. Nyckeln vrids tretton varv. Sedan börjar den om, i rätt fart.
+    veva(){stopMus(.03);const d=musOut({vol:.9,wet:.25}),t0=now()+.9;for(let v=0;v<13;v++)for(let c=0;c<4;c++){const tt=t0+v*.36+c*.045;nz(tt,.02,2600+c*260+Math.random()*300,5,.45,d);}
+      let t=t0+13*.36+.7;STILLA.slice(0,4).forEach(([n,l])=>{tine(t,HZ(n+12),.06,d,1.7);t+=l*.24;});},
+    // Visslingen: bakom dig (dämpad, åt sidan), sedan framifrån (nära, mitt i)
+    vissla(){const d=musOut({vol:.55,wet:.7,lp:2400,pan:-.75});let t=now()+.3;for(let r=0;r<3;r++)t=fyra(t,84,.3,(tt,f,l)=>whistle(tt,f,l,.07,d))+.75;},
+    vissla2(){const d=musOut({vol:1,wet:.3});let t=now()+.5;for(let r=0;r<2;r++)t=fyra(t,84,.3,(tt,f,l)=>whistle(tt,f,l,.1,d))+.75;},
+    // Värmeverket: någon nynnar samma fyra toner. Sedan fortare.
+    nynna(){const d=musOut({vol:.9,wet:.8,lp:900,keep:true});let t=now()+1.6;for(let r=0;r<3;r++)t=fyra(t,57,.52,(tt,f,l)=>voice(tt,f,l,.09,d,{hum:1,n:1,vib:1}))+1.3;},
+    nynna2(){stopMus(.1);const d=musOut({vol:1,wet:.8,lp:1000});let t=now()+2.2;for(let r=0;r<4;r++)t=fyra(t,57,.36,(tt,f,l)=>voice(tt,f,l,.1,d,{hum:1,n:1,vib:1}))+.5;},
+    // Operan: en kör som håller samma ton, utan att andas
+    korton(){const d=musOut({vol:.9,wet:1,lp:1700}),t=now()+.2;for(const n of [45,57,57,69])voice(t,HZ(n),13,.035,d,{at:1.6,rel:.4});},
+    // Isen sjunger: långa toner som faller, och sedan knackningar underifrån
+    issang(){const d=musOut({vol:1,wet:1}),t0=now()+.2;[0,1.3,2.1,3.6,4.4].forEach((k,i)=>{const t=t0+k,f=[1500,2100,1250,1800,980][i],dur=[1.3,.9,1.6,1,1.8][i];for(const [m,a] of [[1,.1],[1.5,.04]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f*m,t);o.frequency.exponentialRampToValueAtTime(f*m*.22,t+dur);o.connect(g);g.connect(d);env(g,t,.004,a,dur);o.start(t);o.stop(t+dur+.1);}});
+      const dk=musOut({vol:1,wet:.5,lp:700,keep:true});for(const k of [0,.38,.76])knock(t0+6.6+k,.28,dk);},
+    // Positivet i Mariebergsskogen: tre toner, om och om igen, långt borta
+    positiv3(){const d=musOut({vol:.6,wet:.9,lp:1900});let t=now()+.3;for(let r=0;r<6;r++){VALS.slice(0,3).forEach(([n,l])=>{pipe(t,HZ(n+12),.4,.05,d,Math.sin(t*1.3)*14);t+=.44;});t+=.44;}later(4200,()=>SFX.laugh());},
+    // Hela melodin. Den saktar in mot slutet.
+    positiv(){const d=musOut({vol:.75,wet:.8,lp:2600});let t=now()+.3,q=.46,beat=0;
+      VALS.forEach(([n,l],i)=>{if(i>VALS.length-7)q*=1.07;if(beat%3===0){const b=VALSBAS[(beat/3)%16];pipe(t,HZ(b+12),q*1.1,.04,d);pipe(t+q,HZ(b+24),q*.5,.016,d);pipe(t+q*2,HZ(b+24),q*.5,.016,d);}
+        pipe(t,HZ(n+12),l*q*.96,.05,d,Math.sin(t*1.1)*12);t+=l*q;beat+=l;});},
+    // Barnen i brunnen: räkning som en psalm. Tolv toner, och sedan väntar de.
+    psalm(){const d=musOut({vol:.9,wet:1,lp:1500});let t=now()+.4;PSALM.forEach((n,i)=>{const l=i===11?2.6:.95;for(const dn of [0,0,12])voice(t,HZ(n+dn),l*.9,dn?.012:.03,d,{barn:1,at:.09,rel:.2});t+=.95;});},
+    // Musik ur någons hörlurar: tunt och plåtigt, tätt bakom örat
+    lurar(){const d=musOut({vol:.9,wet:.05,hp:2200,pan:-.8}),t0=now()+.2,s=.125,A=[69,72,76,72,69,72,77,72,67,71,74,71,64,67,71,76];
+      for(let i=0;i<112;i++){const t=t0+i*s;nz(t,.02,7000,1,i%4===2?.2:.09,d,'highpass');if(i%8===0)nz(t,.05,2500,1.5,.2,d);const o=tone(t,HZ(A[i%16]+12),s*.8,.1,d,'square');}},
+    // gammal telefon av metall, långt bort
+    tfn(){const d=musOut({vol:.7,wet:.9,lp:2300,pan:side()*.6}),t=now()+.3;ringBurst(t,1.5,.08,d);ringBurst(t+3,1.1,.07,d);},
+    // kontorstelefon bakom glas: den ringer länge, sedan lyfter någon luren
+    kontor(){const d=musOut({vol:.6,wet:.5,lp:1500}),t=now()+.3;for(let r=0;r<4;r++){ringBurst(t+r*2.4,.4,.08,d,1000,1333,16);ringBurst(t+r*2.4+.6,r===3?.15:.4,.08,d,1000,1333,16);}knock(t+4*2.4-1.1,.12,d);},
+    // en mobil som ringer dovt, som genom ett täcke
+    mobil(){const d=musOut({vol:.9,wet:.2,lp:620}),t0=now()+2.6;for(let r=0;r<3;r++){const t=t0+r*2.1;[76,79,83,79,76,79].forEach((n,i)=>tone(t+i*.16,HZ(n),.2,.14,d,'triangle'));for(let b=0;b<2;b++){const o=tone(t+b*.5,150,.35,.1,d,'square');}}},
+    // ringklockan på disken, som ringer någon annanstans
+    pingla(){const d=musOut({vol:.6,wet:1,lp:3800}),t=now()+1.1;for(const [f,a,dc] of [[2093,.09,1.6],[5240,.03,.6],[7800,.012,.3]])tone(t,f,dc,a,d);},
+    skolklocka(){const d=musOut({vol:.5,wet:.9,lp:3600,pan:side()*.5}),t=now()+.1;ringBurst(t,2.6,.07,d,1900,2750,23);ringBurst(t,2.6,.03,d,4100,5300,23);},
+    krita(){const d=musOut({vol:.35,wet:.5,keep:true});let t=now()+2.2;for(let i=0;i<3;i++){const o=ctx.createOscillator(),b=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(2600+Math.random()*300,t);o.frequency.linearRampToValueAtTime(3300+Math.random()*400,t+.3);b.type='bandpass';b.frequency.value=3100;b.Q.value=9;o.connect(b);b.connect(g);g.connect(d);env(g,t,.03,.12,.3);o.start(t);o.stop(t+.4);t+=.55+Math.random()*.2;}},
+    // hjärtmonitorn: pip som blir fortare. Sedan en enda lång ton.
+    monitor(){const d=musOut({vol:.6,wet:.15});let t=now()+.3,g=.9;for(let i=0;i<16;i++){tone(t,880,.1,.26,d);t+=g;g=Math.max(.42,g*.94);}},
+    flatline(){stopMus(.02);const d=musOut({vol:.6,wet:.15}),t=now()+.05,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.02);g.gain.setValueAtTime(.1,t+4.2);g.gain.linearRampToValueAtTime(0,t+4.22);o.start(t);o.stop(t+4.3);},
+    // någon knackar inifrån väggen: tre gånger, paus, tre gånger
+    knack(){const d=musOut({vol:1,wet:.3,lp:800}),t=now()+.4;for(const k of [0,.3,.6,1.7,2,2.3])knock(t+k,.3,d);},
+    // rören skriker genom hallen och tystnar tvärt
+    ror(){const d=musOut({vol:.7,wet:1}),t=now()+.05,g=ctx.createGain(),b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=7;b.frequency.setValueAtTime(1300,t);b.frequency.exponentialRampToValueAtTime(3400,t+1.7);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.25);g.gain.setValueAtTime(.22,t+1.75);g.gain.linearRampToValueAtTime(0,t+1.78);
+      for(const f of [1310,1397,1865,2110]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+1.7);o.connect(b);o.start(t);o.stop(t+1.8);}},
+    // något i tornet som tickar, för långsamt för att vara ett ur
+    torntick(){const d=musOut({vol:.8,wet:1,lp:2400}),t=now()+.6;for(let i=0;i<5;i++){const tt=t+i*1.7;tone(tt,620,.07,.1,d,'triangle');knock(tt,.25,d);}}
+  };
   // tystnaden: hela staden (vind, drönare, ljudmiljöer) dör ut en stund, men de stora ljuden hörs ändå
   function duck(sec=2.5,to=.02){if(!ctx||muted)return;const t=now();master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(.9*to,t,.08);master.gain.setTargetAtTime(.9,t+sec,.6);}
-  function play(name,arg){try{if(!ctx)return;if(BIG[name])return BIG[name](arg);if(SFX[name])return SFX[name](arg);({glitch,steps,door,lantern,whisper,tick,step,chain,grunt}[name]||(()=>{}))(arg);}catch{}}
+  function play(name,arg){try{if(!ctx)return;if(MUS[name])return MUS[name](arg);if(BIG[name])return BIG[name](arg);if(SFX[name])return SFX[name](arg);({glitch,steps,door,lantern,whisper,tick,step,chain,grunt}[name]||(()=>{}))(arg);}catch(e){console.warn('[ljud]',name,e);}}
   // ---------- Mitt i City: gallerians musik, baklänges ----------
   let mall=null,mallP=null,scene=null,mallT=0,onSay=null;
   function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,master,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}
@@ -229,5 +319,5 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

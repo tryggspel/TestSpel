@@ -185,7 +185,7 @@ export const NIGHT_END = {
 export const CAUGHT_END = 'Du blinkar.\n\n<!--fx:face-->Den står alldeles framför dig. Där ansiktet borde vara ser du dig själv, på bänken, med slutna ögon.\n\n<!--ljud:whisper-->Den viskar med din röst: <em>Inte än.</em> Klockan slår ett, för tidigt.';
 export const NIGHT_INTRO = {
   2:'Du vaknar på bänken. Kinden är kall mot träet. Kaffet ångar. Samma kopp. Samma snö. Tretton slag.\n\nI snön framför dina fötter har någon skrivit med ett finger: <em>2</em>.\n<span class="help">Natt 2 av 13. Allt har börjat om, men det du har förstått finns kvar. Anteckningarna i telefonen är dina.</span>',
-  3:'<b>AKT II · DE FÖRSVUNNA</b>\n\nDu vaknar på bänken. Tretton slag. Kaffet ångar bredvid dig. Bredvid det har snön smält i en ring till, som efter en kopp som inte står där.\n\n<!--ljud:bell-->Långt bort ringer en gammal telefon av metall.\n<span class="help">Natt 3 av 13.</span>',
+  3:'<b>AKT II · DE FÖRSVUNNA</b>\n\nDu vaknar på bänken. Tretton slag. Kaffet ångar bredvid dig. Bredvid det har snön smält i en ring till, som efter en kopp som inte står där.\n\n<!--ljud:tfn-->Långt bort ringer en gammal telefon av metall.\n<span class="help">Natt 3 av 13.</span>',
   4:'Du vaknar på bänken.\n\nBänken står inte där den brukar. Den har flyttats en meter, med dig på. Runt den går fotspår i snön, i en tät ring, varv på varv, som om någon har gått runt dig hela natten och tittat.\n\n<span class="help">Natt 4 av 13.</span>',
   5:'Du vaknar på bänken. I din jackficka ligger en barnvante, stel av is. Du har aldrig sett den förut.\n\n<!--ljud:whisper-->Någonstans räknar en barnröst. Den har kommit till tio. Den börjar om.\n<span class="help">Natt 5 av 13.</span>',
   6:'Du vaknar på bänken.\n\nI ett fönster på Stadshotellets tredje våning har det lyst varje natt. Du har bara inte tänkt på det förut.\n<span class="help">Natt 6 av 13.</span>',
@@ -316,7 +316,7 @@ const ACT2_SPOTS = {
       act:(s,a)=>{s.k.nyckel=1;a.sfx('tick');a.note('Receptionen: nyckeln till 313 var varm. Gästboken: Ek, inget väckningssamtal');
         a.say('Din egen reception. Din kaffekopp på disken, din penna, ditt namn på skiftschemat.\n\nBland nycklarna på väggen hänger 313 lite snett, som om någon nyss har hängt tillbaka den. Brickan är varm, som om någon nyss hade hållit i den.\n\nI gästboken, på dagens datum, med din handstil: <em>313 · Ek · inget väckningssamtal.</em>');}},
     {id:'klocka', x:0.37, y:0.75, label:'Ringklockan',
-      act:(s,a)=>a.say('Du trycker på ringklockan på disken. Den ringer inte.\n\nEn sekund senare ringer den någonstans ovanför dig, på tredje våningen.')}
+      act:(s,a)=>a.say('Du trycker på ringklockan på disken. Den ringer inte.\n\n<!--ljud:pingla-->En sekund senare ringer den någonstans ovanför dig, på tredje våningen.')}
   ],
   [RUM]: [
     {id:'bertil', x:0.52, y:0.55, label:'Skrivbordet', key:true, when:s=>!s.k.tal,
@@ -358,13 +358,13 @@ const STRANGE = [
   {id:'fonstret', node:'residenset', from:3, label:'Fönstret', x:.5, y:.4,
    txt:s=>'I ett fönster på övervåningen står någon och håller upp ett papper mot glaset. En siffra, skriven med stora streck: <em>'+(13-s.night)+'</em>.\n\nNär du blinkar är fönstret mörkt.'},
   {id:'visslingen', node:'torg_ost', from:3, label:'Visslingen', x:.5, y:.6,
-   txt:()=>'Någon visslar fyra toner bakom dig. Samma fyra, om och om igen.\n\nDu vänder dig om. Nu kommer visslingen framifrån.'},
+   txt:()=>'<!--ljud:vissla-->Någon visslar fyra toner bakom dig. Samma fyra, om och om igen.\n\n<!--ljud:vissla2-->Du vänder dig om. Nu kommer visslingen framifrån.'},
   {id:'monter', node:'museum', from:3, label:'Montern', x:.5, y:.6,
    txt:s=>'Genom museets fönster syns en ny monter. <em>Föremål återfunna efter natten 1913.</em> Ett fickur med tretton timmar. En nyckelknippa. Ett par barnvantar.\n\n'+(s.night>=5?'I natt ligger det en sak till i montern. Din kaffekopp från Stadshotellet.':'Det finns plats för en sak till.')},
   {id:'kören', node:'operan', from:4, label:'Kören', x:.5, y:.6,
-   txt:()=>'Genom operans dörrar hörs en kör som håller samma ton, utan att andas.\n\nAlla sångare står vända mot väggen. En av dem står vänd mot dig.'},
+   txt:()=>'<!--ljud:korton-->Genom operans dörrar hörs en kör som håller samma ton, utan att andas.\n\nAlla sångare står vända mot väggen. En av dem står vänd mot dig.'},
   {id:'isen', node:'udden', from:4, label:'Stolen', x:.63, y:.5,
-   txt:()=>'En vit trädgårdsstol står ute på udden, vänd mot isen. Sitsen är fri från snö.\n\n<!--ljud:crack-->Isen sjunger under dig. Långa toner, och sedan knackningar, underifrån, som mot en ruta. De kommer från där stolen tittar.'},
+   txt:()=>'En vit trädgårdsstol står ute på udden, vänd mot isen. Sitsen är fri från snö.\n\n<!--ljud:issang-->Isen sjunger under dig. Långa toner, och sedan knackningar, underifrån, som mot en ruta. De kommer från där stolen tittar.'},
   {id:'hunden', node:'strand', from:5, label:'Båten', x:.2, y:.6,
    txt:()=>'En båt ligger uppochner på stranden. Under kanten lyser en lykta, som om någon har krupit in där för natten.\n\nDu böjer dig ner och tittar in. Där finns ingen. Bara en grop i snön, liten som efter ett barn, och den är varm.'},
   {id:'vagnen', node:'mall_ute', from:5, label:'Drivan', x:.5, y:.62,
@@ -433,7 +433,7 @@ const VALVE = n => ({id:'v'+n, x:[0,.075,.145,.235][n], y:[0,.45,.48,.52][n], la
       if(s.f.vseq.length===ord.length) return GAS_OK(s,a,'Du vrider det sista hjulet. Det tar emot, sedan släpper det med ett ljud som en suck genom alla rör samtidigt.');
       return a.say(['','Hjulet är så kallt att det bränns. Det vrider sig ett halvt varv, och någonstans i taket börjar ett rör att tickande värmas.','Det andra hjulet går lättare. Som om någon på andra sidan väggen vrider med dig.'][s.f.vseq.length]); }
     s.f.vseq=[]; s.f.gas=Math.max(0,s.f.gas-120); a.sfx('whisper');
-    a.say('Rören skriker. Ett skrik som går genom hela hallen, högt upp i taket, och sedan tystnar det tvärt.\n\nAlla tre hjulen har vridit sig tillbaka. Du rörde inte de andra.\n\n'+(s.f.vlog?'Ordningen står i loggboken.':'Någon måste ha skrivit ner ordningen. Kontrollrummet.')); }});
+    a.say('<!--ljud:ror-->Rören skriker. Ett skrik som går genom hela hallen, högt upp i taket, och sedan tystnar det tvärt.\n\nAlla tre hjulen har vridit sig tillbaka. Du rörde inte de andra.\n\n'+(s.f.vlog?'Ordningen står i loggboken.':'Någon måste ha skrivit ner ordningen. Kontrollrummet.')); }});
 const VERK_SPOTS = {
   [VERK]: [
     {id:'maskin', x:.58, y:.36, label:'Maskinen', key:true,
@@ -628,9 +628,9 @@ export const SPOTS = {
   ],
   domkyrkan: [
     {id:'dorr', x:.462, y:.665, label:'Porten',
-      act:(s,a)=>a.say('Porten är låst. Nyckelhålet är grönt av ärg.\n\nHögt uppe i tornet tickar något. För långsamt för att vara ett ur.')},
+      act:(s,a)=>a.say('Porten är låst. Nyckelhålet är grönt av ärg.\n\n<!--ljud:torntick-->Högt uppe i tornet tickar något. För långsamt för att vara ett ur.')},
     {id:'urtavla', x:.52, y:.335, label:'Kyrkuret',
-      act:(s,a)=>a.say('Domkyrkans ur visar tretton. Du hör det ticka ända hit ner. Varje tick kommer lite för tidigt, som om det räknade baklänges.')}
+      act:(s,a)=>a.say('<!--ljud:torntick-->Domkyrkans ur visar tretton. Du hör det ticka ända hit ner. Varje tick kommer lite för tidigt, som om det räknade baklänges.')}
   ],
   alven: [
     {id:'spegling', x:.55, y:.77, label:'Speglingen', key:true, when:s=>!s.f.alvenB,
@@ -681,7 +681,7 @@ export const WHISPERS = ['vänd dig inte om','tretton','den har din jacka','den 
 
 // På långa gator händer saker som ingen förklarar (högst två per natt, aldrig samma två gånger förrän alla har hänt).
 export const ROAD = [
-  {id:'tfn', sfx:'buzz', txt:'Inne i ett mörkt skyltfönster ringer en telefon. En gammal, svart, med snöre.\n\nDu stannar. Den slutar ringa.\n\nI glaset syns din egen spegelbild. Den står kvar en sekund efter att du har gått vidare.'},
+  {id:'tfn', sfx:'tfn', txt:'Inne i ett mörkt skyltfönster ringer en telefon. En gammal, svart, med snöre.\n\n<!--ljud:tyst-->Du stannar. Den slutar ringa.\n\nI glaset syns din egen spegelbild. Den står kvar en sekund efter att du har gått vidare.'},
   {id:'lyktor', sfx:'crack', txt:'Alla lyktor lyser igen, som om ingenting hade hänt.\n\nMen en sak är annorlunda. Din skugga på snön faller åt fel håll.'},
   {id:'steg', sfx:'breath', txt:'Steg bakom dig. Snön knarrar i samma takt som din.\n\nDu stannar. Stegen tar ett till. Sedan tystnad.\n\nNär du vänder dig är gatan tom hela vägen bort till lyktorna. Ändå andas någon ut, alldeles vid ditt öra.'},
   {id:'imma', sfx:'whisper', txt:'I ett fönster på andra våningen har någon skrivit i imman, inifrån:\n\n<em>00.13</em>\n\nLägenheten bakom är mörk och tom. Inga möbler. Bara ett fönster som någon andas på.'},
@@ -713,13 +713,13 @@ export const AVVAG = [
   {id:'taxin', gata:'Karlbergsgatan', from:5, sfx:'hum', note:'Utanför vägen väntade en taxi på mig. Den har kört runt sedan 1979',
    txt:'<!--ljud:hum-->En motor går på tomgång alldeles bakom dig. En gammal diesel. Du hör en ruta vevas ner.\n\n<em>”Vart ska vi?”</em> Rösten är trött och vänlig. <em>”Hem, va? Alla ska hem. Jag har kört runt sedan sjuttionio och letat efter adressen.”</em>\n\nDu vänder dig om. Gatan är tom åt båda hållen. Motorljudet ligger kvar i luften, på tomgång, och väntar på att du ska kliva in.'},
   {id:'kritan', gata:'Södra Kyrkogatan', from:6, sfx:'bell', note:'Jag ska inte gå ut efter midnatt. '.repeat(13).trim(),
-   txt:'<!--ljud:bell-->En skolklocka ringer, någonstans mellan husen. Mitt i natten.\n\nEn lugn röst, som framme vid en tavla: <em>”Skriv av. Jag ska inte gå ut efter midnatt. Tretton gånger.”</em> Krita gnisslar mot svart tavla.\n\n<!--ljud:buzz-->Telefonen surrar i fickan. I anteckningarna står det redan, tretton gånger, med din stavning.'},
-  {id:'monitorn', gata:'Norra Strandgatan', from:7, sfx:'tick', note:'Utanför vägen stannade mitt hjärta en stund. En sköterska fick igång det',
-   txt:'Ett pip, någonstans alldeles nära. Sedan ett till. En hjärtmonitor, i takt med din puls. Du märker det först när du blir rädd och den blir snabbare.\n\n<!--fx:blackout-->Pipet blir en enda lång ton. Allt blir mörkt.\n\nEn kvinnoröst, lugn, som på ett nattskift: <em>”Andas. Bra. Andas igen.”</em> Du andas. Du vet inte vem som bestämde det.'},
+   txt:'<!--ljud:skolklocka-->En skolklocka ringer, någonstans mellan husen. Mitt i natten.\n\n<!--ljud:krita-->En lugn röst, som framme vid en tavla: <em>”Skriv av. Jag ska inte gå ut efter midnatt. Tretton gånger.”</em> Krita gnisslar mot svart tavla.\n\n<!--ljud:buzz-->Telefonen surrar i fickan. I anteckningarna står det redan, tretton gånger, med din stavning.'},
+  {id:'monitorn', gata:'Norra Strandgatan', from:7, sfx:'monitor', note:'Utanför vägen stannade mitt hjärta en stund. En sköterska fick igång det',
+   txt:'Ett pip, någonstans alldeles nära. Sedan ett till. En hjärtmonitor, i takt med din puls. Du märker det först när du blir rädd och den blir snabbare.\n\n<!--fx:blackout--><!--ljud:flatline-->Pipet blir en enda lång ton. Allt blir mörkt.\n\nEn kvinnoröst, lugn, som på ett nattskift: <em>”Andas. Bra. Andas igen.”</em> Du andas. Du vet inte vem som bestämde det.'},
   {id:'pappa', gata:'Sandgrundsgatan', from:8, sfx:'steps', note:'Utanför vägen trodde två barn att jag var deras pappa. Det var jag inte',
    txt:'Två barnröster ropar, från två håll på en gång: <em>”Pappa?”</em>\n\n<!--ljud:steps-->Små steg kommer springande ur dimman och stannar en meter ifrån dig. Det blir tyst. Sedan säger den ena, mycket lågt: <em>”Det är inte han.”</em>\n\nStegen springer därifrån, åt varsitt håll. Du hör dem ropa långt efter att du har gått, och de låter inte längre som om de letar. De låter som om de har hittat.'},
-  {id:'rostmemo', gata:'Museigatan', from:9, sfx:'buzz', note:'Utanför vägen spelades ett röstmemo in i min telefon. Gatan tog inte slut',
-   txt:'Musik läcker ur någons hörlurar, tunt och plåtigt, alldeles bakom ditt öra. Någon går tätt bakom dig.\n\nLåten tar slut. En ung röst, för sig själv, som i ett röstmemo: <em>”Om någon hittar det här. Jag gick hem från Sandgrund. Gatan tog aldrig slut.”</em>\n\n<!--ljud:buzz-->Din telefon surrar. <em>Nytt röstmemo, 00.13.</em> Du har inte spelat in något. Du spelar inte upp det.'},
+  {id:'rostmemo', gata:'Museigatan', from:9, sfx:'lurar', note:'Utanför vägen spelades ett röstmemo in i min telefon. Gatan tog inte slut',
+   txt:'Musik läcker ur någons hörlurar, tunt och plåtigt, alldeles bakom ditt öra. Någon går tätt bakom dig.\n\n<!--ljud:tyst-->Låten tar slut. En ung röst, för sig själv, som i ett röstmemo: <em>”Om någon hittar det här. Jag gick hem från Sandgrund. Gatan tog aldrig slut.”</em>\n\n<!--ljud:buzz-->Din telefon surrar. <em>Nytt röstmemo, 00.13.</em> Du har inte spelat in något. Du spelar inte upp det.'},
   {id:'sandningen', gata:'Västra Torggatan', from:10, sfx:'radio', note:'Utanför vägen sa radion att en lyssnare gått vilse. Jag vände mig inte om',
    txt:'<!--ljud:radio-->Bakom fönstren längs gatan slås radioapparater på, en i taget, tills hela gatan sänder samma sak.\n\nEn kvinnoröst, varm, van vid natten: <em>”Ni lyssnar på Mellantimmen. En lyssnare har gått vilse. Lyssnaren står på din gata nu. Vänd dig inte om.”</em>\n\n<!--ljud:static-->Alla radioapparater tystnar på exakt samma gång. I tystnaden andas någon, alldeles bakom dig.'},
   {id:'brevid', from:11, sfx:'breath', note:'Utanför vägen gick någon bredvid mig en bit. Han sa: Jag räknar',
@@ -810,8 +810,8 @@ SPOTS.strand=(SPOTS.strand||[]).concat([{id:'spo', x:.23, y:.66, label:'Ekan', w
     go(); }}]);
 // fler saker på långa gator
 ROAD.push(
-  {id:'kor', sfx:'whisper', txt:'Ur en dagvattenbrunn hörs barn som sjunger. Det är ingen sång. Det är räkning, i kör, långsamt, med en melodi som en psalm.\n\nDe kommer till tolv. De väntar.\n\nDu inser att de väntar på dig.'},
-  {id:'vagn', sfx:'roll', txt:'Bakom dig, på andra sidan gatan, rullar något. Små hjul i snön, sakta, utan steg bredvid.\n\nLjudet stannar. Sedan ringer en mobil, dovt, som genom ett täcke.\n\nDu vet utan att titta vems nummer det är. Det är ditt.'},
+  {id:'kor', sfx:'psalm', txt:'Ur en dagvattenbrunn hörs barn som sjunger. Det är ingen sång. Det är räkning, i kör, långsamt, med en melodi som en psalm.\n\nDe kommer till tolv. De väntar.\n\nDu inser att de väntar på dig.'},
+  {id:'vagn', sfx:'roll', txt:'Bakom dig, på andra sidan gatan, rullar något. Små hjul i snön, sakta, utan steg bredvid.\n\n<!--ljud:mobil-->Ljudet stannar. Sedan ringer en mobil, dovt, som genom ett täcke.\n\nDu vet utan att titta vems nummer det är. Det är ditt.'},
   {id:'dockor', sfx:'breath', txt:'Alla skyltdockor i skyltfönstren längs gatan står vända ut mot gatan nu. Mot dig.\n\nDen närmaste har din halsduk. Med hålet.\n\nDu går förbi. I ögonvrån ser du att deras huvuden följer med.'},
   {id:'tv', sfx:'static', txt:'I ett fönster på första våningen står en tv på. Den visar gatan. Den visar dig, just nu, bakifrån. På tv:n står någon alldeles bakom dig.\n\nDu vänder dig om. Gatan är tom.\n\nNär du tittar på tv:n igen står den närmare.'});
 
@@ -939,13 +939,13 @@ const NEW_SPOTS = {
   ],
   [VIKEN]: [
     {id:'lyktan', x:.43, y:.52, label:'Lyktstolpen', key:true, when:s=>s.night>=10&&!s.k.ma1,
-      act:(s,a)=>{ s.k.ma1=1; a.sfx('swell'); a.note('Vikenpassagen: ett positiv spelade från Mariebergsskogen. Barnskratt utan barn. En lapp på lyktstolpen, en bokstav');
-        a.say('Från Mariebergsskogen, igenbommad för vintern, spelar ett positiv. Tre toner, om och om igen. Barnskratt, högt uppifrån, som från en karusellhäst. Där borta är inte en lampa tänd.\n\nPå lyktstolpen sitter en lapp, fastknuten med ett snöre. En bokstav i krita och en romersk siffra: <em>VII · K</em>\n\nDet sitter en lapp på varje lyktstolpe runt det öppna torget. Tretton stycken.'); }},
+      act:(s,a)=>{ s.k.ma1=1; a.note('Vikenpassagen: ett positiv spelade från Mariebergsskogen. Barnskratt utan barn. En lapp på lyktstolpen, en bokstav');
+        a.say('<!--ljud:positiv3-->Från Mariebergsskogen, igenbommad för vintern, spelar ett positiv. Tre toner, om och om igen. Barnskratt, högt uppifrån, som från en karusellhäst. Där borta är inte en lampa tänd.\n\nPå lyktstolpen sitter en lapp, fastknuten med ett snöre. En bokstav i krita och en romersk siffra: <em>VII · K</em>\n\nDet sitter en lapp på varje lyktstolpe runt det öppna torget. Tretton stycken.'); }},
     {id:'lapparna', x:.5, y:.74, label:'Lapparna', key:true, when:s=>s.night>=11&&(s.k.ma1||s.night>10)&&!s.k.ma2,
       act:(s,a)=>a.ask('I natt är alla lyktor tända. Du går runt det öppna torget och läser lapparna, i den ordning du kommer till dem:\n<em>VII K · II T · XII Ä · IV N · IX A · I S · XI H · V N · XIII R · III A · X R · VI A · VIII V</em>\n\nNågon har skrivit något till dig, en bokstav i taget. Vad står det?',
         ['stannakvarhär','stannakvarhar','stannakvarhärmedmig'],
-        ()=>{ s.k.ma2=1; a.sfx('whisper'); a.note('Vikenpassagen: lapparna sa STANNA KVAR HÄR. På den sista satt en barnvante. Pojken från 1944');
-          a.say('<em>STANNA KVAR HÄR.</em> Positivet spelar hela melodin nu. Den är vacker. Du har hört den förut.\n\nPå den sista lyktstolpen, under lappen, sitter en stickad barnvante. På väggen i källaren under biblioteket stod det: <em>1944. Pojke, 8 år.</em>\n\nDu stannar inte kvar. Men du går inte förrän melodin har tagit slut. Det tar mycket lång tid.'); },
+        ()=>{ s.k.ma2=1; a.note('Vikenpassagen: lapparna sa STANNA KVAR HÄR. På den sista satt en barnvante. Pojken från 1944');
+          a.say('<!--ljud:positiv--><em>STANNA KVAR HÄR.</em> Positivet spelar hela melodin nu. Den är vacker. Du har hört den förut.\n\nPå den sista lyktstolpen, under lappen, sitter en stickad barnvante. På väggen i källaren under biblioteket stod det: <em>1944. Pojke, 8 år.</em>\n\nDu stannar inte kvar. Men du går inte förrän melodin har tagit slut. Det tar mycket lång tid.'); },
         ['Lapparna fladdrar.','Läs från I till XIII. Tre ord.','Det står: stanna kvar här.'])}
   ],
   [HAMN]: [
@@ -1233,17 +1233,17 @@ Object.assign(NIGHT_END,{
     'Västra Torggatan, skulpturen på sockeln. Lägg handen på den.','tick','Västra Torggatan: stenpyramiden tickade under handen. Inte som en klocka. Som något som räknar ner',
     'En skulptur på en sockel, en pyramid av sten. Du har gått förbi den tusen gånger utan att se den.\n\nDu lägger handen på den. Stenen tickar. Inte som en klocka. Som något som räknar ner.\n\n<!--ljud:tick-->Du räknar inte med. Men handen gör det, finger för finger, tills du drar undan den.');
   T(6,'r_granen','v239_88',.48,.55,'Granen','En speldosa spelar på Tingvallagatan',['Den kommer inifrån granen.','Gå till Tingvallagatan och rör vid den lilla granen.'],
-    'Tingvallagatan. Hör du speldosan? Den går för långsamt.','chime','Tingvallagatan: en speldosa spelade inne i granen. Någon drog upp den igen. Tretton varv',
-    'En liten gran står ensam vid vägen, mörk, utan ljus.\n\n<!--ljud:chime-->Inifrån grenarna spelar en speldosa. En julsång, för långsamt, som när fjädern nästan är slut.\n\nDen stannar mitt i en ton. Någon inne i granen drar upp den igen. Du hör nyckeln vridas, tretton varv.');
+    'Tingvallagatan. Hör du speldosan? Den går för långsamt.','','Tingvallagatan: en speldosa spelade inne i granen. Någon drog upp den igen. Tretton varv',
+    'En liten gran står ensam vid vägen, mörk, utan ljus.\n\n<!--ljud:speldosa-->Inifrån grenarna spelar en speldosa. En julsång, för långsamt, som när fjädern nästan är slut.\n\n<!--ljud:veva-->Den stannar mitt i en ton. Någon inne i granen drar upp den igen. Du hör nyckeln vridas, tretton varv.');
   T(6,'r_gaveln','v123_122',.3,.42,'Gaveln','Någon knackar inifrån en husgavel på Västra Kanalgatan',['Den har inga fönster.','Gå till Västra Kanalgatan och rör vid gaveln.'],
-    'Västra Kanalgatan, gaveln utan fönster. Någon har lärt sig hur du knackar.','step','Västra Kanalgatan: någon knackade inifrån gaveln. Tre gånger, paus, tre gånger. Det är så jag knackar på badrumsdörren hemma',
-    'En husgavel utan ett enda fönster. Bara puts, från marken och upp.\n\n<!--ljud:step-->Någon knackar inifrån, i brösthöjd. Tre gånger, en paus, tre gånger. Det är så du knackar på badrumsdörren hemma, när du vill veta om hon är klar snart.\n\nDu knackar inte tillbaka. Den som är därinne kan det redan.');
+    'Västra Kanalgatan, gaveln utan fönster. Någon har lärt sig hur du knackar.','','Västra Kanalgatan: någon knackade inifrån gaveln. Tre gånger, paus, tre gånger. Det är så jag knackar på badrumsdörren hemma',
+    'En husgavel utan ett enda fönster. Bara puts, från marken och upp.\n\n<!--ljud:knack-->Någon knackar inifrån, i brösthöjd. Tre gånger, en paus, tre gånger. Det är så du knackar på badrumsdörren hemma, när du vill veta om hon är klar snart.\n\nDu knackar inte tillbaka. Den som är därinne kan det redan.');
   T(7,'r_gangbron','v11_12',.5,.55,'Gångbron','Dina steg ekar fel på Götgatsbron',['Räkna stegen. Räkna ekot.','Gå ut på Götgatsbron och rör vid gångbanan.'],
     'Götgatsbron. Gå över den och lyssna på dina egna steg.','steps','Götgatsbron: ekot gick två steg till när jag stannade. Sedan gick det lite fortare än jag',
     'Gångbron över älven. Räcke på båda sidor, och svart vatten under.\n\n<!--ljud:steps-->Dina steg ekar mot järnet. Du stannar. Ekot fortsätter två steg till, och stannar sedan, strax bakom dig.\n\nDu går. Ekot går. Det har slutat vara ett eko. Det går lite fortare än du.');
   T(8,'r_fonstren','v138_137',.78,.25,'De tända fönstren','En telefon ringer i kontorshuset på Sandgrundsgatan',['En våning lyser. Resten är mörkt.','Gå till Sandgrundsgatan och rör vid de tända fönstren.'],
     'Sandgrundsgatan. Någon svarar i telefon däruppe. Lyssna på tonfallet.','buzz','Sandgrundsgatan: någon svarade i telefon bakom de tända fönstren. Det lät som jag när jag säger att allt är bra',
-    'En våning i kontorshuset lyser, fönster efter fönster. Resten av huset är mörkt.\n\n<!--ljud:buzz-->Därinne ringer en telefon. Den ringer länge. Sedan lyfter någon luren.\n\nDu hör inte vad som sägs. Du hör bara tonfallet, genom glaset och snön. Det är så du låter när du säger att allt är bra.');
+    'En våning i kontorshuset lyser, fönster efter fönster. Resten av huset är mörkt.\n\n<!--ljud:kontor-->Därinne ringer en telefon. Den ringer länge. Sedan lyfter någon luren.\n\nDu hör inte vad som sägs. Du hör bara tonfallet, genom glaset och snön. Det är så du låter när du säger att allt är bra.');
   T(9,'r_sparet','v202_68',.72,.62,'Skärmtaket','Stationens högtalare ropar ut spår tretton',['Stationen har fyra spår.','Gå till skärmtaket vid stationen och rör vid kuren.'],
     'Stationen. Ett tåg är utropat. Gå dit och se om det kommer.','chime','Stationen: högtalaren ropade ut spår tretton. Det kom inget tåg. Men vinden kom, och lukten av bromsar',
     'Under skärmtaket vid stationen lyser en ensam glaskur.\n\n<!--ljud:chime-->Högtalaren knäpper till. <em>”Tåget mot Karlstad ankommer spår tretton.”</em> Stationen har fyra spår.\n\nDet kommer inget tåg. Men vinden kommer, som efter ett tåg, och med den lukten av bromsar.');

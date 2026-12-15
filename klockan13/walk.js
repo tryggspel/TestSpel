@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=64';
-import {ELLEN} from './ellen.js?v=37';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=65';
+import {ELLEN} from './ellen.js?v=38';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=22';
+import {createAudio} from './audio.js?v=23';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -1373,7 +1373,7 @@ function showBeat(i){
   if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
   if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);if(i>0&&!b.held){b.held=1;DLG.holdUntil=Math.max(DLG.holdUntil||0,performance.now()+Math.min(2200,ms*.75));AUDIO.duck(Math.min(2.2,ms*.00075),.14);}}
   // flera ljud i samma slag spelas efter varandra, ungefär i takt med texten
-  if(b.fx&&b.fx.length&&!b.fxDone){b.fxDone=1;b.fx.forEach((f,j)=>setTimeout(()=>{if(AUDIO.mallFx&&['tapeStop','forwards','chime'].includes(f))AUDIO.mallFx(f);else AUDIO.play(f,f==='roll'?2.6:undefined);},j*2600));}
+  if(b.fx&&b.fx.length&&!b.fxDone){b.fxDone=1;b.fx.forEach((f,j)=>setTimeout(()=>{if(AUDIO.mallFx&&['tapeStop','forwards','chime'].includes(f))AUDIO.mallFx(f);else AUDIO.play(f,f==='roll'?2.6:undefined);},j*(f==='nynna'||f==='krita'?0:2600)));}
   if(b.vfx&&!b.vfxDone){b.vfxDone=1;beatFx(b.vfx);}
   // korta slag får sitt eget ögonblick: "Du blinkar." blinkar, annars ett enda tick från klockorna
   if(short&&i>0){if(/blink/i.test(pl)){cam.fade=1;cam.fadeT=0;AUDIO.duck(2.6,.02);AUDIO.play('boom',.5);}else AUDIO.play('tick');}
@@ -1396,7 +1396,7 @@ function whyCheck(){const st=STEPS[stage(S)];if(!st||S.done||GAS_GOAL(S))return;
   setTimeout(()=>{if(busy||filmOn||nightEnding||!$('card').hidden||S.done||STEPS[stage(S)]!==st||(S.k.why||{})[st.id])return;S.k.why={...(S.k.why||{}),[st.id]:1};save();
     note(w.from+': '+w.txt);smsBubble(w.from,w.txt,'why_'+st.id);},1400);}
 function goalRefresh(){setTimeout(()=>{if(busy||filmOn||!$('card').hidden||S.done)return;const gl=GAS_GOAL(S)?.txt||GOALS[stage(S)]||'';if(gl!==lastGoal)hud();},60);}
-function hideCard(){goalRefresh();if(beatHold){beatHold=0;FX.freezeT=0;FX.up=0;AUDIO.duck(.1,1);AUDIO.play('tick');}$('card').hidden=true;cardChoices=null;$('choices').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
+function hideCard(){AUDIO.stopMusic?.(.6);goalRefresh();if(beatHold){beatHold=0;FX.freezeT=0;FX.up=0;AUDIO.duck(.1,1);AUDIO.play('tick');}$('card').hidden=true;cardChoices=null;$('choices').hidden=true;document.body.classList.remove('talk');cardAsk=null;camOut();stopAskTimer();clearTimeout(DLG.tNext);$('dlgDot').style.opacity=0;$('dlgLine').style.opacity=0;
   if(DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);}
   if(mirImg)setTimeout(()=>{if($('card').hidden)restoreImg();},2600);
   setTimeout(()=>{if(!$('card').hidden)return;const q=laterQ;laterQ=[];q.forEach((f,i)=>setTimeout(f,i*2800));},500);}
