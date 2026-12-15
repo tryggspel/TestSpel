@@ -748,7 +748,8 @@ for(const [node,list] of Object.entries(ACT34_SPOTS)) SPOTS[node] = (SPOTS[node]
 // ---------- O'Learys (natt 9–11): sportbaren där alla tittar på samma sak ----------
 // Från natt 9 ser O'Learys inte ut som förut (NODE_KIMG). Skärmarna visar torget uppifrån. Tolv öl står och väntar.
 // I bowlinghallen står barnkängor i stället för käglor.
-export const NODE_KIMG = { ol_in:['ol_in_x',9], ol_bar:['ol_bar_x',9], ol_bowl:['ol_bowl_x',9] };
+// Entrén behåller sin vanliga, skarpa bild alla nätter. Baren (tolv öl) och bowlinghallen (kängorna) byter bild, eftersom det berättelsen talar om står i dem.
+export const NODE_KIMG = { ol_bar:['ol_bar_x',9], ol_bowl:['ol_bowl_x',9] };
 STEPS.splice(STEPS.findIndex(x=>x.id==='ett9'),0,
   {id:'ol1', goal:'Alla skärmar på O\'Learys visar samma sak. Gå dit', node:'ol_in', done:s=>s.k.ol1, hint:['Det lyser blått ur O\'Learys fönster, fast allt annat är släckt.','Gå in på O\'Learys och titta på skärmarna.']});
 STEPS.splice(STEPS.findIndex(x=>x.id==='ett10'),0,
