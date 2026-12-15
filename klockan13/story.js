@@ -442,7 +442,7 @@ const VERK_SPOTS = {
           return a.say('Den är större än du trodde. Nitat järn, rör åt alla håll. På en mässingsskylt: <em>Regulator. Karlstads stads värmeverk. 1913.</em>\n\n<!--ljud:breath-->Den andas. Långsamt in, långsamt ut. Nålen på den största mätaren darrar mot rött: <em>13</em>.\n\nDet som läcker ur marken under stan går genom den här maskinen och blir värme. Det som inte går genom den går någon annanstans.'); }
         if(!gasOn(s)) return a.say(s.f.gasOk?'Maskinen andas jämnt. Nålen vilar. Det droppar från taket, ett ljud som ett ur.':'Maskinen andas jämnt. Nålen vilar.\n\nI natt. Än så länge.');
         const g=gasTask(s),p=Math.round(gasP(s)*100);
-        a.say('Nålen står på '+p+' %. Den darrar uppåt medan du tittar.\n\n'+(g.task==='ventil'?'Tre ventiler längs väggen till vänster. Ordningen spelar roll, det står ett varningsmärke vid varje: <em>Se loggen.</em>':g.task==='kabel'?'Pumpen har stannat. Det hörs inte längre något från kabelrummet under golvet. Bara vatten som stiger.':g.task==='stampel'?'Från kontrollrummet hörs en stämpelklocka slå, gång på gång, som om ingen hade stämplat in.':g.task==='spak'?'Regulatorn klarar sig inte själv i natt. Spaken vid pannan står i fel läge, och maskinen hostar.':'Lågan i det runda fönstret under pannan har slocknat. Fönstret är svart.')); }},
+        a.say('Nålen står på '+p+' %. Den darrar uppåt medan du tittar.\n\n'+(g.task==='ventil'?'Ventilerna sitter nere i kulverten under älven. Tre kammare. Ordningen spelar roll, det står ett varningsmärke vid nedgången: <em>Se loggen.</em>':g.task==='kabel'?'Pumpen har stannat. Den står längst in i kulverten, och strömmen dit är bruten. Nedgången går genom kabelrummet under golvet.':g.task==='stampel'?'Från kontrollrummet hörs en stämpelklocka slå, gång på gång, som om ingen hade stämplat in.':g.task==='spak'?'Regulatorn klarar sig inte själv i natt. Pumpen längst in i kulverten måste vevas igång för hand, och maskinen hostar.':'Lågan i det runda fönstret under pannan har slocknat. De tre tändlågorna sitter nere i kulverten, och där är det mörkt i natt.')); }},
     VALVE(1), VALVE(2), VALVE(3),
     {id:'laga', x:.64, y:.62, label:'Tändlågan', key:true, when:s=>gasOn(s)&&gasTask(s)?.task==='laga',
       act:(s,a)=>a.say('Luckan till eldstaden är iskall. Bakom den: mörker, och ett väsande, som en kran som inte är stängd.\n\nDu tar fram tändaren. Du måste hålla lågan stilla tills gasen tar.\n\nBakom pannan andas något. Det har slutat när du har tänt.',
@@ -1091,23 +1091,25 @@ ROAD.push(
     a.hall({...opt,p0:gasP(s)},r=>{ if(!r||r.result==='ingen3d') return old();
       if(r.p!=null) s.f.gas=s.t-Math.min(.98,r.p)*GAS_RISE;
       if(r.result==='klar') return win(); if(r.result==='tagen') return lose(); if(r.result==='tryck') return a.gasFail();
-      a.say('Du backar ut ur hallen. Bakom dig stiger trycket vidare.'); }); };
+      a.say('Du går upp ur kulverten igen. Bakom dig stiger trycket vidare.'); }); };
   for(const n of [1,2,3]){ const v=sp(VERK,'v'+n), old=v.act;
     v.act=(s,a)=>hall3d(s,a,{task:'ventil',order:gasTask(s).order,known:!!s.f.vlog},
       ()=>GAS_OK(s,a,'Du vrider det sista hjulet. Det tar emot, sedan släpper det med ett ljud som en suck genom alla rör samtidigt.'),
       ()=>{glNow(s);a.caught(TAGEN);}, ()=>old(s,a)); }
+  if(typeof WebGL2RenderingContext!=='undefined'){ const v1=sp(VERK,'v1'); v1.label='Nedgången till kulverten'; for(const n of [2,3]){ const v=sp(VERK,'v'+n), w0=v.when; v.when=s=>false; }
+    sp(VERK_C,'morker').label='Vagnen på spåret'; sp(VERK,'laga').label='Nedgången till kulverten'; sp(VERK,'spak').label='Nedgången till kulverten'; }
   { const m=sp(VERK_C,'morker'), old=m.act;
     m.act=(s,a)=>hall3d(s,a,{task:'kabel'},
-      ()=>{ s.f.hittat=1; s.f.strom_av=0; GAS_OK(s,a,'Vattnet är så kallt att du slutar känna fötterna. Vevens handtag är halt.\n\nDu vevar. Ett varv, två. Pumpen hostar, och sedan går den.\n\nBakom dig, i mörkret, slår någon på strömmen igen. Lampan lyser rött. Du hörde inga steg.'); },
-      ()=>{glNow(s);a.caught('Du rör dig. Vattnet slutar röra sig.\n\nSedan är det alldeles bakom dig, och det har ditt namn i munnen.');}, ()=>old(s,a)); }
+      ()=>{ s.f.hittat=1; s.f.strom_av=0; GAS_OK(s,a,'Pumpstationen. Vevens handtag är halt.\n\nDu vevar. Ett varv, två. Pumpen hostar, och sedan går den.\n\nBakom vagnen har det slutat rulla. Du hörde aldrig vad det var.'); },
+      ()=>{glNow(s);a.caught('Vagnen står still. Det som rullade bakom dig stannar inte.\n\nSedan är det alldeles intill, och det har ditt namn i munnen.');}, ()=>old(s,a)); }
   { const l=sp(VERK,'laga'), old=l.act;
     l.act=(s,a)=>hall3d(s,a,{task:'laga',near:s.night===10?['','Rösten i elden: ”Kommer du ihåg kaffet?”','”Jag sa att jag strax skulle komma tillbaka.”','”Robban. Släpp inte.”']:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.']},
       ()=>{s.f.lagaut=0;a.mirror('verk',1800);GAS_OK(s,a,s.night===10?'<!--rv-->Det smäller dovt. Blått ljus fyller det runda fönstret. Rösten i elden tystnar mitt i ett ord.':'<!--rv-->Det smäller dovt. Blått ljus fyller det runda fönstret och lågan står stilla.\n\nAndningen bakom pannan har slutat. Ett tag hör du bara elden.');},
       ()=>{glNow(s);a.caught('Lågan slocknar. Rösten i elden säger något mer, men du hör inte vad.\n\nNågonstans i den riktiga staden glömmer någon vad du heter, mitt i en mening.');}, ()=>old(s,a)); }
   { const k=sp(VERK,'spak'), old=k.act;
-    k.act=(s,a)=>hall3d(s,a,{task:'spak',near:['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken. Den är din egen, fast äldre.']},
-      ()=>GAS_OK(s,a,'Trycket faller. Stegen bakom dig går därifrån, långsamt. Nu vet du vad det betyder att hålla, och vad det kostar.'),
-      ()=>{glNow(s);a.caught('Spaken slits ur dina händer. Stegen bakom dig kommer närmare, och stannar alldeles intill.\n\nNågonstans i den riktiga staden glömmer någon vad du heter, mitt i en mening.');}, ()=>old(s,a)); }
+    k.act=(s,a)=>hall3d(s,a,{task:'spak',near:['','Hjul på rälsen bakom dig.','Det skramlar inte längre. Det rullar tyst nu.','En hand läggs på vagnens räcke. Den är din egen, fast äldre.']},
+      ()=>GAS_OK(s,a,'Pumpen går. Trycket faller. Det som rullade bakom dig har stannat i mörkret. Nu vet du vad det betyder att hålla undan, och vad det kostar.'),
+      ()=>{glNow(s);a.caught('Vagnen står still. Det som kom efter står alldeles intill.\n\nNågonstans i den riktiga staden glömmer någon vad du heter, mitt i en mening.');}, ()=>old(s,a)); }
 
   // ---- tornet natt 11: kedjan, tillsammans med pappan ----
   Object.assign(STEPS.find(x=>x.id==='kedjan'),{goal:'Någon i tornet orkar inte hålla längre. Gå upp till kedjan',hint:['Det knakar i en kedja högt uppe i tornet. Någon håller emot, och orkar inte.','Gå upp till urverket i tornet och rör vid kedjan. Håll den.']});

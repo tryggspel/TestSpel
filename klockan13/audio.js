@@ -1,6 +1,6 @@
 // Syntetiskt ljud, inga ljudfiler: drönare, vind, kyrkklocka, glitch, steg, port, telefonsignal och viskningar.
 import {renderMuzak,reverse,createMallScene} from './mallmusic.js?v=2';
-import {createOLScene,createKyrkaScene,OL_PLACES,OL_SAY,KYRKA_PLACES,KYRKA_SAY,createOperaScene,OPERA_PLACES,OPERA_SAY,createHotelScene,HOTEL_PLACES,HOTEL_SAY,createResScene,RES_PLACES,RES_SAY,createRiverScene,RIVER_PLACES,RIVER_SAY} from './soundscapes.js?v=2';
+import {createOLScene,createKyrkaScene,OL_PLACES,OL_SAY,KYRKA_PLACES,KYRKA_SAY,createOperaScene,OPERA_PLACES,OPERA_SAY,createHotelScene,HOTEL_PLACES,HOTEL_SAY,createResScene,RES_PLACES,RES_SAY,createRiverScene,RIVER_PLACES,RIVER_SAY} from './soundscapes.js?v=3';
 
 // Var i gallerian man står: musikens nivå, hur mycket som tar sig igenom glaset (lågpass) och hur stort ekot är
 const MALL={mall_ute:[.32,1100,.3],mall_gang:[.6,3200,.45],mall_atrium:[.9,7000,.65],mall_plan1:[.72,5500,.78]};
@@ -298,7 +298,7 @@ export function createAudio(){
   function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,master,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}
   // O'Learys och Domkyrkan: egna ljudmiljöer med egna händelser
   const SC={ol:{places:OL_PLACES,say:OL_SAY,make:createOLScene,pick:id=>id==='ol_bowl'?['pins','silence','pins']:id==='ol_bar'?['goal','silence','goal']:['silence','goal','pins']},
-            kyrka:{places:KYRKA_PLACES,say:KYRKA_SAY,make:createKyrkaScene,pick:id=>['wind','choir','toll']},
+            kyrka:{places:KYRKA_PLACES,say:KYRKA_SAY,make:createKyrkaScene,pick:id=>id==='torg_ost'||/^v/.test(id)?['choir']:['choir','wind','choir','toll']},
             opera:{places:OPERA_PLACES,say:OPERA_SAY,make:createOperaScene,pick:id=>['hold','tutti','clap']},
             hotel:{places:HOTEL_PLACES,say:HOTEL_SAY,make:createHotelScene,pick:id=>id==='stadshotellet'?['stuck','lid','dance']:[]},
             res:{places:RES_PLACES,say:RES_SAY,make:createResScene,pick:id=>id==='residenset'?['unwind','hum']:[]},
@@ -308,8 +308,8 @@ export function createAudio(){
   async function setOther(id){clearTimeout(scT);const act=[];
     for(const k in SC){if(SC[k].places[id]){act.push(k);sceneOf(k).then(o=>{if(o&&scene===id)o.setPlace(id);});}else if(scObj[k])scObj[k].setPlace(null);}
     const evs=act.flatMap(k=>SC[k].pick(id).map(e=>[k,e]));if(!evs.length)return;
-    const next=(first)=>{scT=setTimeout(()=>{if(scene!==id)return;if(muted){next();return;}const [k,e]=evs[Math.floor(Math.random()*evs.length)],o=scObj[k];if(!o){next();return;}
-      const d=o.ev[e]();onSay?.(SC[k].say[e]);scT=setTimeout(()=>next(),d*1000);},first?12000+Math.random()*14000:24000+Math.random()*26000);};next(true);}
+    const next=(first)=>{scT=setTimeout(()=>{if(scene!==id)return;if(muted){next();return;}const kor=first&&act.includes('kyrka')&&evs.find(x=>x[1]==='choir'),[k,e]=kor||evs[Math.floor(Math.random()*evs.length)],o=scObj[k];if(!o){next(first);return;}
+      const d=o.ev[e]();onSay?.(SC[k].say[e]);scT=setTimeout(()=>next(),d*1000);},first?(act.includes('kyrka')?4000+Math.random()*3000:12000+Math.random()*14000):24000+Math.random()*26000);};next(true);}
   async function setScene(id){scene=id;if(!ctx)return;const p=MALL[id];setOther(id);
     if(!p){if(mall)mall.setPlace(0,1000,.3);clearTimeout(mallT);return;}
     const m=await initMall();if(!m||scene!==id)return;m.setPlace(p[0],p[1],p[2]);

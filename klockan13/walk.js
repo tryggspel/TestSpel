@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=66';
-import {ELLEN} from './ellen.js?v=39';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=67';
+import {ELLEN} from './ellen.js?v=40';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=23';
+import {createAudio} from './audio.js?v=24';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -652,9 +652,11 @@ function vgSpot(){return vg.g&&!busy&&nodeImg(S.node)===layer.A.img?vg.g:null;}
 function vgReach(){S.f.vgN=(S.f.vgN||0)+1;S.f.vg=null;vg.g=null;cam.fade=1;cam.fadeT=0;AUDIO.duck(2.2,.03);AUDIO.side?.(Math.random()<.5?-1:1,3);AUDIO.play('breath');setTimeout(()=>AUDIO.play('heart',2),900);
   note('Den följer efter mig genom staden. Jag ser den aldrig gå. Den står bara närmare');save();}
 const OS_TXT='Lyktorna slocknar längs gatan, en i taget, mot dig.\n\nSteg i snön. De kommer närmare, går förbi dig och fortsätter. Du ser ingen.\n\nLyktorna tänds igen. Du ser på klockan. Du vet inte varför du vill minnas tiden.';
-// rutten: hela Kungsgatan, från den västligaste punkten till den östligaste. Den går även när du står still (klockan i spelet går bara när du går).
-function osNode(){if(!vg.route){const ks=Object.keys(W0.nodes).filter(id=>/Kungsgatan/.test(W0.nodes[id].title||'')&&W0.nodes[id].cam.x<1000&&!INDOOR(W0.nodes[id].zone)).sort((a,b)=>W0.nodes[a].cam.x-W0.nodes[b].cam.x);vg.route=(ks.length>1&&hops(ks[0],ks[ks.length-1]))||hops('kung_vast','kung_ost')||[];}
-  const r=vg.route;if(r.length<2)return null;const i=Math.floor((S.t+S.night*17)/38+performance.now()/4000)%(2*r.length-2);return r[i<r.length?i:2*r.length-2-i];}
+// rutten: varje punkt på Kungsgatan, från väster till öster och tillbaka. Den går även när du står still (klockan i spelet går bara när du går).
+function osNode(){if(!vg.route){vg.route=Object.keys(W0.nodes).filter(id=>(/Kungsgatan/.test(W0.nodes[id].title||'')||/^kung/.test(id))&&id!=='torget'&&W0.nodes[id].cam&&W0.nodes[id].cam.x<1000&&!INDOOR(W0.nodes[id].zone)).sort((a,b)=>W0.nodes[a].cam.x-W0.nodes[b].cam.x);}
+  // den går längs gatan från väster till öster och tillbaka, fyrtio sekunder åt varje håll. Den är "här" de sekunder den passerar din punkt.
+  const r=vg.route;if(r.length<2)return null;const x0=W0.nodes[r[0]].cam.x,x1=W0.nodes[r[r.length-1]].cam.x,ph=((S.t+S.night*17)/38+performance.now()/40000)%2,x=lerp(x0,x1,ph<1?ph:2-ph),win=Math.max(8,(x1-x0)/40*1.6);
+  if(r.includes(S.node)&&Math.abs(W0.nodes[S.node].cam.x-x)<win)return S.node;return r.reduce((m,id)=>Math.abs(W0.nodes[id].cam.x-x)<Math.abs(W0.nodes[m].cam.x-x)?id:m,r[0]);}
 function osRun(){vg.osCool=performance.now()+90000;S.f.osN=(S.f.osN||0)+1;busy=true;clearSpots();prints=null;
   runRoadFx('osynlig').then(()=>{busy=false;hud();const first=!S.k.osSett;S.k.osSett=1;note('Något gick förbi mig på '+W0.nodes[S.node].title+', '+clock(S.t)+'. Lyktorna slocknade framför det och tändes bakom det');save();if(first&&$('card').hidden)showCard(OS_TXT);});}
 function vgTick(){
@@ -669,7 +671,7 @@ function vgTick(){
       if(!p)S.f.vg=null;else if(p.length>2)S.f.vg=p[1];else if(open)vg.next=now+2500;else vgReach();}
     vg.g=vgSee();if(vg.g&&!vg.was)AUDIO.play('heart',1);vg.was=!!vg.g;
   }
-  if(S.night>=3&&!busy&&!open&&!roadFx&&now>vg.osCool&&(S.f.osN||0)<2&&S.node!=='torget'&&!INDOOR(W0.nodes[S.node].zone)&&S.t<NIGHT_LEN-60&&osNode()===S.node)osRun();
+  if(S.night>=3&&!busy&&!open&&!roadFx&&now>vg.osCool&&(S.f.osN||0)<3&&S.node!=='torget'&&!INDOOR(W0.nodes[S.node].zone)&&S.t<NIGHT_LEN-15&&osNode()===S.node)osRun();
 }
 function drawSnow(dt,t,walkV){
   fc.clearRect(0,0,fx.width,fx.height);const k=fx.width/W;ambTick(dt);vgTick();drawGest(dt,t,k);drawOwnShadow(dt,t,k);drawPrints(t);drawRoadFx(t);drawGasFog();if(!snow)return;
@@ -1528,7 +1530,7 @@ const api={
   stare:o=>stare(o),
   // värmeverket: pannhallen i tre dimensioner (hall.js). Svaret går tillbaka till berättelsen, som avgör vad det betyder.
   hall:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./verk.js?v=2').then(m=>m.startHall({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+    import('./kulvert.js?v=1').then(m=>m.startKulvert({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(r);save();hud();showClock();
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
   // bana 13 på O'Learys: bowlingen i tre dimensioner (bowl.js)

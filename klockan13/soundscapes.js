@@ -60,12 +60,18 @@ export function renderOrgan(){const CH=2.6,LAST=9;return offline(CHORALE.length*
       // piplåtens "chiff": kort luftljud när tonen tar
       const nz=ctx.createBufferSource();nz.buffer=noiseBuf(ctx,.2);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(8000,f*4);bp.Q.value=4;const ng=ctx.createGain();nz.connect(bp);bp.connect(ng);ng.connect(p);
       ng.gain.setValueAtTime(.25,t);ng.gain.exponentialRampToValueAtTime(.001,t+.09);nz.start(t);nz.stop(t+.12);});});});}
-// kör som nynnar ett d-moll-ackord (formanter för ett "aa"), används som händelse
-export function renderChoir(sec=9){return offline(sec,(ctx,dst)=>{const out=ctx.createGain();out.gain.value=.5;out.connect(dst);
+// kören sjunger koralen utan ord (formanter för ett "aa"): sju ackord som slutar hemma i d-moll, och klingar ut långsamt under valven
+const KORAL=[0,1,2,3,4,7,0];
+export function renderChoir(){const CH=2.8,sec=KORAL.length*CH+5;return offline(sec,(ctx,dst)=>{const out=ctx.createGain();out.gain.value=.5;out.connect(dst);
   const fs=[[700,8,1],[1150,10,.6],[2700,12,.25]].map(([f,q,v])=>{const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();g.gain.value=v;b.connect(g);g.connect(out);return b;});
-  for(const n of [50,57,62,65,69,50,57,62,65,74]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=midi(n)*(1+(Math.random()-.5)*.006);
-    const v=ctx.createOscillator(),vg=ctx.createGain();v.frequency.value=4.6+Math.random();vg.gain.value=midi(n)*.004;v.connect(vg);vg.connect(o.frequency);
-    const g=ctx.createGain();o.connect(g);for(const f of fs)g.connect(f);g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(.08,2.5);g.gain.setValueAtTime(.08,sec-.3);g.gain.linearRampToValueAtTime(0,sec);
+  // fyra stämmor följer ackorden och glider mjukt mellan tonerna; sopranen dubblas svagt en oktav upp
+  for(const [vi,oct,vol] of [[1,0,.085],[2,0,.08],[3,0,.08],[4,0,.085],[4,12,.03],[1,0,.05]])for(const det of [-7,6]){const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=det+(Math.random()-.5)*6;
+    KORAL.forEach((ci,i)=>{const ch=CHORALE[ci],f=midi(ch[Math.min(vi,ch.length-1)]+oct);if(i===0)o.frequency.setValueAtTime(f,0);else o.frequency.setTargetAtTime(f,i*CH-.06,.1);});
+    const v=ctx.createOscillator(),vg=ctx.createGain();v.frequency.value=4.4+Math.random();vg.gain.value=1.1;v.connect(vg);vg.connect(o.frequency);
+    const g=ctx.createGain();o.connect(g);for(const f of fs)g.connect(f);g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(vol*.5,1.5);
+    // varje ackord andas: lite starkare i mitten
+    KORAL.forEach((_,i)=>{if(i){g.gain.setTargetAtTime(vol*.42,i*CH-.25,.12);g.gain.setTargetAtTime(vol*.5,i*CH+.2,.5);}});
+    g.gain.setTargetAtTime(0,KORAL.length*CH-.2,1.5);
     o.start(0);v.start(0);o.stop(sec);v.stop(sec);}});}
 
 // ---------- scenerna ----------
@@ -99,8 +105,10 @@ export async function createOLScene(ctx,dest){
   return {setPlace,ev,get place(){return place;}};
 }
 
-export const KYRKA_PLACES={domkyrkan:{organ:.5,lp:850,wet:.55},dom_port:{organ:.85,lp:2400,wet:.62},kung_ost:{organ:.16,lp:450,wet:.5},torg_ost:{organ:.08,lp:380,wet:.5}};
-export const KYRKA_SAY={wind:'(orgeln tappar luften. Tonen sjunker och väser, tills den tystnar.)',toll:'(tornklockan slår. Du räknar, fast du inte vill.)',choir:'(en kör nynnar därinne. Tonen sjunker långsamt, och så tar den slut, mitt i.)'};
+// Orgeln hörs i hela kyrkan: genom golvet i kryptan, nerifrån i tornet, och ut på gatorna närmast
+export const KYRKA_PLACES={domkyrkan:{organ:.62,lp:950,wet:.55},dom_port:{organ:.9,lp:2400,wet:.62},kung_ost:{organ:.3,lp:650,wet:.5},torg_ost:{organ:.16,lp:420,wet:.5},
+  krypta:{organ:.5,lp:330,wet:.75},torn_trappa:{organ:.45,lp:520,wet:.7},torn_urverk:{organ:.3,lp:400,wet:.7},torn_tavla:{organ:.22,lp:360,wet:.7},v31_30:{organ:.12,lp:380,wet:.5},v31_32:{organ:.12,lp:380,wet:.5}};
+export const KYRKA_SAY={wind:'(orgeln tappar luften. Tonen sjunker och väser, tills den tystnar.)',toll:'(tornklockan slår. Du räknar, fast du inte vill.)',choir:'(en kör sjunger därinne, utan ord. Den klingar ut långsamt under valven.)'};
 function bell(ctx,dst,t,f=196,vol=.35){const out=ctx.createGain();out.gain.value=vol;out.connect(dst);
   for(const [m,a,d] of [[.5,1,7],[1,.8,5],[1.19,.55,4],[1.56,.35,3],[2,.4,3.4],[2.51,.22,2.4],[3.01,.12,1.8]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*m;o.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.3,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.1);}}
 export async function createKyrkaScene(ctx,dest){
@@ -119,8 +127,7 @@ export async function createKyrkaScene(ctx,dest){
       const n=ctx.createBufferSource();n.buffer=noiseBuf(ctx,4);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=3;const ng=ctx.createGain();n.connect(bp);bp.connect(ng);ng.connect(C.in);
       ng.gain.setValueAtTime(0,t+.8);ng.gain.linearRampToValueAtTime(.07,t+2.4);ng.gain.linearRampToValueAtTime(0,t+3.8);n.start(t+.8);n.stop(t+4);return 11;},
     toll(t=ctx.currentTime){for(let i=0;i<13;i++)bell(ctx,out2,t+i*1.7,i===12?185:196,i===12?.45:.32);return 13*1.7+3;},
-    choir(t=ctx.currentTime){const s=ctx.createBufferSource();s.buffer=choir;s.playbackRate.setValueAtTime(1,t);s.playbackRate.linearRampToValueAtTime(.944,t+6.5);const g=ctx.createGain();s.connect(g);g.connect(C.in);
-      g.gain.setValueAtTime(3,t);g.gain.setValueAtTime(3,t+6.4);g.gain.linearRampToValueAtTime(0,t+6.43);s.start(t);s.stop(t+6.5);return 8;}};
+    choir(t=ctx.currentTime){const s=ctx.createBufferSource();s.buffer=choir;const g=ctx.createGain();g.gain.value=3;s.connect(g);g.connect(C.in);s.start(t);return choir.duration+3;}};
   return {setPlace,ev,get place(){return place;}};
 }
 
