@@ -43,7 +43,7 @@ const SPEL=[
   ['Kulverten · ventilerna','Ångan stänger tunneln på tre ställen. Vrid rätt hjul vid varje. Du kan inte vrida och se dig om samtidigt.',()=>import('./kulvert.js?v=3').then(m=>m.startKulvert({task:'ventil',order:ORD[Math.floor(Math.random()*ORD.length)],known:true,p0:.15,touch}))],
  ['Kulverten · det som kommer efter','Strömmen är bruten. Hinn till pumpstationen före det som rullar bakom dig.',()=>import('./kulvert.js?v=3').then(m=>m.startKulvert({task:'kabel',p0:.15,touch}))],
  ['Kulverten · tändlågorna','Mörk tunnel, bara din egen lykta. Tre lågor. Se dig om ibland.',()=>import('./kulvert.js?v=3').then(m=>m.startKulvert({task:'laga',near:NEAR,p0:.2,touch}))],
- ['Rösten under bruset','Ellen i radiohuset. Sök rösten som räknar. Hög volym hörs ut i rummet.',()=>import('./rost.js?v=1').then(m=>m.startRost({touch}))],
+ ['Rösten under bruset','Ellen i radiohuset. Sök rösten som räknar. Hög volym hörs ut i rummet.',()=>import('./rost.js?v=2').then(m=>m.startRost({touch}))],
  ['Kulverten · sista turen','Längre in, och bromsarna tar sämre.',()=>import('./kulvert.js?v=3').then(m=>m.startKulvert({task:'spak',near:STEG,p0:.2,touch}))]
 ];
 const UT={klar:'Klarat.',framme:'Framme.',tagen:'Det tog dig.',tryck:'Trycket nådde toppen.',klev:'Du gick ut.',slut:'Du håvade inte.',krock:'Krock.',diket:'Av vägen.',slutet:'Vägen tog slut.',ingen3d:'Den här webbläsaren klarar inte 3D-läget.'};

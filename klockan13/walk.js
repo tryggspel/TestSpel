@@ -1539,7 +1539,7 @@ const api={
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
   // lurarna i radiohuset (rost.js)
   rost:cb=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);const ut=()=>{AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;};
-    import('./rost.js?v=1').then(m=>m.startRost({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{ut();cb(r);save();hud();showClock();}).catch(err=>{console.error(err);ut();cb({result:'ingen3d'});save();hud();});},
+    import('./rost.js?v=2').then(m=>m.startRost({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{ut();cb(r);save();hud();showClock();}).catch(err=>{console.error(err);ut();cb({result:'ingen3d'});save();hud();});},
   // bana 13 på O'Learys: bowlingen i tre dimensioner (bowl.js)
   bowl:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
     import('./bowl.js?v=3').then(m=>m.startBowl({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{

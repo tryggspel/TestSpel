@@ -13,26 +13,9 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,x
 const load=s=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s;});
 const ORD=['ett','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton'];
 
-// ---------- talet: en liten röstsyntes (strupljud genom munhålans resonanser). Inget inspelat, ingen kopierad röst. ----------
-// ljud: [slag, längd, F1, F2, F3]. v = vokal/ton, n = nasal, b = tungspetsslag, s/f/h = väsljud (frekvens, bredd), t = tyst stopp, p = smäll
-const E=[560,1720,2450],EE=[380,2050,2620],A=[660,1180,2450],O=[500,860,2400],OO=[400,700,2400],I=[285,2180,2950],U=[320,760,2300],UU=[290,1640,2150],Y=[275,1930,2300],L=[330,1080,2500],N_=[250,1400,2300],M_=[250,1000,2200],V=[260,1100,2250];
-const T=['p',.022,3700],t_=k=>['t',k],vv=(l,f)=>['v',l,...f],R_=['b',.035,440,1350,2100];
-const TAL={ett:[vv(.15,E),t_(.1),T],'två':[T,['z',.07,...V],vv(.34,OO)],tre:[T,R_,vv(.36,EE)],fyra:[['f',.11],vv(.24,Y),R_,vv(.17,A)],fem:[['f',.1],vv(.19,E),['n',.19,...M_]],sex:[['s',.14],vv(.16,E),t_(.07),['p',.02,1900],['s',.17]],
-  sju:[['h',.21],vv(.4,UU)],'åtta':[vv(.14,O),t_(.15),T,vv(.18,A)],nio:[['n',.09,...N_],vv(.22,I),vv(.17,U)],tio:[T,vv(.23,I),vv(.18,U)],elva:[vv(.15,E),['n',.1,...L],['z',.06,...V],vv(.18,A)],tolv:[T,vv(.16,O),['n',.13,...L],['z',.06,...V],['f',.08]],tretton:[T,R_,vv(.13,E),t_(.13),T,vv(.1,O),['n',.2,...N_]]};
-export function talSyntes(ord,sr,o={}){const f0=o.f0||104,sk=o.sk||1,luft=o.luft??.22,tempo=o.tempo||1.12,S=TAL[ord],P=[];let len=.06;for(const q of S){P.push({k:q[0],a:len,d:q[1]*tempo,q:q.slice(2)});len+=q[1]*tempo;}len+=.18;
-  const n=Math.ceil(len*sr),u=new Float32Array(n),C=Math.max(1,Math.floor(sr*.004));const Fq=[500,1500,2500,3450,4300],bw=[75,95,140,220,300],z=Fq.map(()=>[0,0]),nz=[[0,0],[0,0]];let ph=0,av=0,af=0,ap=0,ff=2000,fb=900,F=[500,1500,2500],mal=[500,1500,2500],jit=1,nas=0,nasM=0,sv=0,sF=0,sP=0,i0=-1;
-  const res=(st,x,f,b)=>{const r=Math.exp(-Math.PI*b/sr),c=2*r*Math.cos(2*Math.PI*f/sr),y=(1-c+r*r)*x+c*st[0]-r*r*st[1];st[1]=st[0];st[0]=y;return y;};
-  for(let i=0;i<n;i++){const t=i/sr;if(i%C===0){let j=-1;for(let m=0;m<P.length;m++)if(t>=P[m].a&&t<P[m].a+P[m].d)j=m;const q=P[j];sv=sF=sP=0;nasM=0;if(q){const nx=P.slice(j).find(p=>/[vnbz]/.test(p.k)&&p.q.length===3);if(nx)mal=nx.q;if(q.k==='v')sv=1;else if(q.k==='n'){sv=.55;nasM=1;}else if(q.k==='b')sv=.3;else if(q.k==='z'){sv=.5;sF=.12;ff=3200;fb=2400;}else if(q.k==='s'){sF=.62;ff=5200;fb=1500;}else if(q.k==='f'){sF=.2;ff=3600;fb=3600;}else if(q.k==='h'){sF=.5;ff=1500;fb=900;}else if(q.k==='p'){sP=.75;ff=q.q[0];fb=1300;}
-        // sista vokalen klingar av
-        if(j===P.length-1||(j===P.length-2&&P[j+1].k!=='v'))sv*=1-.45*(t-q.a)/q.d;}
-      const k=.16;for(let m=0;m<3;m++)F[m]+=((mal[m]*sk)-F[m])*k;nas+=(nasM-nas)*.2;}
-    av+=(sv-av)*(sv>av?.0035:.0045)*22050/sr*1.2;af+=(Math.max(sF,sP)-af)*(sP?.03:.006)*22050/sr;
-    const q=t/len,f=f0*(1.1-.24*q+.05*Math.sin(Math.PI*q))*(1+.012*Math.sin(t*31))*jit;ph+=f/sr;if(ph>=1){ph-=1;jit=1+(Math.random()-.5)*.022;}
-    // strupen: öppnar mjukt, stänger tvärt
-    const op=.62,g=ph<op?Math.sin(Math.PI*ph/op)*(.5+.5*ph/op):0,gd=g-ap;ap=g;const br=(Math.random()*2-1);let x=(gd*7+br*luft*(.25+g)*.22)*av;
-    const ny=res(nz[0],x,260*sk,90);x=lerp(x,ny*.9+x*.12,nas);let y=x;for(let m=0;m<5;m++)y=res(z[m],y,m<3?F[m]:Fq[m]*sk,bw[m]*(1+nas));
-    const fr=res(nz[1],br*af,ff,fb)*.95;u[i]=y*5+fr;}
-  let pk=0;for(const v of u)pk=Math.max(pk,Math.abs(v));const g=.8/(pk||1),fo=Math.floor(sr*.03);for(let i=0;i<n;i++)u[i]*=g*Math.min(1,i/60,(n-i)/fo);return u;}
+// ---------- rösten: snd/rakning.wav. Svensk talmodell (NST, Språkbanken, CC0). Tre tagningar av ett till tretton, och sist Ellens tretton.
+// [början, längd] i sekunder
+const KLIPP=[[0,0.708],[0.768,0.7349],[1.5629,0.6966],[2.3195,0.8216],[3.2011,0.7793],[4.0404,0.8204],[4.9207,0.7575],[5.7382,0.8976],[6.6958,1.0723],[7.8281,0.8143],[8.7024,0.8794],[9.6418,0.9712],[10.6731,1.0726],[11.8057,0.6969],[12.5626,0.7549],[13.3775,0.6819],[14.1194,0.8127],[14.9921,0.7819],[15.834,0.8279],[16.7219,0.7472],[17.5291,0.8417],[18.4308,1.0667],[19.5575,0.8127],[20.4302,0.8779],[21.368,0.9799],[22.4079,1.0748],[23.5427,0.7285],[24.3312,0.7551],[25.1463,0.7219],[25.9283,0.8311],[26.8193,0.7637],[27.643,0.7949],[28.4979,0.7679],[29.3258,0.9583],[30.3441,1.0399],[31.444,0.8755],[32.3795,0.8864],[33.3259,0.9473],[34.3332,1.1054],[35.4985,0.8493]];
 
 // ---------- skuggprogrammen ----------
 const VS=`#version 300 es
@@ -165,11 +148,14 @@ export async function startRost(o={}){
     // luft genom en hals: två band som glider
     const luft=(v,d,band,topp,mal)=>{const t=ac.currentTime;for(const [a,b,q,u] of band){const s=ac.createBufferSource();s.buffer=nb;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(a,t);f.frequency.linearRampToValueAtTime(b,t+d);const x=ac.createGain();x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(v*u,t+d*topp);x.gain.linearRampToValueAtTime(0,t+d);s.connect(f);f.connect(x);mal.forEach(m=>x.connect(m));s.start(t,Math.random()*2);s.stop(t+d+.05);}};
     const sb=[];for(let i=1;i<=3;i++)fetch('snd/skrik'+i+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>sb.push(b)).catch(()=>{});
-    const rost=p=>{const m={};return k=>m[k]||(m[k]=(()=>{const u=talSyntes(k,22050,p),b=ac.createBuffer(1,u.length,22050);b.copyToChannel(u,0);return b;})());};
-    const HAN=rost({f0:104,luft:.26,tempo:1.16}),AN1=rost({f0:97,sk:.94,luft:.12,tempo:1.02}),AN2=rost({f0:118,sk:1.05,luft:.4,tempo:1.22}),HON=rost({f0:196,sk:1.16,luft:.24,tempo:1.08});
-    A={ut,lur,rum,HAN,AN1,AN2,HON,kan:[g(0,hp),g(0,hp),g(0,hp)],brus:brus('bandpass',1500,.5,lp),brus2:brus('highpass',2400,.6,lp),vis:ton('sine',900,lp),vis2:ton('sine',1300,lp),brum:ton('sawtooth',50,g(.5,lp)),rumb:brus('lowpass',140,.8,ut),dron:ton('sawtooth',46.2,g(.5,rum)),dron2:ton('sawtooth',49,g(.5,rum)),mus:g(0,hp),
-      sag(k,b,v=1){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*.02;const x=g(v,A.kan[k]);s.connect(x);s.start();},
-      andin(k,v=1){luft(v*1.5,.62,[[800,1700,1.8,1],[2300,3100,2.5,.4]],.7,[A.kan[k]]);},
+    let rak=null;fetch('snd/rakning.wav').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{rak=b;}).catch(e=>console.warn('[rost ljud]',e));
+    // säg klipp i: fart ändrar både ton och tempo, svaj är bandet som drar ojämnt
+    const klipp=(i,fart,v,mal)=>{if(!rak)return;const [a,d]=KLIPP[i],t=ac.currentTime+.01,s=ac.createBufferSource(),x=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=rak;s.playbackRate.value=fart;l.frequency.value=.7+Math.random()*.9;lg.gain.value=fart*.011;l.connect(lg);lg.connect(s.playbackRate);x.gain.value=v;s.connect(x);mal.forEach(m=>x.connect(m));s.start(t,a,d);l.start(t);l.stop(t+d/fart+.2);};
+    A={ut,lur,rum,kan:[g(0,hp),g(0,hp),g(0,hp)],brus:brus('bandpass',1500,.5,lp),brus2:brus('highpass',2400,.6,lp),vis:ton('sine',900,lp),vis2:ton('sine',1300,lp),brum:ton('sawtooth',50,g(.5,lp)),rumb:brus('lowpass',140,.8,ut),dron:ton('sawtooth',46.2,g(.5,rum)),dron2:ton('sawtooth',49,g(.5,rum)),mus:g(0,hp),
+      // han: en ny tagning för varje varv. De andra är han, fast en ton för djupt eller för ljust.
+      sag(k,i,varv){klipp(((k?varv+k:varv)%3)*13+i,[.985,.9,1.09][k]*(1+(Math.random()-.5)*.012),2.2,[A.kan[k]]);},
+      hon(){klipp(39,1,.85,[ut,rum]);},
+      andin(k,v=1){luft(v*.5,.7,[[800,1700,1.8,1],[2300,3100,2.5,.4]],.7,[A.kan[k]]);},
       anda(v,p,inn){luft(v,inn?.5:.85,inn?[[900,1600,2,.8]]:[[1200,480,1.6,1],[2400,1400,2.6,.3]],.25,[pan(p,ut),rum]);},
       knack(n=1,v=.5){for(let i=0;i<n;i++){const t=ac.currentTime+i*.34+Math.random()*.03,z=pan(.15,ut);stot(t,.001,1900,2,v,.05,z);for(const [f,a,d] of [[640,.5,.12],[1480,.25,.07],[190,.6,.1]]){const s=ac.createOscillator(),x=ac.createGain();s.frequency.value=f;x.gain.setValueAtTime(v*a,t);x.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(x);x.connect(z);x.connect(rum);s.start(t);s.stop(t+d);}}},
       skrap(){const t=ac.currentTime;for(const f of [1900,2760,3350]){const s=ac.createOscillator(),b=ac.createBiquadFilter(),x=ac.createGain();s.type='sawtooth';s.frequency.setValueAtTime(f,t);for(let i=1;i<9;i++)s.frequency.linearRampToValueAtTime(f*(1+(Math.random()-.5)*.12),t+i*.16);b.type='bandpass';b.frequency.value=f*1.1;b.Q.value=7;x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(.09,t+.15);x.gain.linearRampToValueAtTime(0,t+1.3);s.connect(b);b.connect(x);x.connect(pan(.2,ut));x.connect(rum);s.start(t);s.stop(t+1.4);}},
@@ -181,8 +167,6 @@ export async function startRost(o={}){
       psalm(){const t0=ac.currentTime;[62,62,64,65,64,62,60,62,65,67,69,67,65,64,62,62].forEach((n,i)=>{const t=t0+i*.9;for(const d of [0,-12,-5]){const s=ac.createOscillator(),x=ac.createGain();s.type='triangle';s.frequency.value=440*Math.pow(2,(n+d-69)/12);x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(.16,t+.08);x.gain.setValueAtTime(.16,t+.75);x.gain.linearRampToValueAtTime(0,t+.95);s.connect(x);x.connect(A.mus);s.start(t);s.stop(t+1);}});},
       tyst(to,tc=.05){A.lur.gain.setTargetAtTime(to,ac.currentTime,tc);}};
     A.brum.g.gain.value=.05;
-    // rösterna räknas fram i förväg, en i taget, så att inget hackar
-    ORD.forEach((w,i)=>setTimeout(()=>{try{HAN(w);AN1(w);AN2(w);if(i>9)HON(w);}catch{}},300+i*130));
   }catch(e){console.warn('[rost ljud]',e);ac=null;}
   const L=(n,...a)=>{if(ac&&A[n])try{A[n](...a);}catch(e){if(o.debug)console.error('rost ljud '+n+' '+e.message);}},sg=(n,v,tc=.05)=>{if(ac)A[n].g.gain.setTargetAtTime(v,ac.currentTime,tc);},resume=()=>{if(ac&&ac.state==='suspended')ac.resume();};
 
@@ -206,17 +190,17 @@ export async function startRost(o={}){
   // ---------- talet, bruset och det bakom rutan ----------
   function visaOrd(w,c){ordE.textContent=w;ordE.style.transition='none';ordE.style.opacity=String(clamp(c*1.15,0,.92));ordE.style.filter='blur('+((1-c)*9).toFixed(1)+'px)';ordE.style.letterSpacing=((1-c)*.5+.04).toFixed(2)+'em';void ordE.offsetWidth;ordE.style.transition='opacity 1.5s ease-in .35s,filter 1.6s ease-in .35s';ordE.style.opacity='0';ordE.style.filter='blur(10px)';}
   function tick(){st.slag++;const s=st.slag;if(s<0)return;const i=s%14,varv=Math.floor(s/14);if(varv>=3)return;if(varv!==st.varv){st.varv=varv;nyttVarv(varv);}
-    if(i<12){const w=ORD[i];L('sag',0,ac&&A.HAN(w));if(st.c>.12)visaOrd(w,st.c);st.ton=1;if(i===6&&st.c>.5&&!st.msg.sju){st.msg.sju=1;say('Han andades in. Före sju, som alltid.',4.5);}}
+    if(i<12){const w=ORD[i];L('sag',0,i,varv);if(st.c>.12)visaOrd(w,st.c);st.ton=1;if(i===6&&st.c>.5&&!st.msg.sju){st.msg.sju=1;say('Han andades in. Före sju, som alltid.',4.5);}}
     if(i===5)om(TAKT-.78,()=>{if(st.fas!=='sok')return;L('andin',0,1);st.ton=.45;if(st.c>.35)rumble(.05,.35,420);});
     if(varv===2&&i===11){st.fas='vanta';st.fasT=0;return;}
     // de andra: samma räkning i annan takt. De andas inte.
-    ST.forEach((q,n)=>{if(n&&q.on)om(n===1?.75:1.45,()=>{if(st.fas!=='sok')return;const j=(s+q.off)%14;if(j>12)return;L('sag',n,ac&&A[q.k](ORD[j]));const c=n===1?st.c1:st.c2;if(c>.2){visaOrd(ORD[j],c);st.ton=1;if(j===12){skram(.6);st.hit=.15;if(!st.msg.tr){st.msg.tr=1;say('Den sa tretton. Det är inte han.',4);}}}});});}
+    ST.forEach((q,n)=>{if(n&&q.on)om(n===1?.75:1.45,()=>{if(st.fas!=='sok')return;const j=(s+q.off)%14;if(j>12)return;L('sag',n,j,varv);const c=n===1?st.c1:st.c2;if(c>.2){visaOrd(ORD[j],c);st.ton=1;if(j===12){skram(.6);st.hit=.15;if(!st.msg.tr){st.msg.tr=1;say('Den sa tretton. Det är inte han.',4);}}}});});}
   function nyttVarv(n){L('klick',.5,900);if(n===1){ST[1].on=1;hoppa(0,.6);say('Bandet hoppar. Det är två som räknar nu.',5);om(9,()=>glimt(1.3));om(16,()=>hoppa(0,.43));om(21,()=>L('skrik',.7,.5,1));}
     else{ST[2].on=1;hoppa(0,.5);ST[1].b=.3;ST[2].b=.7;st.rodM=.12;say('Tre röster. Bara en av dem andas.',5);om(6,()=>{st.skalaM=.05;L('klick',.6,700);skram(.5);});om(12.5,()=>{st.skalaM=1;st.spegM=1;skram(.8);});om(14.6,()=>{st.skalaM=.05;st.spegM=0;L('anda',1.1,-.8,false);});om(15.4,()=>{st.skalaM=1;});om(17,()=>hoppa(0,.6));om(19,()=>L('skrap'));}}
   // lysröret på andra sidan rutan blinkar till. Då ser du hur nära det är.
   function glimt(d=1){if(st.fas!=='sok'||st.anf>0)return;L('klick',.16,3800);st.rumM=.9;om(.07,()=>{st.rumM=.05;});om(.16,()=>{st.rumM=1;});om(.16+d,()=>{st.rumM=.2;});om(.24+d,()=>{st.rumM=.7;});om(.32+d,()=>{st.rumM=0;});if(st.nara>.45){skram(.5+.5*st.nara);om(.2,()=>L('slag',.18+.4*st.nara));}}
   function anfall(){st.anf=3.4;st.minne-=.3;L('tyst',0,.03);st.rumM=0;st.rodM=0;st.skalaM=0;om(.7,()=>L('anda',1.3,.6,true));om(1.35,()=>{st.rum=st.rumM=1.5;st.nara=1;st.imma=1;st.fx=.16;L('slag',1.1);L('skrik',1.08,1.5);st.hit=1;skram(1);rumble(1,1,600);});om(1.85,()=>{st.rumM=0;st.rum=0;st.svart=.9;});om(2.7,()=>{st.nara=.12;st.rodM=st.varv===2?.12:1;st.skalaM=1;L('tyst',1,.4);hoppa(0,clamp(ST[0].b+(Math.random()<.5?-.14:.14),.15,.82));if(st.minne>0)say('Sänk volymen när det står vid rutan.',4);});}
-  function tala(){st.knap=1;L('klick',.35,1100);rumble(.2,.2,60);if(st.fas==='vanta'&&st.fasT>1.6&&!st.end){st.fas='sagt';st.fasT=0;tl.length=0;sub.classList.remove('in');if(ac){const s=ac.createBufferSource();s.buffer=A.HON('tretton');const x=ac.createGain();x.gain.value=.9;s.connect(x);x.connect(A.ut);x.connect(A.rum);s.start();}visaOrd('tretton',1);
+  function tala(){st.knap=1;L('klick',.35,1100);rumble(.2,.2,60);if(st.fas==='vanta'&&st.fasT>1.6&&!st.end){st.fas='sagt';st.fasT=0;tl.length=0;sub.classList.remove('in');L('hon');visaOrd('tretton',1);
       om(2.6,()=>L('anda',.55,0,true));om(3.5,()=>L('anda',.8,0,false));om(4.6,()=>{st.rodM=0;st.skalaM=0;L('klick',.8,700);});om(5.9,()=>finish('klar'));}
     else if(st.fas==='sok'&&!st.msg.tid&&st.t>3){st.msg.tid=1;say('Inte än. Vänta tills han har räknat klart.',3.5);}}
   function step(dt){st.t+=dt;for(let i=tl.length-1;i>=0;i--)if(tl[i].t<=st.t){const e=tl.splice(i,1)[0];e.f();}
@@ -271,7 +255,7 @@ export async function startRost(o={}){
     gl.useProgram(pC.p);T2(pC,'uB',0,tB);T2(pC,'uD',1,tD);T2(pC,'uC',2,FB.c);T2(pC,'uG',3,FB.b);T2(pC,'uR',4,tRu);const U=(n,v)=>gl.uniform1f(pC.u(n),v);gl.uniform2f(pC.u('uRes'),FB.w,FB.h);gl.uniform2f(pC.u('uHuv'),-hx*.028,hy*.016);gl.uniform4f(pC.u('uV'),cx,cy,vw,vh);U('uTime',t);U('uRod',rod);U('uRum',st.rum*sv);U('uNar',Math.max(.02,st.nara));U('uFx',st.fx);U('uImma',st.imma*(.65+.35*Math.sin(t*1.9)));U('uLjus',(.35+.65*st.skala)*sv);U('uFear',rd*(.6+.4*Math.sin(t*6)));U('uBlack',st.svart>0?1:0);U('uHit',st.hit);U('uMat',sv);ru(null,cv.width,cv.height);
     // ---------- ljudet följer läget ----------
     if(ac){const T=ac.currentTime,v=.25+.95*st.v,d=Math.min(...ST.filter(q=>q.on).map(q=>Math.abs(q.f-st.f))),f=tyst?0:1;[st.c,st.c1,st.c2].forEach((x,i)=>A.kan[i].gain.setTargetAtTime((st.fas==='sok'||!i&&st.fas==='vanta'?1:0)*Math.pow(x,.8)*1.5*v,T,.04));
-      const fs=st.fas==='vanta'&&st.fasT<1.1?1:f;sg('brus',(.16+.34*(1-mx))*v*fs+.004);sg('brus2',(.03+.09*(1-mx))*v*fs);A.brus.b.frequency.setTargetAtTime(1100+900*Math.abs(Math.sin(st.f*23)),T,.1);
+      const fs=st.fas==='vanta'&&st.fasT<1.1?1:f;sg('brus',(.105+.395*(1-mx))*v*fs+.004);sg('brus2',(.03+.09*(1-mx))*v*fs);A.brus.b.frequency.setTargetAtTime(1100+900*Math.abs(Math.sin(st.f*23)),T,.1);
       // tjutet: ju närmare en station, desto lägre ton, tills den försvinner
       const nr=ss(.15,.02,d)*ss(0,.02,d);sg('vis',nr*.085*v*f);A.vis.o.frequency.setTargetAtTime(90+d*15000,T,.02);sg('vis2',nr*.03*v*f);A.vis2.o.frequency.setTargetAtTime(160+d*22000,T,.02);A.mus.gain.setTargetAtTime(Math.exp(-Math.pow((st.f-.92)/.04,2))*1.1*v*f,T,.06);if(t>(st.msg.ps||0)&&f){st.msg.ps=t+14.6;A.psalm();}
       if(t>st.knast&&f){st.knast=t+.1+Math.random()*(1.1-.5*(1-mx));if(Math.random()<.35+.4*(1-mx))A.knaster();}
