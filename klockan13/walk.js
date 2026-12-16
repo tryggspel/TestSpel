@@ -1307,7 +1307,7 @@ function drawCity(c,R,big){
   g.fillStyle='#fff';g.strokeStyle='rgba(8,12,16,.9)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x+fx*L,y+fz*L);g.lineTo(x-fx*L*.6-fz*L*.6,y-fz*L*.6+fx*L*.6);g.lineTo(x-fx*L*.25,y-fz*L*.25);g.lineTo(x-fx*L*.6+fz*L*.6,y-fz*L*.6-fx*L*.6);g.closePath();g.stroke();g.fill();
 }
 // TEST: genvägar i kartan rakt in i de nya 3D-momenten. Rör inte berättelsen eller sparningen. Tas bort efter test (TESTSPEL, data-test nedan).
-const TESTSPEL=[['Radiohuset · rösten under bruset (test)',a=>a.rost(TESTSVAR)],['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
+const TESTSPEL=[['Orrholmen · Strandpromenaden (test)',()=>show('v1062_1065')],['Radiohuset · rösten under bruset (test)',a=>a.rost(TESTSVAR)],['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
   ['Tjärnen · fisket från början (test)',a=>a.fiske({n:0,p:'t'},TESTSVAR)],['Tjärnen · sista kastet (test)',a=>a.fiske({n:4,p:'t'},TESTSVAR)],['Tjärnen · fritt fiske (test)',a=>a.fiske({fri:1,p:'t'},TESTSVAR)],['Stora torget · 3D-lager (prov)',()=>{save();location.href='prov3d.html?v=2';}],
   ['Värmeverket · tändlågan (test)',a=>a.hall({task:'laga',p0:.2,near:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.']},TESTSVAR)],['Värmeverket · spaken (test)',a=>a.hall({task:'spak',p0:.2,near:['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken.']},TESTSVAR)]];
 const TESTSVAR=r=>toast('Test: '+({klar:'klarat',kvar:'käglor kvar',tagen:'det tog dig',tryck:'trycket nådde toppen',klev:'du gick ut',slut:'du håvade inte',ingen3d:'3D-läget gick inte att starta'}[r&&r.result]||'slut')+(r&&r.score!=null?' · '+r.score+' poäng':''));
@@ -2216,7 +2216,7 @@ $('btnStart').addEventListener('click',begin);
   if(!gl){$('btnStart').textContent='Din webbläsare saknar WebGL 2';return;}
   try{initGL();}catch(e){console.error(e);$('btnStart').textContent='Grafikfel';return;}
   resize();addEventListener('resize',()=>{resize();if(!busy)placeSpots();});requestAnimationFrame(frame);
-  W0=await (await fetch(INNER?'world-inner.json?v=9':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
+  W0=await (await fetch(INNER?'world-inner.json?v=10':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   addStoryNodes();S=load();
