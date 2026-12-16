@@ -329,10 +329,10 @@ const S_WHY = {
 const S_INTRO = {
   6:'Klockan är tolv igen.\n\nDu tar ett steg och tittar ner. Din skugga har inte följt med. Marken där du står är lika vit som allt annat.\n<span class="help">Dag 6 av 13.</span>',
   7:'Klockan är tolv igen.\n\nSkuggan är fortfarande borta. Du har börjat vänja dig. Det är det värsta.\n<span class="help">Dag 7 av 13.</span>',
-  8:'Klockan är tolv igen. Din skugga är tillbaka.\n\nDen är lång nu, lång som på kvällen, fast solen står rakt ovanför dig. Den pekar bort från stan, österut.\n<span class="help">Dag 8 av 13.</span>',
+  8:'Klockan är tolv igen.\n\nStegen bakom dina har tystnat. I stället hör du sång, långt borta, österut. Många röster, och en fiol.\n<span class="help">Dag 8 av 13.</span>',
   3:'Klockan är tolv igen.\n\nNågonstans nere vid älven räknar ett barn, högt och glatt. Det kommer aldrig längre än till två.\n<span class="help">Dag 3 av 13.</span>',
-  4:'Klockan är tolv igen.\n\nNär du tar första steget känner du det. Din skugga kommer en halv sekund efter, som om den tvekar.\n<span class="help">Dag 4 av 13.</span>',
-  5:'Klockan är tolv igen. Värmen från i går sitter kvar i huden, som feber.\n\nDin skugga tvekar fortfarande. Du har slutat titta på den. Det är den som tittar på dig.\n<span class="help">Dag 5 av 13.</span>',
+  4:'Klockan är tolv igen.\n\nNär du tar första steget hör du det. Ett steg till, en halv sekund efter ditt eget, som om någon går i dina fotspår.\n<span class="help">Dag 4 av 13.</span>',
+  5:'Klockan är tolv igen. Värmen från i går sitter kvar i huden, som feber.\n\nStegen bakom dina hörs fortfarande. Du har slutat vända dig om.\n<span class="help">Dag 5 av 13.</span>',
   2:'Klockan är tolv igen. Solen står där den stod i går.\n\nBakom dig plingar en cykelklocka, en gång, artigt. Du kliver åt sidan. Ingenting passerar, men luften som far förbi är kall.\n<span class="help">Dag 2 av 13. Det du hittade i går står i telefonen.</span>'
 };
 const S_END = {

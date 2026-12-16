@@ -3,7 +3,7 @@
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=69';
 import {ELLEN} from './ellen.js?v=43';
-import {SUMMER,SUMMER_IMG,SUMMER_DAYS,TESTDAY,PLACES,LINKS} from './sommar.js?v=7';
+import {SUMMER,SUMMER_IMG,SUMMER_DAYS,TESTDAY,PLACES,LINKS} from './sommar.js?v=8';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -134,7 +134,7 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
       else{float a=Q.w*(.35+.65*w.y),ph=t*Q.z;w2+=vec2(noise(vec2(w.x*5.,w.y*70.-ph))-.5+.5*(noise(vec2(w.x*11.+3.,w.y*140.-ph*1.7))-.5),.3*(noise(vec2(w.x*4.+7.,w.y*50.-ph*.8))-.5))*a;}
       vec3 g=FH[i]*vec3(w2,1.);q=mix(q,g.xy/g.z,mk);}}
   // värmedaller: det som ligger långt bort skälver i luften över den heta marken
-  if(heat.y>.001){float far=smoothstep(.62,.18,d);vec2 hq=q*vec2(70.,110.)+vec2(0.,-t*2.2);q+=vec2(noise(hq)-.5,(noise(hq+31.7)-.5)*.6)*.0018*heat.y*far;}
+  if(heat.y>.001){float far=smoothstep(.34,.12,d);vec2 hq=q*vec2(70.,110.)+vec2(0.,-t*2.2);q+=vec2(noise(hq)-.5,(noise(hq+31.7)-.5)*.6)*.0006*heat.y*far;}
   float lod=max(0.,log2(float(textureSize(C,0).x)*V.z/res.x));lod+=min(4.,X.y*abs(d-X.z)*7.);
   float ca=.0016*glitch;
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
@@ -415,7 +415,7 @@ function shadeFigure(sw,br){
   x.lineWidth=9;for(const sd of [-1,1]){const f=-sd*sw;x.beginPath();x.moveTo(m+sd*18,sy+16);x.quadraticCurveTo(m+sd*22,114,m+sd*19+f*6,150);x.stroke();}
   x.fillRect(m-6,sy-12,12,16);x.beginPath();x.ellipse(m,sy-22,9.5,12,0,0,7);x.fill();x.restore();return c;}
 // D = meter till ljuset bakom dig, tan = hur snett det står, al = hur mörk skuggan är som mest, col = bildens egen skuggfärg
-function castShadow(D,tan,al,sw,br,col,k,o){if(al<.008||D<1.6)return;
+function castShadow(D,tan,al,sw,br,col,k,o){if(al<.008||D<1.6)return;const C=o&&o.c||fc;
   const src=shadeFigure(sw,br),CW=240,CH=560,HL=o&&o.hl||5.2,HP=1.82,HE=1.65,MW=120/84;
   const f=W*.66,hor=H*.5,Wd=Math.round(W*.5),Hd=Math.round(H*.25);
   if(!shade.d||shade.d.width!==Wd||shade.d.height!==Hd){shade.d=document.createElement('canvas');shade.d.width=Wd;shade.d.height=Hd;shade.y=shade.d.getContext('2d');}
@@ -434,6 +434,9 @@ function castShadow(D,tan,al,sw,br,col,k,o){if(al<.008||D<1.6)return;
   const e=shade.e,z=shade.z,mid=Hd-(Hd-t0)*.62;z.globalCompositeOperation='source-over';z.clearRect(0,0,Wd,Hd);z.drawImage(d,0,0);
   let m=z.createLinearGradient(0,Hd,0,mid);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');z.globalCompositeOperation='destination-in';z.fillStyle=m;z.fillRect(0,0,Wd,Hd);
   m=y.createLinearGradient(0,Hd,0,mid);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');y.globalCompositeOperation='destination-in';y.fillStyle=m;y.fillRect(0,0,Wd,Hd);
+  if(C!==fc){C.save();C.imageSmoothingEnabled=true;C.imageSmoothingQuality='high';C.globalAlpha=al;
+    if(CF)try{C.filter='blur('+((o.blur||1)*k).toFixed(1)+'px)';}catch{}C.drawImage(d,0,hor*k,W*k,H*.5*k);
+    if(CF)try{C.filter='blur('+(.6*k).toFixed(1)+'px)';}catch{}C.drawImage(e,0,hor*k,W*k,H*.5*k);C.restore();return;}
   fc.save();fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='high';fc.globalAlpha=al;
   softDraw(d,0,hor*k,W*k,H*.5*k,(o&&o.blur||3+D*.34)*k);
   softDraw(e,0,hor*k,W*k,H*.5*k,1.3*k);fc.restore();}
@@ -468,7 +471,11 @@ function measureGround(src,img){if(GROUND.has(src))return;try{const c=document.c
   for(let y0=29;y0<52;y0++)for(let x0=2;x0<94;x0++){const i0=y0*96+x0;if(seen[i0]||lum(i0)>=.18)continue;const st=[i0];seen[i0]=1;let a=0,sx=0,sy=0;
     while(st.length){const i=st.pop(),x=i%96,y=(i-x)/96;a++;sx+=x;sy+=y;for(const j of [i-1,i+1,i-96,i+96]){const jx=j%96,jy=(j-jx)/96;if(jy<29||jy>53||Math.abs(jx-x)>1||seen[j]||lum(j)>=.18)continue;seen[j]=1;st.push(j);}}
     if(a>=16&&(!best||a>best.a))best={a,x:(sx/a+.5)/96,y:(sy/a+.5)/54};}
-  SHADE.set(src,best);}catch{GROUND.set(src,.8);SHADE.set(src,null);}}
+  SHADE.set(src,best);
+  // skuggans färg: medel av de mörka (skuggade) och de solbelysta pixlarna i bildens nedre halva, kanal för kanal
+  const dk=[0,0,0],lt=[0,0,0];let nd=0,nl=0;for(let i=96*29;i<96*54;i++){const L=lum(i);if(L<.2){dk[0]+=D[i*4];dk[1]+=D[i*4+1];dk[2]+=D[i*4+2];nd++;}else if(L>.55){lt[0]+=D[i*4];lt[1]+=D[i*4+1];lt[2]+=D[i*4+2];nl++;}}
+  if(nd>8&&nl>8)TONE.set(src,dk.map((v,j)=>Math.round(255*clamp((v/nd)/(lt[j]/nl),.16,.55))));}catch{GROUND.set(src,.8);SHADE.set(src,null);}}
+const TONE=new Map();
 const SHADE_TXT=['Du kliver in i skuggan. Kylan slår emot dig, som från en öppen källardörr.\n<span class="help">Stå kvar så svalnar du. Värmen kommer tillbaka när du går ut i solen igen.</span>',
   'Skuggan är kall. Kallare än den borde vara, mitt på dagen.','Du står i skuggan och väntar på att hjärtat ska lugna sig. Det gör det, till slut.',
   'I skuggan hörs ingenting alls. Inte ens tonen. Det är nästan värre.','Skuggan har en kant så skarp att du kan sätta foten precis på den. Du står kvar på rätt sida.'];
@@ -479,7 +486,7 @@ function heatStep(ex){if(!SUMMER||!S||(S.done&&!roam))return;const g=goalNode(),
   heat.v=Math.min(1,heat.v+(onWay?.012:g?.085:.03)*(running()?1.8:1));heat.still=0;heat.inShade=null;}
 function heatTick(dt){if(!SUMMER)return;const ok=S&&shown&&!filmOn&&!nightEnding&&!heat.stroke&&$('card').hidden&&$('phone').hidden&&!(S.done&&!roam);
   if(ok&&!busy){if(inShade()){heat.v=Math.max(0,heat.v-dt*.06);heat.still=0;}else{heat.still+=dt;if(heat.still>5)heat.v=Math.min(1,heat.v+dt*.011);}}
-  heat.bx+=(sstep(.22,1,heat.v)*.85-heat.bx)*Math.min(1,dt*1.5);heat.sx+=(.35+.95*heat.v-heat.sx)*Math.min(1,dt*1.5);
+  heat.bx+=(sstep(.22,1,heat.v)*.85-heat.bx)*Math.min(1,dt*1.5);heat.sx+=(sstep(.45,1,heat.v)-heat.sx)*Math.min(1,dt*1.5);
   if(Math.abs(heat.v-heat.last)>.02){heat.last=heat.v;AUDIO.setBed({heat:heat.v});}
   if(heat.v>.82&&ok&&performance.now()-heat.warn>9000){heat.warn=performance.now();AUDIO.play('heart',3);}
   if(heat.v>=1&&ok&&!busy)sunstroke();}
@@ -495,15 +502,20 @@ async function sunstroke(){heat.stroke=true;busy=true;hideCard();clearSpots();ro
 // och bara där marken närmast dig ligger i sol. Det är den du ska hålla ögonen på.
 // Dag 1–3 är den som den ska. Dag 4 stannar den en halv sekund efter dig. Dag 6 är den borta. Dag 8 faller den lång, mot solen.
 // Dag 10 är den två. Dag 12 går den före dig: den tar steg medan du står still.
-function drawSunShadow(dt,t,k){if(STILL||!S||!shown||filmOn||document.body.classList.contains('sky')||glance){shade.a=0;return;}
+// skuggans ton tas ur bildens egna skuggor (förhållandet mellan skugga och sol på marken), så att den blir lika mörk och lika blå som de andra
+const shx=$('sunsh'),shc=shx&&shx.getContext('2d');
+function shadeTone(){return S&&TONE.get(srcOf(nodeImg(S.node)))||[70,80,108];}
+// den synliga solskuggan är avstängd (regeln: inget ritat ovanpå fotot). ?solskugga visar den för prov.
+const SUNSHADOW=/[?&]solskugga/.test(location.search);
+function drawSunShadow(dt,t,k){if(!SUNSHADOW||STILL||!S||!shown||filmOn||document.body.classList.contains('sky')||glance){shade.a=0;return;}
   const im=layer.A.img,lit=!inShade(),day=sday();
   const mov=gait.amp>.3&&walkV>0&&!cyc.on;if(mov){shade.ph+=dt*gait.rate*(1+.55*gait.run);shade.still=0;}else shade.still+=dt;
   if(im!==shade.img){shade.a+=(0-shade.a)*Math.min(1,dt*9);if(shade.a<.04){shade.img=im;shade.a=0;}return;}
   const lag=day>=4&&day<6;if(mov)shade.lag=lag?.5:.1;else shade.lag=Math.max(0,shade.lag-dt);
   const gone=day>=6&&day<8,want=lit&&!gone&&(!busy||shade.lag>0)?1:0;shade.a+=(want-shade.a)*Math.min(1,dt*(want?3:9));if(shade.a<.01)return;
-  const ahead=day>=12,long=day>=8&&day<10,two=day>=10&&day<12;
+  const ahead=day>=12,long=day>=8&&day<10,two=day>=10&&day<12;if(!long&&!two&&!ahead){shade.a=0;return;}
   const sw=lag&&busy?(shade.sw||0):ahead?Math.sin(t*gait.rate*Math.PI*.5):mov?Math.sin(shade.ph*Math.PI):Math.sin(t*.45)*.04;if(!busy)shade.sw=sw;
-  const tip=long?24:ahead?5.6:4.8,o={hl:1e4*1.82/tip,blur:1.6,flat:1},col=[16,20,32],al=shade.a*(long?.78:.62);
+  const tip=long?24:ahead?5.6:4.8,o={hl:1e4*1.82/tip,blur:.8,flat:1,c:shc},col=shadeTone(),al=shade.a;
   castShadow(1e4,two?.09:.03,al,sw,0,col,k,o);
   if(two)castShadow(1e4,-.1,al*.9,-sw*.6,0,col,k,o);}
 // Cykeln: på en väg du valt (knappen Cykla, eller B) rullar du resten av sträckan i stället för att gå. Ingen gung, bara kedjan och farten.
@@ -557,7 +569,7 @@ function zoomAt(r,u,v,Z){return fitRect([u+(r[0]-u)/Z,v+(r[1]-v)/Z,r[2]/Z,r[3]/Z
 const est={z:1,zT:1,k:.8};
 function homeRect(z=1.05,pan=cam.pan){const sAR=W/H;let w=1,h=1;if(sAR<IMG_AR)w=sAR/IMG_AR;else h=IMG_AR/sAR;w/=z*est.z;h/=z*est.z;const cx=.5+pan*Math.max(0,(1-w)/2);return fitRect([cx,.5+(cam.tilt||0)*Math.max(0,(1-h)/2),w,h]);}
 function toScreen(u,v,r=layer.A.V){return [((u-r[0])/r[2]+.5)*W,((v-r[1])/r[3]+.5)*H];}
-function resize(){uiScale();DPR=Math.min(devicePixelRatio||1,BIG?2:1.6);W=innerWidth;H=innerHeight;const k=Math.min(1,(DESK&&BIG?3840:2560)/(W*DPR));cv.width=Math.round(W*DPR*k);cv.height=Math.round(H*DPR*k);fx.width=Math.round(W*Math.min(DPR,1.5));fx.height=Math.round(H*Math.min(DPR,1.5));if(gl)gl.viewport(0,0,cv.width,cv.height);if(!busy&&layer.A.tex)layer.A.V=homeRect();}
+function resize(){uiScale();DPR=Math.min(devicePixelRatio||1,BIG?2:1.6);W=innerWidth;H=innerHeight;const k=Math.min(1,(DESK&&BIG?3840:2560)/(W*DPR));cv.width=Math.round(W*DPR*k);cv.height=Math.round(H*DPR*k);fx.width=Math.round(W*Math.min(DPR,1.5));fx.height=Math.round(H*Math.min(DPR,1.5));if(shx){shx.width=fx.width;shx.height=fx.height;}if(gl)gl.viewport(0,0,cv.width,cv.height);if(!busy&&layer.A.tex)layer.A.V=homeRect();}
 
 // ---------- projektion: var i bilden ligger grannplatsen? ----------
 // Bilderna är tagna ur 3D-staden med samma kamera som spelet (lodrätt synfält 74°, ögonhöjd 1,68 m), så en punkt i staden kan räknas om till en punkt i bilden.
@@ -738,7 +750,7 @@ function vgTick(){
   if(S.night>=3&&!busy&&!open&&!roadFx&&now>vg.osCool&&(S.f.osN||0)<3&&S.node!=='torget'&&!INDOOR(W0.nodes[S.node].zone)&&S.t<NIGHT_LEN-15&&osNode()===S.node)osRun();
 }
 function drawSnow(dt,t,walkV){
-  fc.clearRect(0,0,fx.width,fx.height);const k=fx.width/W;ambTick(dt);vgTick();drawGest(dt,t,k);heatTick(dt);if(SUMMER)drawSunShadow(dt,t,k);else drawOwnShadow(dt,t,k);drawPrints(t);drawRoadFx(t);drawGasFog();if(!snow)return;
+  fc.clearRect(0,0,fx.width,fx.height);if(shc)shc.clearRect(0,0,shx.width,shx.height);const k=fx.width/W;ambTick(dt);vgTick();drawGest(dt,t,k);heatTick(dt);if(SUMMER)drawSunShadow(dt,t,k);else drawOwnShadow(dt,t,k);drawPrints(t);drawRoadFx(t);drawGasFog();if(!snow)return;
   const sd=dt*(1-FX.freeze),sdir=snow.dir*(FX.up?-1:1);for(const f of flakes){f.y+=f.v*sd*sdir*(FX.up?1.6:1)+walkV*f.z*dt*.25;f.x+=Math.sin(t*.6*f.w+f.ph)*.0009*f.w*(1-FX.freeze)+(f.x-.5)*walkV*f.z*dt*.5;
     if(wk.sky>0){const a=wk.sky*(.25+f.z)*dt*.85*(1-FX.freeze);f.x+=(f.x-.5)*a;f.y+=(f.y-.5)*a-f.v*sd*sdir*wk.sky*.85;if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(true),{x:.5+(Math.random()-.5)*.5,y:.5+(Math.random()-.5)*.5});}
     if(f.y>1.06||f.y<-.06||f.x<-.05||f.x>1.05)Object.assign(f,newFlake(false),{x:Math.random()});
@@ -1991,7 +2003,7 @@ function frame(now){
   if(now>nextEvent)weirdEvent();
   FX.flash=Math.max(0,FX.flash-dt*1.6);FX.freeze+=(FX.freezeT-FX.freeze)*Math.min(1,dt*4);const bl=ballTick(now);
   const look=STILL||(STARE&&STARE.andan&&STARE.held)?[0,0,0]:body(dt,t);
-  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);gl.uniform1f(U.natt,nattFront);gl.uniform4f(U.heat,heat.bx,heat.sx,SUMMER?1:0,0);
+  if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);gl.uniform1f(U.natt,nattFront);gl.uniform4f(U.heat,0,heat.sx,SUMMER?1:0,0);
     gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
