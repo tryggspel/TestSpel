@@ -270,3 +270,28 @@ Sommaren behöver egna bilder, men de behöver inte ritas om från början. Vint
 - **Nattlinje 6** (`buss.js`) är den nya rörelsen: totalt mörker och fotografiska hinder ur spelets egna bilder. Sommarens motsvarighet bör vara samma färd i bländande ljus, där det som står på vägen inte syns förrän det kastar skugga.
 - **Gestalten** är en formlös skugga. I sommaren, där allt är ljust, är det den som blir den enda skuggan som faller åt fel håll.
 - Ellens nya manus står i `ELLEN.md`.
+
+---
+
+## Byggt: etapp 1 (16 december 2026)
+Sommaren spelas med `?sommar`. Den har en egen sparplats (`klockan13:sommar:1`) och rör inte vintern.
+
+- **Rollen** ligger i `sommar.js`, byggd som Ellens sida: dag 1 på Stora Torget (bänken, busskuren, Rådhusets klocka), kallstart, de tolv slagen i hårda klipp på sommarbilder, och slutskärm med Sandgrundsudden som krok. Klockan visar 12.00–13.00, och dagen slutar när klockan slår ett.
+- **Bilderna** ligger i `img/sommar` (3840 och `_m`), redigerade ur vinterbilderna så att formen är kvar. Djupkartorna är vinterns. Listan över klara bilder finns i `sommar-bilder.js`. Platser utan sommarbild finns inte i sommaren, och stigbilder och nattbilder används inte. I första omgången gjordes alla utomhusplatser inom fem steg från torget (102 bilder).
+- **Värmen** (`heat` i `walk.js`): steg mot den blå pilen värmer lite, steg bort från den mycket, och att stå i solen värmer efter fem sekunder. Skuggan svalkar. Bilden bleks och luften dallrar (shadern: `heat`), stegen blir tyngre och den höga tonen stiger (`audio.js`, `summer`/`heat` i `setBed`). Vid full värme kommer solstinget: allt blir vitt, du står på torget igen, och en anteckning är borta.
+- **Skuggorna att gå in i** hittas i bilden själv: den största svarta fläcken i bildens nedre halva blir punkten *Skuggan*. Den lyser när det är varmt.
+- **Den egna skuggan** (`drawSunShadow`) är kort och hård, och bara huvudet når in i bildkanten. Den syns bara i sol. Dag 4 dröjer den, dag 6 är den borta, dag 8 faller den lång, dag 10 är den två och dag 12 går den före dig. Med `?sommar&dag=N` går det att prova en dag utan att spelet ändras.
+- **Avstängt i sommaren:** snö, andedräkt, djupsnö, Gestalten, de som går i staden, viskningar, vinterns rörliga ytor, kapitelfilmerna och vinterns VMA, flöde och efterlysningar.
+- **Provskript** (i sessionens scratchpad): `sommartest.mjs` spelar dag 1, `skuggtest.mjs` provar skuggans dagar och solstinget, och `skuggplats.mjs` räknar skuggpunkterna.
+
+**Nästa etapp** enligt byggordningen: sommarens ljudbild och regeln "tystnar vid blick", och sedan dag 2–3 (Sandgrundsudden, Stadsträdgården) med nya platser.
+
+### Nya platser (användarens krav 2026-12-16)
+Sommaren ska ha **nya spelplatser**, inte bara vinterns platser i sommarljus. Gatorna runt torget är provbanan för värmen och skuggan. Bildbudgeten går från och med nu till nya motiv.
+- **Kroppkärrssjön** (dag 2) är den första: stigen, badbryggan och vassen, plus avslöjandebilden där handduken är borta och en stege har kommit till. Platserna definieras i `PLACES` och vägarna dit i `LINKS` i `sommar.js` (cykel från torget). Bilderna gjordes som nya motiv med provbilden som stilankare, och djupkartorna lokalt (`tools/k13/steg2-prov/depth.mjs`).
+- Dagarna som i manuset ligger på vinterplatser (Sandgrundsudden, Klarälven, Värmeverket, hemma) bör bytas mot nya platser när de byggs.
+- **Dag 3–5 byggda** på tre nya platser, var och en med tre bilder och ett avslöjande: **Orrholmens badplats** (stranden, bryggan, hopptornet: barnet räknar till två, och ringarna kommer ändå), **Mariebergsskogen** (parkskogen, lekplatsen, gungorna: en gunga hänger kvar i luften medan dess skugga hänger rakt ner) och **Skutberget** (tallskogen, klipporna, stranden: hundra handdukar får fuktiga avtryck av kroppar). Från torget går fyra vägar ut (cykel, och buss till Skutberget), och var och en öppnar sin dag. `SUMMER_DAYS=5`, och slutskärmen pekar mot dag 6 på Sundstabadet.
+- **Skriken från vintern** finns i sommaren: utomhus, högst ett om dagen (två från dag 6), från ett håll, och de tystnar om du vänder blicken dit.
+- Provskript: `dag35test.mjs` (dag 3–5 i följd) och `skriktest.mjs`.
+- **Dag 6–8 byggda** på tre nya platser: **Sundstabadet** (entrén, bassängen, kanten: en visselpipa, en röst räknar in alla och kommer till tjugoåtta, och blöta barnfotspår ställer upp sig i rad), **Inre hamnen** (kajen med den smälta glassen, gästbryggan, träbåten med den varma termosen: båtarna förlorar sina spegelbilder) och **Alster** (midsommarängen, det dukade bordet utan en enda geting, stången: gräset trampas ner i en ring av en dans som inte syns). Dag 6–7 har du ingen skugga, och dag 8 faller den lång. Tre nya vägar från torget (högra kanten). `SUMMER_DAYS=8`, och slutskärmen pekar mot dag 9 i Klarälvens delta. Badvaktens visselpipa är ett eget ljud (`pipa` i `audio.js`).
+- Provskript: `dag68test.mjs` (dag 6–8 i följd) och `vintertest.mjs` (vintern och Ellen startar och går som förut).

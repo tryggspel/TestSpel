@@ -8,7 +8,7 @@ const MALL_SAY={tapeStop:'(musiken saktar in, som ett band som tar slut. Sedan t
 
 export function createAudio(){
   let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null,bed=null,hush=1,crossNext=0,mf=null;
-  const bedO={indoor:false,night:1,street:0,cross:0};
+  const bedO={indoor:false,night:1,street:0,cross:0,summer:false,heat:0};
   const now=()=>ctx.currentTime;
   function noise(){if(noiseBuf)return noiseBuf;const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf=b;}
   function start(){
@@ -26,7 +26,7 @@ export function createAudio(){
     const wl=ctx.createOscillator(),wlg=ctx.createGain();wl.frequency.value=.045;wlg.gain.value=320;wl.connect(wlg);wlg.connect(bp.frequency);wl.start();bed.wlg=wlg;
     const wl2=ctx.createOscillator(),wlg2=ctx.createGain();wl2.frequency.value=.11;wlg2.gain.value=.03;wl2.connect(wlg2);wlg2.connect(wg.gain);wl2.start();bed.wlg2=wlg2;
     // högt, svagt pip som kommer och går (tinnitus i kylan)
-    const hi=ctx.createOscillator(),hg=ctx.createGain();hi.frequency.value=3520;hg.gain.value=0;hi.connect(hg);hg.connect(amb);hi.start();
+    const hi=ctx.createOscillator(),hg=ctx.createGain();hi.frequency.value=3520;hg.gain.value=0;hi.connect(hg);hg.connect(amb);hi.start();bed.hi=hi;bed.hg=hg;
     const hl=ctx.createOscillator(),hlg=ctx.createGain();hl.frequency.value=.023;hlg.gain.value=.0035;hl.connect(hlg);hlg.connect(hg.gain);hl.start();bed.hlg=hlg;
     // gatans eget lager: lyktornas surr (nätbrum med övertoner, svagt fladdrande). Övergångsställets tickande läggs ut av crossTick.
     const sg=ctx.createGain();sg.gain.value=0;sg.connect(amb);const slp=ctx.createBiquadFilter();slp.type='lowpass';slp.frequency.value=760;slp.connect(sg);
@@ -38,6 +38,10 @@ export function createAudio(){
   // övergångsstället slutar ticka (natt 4), lyktorna slutar surra (natt 7), vinden lägger sig (natt 10). Kvar blir drönaren och pipet i öronen.
   const WIND=[1,1,1,1,1,1,1,.92,.8,.34,.24,.18,.12];
   function setBed(o){Object.assign(bedO,o||{});if(!ctx||!bed)return;const t=now(),n=Math.max(1,Math.min(13,bedO.night||1)),k=(n-1)/12;
+    // Sommaren: det som saknas är det som hörs. Ingen vind, inget surr, ingen trafik. Bara drönaren, lägre, och en hög, tunn ton
+    // som stiger och blir starkare med värmen, tills den är det enda som finns.
+    if(bedO.summer){const h=bedO.heat||0;bed.wg.gain.setTargetAtTime(0,t,1.1);bed.wlg2.gain.setTargetAtTime(0,t,1.1);bed.sg.gain.setTargetAtTime(0,t,.9);
+      bed.hi.frequency.setTargetAtTime(5600+1900*h,t,1.6);bed.hg.gain.setTargetAtTime((.0012+.016*h*h)*(hush<1?1.25:1),t,1.2);bed.hlg.gain.setTargetAtTime(.0012,t,2);bed.dg.gain.setTargetAtTime(.034*(1-.55*h),t,2);return;}
     const wind=(bedO.indoor?.2:1)*WIND[n-1]*hush;
     bed.wg.gain.setTargetAtTime(.05*wind,t,1.1);bed.wlg2.gain.setTargetAtTime(.03*wind,t,1.1);
     bed.bp.frequency.setTargetAtTime(bedO.indoor?230:500,t,1.1);bed.wlg.gain.setTargetAtTime(bedO.indoor?90:320,t,1.1);
@@ -249,6 +253,11 @@ export function createAudio(){
       let t=t0+13*.36+.7;STILLA.slice(0,4).forEach(([n,l])=>{tine(t,HZ(n+12),.06,d,1.7);t+=l*.24;});},
     // Visslingen: bakom dig (dämpad, åt sidan), sedan framifrån (nära, mitt i)
     vissla(){const d=musOut({vol:.55,wet:.7,lp:2400,pan:-.75});let t=now()+.3;for(let r=0;r<3;r++)t=fyra(t,84,.3,(tt,f,l)=>whistle(tt,f,l,.07,d))+.75;},
+    // Sommarens badvakt: en kort, hård visselpipa med kula (trillen), långt bort över bassängen
+    pipa(){const d=musOut({vol:.8,wet:.55,keep:true}),t=now()+.25;for(const [s,l] of [[0,.62],[.8,.28]]){const o=ctx.createOscillator(),g=ctx.createGain(),tr=ctx.createOscillator(),tg=ctx.createGain(),am=ctx.createGain();
+      o.type='triangle';o.frequency.value=2950;tr.frequency.value=31;tg.gain.value=170;tr.connect(tg);tg.connect(o.frequency);const ta=ctx.createGain();ta.gain.value=.35;tr.connect(ta);ta.connect(am.gain);am.gain.value=.65;
+      g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(.11,t+s+.02);g.gain.setValueAtTime(.11,t+s+l-.05);g.gain.linearRampToValueAtTime(0,t+s+l);
+      o.connect(am);am.connect(g);g.connect(d);o.start(t+s);tr.start(t+s);o.stop(t+s+l+.05);tr.stop(t+s+l+.05);}},
     vissla2(){const d=musOut({vol:1,wet:.3});let t=now()+.5;for(let r=0;r<2;r++)t=fyra(t,84,.3,(tt,f,l)=>whistle(tt,f,l,.1,d))+.75;},
     // Värmeverket: någon nynnar samma fyra toner. Sedan fortare.
     nynna(){const d=musOut({vol:.9,wet:.8,lp:900,keep:true});let t=now()+1.6;for(let r=0;r<3;r++)t=fyra(t,57,.52,(tt,f,l)=>voice(tt,f,l,.09,d,{hum:1,n:1,vib:1}))+1.3;},
