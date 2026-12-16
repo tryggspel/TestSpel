@@ -27,7 +27,7 @@ export const WALL = [
   ['1913','urmakare, 41 år'],['1926','telefonist, 19 år'],['1937','tidningsbud, 15 år'],['1944','pojke, 8 år'],
   ['1958','ingenjör vid Statens Järnvägar'],['1971','kvinna, 23 år'],['1979','taxichaufför'],['1987','lärare, 34 år'],
   ['1995','sjuksköterska, nattskift'],['2003','pappa till två'],['2011','student'],['2019','kvinna, radiopratare']];
-export const clock = t => { const m = Math.min(59, Math.floor(t/60)); const h0=ROLE.h0||'00', h1=ROLE.h1||'01'; return (t>=NIGHT_LEN?h1:h0)+':'+(t>=NIGHT_LEN?'00':String(m).padStart(2,'0')); };
+export const clock = t => { const m = Math.min(59, Math.floor(t/60)); return (t>=NIGHT_LEN?'01':'00')+':'+(t>=NIGHT_LEN?'00':String(m).padStart(2,'0')); };
 
 // Målen i ordning. stage(s) = första som inte är klart. node = vart den blå guiden pekar.
 export const STEPS = [
