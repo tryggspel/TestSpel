@@ -1,0 +1,116 @@
+{
+ "nodes": {
+  "orr_farjelaget": {
+   "id": "orr_farjelaget",
+   "title": "Gamla färjeläget",
+   "zone": "alv",
+   "img": "orr_farjelaget",
+   "cam": {
+    "x": -466,
+    "y": 0,
+    "z": 1352,
+    "yaw": -177.4,
+    "pitch": 4
+   },
+   "exits": []
+  },
+  "orr_badbrygga": {
+   "id": "orr_badbrygga",
+   "title": "Badbryggan",
+   "zone": "alv",
+   "img": "orr_badbrygga",
+   "cam": {
+    "x": -360,
+    "y": 0,
+    "z": 1162,
+    "yaw": 88.57,
+    "pitch": 3
+   },
+   "exits": []
+  },
+  "orr_fiskebrygga": {
+   "id": "orr_fiskebrygga",
+   "title": "Fiskebryggan",
+   "zone": "alv",
+   "img": "orr_fiskebrygga",
+   "cam": {
+    "x": -312,
+    "y": 0,
+    "z": 881,
+    "yaw": 88.03,
+    "pitch": 3
+   },
+   "exits": []
+  },
+  "orr_magasinen": {
+   "id": "orr_magasinen",
+   "title": "Magasinen på Tullholmen",
+   "zone": "gata",
+   "img": "orr_magasinen",
+   "cam": {
+    "x": -155,
+    "y": 0,
+    "z": 1150,
+    "yaw": 1.79,
+    "pitch": 4
+   },
+   "exits": []
+  },
+  "orr_paviljong": {
+   "id": "orr_paviljong",
+   "title": "Parkens paviljong",
+   "zone": "park",
+   "img": "orr_paviljong",
+   "cam": {
+    "x": -70,
+    "y": 0,
+    "z": 1495,
+    "yaw": -169.92,
+    "pitch": 5
+   },
+   "exits": []
+  },
+  "orr_kiosken": {
+   "id": "orr_kiosken",
+   "title": "Parkkiosken",
+   "zone": "park",
+   "img": "orr_kiosken",
+   "cam": {
+    "x": -100,
+    "y": 0,
+    "z": 1440,
+    "yaw": 141.34,
+    "pitch": 5
+   },
+   "exits": []
+  },
+  "orr_skolan": {
+   "id": "orr_skolan",
+   "title": "Orrholmens skola",
+   "zone": "gata",
+   "img": "orr_skolan",
+   "cam": {
+    "x": -325,
+    "y": 0,
+    "z": 1605,
+    "yaw": 144.21,
+    "pitch": 8
+   },
+   "exits": []
+  },
+  "orr_udden": {
+   "id": "orr_udden",
+   "title": "Udden",
+   "zone": "park",
+   "img": "orr_udden",
+   "cam": {
+    "x": -104,
+    "y": 0,
+    "z": 1700,
+    "yaw": 154.72,
+    "pitch": 3
+   },
+   "exits": []
+  }
+ }
+}

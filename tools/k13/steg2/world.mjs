@@ -20,6 +20,8 @@ const ang = (a, b) => { const d = Math.abs(((b.yaw - a.yaw) % 360 + 540) % 360 -
 const right = (a, b) => { const f = fwd(a), g = fwd(b); return f[0] * g[1] - f[1] * g[0] > 0; }; // samma konvention som plan.mjs (z nedåt)
 const net = JSON.parse(fs.readFileSync(path.join(here, 'net-inner.json'), 'utf8'));
 const story = JSON.parse(fs.readFileSync(path.resolve(here, '../../../klockan13/world.json'), 'utf8'));
+// platsbilder utanför berättelsens värld (Orrholmen): egna platser som kopplas in på samma sätt som berättelsens
+const PX = path.join(here, 'places-orr.json'); if (fs.existsSync(PX)) Object.assign(story.nodes, JSON.parse(fs.readFileSync(PX, 'utf8')).nodes);
 const clean = s => s && !/tillf.llig|^Rondell$/i.test(s);
 // namnet på gatan man går längs: det namn som både punkten och nästa punkt har, annars punktens första
 const title = v => { const a = (net.nodes[v.at]?.names || v.names).filter(clean), b = (net.nodes[v.to]?.names || []).filter(clean);
