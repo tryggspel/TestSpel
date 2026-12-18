@@ -3,6 +3,7 @@
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=69';
 import {ELLEN} from './ellen.js?v=43';
+import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_TID} from './resa.js?v=1';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -886,6 +887,21 @@ async function travel0(ex){
 
 // ---------- utgångsmarkörer och interaktionspunkter ----------
 let exitEls=[],spotEls=[],lastGoal=null,goalT=0;
+// Resorna: nattbussen (du kör, buss.js) och färjan (bilderna från däck, en text per bild). Tiden går under färden.
+let ride=false;
+async function resa(kind,to){if(busy||!W0.nodes[to])return;
+  const dark=ms=>new Promise(r=>{cam.fadeT=1;setTimeout(r,ms);});
+  const card=t=>new Promise(r=>showCard(t,{after:r,kick:'Färjan'}));
+  const tid=t=>{S.t=Math.min(NIGHT_LEN-1,S.t+t);showClock();};
+  if(kind==='buss'){api.drive({after:async r=>{tid(BUSS_TID);busy=true;ride=true;try{await dark(400);await show(to);}finally{ride=false;busy=false;cam.fadeT=0;}save();hud();showCard(BUSS_FRAMME[r&&r.result]||BUSS_FRAMME.framme);}});return;}
+  const steg=FARJA_RIDE[to];if(!steg)return;
+  ride=true;busy=true;clearSpots();AUDIO.play('swell');
+  try{for(const [n,txt] of steg){await dark(800);await show(n);cam.fadeT=0;busy=false;await card(txt);busy=true;}
+    await dark(800);tid(FARJA_TID);ride=false;await show(to);cam.fadeT=0;}
+  catch(err){console.error(err);ride=false;try{await show(to);}catch{}cam.fadeT=0;}
+  finally{ride=false;busy=false;save();hud();}
+}
+function addResaNodes(){const F=W0.nodes.orr_farjelaget;if(!F)return;for(const d of FARJA_NODES)W0.nodes[d.id]={id:d.id,title:d.title,zone:'alv',img:d.img,cam:{...F.cam},exits:[]};}
 function clearSpots(){$('spots').replaceChildren();exitEls=[];spotEls=[];}
 // Gå dit (som Zip i Myst och filmkameran i RDR2): har du redan varit vid målet, eller på gatan precis utanför,
 // tar ett tryck dig hela vägen som en kort resa med glimtar. Klockan går lika mycket som om du gått.
@@ -970,6 +986,7 @@ function tapGo(x,y){
 const INDOOR=z=>z==='mall'||z==='ol'||z==='hotel';
 function spotsAt(id){
   const z=W0.nodes[id].zone,out=[...(SPOTS[id]||[]),...(NODE_SPOTS[id]||[])];
+  if(!ride)out.push(...resaSpots(id,S));
   for(const p of POSTS)if(p.node===id&&!S.posts[p.id])out.push({id:'post-'+p.id,x:p.x,y:p.y,cls:'post',label:INDOOR(z)?'En telefon på golvet':'En telefon i snön',act:()=>readPost(p)});
   for(const p of PAGES)if(p.node===id&&!S.pages[p.id])out.push({id:'page-'+p.id,x:p.x,y:p.y,cls:'page',label:'En efterlysning',act:()=>readPage(p)});
   if(S.pend!=null&&RINGERS[id]){const r=RINGERS[id];out.push({id:'ring',x:r.x,y:r.y,cls:'ring',label:r.label+' sprakar',act:()=>answerCall()});}
@@ -1550,6 +1567,7 @@ const api={
     f.src='fiske/index.html?v=3&n='+((opt&&opt.n)||0)+(opt&&opt.p?'&p='+opt.p:'')+(opt&&opt.fri?'&fri=1':'')+(AUDIO.muted?'&muted=1':'');
     const on=e=>{if(e.source!==f.contentWindow||!e.data||!e.data.k13fiske)return;removeEventListener('message',on);f.remove();AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(e.data);save();hud();showClock();};
     addEventListener('message',on);f.addEventListener('load',()=>{try{f.contentWindow.focus();}catch{}});document.body.append(f);},
+  resa:(kind,to)=>resa(kind,to),
   gasFail:()=>{S.k.gl=(S.k.gl||0)+1;S.k['gl'+S.night]=1;S.f.gasOk=1;S.f.caught=1;S.f.caughtTxt=GAS_FAIL;S.t=NIGHT_LEN;save();showClock();showCard(GAS_FAIL);setTimeout(maybeEndNight,600);},
   // nattlinje 6: du kör den övergivna bussen (buss.js). Ett sidospår: inga nycklar, bara en anteckning och det du har med dig tillbaka.
   drive:(opt={})=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
@@ -2221,7 +2239,7 @@ $('btnStart').addEventListener('click',begin);
   W0=await (await fetch(INNER?'world-inner.json?v=11':STEG2?'world-steg2.json?v=2':'world.json?v=6')).json();
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
-  addStoryNodes();S=load();
+  addStoryNodes();addResaNodes();S=load();if(/^farja_/.test(S.node||''))S.node='orr_farjelaget';
   try{await Promise.all([loadImg(srcOf(nodeImg(S.node))),loadImg(depthOf(nodeImg(S.node)))]);$('btnStart').disabled=false;
     const st0=stage(S),began=Object.keys(S.visited).length;
     $('btnStart').textContent=S.done?'Se hur natten slutade':began?'Fortsätt · natt '+S.night+' av '+NIGHTS+', '+clock(S.t):'Gå ut i natten';
