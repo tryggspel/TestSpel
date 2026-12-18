@@ -1,83 +1,188 @@
-// Färjan, vid ratten. Du står i fören och styr den gamla färjan genom isen, över svart vatten i dimma.
-//   Bilderna  spelets egna 4K-bilder från fören (img/ranna_*), knivskarpa. Fören svänger: bilden glider i sidled när du vrider.
-//   Isen      flaken kommer emot dig (bilden växer). Hitta den öppna rännan innan de når fören. Missar du skrapar isen mot skrovet.
-//   Skuggan   mitt på älven tystnar allt och ratten drar själv, mot något stort under ytan. Håll emot.
-//   Skrovet   tre smällar, sedan går färjan på grund.
-// Styrning   piltangenterna eller A D, musen i sidled, vänster spak, eller dra med fingret. Esc kliver av (bara innan färjan lagt ut).
-// startStyr({steg,muted,touch,debug}) svarar med ett löfte: {result:'framme'|'grund', small}.
-//   steg: [{img, gap (var rännan ligger i bilden, 0..1), drag (skuggan: åt vilket håll ratten drar, -1..1), txt}]
-const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k;
+// Färjan, vid ratten. Du står i fören och kör färjan över älven, genom drivis, i dimma.
+//   Rörelsen  vattnet är ett plan i riktigt perspektiv som rullar emot dig. Isflaken ligger på det, kommer ur dimman,
+//             växer och glider förbi. Småis och snö strömmar förbi hela tiden. Fören (urklippt ur spelets bild) kränger när du svänger.
+//   Bilderna  allt är fotografier: vattnet och flaken sedda rakt uppifrån (img/styr_vatten, img/styr_flak), dimman och fören ur img/ranna_skugga.
+//   Rännan    en slingrande öppen led genom isen. Den smalnar. Håll färjan i den.
+//   Träffar   flaket spricker och knuffas undan, skrovet smäller, farten faller. Tre smällar och färjan går på grund.
+//   Skuggan   mitt på älven tystnar motorn. Något blekt glider in under färjan och ratten drar åt styrbord. Håll emot.
+// Styrning   dra med tummen i sidled (färjan följer, tungt), piltangenterna eller A D, musen, vänster spak.
+// startStyr({langd,muted,touch,debug,seed}) svarar med ett löfte: {result:'framme'|'grund', small}.
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const load=s=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s;});
-const Z0=1.32,PAN=(1-1/Z0)/2; // hur långt fören kan svänga i bilden åt varje håll
+const NEAR=.3,FAR=400,FOG0=30,FOG1=98; // kamerans höjd över vattnet, lutning nedåt, dimmans början och slut (m)
+const TILES=[[.22,.33],[.30,.12],[.18,.23],[.155,.30],[0,0],[.26,.32]]; // per bild i arket: flakets halva utsträckning (andel av rutan)
+const CAM=`vec3 p=aP.xyz-vec3(0.,uH,0.);float c=cos(uAng.x),s=sin(uAng.x);p=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c);
+c=cos(uAng.y);s=sin(uAng.y);p=vec3(p.x,p.y*c+p.z*s,-p.y*s+p.z*c);c=cos(uAng.z);s=sin(uAng.z);p=vec3(p.x*c-p.y*s,p.x*s+p.y*c,p.z);
+gl_Position=vec4(p.x*uProj.x,p.y*uProj.y,p.z*uProj.z+uProj.w,p.z);`;
+const VS=`#version 300 es
+in vec3 aP;in vec2 aUV;in float aA;uniform vec3 uAng;uniform vec4 uProj;uniform float uH;uniform float uCamX;out vec2 vUV;out float vA;out vec3 vW;
+void main(){${CAM}vUV=aUV;vA=aA;vW=vec3(aP.x+uCamX,aP.z,p.z);}`;
+const FS_W=`#version 300 es
+precision highp float;in vec3 vW;out vec4 o;uniform sampler2D uT;uniform float uDist,uTime,uWake;uniform vec4 uSk;uniform vec2 uFog;
+void main(){vec2 w=vec2(vW.x,vW.y+uDist);vec3 a=texture(uT,w/7.+vec2(uTime*.01,0.)).rgb,b=texture(uT,w.yx/17.+vec2(.3,uTime*.006)).rgb,c=texture(uT,w/2.3).rgb;
+vec3 col=a*b*5.+c*c*.9+a*.12;col=mix(vec3(dot(col,vec3(.333))),col,.55)*.5+vec3(.004,.007,.010);
+float k=exp(-abs(abs(vW.x-uWake)-3.3)*1.0)*smoothstep(11.,2.,vW.y);col+=c*k*.22; // kölvattnet längs skrovet
+vec2 d=(vec2(vW.x-uWake,vW.y)-uSk.xy)/vec2(3.4,13.);float sk=exp(-dot(d,d))*uSk.z;col+=vec3(.085,.13,.12)*sk*(.5+2.2*a.g); // det bleka under ytan
+float f=smoothstep(uFog.x,uFog.y,vW.z);o=vec4(col,1.-f);}`;
+const FS_F=`#version 300 es
+precision highp float;in vec2 vUV;in float vA;in vec3 vW;out vec4 o;uniform sampler2D uT;uniform vec2 uFog;
+void main(){vec3 c=texture(uT,vUV).rgb;float l=max(c.r,max(c.g,c.b)),a=smoothstep(.04,.17,l);float f=smoothstep(uFog.x,uFog.y,vW.z);
+c*=vec3(.90,.95,1.)*(.86+.2*smoothstep(60.,6.,vW.z));o=vec4(c,a*vA*(1.-f));}`;
+const VS_Q=`#version 300 es
+in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,0.,1.);}`;
+const FS_B=`#version 300 es
+precision highp float;in vec2 vP;out vec4 o;uniform sampler2D uT;uniform vec4 uBg;uniform float uRoll,uAsp,uDim;
+void main(){vec2 p=vec2(vP.x*uAsp,vP.y);float c=cos(-uRoll),s=sin(-uRoll);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);p.x/=uAsp;
+vec2 uv=vec2(.5+(p.x-uBg.x)/uBg.z,.335+(uBg.y-p.y)/uBg.w);uv=clamp(uv,vec2(.002),vec2(.998,.338));o=vec4(texture(uT,uv).rgb*uDim,1.);}`;
+const VS_BOW=`#version 300 es
+in vec2 aP;in vec2 aUV;out vec2 vUV;void main(){vUV=aUV;gl_Position=vec4(aP,0.,1.);}`;
+const FS_BOW=`#version 300 es
+precision highp float;in vec2 vUV;out vec4 o;uniform sampler2D uT,uM;uniform float uDim;void main(){float a=texture(uM,vUV).r;o=vec4(texture(uT,vUV).rgb*uDim,smoothstep(.25,.75,a));}`;
+const VS_S=`#version 300 es
+in vec4 aP;uniform vec3 uAng;uniform vec4 uProj;uniform float uH;uniform float uPx;out float vA;
+void main(){${CAM}vA=aP.w*smoothstep(46.,10.,p.z)*smoothstep(.4,1.6,p.z);gl_PointSize=clamp(uPx*.05/max(p.z,.4),1.,uPx*.012);}`;
+const FS_S=`#version 300 es
+precision highp float;in float vA;out vec4 o;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.08,length(d));o=vec4(vec3(.80,.86,.92),a*vA*.75);}`;
 export async function startStyr(o={}){
-  const steg=o.steg||[];
-  const st=document.createElement('style');st.textContent=`#styr{position:fixed;inset:0;z-index:80;background:#000;touch-action:none;cursor:none;transition:opacity .7s}#styr.ut{opacity:0}
+  const st=document.createElement('style');st.textContent=`#styr{position:fixed;inset:0;z-index:80;background:#000;touch-action:none;transition:opacity .9s;user-select:none;-webkit-user-select:none}#styr.ut{opacity:0}
 #styr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#styrSub{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:min(760px,84vw);margin:0;text-align:center;font:italic 400 clamp(15px,2vw,24px)/1.35 var(--serif,Georgia,serif);color:rgba(240,234,222,.95);text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .8s;white-space:pre-line;pointer-events:none}
-#styrSub.in{opacity:1}#styrKeys{position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;font:600 10px/1.2 var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(233,228,216,.45);white-space:nowrap;pointer-events:none}`;
+#styrSub{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:min(760px,86vw);margin:0;text-align:center;font:italic 400 clamp(15px,2.1vw,24px)/1.35 var(--serif,Georgia,serif);color:rgba(240,234,222,.95);text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .8s;white-space:pre-line;pointer-events:none}
+#styrSub.in{opacity:1}#styrKeys{position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;font:600 10px/1.2 var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(233,228,216,.6);white-space:nowrap;pointer-events:none;transition:opacity 1.5s}`;
   document.head.append(st);
   const box=document.createElement('div');box.id='styr';box.style.opacity='0';box.innerHTML='<canvas></canvas><p id="styrSub"></p><p id="styrKeys"></p>';document.body.append(box);
-  const cv=box.querySelector('canvas'),g=cv.getContext('2d',{alpha:false}),sub=box.querySelector('#styrSub'),keys=box.querySelector('#styrKeys');
-  keys.textContent=o.touch?'dra åt sidan för att vrida ratten':'← → eller A D vrider ratten · musen i sidled · vänster spak';
-  const big=!o.touch&&Math.max(innerWidth,innerHeight)*(devicePixelRatio||1)>1700,suf=big?'':'_m',IMG={};
-  await Promise.all([...new Set(steg.map(s=>s.img))].map(async n=>{IMG[n]=await load('img/'+n+suf+'.jpg?v=1')||await load('img/'+n+'_m.jpg?v=1');}));
+  const cv=box.querySelector('canvas'),sub=box.querySelector('#styrSub'),keys=box.querySelector('#styrKeys');
+  keys.textContent=o.touch?'dra med tummen åt sidan för att styra':'← → eller A D styr · musen i sidled · vänster spak';setTimeout(()=>keys.style.opacity='0',9000);
+  const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+  let res;const P=new Promise(r=>res=r);const ingen=()=>{box.remove();st.remove();return {result:'framme',small:0,ingen3d:true};};
+  if(!gl)return ingen();
+  const suf=o.touch?'_m':'';
+  const [iBg,iMask,iVat,iFlak]=await Promise.all([load('img/ranna_skugga'+suf+'.jpg?v=1'),load('img/for_mask.jpg?v=1'),load('img/styr_vatten'+suf+'.jpg?v=1'),load('img/styr_flak'+suf+'.jpg?v=1')]);
+  if(!iBg||!iMask||!iVat||!iFlak)return ingen();
+  // ---------- gl ----------
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x;};
+  const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return {p,u,a:k=>gl.getAttribLocation(p,k)};};
+  const tex=(im,rep,mip)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+    const w=rep?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+    if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}
+    else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;};
+  const tBg=tex(iBg,false,false),tMask=tex(iMask,false,false),tVat=tex(iVat,true,true),tFlak=tex(iFlak,false,true);
+  const pW=prog(VS,FS_W),pF=prog(VS,FS_F),pB=prog(VS_Q,FS_B),pBow=prog(VS_BOW,FS_BOW),pS=prog(VS_S,FS_S);
+  const bQuad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bQuad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const bWat=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bWat);{const X=170,Z0=.9,Z1=175;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-X,0,Z0,0,0,1, X,0,Z0,0,0,1, -X,0,Z1,0,0,1, X,0,Z1,0,0,1]),gl.STATIC_DRAW);}
+  const MAXQ=420,fArr=new Float32Array(MAXQ*36),bFl=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bFl);gl.bufferData(gl.ARRAY_BUFFER,fArr.byteLength,gl.DYNAMIC_DRAW);
+  const bBow=gl.createBuffer(),bowArr=new Float32Array(16);
+  const NS=o.touch?260:420,sArr=new Float32Array(NS*4),bSn=gl.createBuffer();
+  for(let i=0;i<NS;i++){sArr[i*4]=(Math.random()-.5)*46;sArr[i*4+1]=Math.random()*9;sArr[i*4+2]=Math.random()*46;sArr[i*4+3]=.35+Math.random()*.65;}
   // ---------- ljud ----------
-  let ac=null,lp=null,bedG=null,eng=null,engG=null;
+  let ac=null,lp=null,bedG=null,engG=null,rushG=null;
   const noiseBuf=()=>{const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;};
   try{if(!o.muted){ac=new (window.AudioContext||window.webkitAudioContext)();const m=ac.createGain();m.gain.value=.9;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;lp.connect(m);m.connect(ac.destination);
-    const nb=noiseBuf(),w=ac.createBufferSource();w.buffer=nb;w.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=420;bedG=ac.createGain();bedG.gain.value=.10;w.connect(wf);wf.connect(bedG);bedG.connect(lp);w.start();
-    // maskinen: ett lågt dunkande, som en gammal tändkulemotor
-    eng=ac.createOscillator();eng.type='sawtooth';eng.frequency.value=38;const ef=ac.createBiquadFilter();ef.type='lowpass';ef.frequency.value=140;engG=ac.createGain();engG.gain.value=.07;eng.connect(ef);ef.connect(engG);engG.connect(lp);eng.start();
+    const nb=noiseBuf(),w=ac.createBufferSource();w.buffer=nb;w.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=420;bedG=ac.createGain();bedG.gain.value=.09;w.connect(wf);wf.connect(bedG);bedG.connect(lp);w.start();
+    const r=ac.createBufferSource();r.buffer=nb;r.loop=true;const rf=ac.createBiquadFilter();rf.type='bandpass';rf.frequency.value=1500;rf.Q.value=.5;rushG=ac.createGain();rushG.gain.value=.03;r.connect(rf);rf.connect(rushG);rushG.connect(lp);r.start();
+    const eng=ac.createOscillator();eng.type='sawtooth';eng.frequency.value=38;const ef=ac.createBiquadFilter();ef.type='lowpass';ef.frequency.value=140;engG=ac.createGain();engG.gain.value=.07;eng.connect(ef);ef.connect(engG);engG.connect(lp);eng.start();
     const am=ac.createOscillator(),ag=ac.createGain();am.frequency.value=3.2;ag.gain.value=.05;am.connect(ag);ag.connect(engG.gain);am.start();}}catch(e){ac=null;}
   const burst=(dur,f0,f1,type,vol,q=.8)=>{if(!ac)return;const s=ac.createBufferSource();s.buffer=noiseBuf();const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;const gg=ac.createGain(),t=ac.currentTime;
     f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);gg.gain.setValueAtTime(vol,t);gg.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(gg);gg.connect(lp);s.start(t);s.stop(t+dur+.05);};
   const thump=(f=55,vol=.6,d=.5)=>{if(!ac)return;const os=ac.createOscillator(),gg=ac.createGain(),t=ac.currentTime;os.frequency.setValueAtTime(f*1.8,t);os.frequency.exponentialRampToValueAtTime(f,t+.12);gg.gain.setValueAtTime(vol,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(gg);gg.connect(lp);os.start(t);os.stop(t+d+.05);};
-  const scrape=()=>{burst(1.4,2600,300,'bandpass',.55,2);burst(.5,5000,800,'highpass',.4,.5);thump(42,.9,.8);};
+  const crunch=()=>{burst(1.4,2600,300,'bandpass',.6,2);burst(.5,5000,800,'highpass',.45,.5);thump(42,1,.9);setTimeout(()=>burst(.9,1400,200,'bandpass',.3,3),260);};
+  const skrap=()=>burst(.7,3200,900,'bandpass',.16,4);
   const bell=()=>{if(!ac)return;const t=ac.currentTime;for(const [f,v] of [[523,.12],[1310,.05],[2100,.03]]){const os=ac.createOscillator(),gg=ac.createGain();os.frequency.value=f;gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(.0001,t+3);os.connect(gg);gg.connect(lp);os.start(t);os.stop(t+3.1);}};
-  const silence=on=>{if(!ac)return;const t=ac.currentTime;bedG.gain.setTargetAtTime(on?0:.10,t,.3);engG.gain.setTargetAtTime(on?0:.07,t,.6);};
+  const motor=on=>{if(ac)engG.gain.setTargetAtTime(on?.07:0,ac.currentTime,.7);};
+  // ---------- banan ----------
+  let seed=(o.seed||(Math.random()*1e9))|0;const rnd=()=>{seed=(seed*1664525+1013904223)|0;return ((seed>>>8)&0xffff)/0x10000;};
+  const L=o.langd||520,SK0=L*.44,SK1=L*.62,PH=[rnd()*6.28,rnd()*6.28,rnd()*6.28],AMP=7+rnd()*2;
+  const led=z=>ss(20,90,z)*(1-ss(L-40,L,z))*(AMP*Math.sin(z*.021+PH[0])+AMP*.45*Math.sin(z*.047+PH[1])+1.5*Math.sin(z*.09+PH[2])); // rännans mitt
+  const SMAL=innerWidth<innerHeight?.76:1,gap=z=>(lerp(9,6,ss(40,L*.85,z))+(z>SK0-20&&z<SK1+10?1.6:0))*SMAL; // halva rännans bredd
+  const floes=[];let genZ=38;
+  const brash=(x,z,hx,vx=0,vz=0,spin=0)=>floes.push({x,z,hx,hz:hx*.5625,rx:0,rz:0,tile:4,flip:1,rot:Math.random()*6.28,a:.95,vx,vz,spin,hit:1,near:1});
+  const floe=(x,z,big)=>{const tile=big?5:[0,1,2,3][(rnd()*4)|0],hx=(big?10:5)+rnd()*(big?6:5),hz=hx*.5625*(.9+rnd()*.3),T=TILES[tile];
+    return {x,z,hx,hz,rx:hx*2*T[0],rz:hz*2*T[1],tile,flip:rnd()<.5?1:-1,rot:(rnd()-.5)*.4,a:1,vx:0,vz:0,spin:0,hit:0,near:0};};
+  const gen=to=>{while(genZ<to){const z=genZ,glest=z<70||(z>SK0&&z<SK1);genZ+=lerp(5.2,3.6,ss(60,L*.8,z))*(glest?1.7:1)*(.75+rnd()*.5);if(z>L-12)continue;
+      const c=led(z),g=gap(z);
+      for(const side of [-1,1]){ // en ojämn vägg av is på var sida om rännan, och mer is längre ut
+        if(!glest||rnd()<.5){const f=floe(0,z+rnd()*2.5,rnd()<.2);f.x=c+side*(g+f.rx+rnd()*1.6);floes.push(f);
+          const f2=floe(0,z+rnd()*4,rnd()<.4);f2.x=f.x+side*(f.rx+f2.rx+1+rnd()*5);floes.push(f2);
+          if(rnd()<.7){const f3=floe(0,z+rnd()*4,rnd()<.5);f3.x=f2.x+side*(f2.rx+f3.rx+1+rnd()*9);floes.push(f3);}}
+        else if(rnd()<.6){const f=floe(0,z+rnd()*3,rnd()<.3);f.x=c+side*(g+f.rx+3+rnd()*22);floes.push(f);}}
+      if(rnd()<.9)brash(c+(rnd()-.5)*(glest?40:2*g-3),z+rnd()*5,1.6+rnd()*2.4);}}; // småis som bara strömmar förbi, också i rännan
   // ---------- tillstånd ----------
-  let W=0,H=0;const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.width=Math.round(innerWidth*d);H=cv.height=Math.round(innerHeight*d);};fit();addEventListener('resize',fit);
-  const S={i:0,head:0,vel:0,in:0,t0:performance.now(),near:0,small:0,shake:0,mode:'kör',done:null,dark:1,cut:0,mouse:null};
+  let W=0,H=0,ASP=1,FOV=1,PITCH=.2,HY=3.2;const fit=()=>{const d=Math.min(devicePixelRatio||1,o.touch?1.6:2);W=cv.width=Math.round(innerWidth*d);H=cv.height=Math.round(innerHeight*d);ASP=W/H;FOV=ASP<1?1.5:1.05;PITCH=ASP<1?.36:.2;HY=ASP<1?5.6:3.2;gl.viewport(0,0,W,H);};fit();addEventListener('resize',fit);
+  const S={z:0,v:0,fx:0,tx:0,vx:0,small:0,shake:0,roll:0,yaw:0,done:null,dim:0,sk:0,skx:6,skz:-30,slow:0,auto:false,t:0,L,said:{},grund:0,cx0:0};
   const say=(t,ms=5200)=>{sub.textContent=t;sub.classList.add('in');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>sub.classList.remove('in'),ms);};
-  let res;const P=new Promise(r=>res=r);
-  const end=r=>{if(S.done)return;S.done=r;box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);try{ac&&ac.close();}catch{}box.remove();st.remove();res({result:r,small:S.small});},800);};
-  // rita bilden så att den täcker skärmen, inzoomad z gånger mot punkten (u,v)
-  const view=(im,z,u,v,dx=0,dy=0,rot=0,bright=1)=>{if(!im)return;const s0=Math.max(W/im.width,H/im.height),s=s0*z,w=im.width*s,h=im.height*s;
-    const px=u*im.width*s0+(W-im.width*s0)/2,py=v*im.height*s0+(H-im.height*s0)/2;
-    g.save();g.translate(W/2,H/2);g.rotate(rot);g.translate(-W/2+dx*W,-H/2+dy*H);g.filter=bright<.999?`brightness(${bright.toFixed(3)})`:'none';g.drawImage(im,px-u*w,py-v*h,w,h);g.restore();};
-  const DUR=8.5; // sekunder från att flaken syns tills de når fören
-  let raf=0,last=performance.now(),keyL=0,keyR=0,padX=0;
-  const tick=now=>{raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;const T=steg[S.i],t=(now-S.t0)/1000;
-    g.fillStyle='#000';g.fillRect(0,0,W,H);if(!T)return;
-    // ratten: tangenter/spak ger fart åt sidan, musen och fingret pekar ut kursen direkt
-    let want=(keyR-keyL)+padX;if(S.mouse!=null)want=clamp((S.mouse-S.head)*3,-1,1);
-    const drag=T.drag&&S.mode==='kör'?T.drag*ss(1.5,4,t)*.75:0,ström=Math.sin(t*.9+S.i)*.12;
-    S.vel=lerp(S.vel,want*.55+drag+ström*.3,1-Math.pow(.08,dt));S.head=clamp(S.head+S.vel*dt,-1,1);
-    S.shake*=Math.pow(.03,dt);const sh=S.shake*(Math.random()-.5);
-    const k=S.mode==='kör'?clamp(t/DUR,0,1):1,z=Z0*(1+k*k*.55),u=.5+S.head*PAN,roll=-S.vel*.035+Math.sin(t*.8)*.006+sh*.02,bob=Math.sin(t*1.3)*.006;
-    view(IMG[T.img],z,u,.55,sh*.012,bob,roll,T.drag?.88:1);
-    // fören: bilden har relingen i mitten nertill; den följer med kursen (det är fören som svänger, inte du)
-    if(S.mode==='kör'&&k>=1){const miss=Math.abs(u-T.gap);if(miss<(T.tol||.085))pass();else crash();}
-    S.dark=lerp(S.dark,S.mode==='mörkt'?1:0,1-Math.pow(.015,dt));if(S.dark>.01){g.fillStyle=`rgba(0,0,0,${S.dark})`;g.fillRect(0,0,W,H);}
+  const end=r=>{if(S.done)return;S.done=r;if(r==='framme')bell();box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.STYR)delete window.STYR;res({result:r,small:S.small});},1000);};
+  const hit=f=>{f.hit=1;const dir0=f.x>=S.fx?1:-1;if(S.inv>0){f.vx=dir0*4;f.vz=4;f.spin=dir0*.5;skrap();S.shake=Math.max(S.shake,.3);return;}S.inv=1.8;S.small++;S.shake=1;S.slow=1;crunch();const dir=f.x>=S.fx?1:-1;f.vx=dir*(3+Math.random()*2);f.vz=5;f.spin=dir*(.4+Math.random()*.5);
+    for(let i=0;i<5;i++)brash(S.fx+dir*(1.5+Math.random()*2.5),S.z+8+Math.random()*4,1.2+Math.random()*1.6,dir*(2+Math.random()*5),3+Math.random()*5,(Math.random()-.5)*3);
+    if(S.small>=3){motor(false);S.grund=1;say('Isen trycker in skrovet. Färjan lägger sig på sidan, långsamt, och stannar.\n\nDet är grunt här. Du kan gå i land.',0);setTimeout(()=>end('grund'),4600);return;}
+    say(S.small===1?'Isen slår i skrovet. Plankorna skriker.':'Igen. Vatten på däck. En smäll till håller hon inte.',3800);};
+  // ---------- varje bildruta ----------
+  const quads=[],HULL=[[0,9,.3],[1.6,6.8,.2],[-1.6,6.8,.2],[3.1,4.4,.2],[-3.1,4.4,.2]],ATTR=[['aP',3,0],['aUV',2,12],['aA',1,20]];
+  let raf=0,last=performance.now(),keyL=0,keyR=0,padX=0,mouseX=null;
+  const tick=now=>{raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
+    // fart: lägger ut långsamt, tappar fart vid smäll, stannar på grund och vid land
+    const vmax=S.grund?0:(S.z>L?lerp(12.5,2,ss(L,L+30,S.z)):12.5)*(S.z>SK0&&S.z<SK1?.78:1);S.slow*=Math.pow(.25,dt);S.inv=Math.max(0,(S.inv||0)-dt);
+    S.v=lerp(S.v,vmax*(1-.7*S.slow),1-Math.pow(S.grund?.15:.45,dt));S.z+=S.v*dt;gen(S.z+135);
+    // styrning: tangenter och spak flyttar målet, tummen och musen sätter det
+    const kx=(keyR-keyL)+padX;if(kx)S.tx+=kx*13*dt;if(mouseX!=null&&!o.touch)S.tx=S.cx0+mouseX*17;if(S.auto)S.tx=led(S.z+9);
+    const skT=ss(SK0,SK0+30,S.z)*(1-ss(SK1-25,SK1,S.z));if(!S.grund&&!S.auto){S.tx+=3.1*skT*dt;S.cx0+=3.1*skT*dt;} // ratten drar åt styrbord
+    S.tx=clamp(S.tx,S.fx-9,S.fx+9);const ax=(S.tx-S.fx)*7-S.vx*4.2;S.vx=clamp(S.vx+ax*dt,-10,10)*(S.grund?Math.pow(.1,dt):1);S.fx+=S.vx*dt*clamp(S.v/8,0,1);
+    S.yaw=lerp(S.yaw,S.vx*.016,1-Math.pow(.02,dt));S.roll=lerp(S.roll,-S.vx*.014+(S.grund?.16:0),1-Math.pow(S.grund?.5:.03,dt));S.shake*=Math.pow(.02,dt);
+    // skuggan: kommer bakifrån, lägger sig under och bredvid färjan, släpper
+    if(S.z>SK0-10&&!S.said.sk){S.said.sk=1;motor(false);if(ac)bedG.gain.setTargetAtTime(.02,ac.currentTime,.5);setTimeout(()=>{if(!S.grund&&!S.done)say('Motorn tystnar. Färjan glider ändå.\n\nRatten drar åt styrbord, av sig själv. Håll emot.',6500);},1400);}
+    if(S.z>SK1&&!S.said.sk2){S.said.sk2=1;if(!S.grund)motor(true);if(ac)bedG.gain.setTargetAtTime(.09,ac.currentTime,1.5);thump(36,.7,1.4);}
+    S.sk=skT;S.skx=5.2+Math.sin(S.t*.5)*1.2;S.skz=lerp(-24,15,ss(SK0,SK1,S.z))+Math.sin(S.t*.7)*2;
+    if(S.z>L-60&&!S.said.slut&&!S.grund){S.said.slut=1;say('Isen glesnar. Land, någonstans där framme.',4200);}
+    if(S.z>L+26&&!S.done)end('framme');
+    if(ac)rushG.gain.setTargetAtTime(.012+.03*S.v/12.5,ac.currentTime,.2);
+    // flaken: rörelse, träff, nära ögat
+    quads.length=0;
+    for(let i=floes.length-1;i>=0;i--){const f=floes[i];f.x+=f.vx*dt;f.z+=f.vz*dt;f.rot+=f.spin*dt;f.vx*=Math.pow(.3,dt);f.vz*=Math.pow(.3,dt);f.spin*=Math.pow(.4,dt);
+      const dz=f.z-S.z;if(dz<-8){floes.splice(i,1);continue;}if(dz>140)continue;
+      if(!f.hit&&dz<10*HY/3.2+f.rz&&dz>1&&!S.grund){for(const [hx,hz0,r] of HULL){const hz=hz0*HY/3.2,ex=(S.fx+hx-f.x)/(f.rx+r),ez=(hz-dz)/(f.rz+r);if(ex*ex+ez*ez<1){hit(f);break;}}
+        if(!f.hit&&!f.near&&dz<5){const d=Math.abs(f.x-S.fx)-f.rx-3.2;if(d<1.3){f.near=1;skrap();S.shake=Math.max(S.shake,.25);}}}
+      quads.push(f);}
+    quads.sort((a,b)=>b.z-a.z);let n=0;
+    for(const f of quads){if(n>=MAXQ)break;const tu=(f.tile%3)/3,tv=((f.tile/3)|0)/2,c=Math.cos(f.rot),s=Math.sin(f.rot),cx=f.x-S.fx,cz=f.z-S.z;let j=n*36;
+      for(const q of [0,1,2,2,1,3]){const a=q&1?1:-1,b=q&2?1:-1,lx=a*f.hx,lz=b*f.hz;
+        fArr[j++]=cx+lx*c-lz*s;fArr[j++]=.02;fArr[j++]=cz+lx*s+lz*c;fArr[j++]=tu+((f.flip*a)*.5+.5)/3*.994+.001;fArr[j++]=tv+(.5-b*.5)/2*.994+.0015;fArr[j++]=f.a;}n++;}
+    // kamera
+    const sx=(Math.random()-.5)*S.shake,sy=(Math.random()-.5)*S.shake,yaw=S.yaw+sx*.03,pitch=PITCH+Math.sin(S.t*1.1)*.006+sy*.03-S.slow*.02,roll=S.roll+Math.sin(S.t*.8)*.008+sx*.04;
+    const py=1/Math.tan(FOV/2),px=py/ASP,A=(FAR+NEAR)/(FAR-NEAR),B=-2*FAR*NEAR/(FAR-NEAR);
+    S.dim=lerp(S.dim,S.done?0:1,1-Math.pow(.2,dt));const dim=S.dim*(1-.22*S.sk);
+    gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    // dimman och lyktan: spelets bild, med horisonten på kamerans horisont
+    gl.useProgram(pB.p);gl.bindBuffer(gl.ARRAY_BUFFER,bQuad);let a=pB.a('aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    const hImg=Math.max(2.5,2.76*ASP/(16/9)),wImg=hImg*(16/9)/ASP;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tBg);gl.uniform1i(pB.u.uT,0);
+    gl.uniform4f(pB.u.uBg,-Math.tan(yaw)*px,Math.tan(pitch)*py,wImg,hImg);gl.uniform1f(pB.u.uRoll,roll);gl.uniform1f(pB.u.uAsp,ASP);gl.uniform1f(pB.u.uDim,dim);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    const cam=p=>{gl.uniform1f(p.u.uH,HY);gl.uniform3f(p.u.uAng,yaw,pitch,roll);gl.uniform4f(p.u.uProj,px,py,A,B);};
+    const attr=p=>{for(const [nm,sz,off] of ATTR){const l=p.a(nm);if(l<0)continue;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,24,off);}};
+    // vattnet
+    gl.useProgram(pW.p);cam(pW);gl.bindBuffer(gl.ARRAY_BUFFER,bWat);attr(pW);
+    gl.bindTexture(gl.TEXTURE_2D,tVat);gl.uniform1i(pW.u.uT,0);gl.uniform1f(pW.u.uCamX,S.fx);gl.uniform1f(pW.u.uDist,S.z);gl.uniform1f(pW.u.uTime,S.t);gl.uniform2f(pW.u.uFog,FOG0,FOG1);gl.uniform1f(pW.u.uWake,S.fx);
+    gl.uniform4f(pW.u.uSk,S.skx,S.skz,S.sk*dim,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    // isen
+    gl.useProgram(pF.p);cam(pF);gl.bindBuffer(gl.ARRAY_BUFFER,bFl);gl.bufferSubData(gl.ARRAY_BUFFER,0,fArr.subarray(0,n*36));attr(pF);
+    gl.bindTexture(gl.TEXTURE_2D,tFlak);gl.uniform1i(pF.u.uT,0);gl.uniform1f(pF.u.uCamX,S.fx);gl.uniform2f(pF.u.uFog,FOG0,FOG1);gl.drawArrays(gl.TRIANGLES,0,n*6);
+    // snön: far emot dig med farten
+    for(let i=0;i<NS;i++){const k=i*4;sArr[k]+=(-1.6-S.vx*.5)*dt;sArr[k+1]-=1.3*dt;sArr[k+2]-=(S.v+1.5)*dt;if(sArr[k+2]<.3){sArr[k+2]+=46;sArr[k]=(Math.random()-.5)*46;}if(sArr[k+1]<0)sArr[k+1]+=9;if(sArr[k]<-23)sArr[k]+=46;if(sArr[k]>23)sArr[k]-=46;}
+    gl.useProgram(pS.p);cam(pS);gl.uniform1f(pS.u.uPx,H);gl.bindBuffer(gl.ARRAY_BUFFER,bSn);gl.bufferData(gl.ARRAY_BUFFER,sArr,gl.DYNAMIC_DRAW);a=pS.a('aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.POINTS,0,NS);
+    // fören: urklippt ur samma bild, kränger och stampar
+    const hpx=Math.max(W/(16/9),H*.62),wN=hpx*(16/9)/W,hN=hpx/H,drop=.15*hN*2,bob=Math.sin(S.t*1.3)*.008-S.slow*.03+sy*.02,br=roll*1.6,bx=-S.vx*.006+sx*.01;
+    const cr=Math.cos(br),sr=Math.sin(br),Y0=-1-drop+bob;let q=0;for(const [u,v] of [[0,1],[1,1],[0,0],[1,0]]){const lx=(u-.5)*2*wN*ASP,ly=(1-v)*2*hN;bowArr[q++]=(lx*cr-ly*sr)/ASP+bx;bowArr[q++]=Y0+lx*sr+ly*cr;bowArr[q++]=u;bowArr[q++]=v;}
+    gl.useProgram(pBow.p);gl.bindBuffer(gl.ARRAY_BUFFER,bBow);gl.bufferData(gl.ARRAY_BUFFER,bowArr,gl.DYNAMIC_DRAW);a=pBow.a('aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,16,0);a=pBow.a('aUV');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,16,8);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tBg);gl.uniform1i(pBow.u.uT,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tMask);gl.uniform1i(pBow.u.uM,1);gl.uniform1f(pBow.u.uDim,dim);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);
   };
-  const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
-  const next=()=>{S.mode='mörkt';setTimeout(()=>{S.i++;if(!steg[S.i]){silence(false);bell();return end('framme');}S.t0=performance.now();S.mode='kör';S.head=clamp(S.head*.3,-1,1);const T=steg[S.i];
-    if(T.drag){silence(true);}else silence(false);if(T.txt)say(T.txt,T.drag?7000:4800);},700);};
-  const pass=()=>{S.mode='förbi';burst(1.8,900,200,'lowpass',.25,.7);setTimeout(next,500);};
-  const crash=()=>{S.mode='smäll';S.small++;S.shake=3;scrape();
-    if(S.small>=3){say('Isen trycker in skrovet. Färjan lägger sig på sidan, långsamt, och stannar.\n\nDet är grunt här. Du kan gå i land. Du vet inte var du är.',0);setTimeout(()=>end('grund'),4200);return;}
-    say(S.small===1?'Isen skrapar längs skrovet. Det låter som naglar.':'Igen. Plankorna ger efter. Vatten på däck.',3600);setTimeout(next,1300);};
   // ---------- styrning ----------
-  const kd=e=>{if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;S.mouse=null;if(e.key==='Escape'&&S.i===0&&(performance.now()-S.t0)<2500)end('framme');};
+  const kd=e=>{if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;mouseX=null;};
   const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=0;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=0;};
-  let dragX=null,dragH=0;
-  const pm=e=>{if(o.touch){if(dragX==null)return;S.mouse=clamp(dragH+(e.clientX-dragX)/innerWidth*2.4,-1,1);}else S.mouse=clamp((e.clientX/innerWidth-.5)*2.2,-1,1);};
+  let dragX=null,dragT=0;
+  const pm=e=>{if(dragX!=null)S.tx=dragT+(e.clientX-dragX)/innerWidth*(innerWidth<innerHeight?20:30);
+    else if(!o.touch&&e.pointerType==='mouse'){const m=(e.clientX/innerWidth-.5)*2;if(mouseX==null)S.cx0=S.fx-m*17;mouseX=m;}};
   const pu=()=>{dragX=null;};
-  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointermove',pm);addEventListener('pointerup',pu);
-  cv.addEventListener('pointerdown',e=>{if(ac&&ac.state==='suspended')ac.resume();if(o.touch){dragX=e.clientX;dragH=S.head;}});
-  const pad=()=>{if(S.done)return;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(p){const x=p.axes[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)S.mouse=null;}setTimeout(pad,30);};pad();
-  if(o.debug)window.STYR={S,steg,end,set:h=>{S.mouse=null;S.head=h;S.vel=0;}};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
+  box.addEventListener('pointerdown',e=>{if(ac&&ac.state==='suspended')ac.resume();if(o.touch||e.pointerType!=='mouse'){dragX=e.clientX;dragT=S.tx;e.preventDefault();}});
+  const pad=()=>{if(S.done)return;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(p){const x=p.axes[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)mouseX=null;}setTimeout(pad,30);};pad();
+  if(o.debug)window.STYR={S,floes,led,gap,end,L,SK0,SK1};
   requestAnimationFrame(()=>{box.style.opacity='1';});raf=requestAnimationFrame(tick);
-  if(steg[0]&&steg[0].txt)say(steg[0].txt,5200);
+  setTimeout(()=>say('Flaken kommer ur dimman. Det finns en ränna genom isen.\n\nHåll färjan i den.',5600),900);
   return P;
 }

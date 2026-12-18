@@ -3,7 +3,7 @@
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=70';
 import {ELLEN} from './ellen.js?v=43';
-import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=5';
+import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -906,7 +906,7 @@ async function resa(kind,to){if(busy||!W0.nodes[to])return;
   try{for(const [n,txt] of L.ut){await dark(800);await show(n);cam.fadeT=0;busy=false;await card(txt);busy=true;}
     // vid ratten: du styr genom isen (styr.js)
     $('hud').hidden=true;AUDIO.duck(900,.02);
-    try{r=await import('./styr.js?v=1').then(m=>m.startStyr({steg:L.steg,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}catch(err){console.error(err);}
+    try{r=await import('./styr.js?v=2').then(m=>m.startStyr({langd:L.langd,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}catch(err){console.error(err);}
     AUDIO.duck(.1,1);$('hud').hidden=false;S.k.farjaN=(S.k.farjaN||0)+1;if(r.result==='grund')S.k.farjaGrund=(S.k.farjaGrund||0)+1;
     tid(FARJA_TID+(r.result==='grund'?240:0));
     if(r.result==='grund'){ride=false;await dark(400);await show(to);cam.fadeT=0;busy=false;await card(FARJA_GRUND);}

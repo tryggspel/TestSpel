@@ -41,7 +41,7 @@ export const FARJA_NODES = [
   {id:'farja_3', title:'Färjan, styrhytten', img:'farja_3'},
   {id:'farja_4', title:'Färjan, framme', img:'farja_4'}
 ];
-// färderna, från>till: avfärden (bild och text), styrningen genom isen (styr.js) och ankomsten.
+// färderna, från>till: avfärden (bild och text), färden genom isen (styr.js) och ankomsten.
 // farja_1 visar Orrholmens kaj, farja_ih Inre hamn framför fören, is_5 stranden vid Naturum.
 const UT_ORR=['farja_1','<!--ljud:bell-->Färjan lägger ut utan att någon har kastat loss. Kajen glider bort bakom dig.\n\nLyktan på relingen brinner med en låga som inte fladdrar.'];
 const UT=['farja_2','<!--ljud:bell-->Färjan lägger ut. Kajen försvinner i dimman bakom dig.\n\nIsflaken skrapar mot skrovet. Det låter som någon som knackar.'];
@@ -49,19 +49,15 @@ const RATT=['farja_3','Styrhytten lyser. Ingen står vid ratten.\n\nDu ställer 
 const IN_ORR=['farja_1','Färjeläget kommer fram ur dimman. Väntsalen. Lyktorna. Pollaren.\n\nDu kliver i land. Bakom dig är vattnet tomt.'];
 const IN_IH=['farja_ih','Rosteritornet växer fram ur dimman, och kajen nedanför. Färjan saktar in av sig själv.\n\nDu kliver i land. När du vänder dig om är vattnet tomt.'];
 const IN_MB=['is_5','Stranden nedanför Naturum. Färjan glider in mot isen och stannar.\n\n<!--ljud:breath-->Inne i skogen spelar ett positiv, långsamt och falskt, som från en karusell som har stått still i femtio år.'];
-// rännorna: gap = var den öppna rännan ligger i bilden, drag = skuggan drar ratten åt det hållet
-const R_V={img:'ranna_v',gap:.39,txt:'Flaken kommer emot dig ur dimman. Någonstans finns en ränna.'};
-const R_H={img:'ranna_h',gap:.60};
-const R_M={img:'ranna_m',gap:.50,tol:.06};
-const R_S={img:'ranna_skugga',gap:.40,drag:1,txt:'Motorn tystnar. Ratten vrider sig i dina händer, åt styrbord, som om något under ytan drog i rodret.\n\nHåll emot.'};
-const L=(ut,steg,inn)=>({ut,steg,inn});
+// langd = färdens längd i meter genom isen (styr.js)
+const L=(ut,langd,inn)=>({ut,langd,inn});
 export const FARJA_RIDE = {
-  'orr_farjelaget>ih_lofbergs':L([UT_ORR,RATT],[R_V,R_H,R_S,R_M],IN_IH),
-  'ih_lofbergs>orr_farjelaget':L([UT,RATT],[R_H,R_S,R_V,R_M],IN_ORR),
-  'orr_farjelaget>mb_naturum':L([UT_ORR,RATT],[R_M,R_S,R_H],IN_MB),
-  'mb_naturum>orr_farjelaget':L([UT,RATT],[R_V,R_S,R_M],IN_ORR),
-  'ih_lofbergs>mb_naturum':L([UT,RATT],[R_V,R_M,R_S,R_H],IN_MB),
-  'mb_naturum>ih_lofbergs':L([UT,RATT],[R_H,R_S,R_V,R_M],IN_IH)
+  'orr_farjelaget>ih_lofbergs':L([UT_ORR,RATT],560,IN_IH),
+  'ih_lofbergs>orr_farjelaget':L([UT,RATT],560,IN_ORR),
+  'orr_farjelaget>mb_naturum':L([UT_ORR,RATT],480,IN_MB),
+  'mb_naturum>orr_farjelaget':L([UT,RATT],480,IN_ORR),
+  'ih_lofbergs>mb_naturum':L([UT,RATT],620,IN_MB),
+  'mb_naturum>ih_lofbergs':L([UT,RATT],620,IN_IH)
 };
 export const FARJA_GRUND='<!--fx:blink-->Du står i snön vid vattnet. Kläderna är blöta upp till knäna.\n\nDu minns inte att du gick i land. Ute i dimman knakar isen mot ett skrov.';
 
