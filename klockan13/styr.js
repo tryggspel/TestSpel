@@ -84,8 +84,8 @@ export async function startStyr(o={}){
   const burst=(dur,f0,f1,type,vol,q=.8)=>{if(!ac)return;const s=ac.createBufferSource();s.buffer=noiseBuf();const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;const gg=ac.createGain(),t=ac.currentTime;
     f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);gg.gain.setValueAtTime(vol,t);gg.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(gg);gg.connect(lp);s.start(t);s.stop(t+dur+.05);};
   const thump=(f=55,vol=.6,d=.5)=>{if(!ac)return;const os=ac.createOscillator(),gg=ac.createGain(),t=ac.currentTime;os.frequency.setValueAtTime(f*1.8,t);os.frequency.exponentialRampToValueAtTime(f,t+.12);gg.gain.setValueAtTime(vol,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(gg);gg.connect(lp);os.start(t);os.stop(t+d+.05);};
-  const crunch=()=>{burst(1.4,2600,300,'bandpass',.6,2);burst(.5,5000,800,'highpass',.45,.5);thump(42,1,.9);setTimeout(()=>burst(.9,1400,200,'bandpass',.3,3),260);};
-  const skrap=()=>burst(.7,3200,900,'bandpass',.16,4);
+  const crunch=()=>{thump(30,1,1.6);thump(47,.8,.9);burst(1.8,420,60,'lowpass',.9,.7);burst(.9,700,140,'bandpass',.5,2.5);setTimeout(()=>{thump(26,.7,1.8);burst(1.3,300,70,'lowpass',.5,1.2);},240);setTimeout(()=>burst(.8,520,160,'bandpass',.28,5),620);};
+  const skrap=()=>{burst(.9,900,260,'bandpass',.2,3);thump(60,.2,.4);};
   const bell=()=>{if(!ac)return;const t=ac.currentTime;for(const [f,v] of [[523,.12],[1310,.05],[2100,.03]]){const os=ac.createOscillator(),gg=ac.createGain();os.frequency.value=f;gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(.0001,t+3);os.connect(gg);gg.connect(lp);os.start(t);os.stop(t+3.1);}};
   const motor=on=>{if(ac)engG.gain.setTargetAtTime(on?.07:0,ac.currentTime,.7);};
   // ---------- banan ----------
@@ -122,9 +122,9 @@ export async function startStyr(o={}){
     const vmax=S.grund?0:(S.z>L?lerp(12.5,2,ss(L,L+30,S.z)):12.5)*(S.z>SK0&&S.z<SK1?.78:1);S.slow*=Math.pow(.25,dt);S.inv=Math.max(0,(S.inv||0)-dt);
     S.v=lerp(S.v,vmax*(1-.7*S.slow),1-Math.pow(S.grund?.15:.45,dt));S.z+=S.v*dt;gen(S.z+135);
     // styrning: tangenter och spak flyttar målet, tummen och musen sätter det
-    const kx=(keyR-keyL)+padX;if(kx)S.tx+=kx*13*dt;if(mouseX!=null&&!o.touch)S.tx=S.cx0+mouseX*17;if(S.auto)S.tx=led(S.z+9);
+    const kx=(keyR-keyL)+padX;if(kx)S.tx+=kx*10*dt;if(mouseX!=null&&!o.touch)S.tx=S.cx0+mouseX*17;if(S.auto)S.tx=led(S.z+9);
     const skT=ss(SK0,SK0+30,S.z)*(1-ss(SK1-25,SK1,S.z));if(!S.grund&&!S.auto){S.tx+=3.1*skT*dt;S.cx0+=3.1*skT*dt;} // ratten drar åt styrbord
-    S.tx=clamp(S.tx,S.fx-9,S.fx+9);const ax=(S.tx-S.fx)*7-S.vx*4.2;S.vx=clamp(S.vx+ax*dt,-10,10)*(S.grund?Math.pow(.1,dt):1);S.fx+=S.vx*dt*clamp(S.v/8,0,1);
+    S.tx=clamp(S.tx,S.fx-9,S.fx+9);const ax=(S.tx-S.fx)*2.6-S.vx*2.5;S.vx=clamp(S.vx+ax*dt,-7.5,7.5)*(S.grund?Math.pow(.1,dt):1);S.fx+=S.vx*dt*clamp(S.v/8,0,1);
     S.yaw=lerp(S.yaw,S.vx*.016,1-Math.pow(.02,dt));S.roll=lerp(S.roll,-S.vx*.014+(S.grund?.16:0),1-Math.pow(S.grund?.5:.03,dt));S.shake*=Math.pow(.02,dt);
     // skuggan: kommer bakifrån, lägger sig under och bredvid färjan, släpper
     if(S.z>SK0-10&&!S.said.sk){S.said.sk=1;motor(false);if(ac)bedG.gain.setTargetAtTime(.02,ac.currentTime,.5);setTimeout(()=>{if(!S.grund&&!S.done)say('Motorn tystnar. Färjan glider ändå.\n\nRatten drar åt styrbord, av sig själv. Håll emot.',6500);},1400);}
@@ -175,7 +175,7 @@ export async function startStyr(o={}){
   const kd=e=>{if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;mouseX=null;};
   const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=0;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=0;};
   let dragX=null,dragT=0;
-  const pm=e=>{if(dragX!=null)S.tx=dragT+(e.clientX-dragX)/innerWidth*(innerWidth<innerHeight?20:30);
+  const pm=e=>{if(dragX!=null)S.tx=dragT+(e.clientX-dragX)/innerWidth*(innerWidth<innerHeight?17:25);
     else if(!o.touch&&e.pointerType==='mouse'){const m=(e.clientX/innerWidth-.5)*2;if(mouseX==null)S.cx0=S.fx-m*17;mouseX=m;}};
   const pu=()=>{dragX=null;};
   addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
