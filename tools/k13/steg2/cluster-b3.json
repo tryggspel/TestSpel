@@ -1,0 +1,5720 @@
+{
+ "areas": {
+  "mb": {
+   "code": 1,
+   "c": [
+    -960,
+    1290
+   ],
+   "zone": "park",
+   "entry": "mb_entren",
+   "name": "Mariebergsskogen",
+   "entryIn": "v9101_3",
+   "entryOut": "v9101_4"
+  },
+  "ih": {
+   "code": 2,
+   "c": [
+    230,
+    500
+   ],
+   "zone": "alv",
+   "entry": "ih_lofbergs",
+   "name": "Inre hamn",
+   "entryIn": "v9201_3",
+   "entryOut": "v9201_4"
+  },
+  "sk": {
+   "code": 3,
+   "c": [
+    -6950,
+    850
+   ],
+   "zone": "park",
+   "entry": "sk_hallplatsen",
+   "name": "Skutberget",
+   "entryIn": "v9309_3",
+   "entryOut": "v9309_4"
+  }
+ },
+ "places": [
+  {
+   "id": "mb_entren",
+   "a": "mb",
+   "x": -913.2,
+   "z": 1233,
+   "bx": -929.1,
+   "bz": 1252.3,
+   "yaw": -39.4,
+   "v": [
+    "v9101_0",
+    "v9101_1",
+    "v9101_2",
+    "v9101_3",
+    "v9101_4"
+   ]
+  },
+  {
+   "id": "mb_teatern",
+   "a": "mb",
+   "x": -957.6,
+   "z": 1257.9,
+   "bx": -959.5,
+   "bz": 1282.8,
+   "yaw": -4.3,
+   "v": [
+    "v9102_0",
+    "v9102_1",
+    "v9102_2",
+    "v9102_3",
+    "v9102_4"
+   ]
+  },
+  {
+   "id": "mb_terrassen",
+   "a": "mb",
+   "x": -966.7,
+   "z": 1185.9,
+   "bx": -965,
+   "bz": 1210.8,
+   "yaw": 3.8,
+   "v": [
+    "v9103_0",
+    "v9103_1",
+    "v9103_2",
+    "v9103_3",
+    "v9103_4"
+   ]
+  },
+  {
+   "id": "mb_holken",
+   "a": "mb",
+   "x": -979.1,
+   "z": 1298.6,
+   "bx": -956.3,
+   "bz": 1288.3,
+   "yaw": 114.3,
+   "v": [
+    "v9104_0",
+    "v9104_1",
+    "v9104_2",
+    "v9104_3",
+    "v9104_4"
+   ]
+  },
+  {
+   "id": "mb_jaktstugan",
+   "a": "mb",
+   "x": -1044.7,
+   "z": 1332.3,
+   "bx": -1022.3,
+   "bz": 1321.1,
+   "yaw": 116.6,
+   "v": [
+    "v9105_0",
+    "v9105_1",
+    "v9105_2",
+    "v9105_3",
+    "v9105_4"
+   ]
+  },
+  {
+   "id": "mb_vadersagen",
+   "a": "mb",
+   "x": -1043,
+   "z": 1246.3,
+   "bx": -1020.9,
+   "bz": 1257.9,
+   "yaw": 62.3,
+   "v": [
+    "v9106_0",
+    "v9106_1",
+    "v9106_2",
+    "v9106_3",
+    "v9106_4"
+   ]
+  },
+  {
+   "id": "mb_skvaltkvarnen",
+   "a": "mb",
+   "x": -1053.3,
+   "z": 1407.6,
+   "bx": -1037.8,
+   "bz": 1388,
+   "yaw": 141.6,
+   "v": [
+    "v9107_0",
+    "v9107_1",
+    "v9107_2",
+    "v9107_3",
+    "v9107_4"
+   ]
+  },
+  {
+   "id": "mb_kiosken",
+   "a": "mb",
+   "x": -894.9,
+   "z": 1319.5,
+   "bx": -917.7,
+   "bz": 1309.2,
+   "yaw": -114.4,
+   "v": [
+    "v9108_0",
+    "v9108_1",
+    "v9108_2",
+    "v9108_3",
+    "v9108_4"
+   ]
+  },
+  {
+   "id": "mb_fageldammen",
+   "a": "mb",
+   "x": -1006,
+   "z": 1185.1,
+   "bx": -996,
+   "bz": 1208,
+   "yaw": 23.6,
+   "v": [
+    "v9109_0",
+    "v9109_1",
+    "v9109_2",
+    "v9109_3",
+    "v9109_4"
+   ]
+  },
+  {
+   "id": "mb_naturum",
+   "a": "mb",
+   "x": -934.2,
+   "z": 1504.3,
+   "bx": -937.2,
+   "bz": 1479.5,
+   "yaw": -173.1,
+   "v": [
+    "v9110_0",
+    "v9110_1",
+    "v9110_2",
+    "v9110_3",
+    "v9110_4"
+   ]
+  },
+  {
+   "id": "mb_lillskogen",
+   "a": "mb",
+   "x": -1102.9,
+   "z": 1085.7,
+   "bx": -1088.6,
+   "bz": 1106.2,
+   "yaw": 35,
+   "v": [
+    "v9111_0",
+    "v9111_1",
+    "v9111_2",
+    "v9111_3",
+    "v9111_4"
+   ]
+  },
+  {
+   "id": "ih_lofbergs",
+   "a": "ih",
+   "x": 180.5,
+   "z": 440.8,
+   "bx": 196.6,
+   "bz": 460,
+   "yaw": 40,
+   "v": [
+    "v9201_0",
+    "v9201_1",
+    "v9201_2",
+    "v9201_3",
+    "v9201_4"
+   ]
+  },
+  {
+   "id": "ih_magasin1",
+   "a": "ih",
+   "x": 271.2,
+   "z": 468.3,
+   "bx": 251.4,
+   "bz": 483.5,
+   "yaw": -52.5,
+   "v": [
+    "v9202_0",
+    "v9202_1",
+    "v9202_2",
+    "v9202_3",
+    "v9202_4"
+   ]
+  },
+  {
+   "id": "ih_magasin3",
+   "a": "ih",
+   "x": 329.3,
+   "z": 485.9,
+   "bx": 304.5,
+   "bz": 489.4,
+   "yaw": -82,
+   "v": [
+    "v9203_0",
+    "v9203_1",
+    "v9203_2",
+    "v9203_3",
+    "v9203_4"
+   ]
+  },
+  {
+   "id": "ih_expo",
+   "a": "ih",
+   "x": 96.4,
+   "z": 458.4,
+   "bx": 120.3,
+   "bz": 465.8,
+   "yaw": 72.7,
+   "v": [
+    "v9204_0",
+    "v9204_1",
+    "v9204_2",
+    "v9204_3",
+    "v9204_4"
+   ]
+  },
+  {
+   "id": "ih_skeppet",
+   "a": "ih",
+   "x": 181.5,
+   "z": 562.4,
+   "bx": 196.9,
+   "bz": 542.7,
+   "yaw": 142.1,
+   "v": [
+    "v9205_0",
+    "v9205_1",
+    "v9205_2",
+    "v9205_3",
+    "v9205_4"
+   ]
+  },
+  {
+   "id": "ih_pramkanalen",
+   "a": "ih",
+   "x": 261.5,
+   "z": 334.4,
+   "bx": 256.9,
+   "bz": 359,
+   "yaw": -10.7,
+   "v": [
+    "v9206_0",
+    "v9206_1",
+    "v9206_2",
+    "v9206_3",
+    "v9206_4"
+   ]
+  },
+  {
+   "id": "ih_glasbruksbron",
+   "a": "ih",
+   "x": 464.6,
+   "z": 594.9,
+   "bx": 441.4,
+   "bz": 585.5,
+   "yaw": -112,
+   "v": [
+    "v9207_0",
+    "v9207_1",
+    "v9207_2",
+    "v9207_3",
+    "v9207_4"
+   ]
+  },
+  {
+   "id": "ih_bryggudden",
+   "a": "ih",
+   "x": 442.3,
+   "z": 268.8,
+   "bx": 425.4,
+   "bz": 287.2,
+   "yaw": -42.6,
+   "v": [
+    "v9208_0",
+    "v9208_1",
+    "v9208_2",
+    "v9208_3",
+    "v9208_4"
+   ]
+  },
+  {
+   "id": "sk_stranden",
+   "a": "sk",
+   "x": -6957,
+   "z": 832.5,
+   "bx": -6947.7,
+   "bz": 855.7,
+   "yaw": 21.8,
+   "v": [
+    "v9301_0",
+    "v9301_1",
+    "v9301_2",
+    "v9301_3",
+    "v9301_4"
+   ]
+  },
+  {
+   "id": "sk_klipporna",
+   "a": "sk",
+   "x": -7032.9,
+   "z": 782.2,
+   "bx": -7013.6,
+   "bz": 798,
+   "yaw": 50.7,
+   "v": [
+    "v9302_0",
+    "v9302_1",
+    "v9302_2",
+    "v9302_3",
+    "v9302_4"
+   ]
+  },
+  {
+   "id": "sk_slalom",
+   "a": "sk",
+   "x": -6908.5,
+   "z": 879.7,
+   "bx": -6928.9,
+   "bz": 865.2,
+   "yaw": -125.5,
+   "v": [
+    "v9303_0",
+    "v9303_1",
+    "v9303_2",
+    "v9303_3",
+    "v9303_4"
+   ]
+  },
+  {
+   "id": "sk_sparet",
+   "a": "sk",
+   "x": -6927.9,
+   "z": 945.9,
+   "bx": -6933.5,
+   "bz": 921.5,
+   "yaw": -167,
+   "v": [
+    "v9304_0",
+    "v9304_1",
+    "v9304_2",
+    "v9304_3",
+    "v9304_4"
+   ]
+  },
+  {
+   "id": "sk_campingen",
+   "a": "sk",
+   "x": -6876,
+   "z": 783.4,
+   "bx": -6894.6,
+   "bz": 800.1,
+   "yaw": -48,
+   "v": [
+    "v9305_0",
+    "v9305_1",
+    "v9305_2",
+    "v9305_3",
+    "v9305_4"
+   ]
+  },
+  {
+   "id": "sk_bryggan",
+   "a": "sk",
+   "x": -6976.8,
+   "z": 841.1,
+   "bx": -6953.1,
+   "bz": 849,
+   "yaw": 71.5,
+   "v": [
+    "v9306_0",
+    "v9306_1",
+    "v9306_2",
+    "v9306_3",
+    "v9306_4"
+   ]
+  },
+  {
+   "id": "sk_vindskyddet",
+   "a": "sk",
+   "x": -7065.7,
+   "z": 873.1,
+   "bx": -7041.2,
+   "bz": 868.2,
+   "yaw": 101.4,
+   "v": [
+    "v9307_0",
+    "v9307_1",
+    "v9307_2",
+    "v9307_3",
+    "v9307_4"
+   ]
+  },
+  {
+   "id": "sk_utsikten",
+   "a": "sk",
+   "x": -6983,
+   "z": 909.4,
+   "bx": -6970.8,
+   "bz": 887.6,
+   "yaw": 150.9,
+   "v": [
+    "v9308_0",
+    "v9308_1",
+    "v9308_2",
+    "v9308_3",
+    "v9308_4"
+   ]
+  },
+  {
+   "id": "sk_hallplatsen",
+   "a": "sk",
+   "x": -6834.9,
+   "z": 842.3,
+   "bx": -6859.8,
+   "bz": 844,
+   "yaw": -86.2,
+   "v": [
+    "v9309_0",
+    "v9309_1",
+    "v9309_2",
+    "v9309_3",
+    "v9309_4"
+   ]
+  },
+  {
+   "id": "mb_karusellen",
+   "a": "mb",
+   "x": -980.8,
+   "z": 1366.2,
+   "bx": -974.2,
+   "bz": 1342.1,
+   "yaw": 164.8,
+   "v": [
+    "v9112_0",
+    "v9112_1",
+    "v9112_2",
+    "v9112_3",
+    "v9112_4"
+   ]
+  },
+  {
+   "id": "mb_pariserhjulet",
+   "a": "mb",
+   "x": -917.8,
+   "z": 1397.4,
+   "bx": -926.9,
+   "bz": 1374.1,
+   "yaw": -158.6,
+   "v": [
+    "v9113_0",
+    "v9113_1",
+    "v9113_2",
+    "v9113_3",
+    "v9113_4"
+   ]
+  },
+  {
+   "id": "mb_bergochdal",
+   "a": "mb",
+   "x": -1115.8,
+   "z": 1257.2,
+   "bx": -1091.3,
+   "bz": 1262.4,
+   "yaw": 78.1,
+   "v": [
+    "v9114_0",
+    "v9114_1",
+    "v9114_2",
+    "v9114_3",
+    "v9114_4"
+   ]
+  }
+ ],
+ "nodes": {
+  "v9101_0": {
+   "id": "v9101_0",
+   "title": "Mariebergsskogens entré",
+   "zone": "park",
+   "img": "inner/v9101_0",
+   "cam": {
+    "x": -913.2,
+    "y": 0,
+    "z": 1233,
+    "yaw": 140.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9101_4"
+    },
+    {
+     "to": "mb_entren",
+     "rel": "back"
+    },
+    {
+     "to": "v9101_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9101_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9101_1": {
+   "id": "v9101_1",
+   "title": "Mariebergsskogens entré",
+   "zone": "park",
+   "img": "inner/v9101_1",
+   "cam": {
+    "x": -913.2,
+    "y": 0,
+    "z": 1233,
+    "yaw": 50.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9101_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_entren",
+     "rel": "right"
+    },
+    {
+     "to": "v9101_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9101_2": {
+   "id": "v9101_2",
+   "title": "Mariebergsskogens entré",
+   "zone": "park",
+   "img": "inner/v9101_2",
+   "cam": {
+    "x": -913.2,
+    "y": 0,
+    "z": 1233,
+    "yaw": -129.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9101_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_entren",
+     "rel": "left"
+    },
+    {
+     "to": "v9101_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9101_3": {
+   "id": "v9101_3",
+   "title": "Mariebergsskogens entré",
+   "zone": "park",
+   "img": "inner/v9101_3",
+   "cam": {
+    "x": -929.1,
+    "y": 0,
+    "z": 1252.3,
+    "yaw": -39.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_entren"
+    },
+    {
+     "to": "v9101_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9101_4": {
+   "id": "v9101_4",
+   "title": "Mariebergsskogens entré",
+   "zone": "park",
+   "img": "inner/v9101_4",
+   "cam": {
+    "x": -929.1,
+    "y": 0,
+    "z": 1252.3,
+    "yaw": 140.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9101_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9102_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Friluftsteatern"
+    },
+    {
+     "to": "v9103_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Terrassen"
+    },
+    {
+     "to": "v9108_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Ebbas kiosk"
+    }
+   ]
+  },
+  "mb_entren": {
+   "id": "mb_entren",
+   "title": "Mariebergsskogens entré",
+   "zone": "park",
+   "img": "mb_entren",
+   "cam": {
+    "x": -913.2,
+    "y": 0,
+    "z": 1233,
+    "yaw": -39.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9101_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9101_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9101_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9102_0": {
+   "id": "v9102_0",
+   "title": "Friluftsteatern",
+   "zone": "park",
+   "img": "inner/v9102_0",
+   "cam": {
+    "x": -957.6,
+    "y": 0,
+    "z": 1257.9,
+    "yaw": 175.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9102_4"
+    },
+    {
+     "to": "mb_teatern",
+     "rel": "back"
+    },
+    {
+     "to": "v9102_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9102_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9102_1": {
+   "id": "v9102_1",
+   "title": "Friluftsteatern",
+   "zone": "park",
+   "img": "inner/v9102_1",
+   "cam": {
+    "x": -957.6,
+    "y": 0,
+    "z": 1257.9,
+    "yaw": 85.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9102_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_teatern",
+     "rel": "right"
+    },
+    {
+     "to": "v9102_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9102_2": {
+   "id": "v9102_2",
+   "title": "Friluftsteatern",
+   "zone": "park",
+   "img": "inner/v9102_2",
+   "cam": {
+    "x": -957.6,
+    "y": 0,
+    "z": 1257.9,
+    "yaw": -94.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9102_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_teatern",
+     "rel": "left"
+    },
+    {
+     "to": "v9102_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9102_3": {
+   "id": "v9102_3",
+   "title": "Friluftsteatern",
+   "zone": "park",
+   "img": "inner/v9102_3",
+   "cam": {
+    "x": -959.5,
+    "y": 0,
+    "z": 1282.8,
+    "yaw": -4.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_teatern"
+    },
+    {
+     "to": "v9102_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9102_4": {
+   "id": "v9102_4",
+   "title": "Friluftsteatern",
+   "zone": "park",
+   "img": "inner/v9102_4",
+   "cam": {
+    "x": -959.5,
+    "y": 0,
+    "z": 1282.8,
+    "yaw": 175.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9102_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9104_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Holken"
+    },
+    {
+     "to": "v9101_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Mariebergsskogens entré"
+    },
+    {
+     "to": "v9106_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Vädersågen"
+    }
+   ]
+  },
+  "mb_teatern": {
+   "id": "mb_teatern",
+   "title": "Friluftsteatern",
+   "zone": "park",
+   "img": "mb_teatern",
+   "cam": {
+    "x": -957.6,
+    "y": 0,
+    "z": 1257.9,
+    "yaw": -4.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9102_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9102_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9102_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9103_0": {
+   "id": "v9103_0",
+   "title": "Terrassen",
+   "zone": "park",
+   "img": "inner/v9103_0",
+   "cam": {
+    "x": -966.7,
+    "y": 0,
+    "z": 1185.9,
+    "yaw": -176.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9103_4"
+    },
+    {
+     "to": "mb_terrassen",
+     "rel": "back"
+    },
+    {
+     "to": "v9103_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9103_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9103_1": {
+   "id": "v9103_1",
+   "title": "Terrassen",
+   "zone": "park",
+   "img": "inner/v9103_1",
+   "cam": {
+    "x": -966.7,
+    "y": 0,
+    "z": 1185.9,
+    "yaw": 93.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9103_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_terrassen",
+     "rel": "right"
+    },
+    {
+     "to": "v9103_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9103_2": {
+   "id": "v9103_2",
+   "title": "Terrassen",
+   "zone": "park",
+   "img": "inner/v9103_2",
+   "cam": {
+    "x": -966.7,
+    "y": 0,
+    "z": 1185.9,
+    "yaw": -86.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9103_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_terrassen",
+     "rel": "left"
+    },
+    {
+     "to": "v9103_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9103_3": {
+   "id": "v9103_3",
+   "title": "Terrassen",
+   "zone": "park",
+   "img": "inner/v9103_3",
+   "cam": {
+    "x": -965,
+    "y": 0,
+    "z": 1210.8,
+    "yaw": 3.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_terrassen"
+    },
+    {
+     "to": "v9103_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9103_4": {
+   "id": "v9103_4",
+   "title": "Terrassen",
+   "zone": "park",
+   "img": "inner/v9103_4",
+   "cam": {
+    "x": -965,
+    "y": 0,
+    "z": 1210.8,
+    "yaw": -176.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9103_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9109_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Fågeldammen"
+    },
+    {
+     "to": "v9101_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Mariebergsskogens entré"
+    }
+   ]
+  },
+  "mb_terrassen": {
+   "id": "mb_terrassen",
+   "title": "Terrassen",
+   "zone": "park",
+   "img": "mb_terrassen",
+   "cam": {
+    "x": -966.7,
+    "y": 0,
+    "z": 1185.9,
+    "yaw": 3.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9103_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9103_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9103_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9104_0": {
+   "id": "v9104_0",
+   "title": "Holken",
+   "zone": "park",
+   "img": "inner/v9104_0",
+   "cam": {
+    "x": -979.1,
+    "y": 0,
+    "z": 1298.6,
+    "yaw": -65.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9104_4"
+    },
+    {
+     "to": "mb_holken",
+     "rel": "back"
+    },
+    {
+     "to": "v9104_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9104_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9104_1": {
+   "id": "v9104_1",
+   "title": "Holken",
+   "zone": "park",
+   "img": "inner/v9104_1",
+   "cam": {
+    "x": -979.1,
+    "y": 0,
+    "z": 1298.6,
+    "yaw": -155.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9104_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_holken",
+     "rel": "right"
+    },
+    {
+     "to": "v9104_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9104_2": {
+   "id": "v9104_2",
+   "title": "Holken",
+   "zone": "park",
+   "img": "inner/v9104_2",
+   "cam": {
+    "x": -979.1,
+    "y": 0,
+    "z": 1298.6,
+    "yaw": 24.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9104_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_holken",
+     "rel": "left"
+    },
+    {
+     "to": "v9104_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9104_3": {
+   "id": "v9104_3",
+   "title": "Holken",
+   "zone": "park",
+   "img": "inner/v9104_3",
+   "cam": {
+    "x": -956.3,
+    "y": 0,
+    "z": 1288.3,
+    "yaw": 114.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_holken"
+    },
+    {
+     "to": "v9104_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9104_4": {
+   "id": "v9104_4",
+   "title": "Holken",
+   "zone": "park",
+   "img": "inner/v9104_4",
+   "cam": {
+    "x": -956.3,
+    "y": 0,
+    "z": 1288.3,
+    "yaw": -65.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9104_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9102_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Friluftsteatern"
+    },
+    {
+     "to": "v9108_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Ebbas kiosk"
+    },
+    {
+     "to": "v9101_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Mariebergsskogens entré"
+    }
+   ]
+  },
+  "mb_holken": {
+   "id": "mb_holken",
+   "title": "Holken",
+   "zone": "park",
+   "img": "mb_holken",
+   "cam": {
+    "x": -979.1,
+    "y": 0,
+    "z": 1298.6,
+    "yaw": 114.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9104_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9104_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9104_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9105_0": {
+   "id": "v9105_0",
+   "title": "Jakt- och fiskestugan",
+   "zone": "park",
+   "img": "inner/v9105_0",
+   "cam": {
+    "x": -1044.7,
+    "y": 0,
+    "z": 1332.3,
+    "yaw": -63.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9105_4"
+    },
+    {
+     "to": "mb_jaktstugan",
+     "rel": "back"
+    },
+    {
+     "to": "v9105_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9105_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9105_1": {
+   "id": "v9105_1",
+   "title": "Jakt- och fiskestugan",
+   "zone": "park",
+   "img": "inner/v9105_1",
+   "cam": {
+    "x": -1044.7,
+    "y": 0,
+    "z": 1332.3,
+    "yaw": -153.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9105_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_jaktstugan",
+     "rel": "right"
+    },
+    {
+     "to": "v9105_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9105_2": {
+   "id": "v9105_2",
+   "title": "Jakt- och fiskestugan",
+   "zone": "park",
+   "img": "inner/v9105_2",
+   "cam": {
+    "x": -1044.7,
+    "y": 0,
+    "z": 1332.3,
+    "yaw": 26.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9105_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_jaktstugan",
+     "rel": "left"
+    },
+    {
+     "to": "v9105_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9105_3": {
+   "id": "v9105_3",
+   "title": "Jakt- och fiskestugan",
+   "zone": "park",
+   "img": "inner/v9105_3",
+   "cam": {
+    "x": -1022.3,
+    "y": 0,
+    "z": 1321.1,
+    "yaw": 116.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_jaktstugan"
+    },
+    {
+     "to": "v9105_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9105_4": {
+   "id": "v9105_4",
+   "title": "Jakt- och fiskestugan",
+   "zone": "park",
+   "img": "inner/v9105_4",
+   "cam": {
+    "x": -1022.3,
+    "y": 0,
+    "z": 1321.1,
+    "yaw": -63.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9105_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9112_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Karusellen"
+    },
+    {
+     "to": "v9106_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Vädersågen"
+    },
+    {
+     "to": "v9102_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Friluftsteatern"
+    }
+   ]
+  },
+  "mb_jaktstugan": {
+   "id": "mb_jaktstugan",
+   "title": "Jakt- och fiskestugan",
+   "zone": "park",
+   "img": "mb_jaktstugan",
+   "cam": {
+    "x": -1044.7,
+    "y": 0,
+    "z": 1332.3,
+    "yaw": 116.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9105_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9105_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9105_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9106_0": {
+   "id": "v9106_0",
+   "title": "Vädersågen",
+   "zone": "park",
+   "img": "inner/v9106_0",
+   "cam": {
+    "x": -1043,
+    "y": 0,
+    "z": 1246.3,
+    "yaw": -117.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9106_4"
+    },
+    {
+     "to": "mb_vadersagen",
+     "rel": "back"
+    },
+    {
+     "to": "v9106_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9106_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9106_1": {
+   "id": "v9106_1",
+   "title": "Vädersågen",
+   "zone": "park",
+   "img": "inner/v9106_1",
+   "cam": {
+    "x": -1043,
+    "y": 0,
+    "z": 1246.3,
+    "yaw": 152.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9106_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_vadersagen",
+     "rel": "right"
+    },
+    {
+     "to": "v9106_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9106_2": {
+   "id": "v9106_2",
+   "title": "Vädersågen",
+   "zone": "park",
+   "img": "inner/v9106_2",
+   "cam": {
+    "x": -1043,
+    "y": 0,
+    "z": 1246.3,
+    "yaw": -27.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9106_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_vadersagen",
+     "rel": "left"
+    },
+    {
+     "to": "v9106_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9106_3": {
+   "id": "v9106_3",
+   "title": "Vädersågen",
+   "zone": "park",
+   "img": "inner/v9106_3",
+   "cam": {
+    "x": -1020.9,
+    "y": 0,
+    "z": 1257.9,
+    "yaw": 62.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_vadersagen"
+    },
+    {
+     "to": "v9106_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9106_4": {
+   "id": "v9106_4",
+   "title": "Vädersågen",
+   "zone": "park",
+   "img": "inner/v9106_4",
+   "cam": {
+    "x": -1020.9,
+    "y": 0,
+    "z": 1257.9,
+    "yaw": -117.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9106_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9109_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Fågeldammen"
+    },
+    {
+     "to": "v9105_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Jakt- och fiskestugan"
+    },
+    {
+     "to": "v9102_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Friluftsteatern"
+    }
+   ]
+  },
+  "mb_vadersagen": {
+   "id": "mb_vadersagen",
+   "title": "Vädersågen",
+   "zone": "park",
+   "img": "mb_vadersagen",
+   "cam": {
+    "x": -1043,
+    "y": 0,
+    "z": 1246.3,
+    "yaw": 62.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9106_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9106_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9106_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9107_0": {
+   "id": "v9107_0",
+   "title": "Skvaltkvarnen",
+   "zone": "park",
+   "img": "inner/v9107_0",
+   "cam": {
+    "x": -1053.3,
+    "y": 0,
+    "z": 1407.6,
+    "yaw": -38.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9107_4"
+    },
+    {
+     "to": "mb_skvaltkvarnen",
+     "rel": "back"
+    },
+    {
+     "to": "v9107_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9107_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9107_1": {
+   "id": "v9107_1",
+   "title": "Skvaltkvarnen",
+   "zone": "park",
+   "img": "inner/v9107_1",
+   "cam": {
+    "x": -1053.3,
+    "y": 0,
+    "z": 1407.6,
+    "yaw": -128.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9107_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_skvaltkvarnen",
+     "rel": "right"
+    },
+    {
+     "to": "v9107_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9107_2": {
+   "id": "v9107_2",
+   "title": "Skvaltkvarnen",
+   "zone": "park",
+   "img": "inner/v9107_2",
+   "cam": {
+    "x": -1053.3,
+    "y": 0,
+    "z": 1407.6,
+    "yaw": 51.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9107_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_skvaltkvarnen",
+     "rel": "left"
+    },
+    {
+     "to": "v9107_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9107_3": {
+   "id": "v9107_3",
+   "title": "Skvaltkvarnen",
+   "zone": "park",
+   "img": "inner/v9107_3",
+   "cam": {
+    "x": -1037.8,
+    "y": 0,
+    "z": 1388,
+    "yaw": 141.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_skvaltkvarnen"
+    },
+    {
+     "to": "v9107_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9107_4": {
+   "id": "v9107_4",
+   "title": "Skvaltkvarnen",
+   "zone": "park",
+   "img": "inner/v9107_4",
+   "cam": {
+    "x": -1037.8,
+    "y": 0,
+    "z": 1388,
+    "yaw": -38.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9107_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9105_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Jakt- och fiskestugan"
+    },
+    {
+     "to": "v9110_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Naturum vid älven"
+    },
+    {
+     "to": "v9114_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Berg- och dalbanan"
+    }
+   ]
+  },
+  "mb_skvaltkvarnen": {
+   "id": "mb_skvaltkvarnen",
+   "title": "Skvaltkvarnen",
+   "zone": "park",
+   "img": "mb_skvaltkvarnen",
+   "cam": {
+    "x": -1053.3,
+    "y": 0,
+    "z": 1407.6,
+    "yaw": 141.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9107_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9107_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9107_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9108_0": {
+   "id": "v9108_0",
+   "title": "Ebbas kiosk",
+   "zone": "park",
+   "img": "inner/v9108_0",
+   "cam": {
+    "x": -894.9,
+    "y": 0,
+    "z": 1319.5,
+    "yaw": 65.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9108_4"
+    },
+    {
+     "to": "mb_kiosken",
+     "rel": "back"
+    },
+    {
+     "to": "v9108_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9108_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9108_1": {
+   "id": "v9108_1",
+   "title": "Ebbas kiosk",
+   "zone": "park",
+   "img": "inner/v9108_1",
+   "cam": {
+    "x": -894.9,
+    "y": 0,
+    "z": 1319.5,
+    "yaw": -24.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9108_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_kiosken",
+     "rel": "right"
+    },
+    {
+     "to": "v9108_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9108_2": {
+   "id": "v9108_2",
+   "title": "Ebbas kiosk",
+   "zone": "park",
+   "img": "inner/v9108_2",
+   "cam": {
+    "x": -894.9,
+    "y": 0,
+    "z": 1319.5,
+    "yaw": 155.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9108_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_kiosken",
+     "rel": "left"
+    },
+    {
+     "to": "v9108_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9108_3": {
+   "id": "v9108_3",
+   "title": "Ebbas kiosk",
+   "zone": "park",
+   "img": "inner/v9108_3",
+   "cam": {
+    "x": -917.7,
+    "y": 0,
+    "z": 1309.2,
+    "yaw": -114.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_kiosken"
+    },
+    {
+     "to": "v9108_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9108_4": {
+   "id": "v9108_4",
+   "title": "Ebbas kiosk",
+   "zone": "park",
+   "img": "inner/v9108_4",
+   "cam": {
+    "x": -917.7,
+    "y": 0,
+    "z": 1309.2,
+    "yaw": 65.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9108_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9104_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Holken"
+    },
+    {
+     "to": "v9101_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Mariebergsskogens entré"
+    },
+    {
+     "to": "v9112_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Karusellen"
+    }
+   ]
+  },
+  "mb_kiosken": {
+   "id": "mb_kiosken",
+   "title": "Ebbas kiosk",
+   "zone": "park",
+   "img": "mb_kiosken",
+   "cam": {
+    "x": -894.9,
+    "y": 0,
+    "z": 1319.5,
+    "yaw": -114.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9108_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9108_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9108_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9109_0": {
+   "id": "v9109_0",
+   "title": "Fågeldammen",
+   "zone": "park",
+   "img": "inner/v9109_0",
+   "cam": {
+    "x": -1006,
+    "y": 0,
+    "z": 1185.1,
+    "yaw": -156.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9109_4"
+    },
+    {
+     "to": "mb_fageldammen",
+     "rel": "back"
+    },
+    {
+     "to": "v9109_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9109_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9109_1": {
+   "id": "v9109_1",
+   "title": "Fågeldammen",
+   "zone": "park",
+   "img": "inner/v9109_1",
+   "cam": {
+    "x": -1006,
+    "y": 0,
+    "z": 1185.1,
+    "yaw": 113.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9109_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_fageldammen",
+     "rel": "right"
+    },
+    {
+     "to": "v9109_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9109_2": {
+   "id": "v9109_2",
+   "title": "Fågeldammen",
+   "zone": "park",
+   "img": "inner/v9109_2",
+   "cam": {
+    "x": -1006,
+    "y": 0,
+    "z": 1185.1,
+    "yaw": -66.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9109_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_fageldammen",
+     "rel": "left"
+    },
+    {
+     "to": "v9109_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9109_3": {
+   "id": "v9109_3",
+   "title": "Fågeldammen",
+   "zone": "park",
+   "img": "inner/v9109_3",
+   "cam": {
+    "x": -996,
+    "y": 0,
+    "z": 1208,
+    "yaw": 23.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_fageldammen"
+    },
+    {
+     "to": "v9109_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9109_4": {
+   "id": "v9109_4",
+   "title": "Fågeldammen",
+   "zone": "park",
+   "img": "inner/v9109_4",
+   "cam": {
+    "x": -996,
+    "y": 0,
+    "z": 1208,
+    "yaw": -156.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9109_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9103_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Terrassen"
+    },
+    {
+     "to": "v9106_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Vädersågen"
+    },
+    {
+     "to": "v9101_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Mariebergsskogens entré"
+    }
+   ]
+  },
+  "mb_fageldammen": {
+   "id": "mb_fageldammen",
+   "title": "Fågeldammen",
+   "zone": "park",
+   "img": "mb_fageldammen",
+   "cam": {
+    "x": -1006,
+    "y": 0,
+    "z": 1185.1,
+    "yaw": 23.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9109_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9109_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9109_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9110_0": {
+   "id": "v9110_0",
+   "title": "Naturum vid älven",
+   "zone": "park",
+   "img": "inner/v9110_0",
+   "cam": {
+    "x": -934.2,
+    "y": 0,
+    "z": 1504.3,
+    "yaw": 6.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9110_4"
+    },
+    {
+     "to": "mb_naturum",
+     "rel": "back"
+    },
+    {
+     "to": "v9110_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9110_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9110_1": {
+   "id": "v9110_1",
+   "title": "Naturum vid älven",
+   "zone": "park",
+   "img": "inner/v9110_1",
+   "cam": {
+    "x": -934.2,
+    "y": 0,
+    "z": 1504.3,
+    "yaw": -83.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9110_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_naturum",
+     "rel": "right"
+    },
+    {
+     "to": "v9110_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9110_2": {
+   "id": "v9110_2",
+   "title": "Naturum vid älven",
+   "zone": "park",
+   "img": "inner/v9110_2",
+   "cam": {
+    "x": -934.2,
+    "y": 0,
+    "z": 1504.3,
+    "yaw": 96.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9110_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_naturum",
+     "rel": "left"
+    },
+    {
+     "to": "v9110_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9110_3": {
+   "id": "v9110_3",
+   "title": "Naturum vid älven",
+   "zone": "park",
+   "img": "inner/v9110_3",
+   "cam": {
+    "x": -937.2,
+    "y": 0,
+    "z": 1479.5,
+    "yaw": -173.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_naturum"
+    },
+    {
+     "to": "v9110_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9110_4": {
+   "id": "v9110_4",
+   "title": "Naturum vid älven",
+   "zone": "park",
+   "img": "inner/v9110_4",
+   "cam": {
+    "x": -937.2,
+    "y": 0,
+    "z": 1479.5,
+    "yaw": 6.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9110_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9113_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Pariserhjulet"
+    }
+   ]
+  },
+  "mb_naturum": {
+   "id": "mb_naturum",
+   "title": "Naturum vid älven",
+   "zone": "park",
+   "img": "mb_naturum",
+   "cam": {
+    "x": -934.2,
+    "y": 0,
+    "z": 1504.3,
+    "yaw": -173.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9110_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9110_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9110_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9111_0": {
+   "id": "v9111_0",
+   "title": "Lillskogen",
+   "zone": "park",
+   "img": "inner/v9111_0",
+   "cam": {
+    "x": -1102.9,
+    "y": 0,
+    "z": 1085.7,
+    "yaw": -145,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9111_4"
+    },
+    {
+     "to": "mb_lillskogen",
+     "rel": "back"
+    },
+    {
+     "to": "v9111_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9111_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9111_1": {
+   "id": "v9111_1",
+   "title": "Lillskogen",
+   "zone": "park",
+   "img": "inner/v9111_1",
+   "cam": {
+    "x": -1102.9,
+    "y": 0,
+    "z": 1085.7,
+    "yaw": 125,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9111_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_lillskogen",
+     "rel": "right"
+    },
+    {
+     "to": "v9111_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9111_2": {
+   "id": "v9111_2",
+   "title": "Lillskogen",
+   "zone": "park",
+   "img": "inner/v9111_2",
+   "cam": {
+    "x": -1102.9,
+    "y": 0,
+    "z": 1085.7,
+    "yaw": -55,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9111_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_lillskogen",
+     "rel": "left"
+    },
+    {
+     "to": "v9111_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9111_3": {
+   "id": "v9111_3",
+   "title": "Lillskogen",
+   "zone": "park",
+   "img": "inner/v9111_3",
+   "cam": {
+    "x": -1088.6,
+    "y": 0,
+    "z": 1106.2,
+    "yaw": 35,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_lillskogen"
+    },
+    {
+     "to": "v9111_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9111_4": {
+   "id": "v9111_4",
+   "title": "Lillskogen",
+   "zone": "park",
+   "img": "inner/v9111_4",
+   "cam": {
+    "x": -1088.6,
+    "y": 0,
+    "z": 1106.2,
+    "yaw": -145,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9111_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9109_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Fågeldammen"
+    }
+   ]
+  },
+  "mb_lillskogen": {
+   "id": "mb_lillskogen",
+   "title": "Lillskogen",
+   "zone": "park",
+   "img": "mb_lillskogen",
+   "cam": {
+    "x": -1102.9,
+    "y": 0,
+    "z": 1085.7,
+    "yaw": 35,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9111_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9111_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9111_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9112_0": {
+   "id": "v9112_0",
+   "title": "Karusellen",
+   "zone": "park",
+   "img": "inner/v9112_0",
+   "cam": {
+    "x": -980.8,
+    "y": 0,
+    "z": 1366.2,
+    "yaw": -15.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9112_4"
+    },
+    {
+     "to": "mb_karusellen",
+     "rel": "back"
+    },
+    {
+     "to": "v9112_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9112_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9112_1": {
+   "id": "v9112_1",
+   "title": "Karusellen",
+   "zone": "park",
+   "img": "inner/v9112_1",
+   "cam": {
+    "x": -980.8,
+    "y": 0,
+    "z": 1366.2,
+    "yaw": -105.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9112_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_karusellen",
+     "rel": "right"
+    },
+    {
+     "to": "v9112_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9112_2": {
+   "id": "v9112_2",
+   "title": "Karusellen",
+   "zone": "park",
+   "img": "inner/v9112_2",
+   "cam": {
+    "x": -980.8,
+    "y": 0,
+    "z": 1366.2,
+    "yaw": 74.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9112_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_karusellen",
+     "rel": "left"
+    },
+    {
+     "to": "v9112_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9112_3": {
+   "id": "v9112_3",
+   "title": "Karusellen",
+   "zone": "park",
+   "img": "inner/v9112_3",
+   "cam": {
+    "x": -974.2,
+    "y": 0,
+    "z": 1342.1,
+    "yaw": 164.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_karusellen"
+    },
+    {
+     "to": "v9112_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9112_4": {
+   "id": "v9112_4",
+   "title": "Karusellen",
+   "zone": "park",
+   "img": "inner/v9112_4",
+   "cam": {
+    "x": -974.2,
+    "y": 0,
+    "z": 1342.1,
+    "yaw": -15.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9112_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9105_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Jakt- och fiskestugan"
+    },
+    {
+     "to": "v9104_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Holken"
+    },
+    {
+     "to": "v9113_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Pariserhjulet"
+    }
+   ]
+  },
+  "mb_karusellen": {
+   "id": "mb_karusellen",
+   "title": "Karusellen",
+   "zone": "park",
+   "img": "mb_karusellen",
+   "cam": {
+    "x": -980.8,
+    "y": 0,
+    "z": 1366.2,
+    "yaw": 164.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9112_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9112_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9112_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9113_0": {
+   "id": "v9113_0",
+   "title": "Pariserhjulet",
+   "zone": "park",
+   "img": "inner/v9113_0",
+   "cam": {
+    "x": -917.8,
+    "y": 0,
+    "z": 1397.4,
+    "yaw": 21.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9113_4"
+    },
+    {
+     "to": "mb_pariserhjulet",
+     "rel": "back"
+    },
+    {
+     "to": "v9113_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9113_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9113_1": {
+   "id": "v9113_1",
+   "title": "Pariserhjulet",
+   "zone": "park",
+   "img": "inner/v9113_1",
+   "cam": {
+    "x": -917.8,
+    "y": 0,
+    "z": 1397.4,
+    "yaw": -68.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9113_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_pariserhjulet",
+     "rel": "right"
+    },
+    {
+     "to": "v9113_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9113_2": {
+   "id": "v9113_2",
+   "title": "Pariserhjulet",
+   "zone": "park",
+   "img": "inner/v9113_2",
+   "cam": {
+    "x": -917.8,
+    "y": 0,
+    "z": 1397.4,
+    "yaw": 111.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9113_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_pariserhjulet",
+     "rel": "left"
+    },
+    {
+     "to": "v9113_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9113_3": {
+   "id": "v9113_3",
+   "title": "Pariserhjulet",
+   "zone": "park",
+   "img": "inner/v9113_3",
+   "cam": {
+    "x": -926.9,
+    "y": 0,
+    "z": 1374.1,
+    "yaw": -158.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_pariserhjulet"
+    },
+    {
+     "to": "v9113_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9113_4": {
+   "id": "v9113_4",
+   "title": "Pariserhjulet",
+   "zone": "park",
+   "img": "inner/v9113_4",
+   "cam": {
+    "x": -926.9,
+    "y": 0,
+    "z": 1374.1,
+    "yaw": 21.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9113_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9112_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Karusellen"
+    },
+    {
+     "to": "v9107_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Skvaltkvarnen"
+    }
+   ]
+  },
+  "mb_pariserhjulet": {
+   "id": "mb_pariserhjulet",
+   "title": "Pariserhjulet",
+   "zone": "park",
+   "img": "mb_pariserhjulet",
+   "cam": {
+    "x": -917.8,
+    "y": 0,
+    "z": 1397.4,
+    "yaw": -158.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9113_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9113_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9113_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9114_0": {
+   "id": "v9114_0",
+   "title": "Berg- och dalbanan",
+   "zone": "park",
+   "img": "inner/v9114_0",
+   "cam": {
+    "x": -1115.8,
+    "y": 0,
+    "z": 1257.2,
+    "yaw": -101.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9114_4"
+    },
+    {
+     "to": "mb_bergochdal",
+     "rel": "back"
+    },
+    {
+     "to": "v9114_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9114_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9114_1": {
+   "id": "v9114_1",
+   "title": "Berg- och dalbanan",
+   "zone": "park",
+   "img": "inner/v9114_1",
+   "cam": {
+    "x": -1115.8,
+    "y": 0,
+    "z": 1257.2,
+    "yaw": 168.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9114_2",
+     "rel": "back"
+    },
+    {
+     "to": "mb_bergochdal",
+     "rel": "right"
+    },
+    {
+     "to": "v9114_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9114_2": {
+   "id": "v9114_2",
+   "title": "Berg- och dalbanan",
+   "zone": "park",
+   "img": "inner/v9114_2",
+   "cam": {
+    "x": -1115.8,
+    "y": 0,
+    "z": 1257.2,
+    "yaw": -11.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9114_1",
+     "rel": "back"
+    },
+    {
+     "to": "mb_bergochdal",
+     "rel": "left"
+    },
+    {
+     "to": "v9114_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9114_3": {
+   "id": "v9114_3",
+   "title": "Berg- och dalbanan",
+   "zone": "park",
+   "img": "inner/v9114_3",
+   "cam": {
+    "x": -1091.3,
+    "y": 0,
+    "z": 1262.4,
+    "yaw": 78.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "mb_bergochdal"
+    },
+    {
+     "to": "v9114_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9114_4": {
+   "id": "v9114_4",
+   "title": "Berg- och dalbanan",
+   "zone": "park",
+   "img": "inner/v9114_4",
+   "cam": {
+    "x": -1091.3,
+    "y": 0,
+    "z": 1262.4,
+    "yaw": -101.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9114_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9106_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Vädersågen"
+    },
+    {
+     "to": "v9107_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Skvaltkvarnen"
+    },
+    {
+     "to": "v9111_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Lillskogen"
+    }
+   ]
+  },
+  "mb_bergochdal": {
+   "id": "mb_bergochdal",
+   "title": "Berg- och dalbanan",
+   "zone": "park",
+   "img": "mb_bergochdal",
+   "cam": {
+    "x": -1115.8,
+    "y": 0,
+    "z": 1257.2,
+    "yaw": 78.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9114_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9114_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9114_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9201_0": {
+   "id": "v9201_0",
+   "title": "Rosteritornet",
+   "zone": "alv",
+   "img": "inner/v9201_0",
+   "cam": {
+    "x": 180.5,
+    "y": 0,
+    "z": 440.8,
+    "yaw": -140,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9201_4"
+    },
+    {
+     "to": "ih_lofbergs",
+     "rel": "back"
+    },
+    {
+     "to": "v9201_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9201_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9201_1": {
+   "id": "v9201_1",
+   "title": "Rosteritornet",
+   "zone": "alv",
+   "img": "inner/v9201_1",
+   "cam": {
+    "x": 180.5,
+    "y": 0,
+    "z": 440.8,
+    "yaw": 130,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9201_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_lofbergs",
+     "rel": "right"
+    },
+    {
+     "to": "v9201_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9201_2": {
+   "id": "v9201_2",
+   "title": "Rosteritornet",
+   "zone": "alv",
+   "img": "inner/v9201_2",
+   "cam": {
+    "x": 180.5,
+    "y": 0,
+    "z": 440.8,
+    "yaw": -50,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9201_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_lofbergs",
+     "rel": "left"
+    },
+    {
+     "to": "v9201_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9201_3": {
+   "id": "v9201_3",
+   "title": "Rosteritornet",
+   "zone": "alv",
+   "img": "inner/v9201_3",
+   "cam": {
+    "x": 196.6,
+    "y": 0,
+    "z": 460,
+    "yaw": 40,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_lofbergs"
+    },
+    {
+     "to": "v9201_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9201_4": {
+   "id": "v9201_4",
+   "title": "Rosteritornet",
+   "zone": "alv",
+   "img": "inner/v9201_4",
+   "cam": {
+    "x": 196.6,
+    "y": 0,
+    "z": 460,
+    "yaw": -140,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9201_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9202_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Magasin 1"
+    },
+    {
+     "to": "v9204_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Expositionshuset"
+    },
+    {
+     "to": "v9206_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Pråmkanalen"
+    }
+   ]
+  },
+  "ih_lofbergs": {
+   "id": "ih_lofbergs",
+   "title": "Rosteritornet",
+   "zone": "alv",
+   "img": "ih_lofbergs",
+   "cam": {
+    "x": 180.5,
+    "y": 0,
+    "z": 440.8,
+    "yaw": 40,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9201_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9201_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9201_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9202_0": {
+   "id": "v9202_0",
+   "title": "Magasin 1",
+   "zone": "alv",
+   "img": "inner/v9202_0",
+   "cam": {
+    "x": 271.2,
+    "y": 0,
+    "z": 468.3,
+    "yaw": 127.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9202_4"
+    },
+    {
+     "to": "ih_magasin1",
+     "rel": "back"
+    },
+    {
+     "to": "v9202_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9202_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9202_1": {
+   "id": "v9202_1",
+   "title": "Magasin 1",
+   "zone": "alv",
+   "img": "inner/v9202_1",
+   "cam": {
+    "x": 271.2,
+    "y": 0,
+    "z": 468.3,
+    "yaw": 37.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9202_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_magasin1",
+     "rel": "right"
+    },
+    {
+     "to": "v9202_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9202_2": {
+   "id": "v9202_2",
+   "title": "Magasin 1",
+   "zone": "alv",
+   "img": "inner/v9202_2",
+   "cam": {
+    "x": 271.2,
+    "y": 0,
+    "z": 468.3,
+    "yaw": -142.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9202_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_magasin1",
+     "rel": "left"
+    },
+    {
+     "to": "v9202_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9202_3": {
+   "id": "v9202_3",
+   "title": "Magasin 1",
+   "zone": "alv",
+   "img": "inner/v9202_3",
+   "cam": {
+    "x": 251.4,
+    "y": 0,
+    "z": 483.5,
+    "yaw": -52.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_magasin1"
+    },
+    {
+     "to": "v9202_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9202_4": {
+   "id": "v9202_4",
+   "title": "Magasin 1",
+   "zone": "alv",
+   "img": "inner/v9202_4",
+   "cam": {
+    "x": 251.4,
+    "y": 0,
+    "z": 483.5,
+    "yaw": 127.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9202_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9203_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Magasin 3"
+    },
+    {
+     "to": "v9201_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Rosteritornet"
+    },
+    {
+     "to": "v9205_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Skeppet"
+    }
+   ]
+  },
+  "ih_magasin1": {
+   "id": "ih_magasin1",
+   "title": "Magasin 1",
+   "zone": "alv",
+   "img": "ih_magasin1",
+   "cam": {
+    "x": 271.2,
+    "y": 0,
+    "z": 468.3,
+    "yaw": -52.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9202_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9202_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9202_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9203_0": {
+   "id": "v9203_0",
+   "title": "Magasin 3",
+   "zone": "alv",
+   "img": "inner/v9203_0",
+   "cam": {
+    "x": 329.3,
+    "y": 0,
+    "z": 485.9,
+    "yaw": 98,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9203_4"
+    },
+    {
+     "to": "ih_magasin3",
+     "rel": "back"
+    },
+    {
+     "to": "v9203_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9203_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9203_1": {
+   "id": "v9203_1",
+   "title": "Magasin 3",
+   "zone": "alv",
+   "img": "inner/v9203_1",
+   "cam": {
+    "x": 329.3,
+    "y": 0,
+    "z": 485.9,
+    "yaw": 8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9203_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_magasin3",
+     "rel": "right"
+    },
+    {
+     "to": "v9203_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9203_2": {
+   "id": "v9203_2",
+   "title": "Magasin 3",
+   "zone": "alv",
+   "img": "inner/v9203_2",
+   "cam": {
+    "x": 329.3,
+    "y": 0,
+    "z": 485.9,
+    "yaw": -172,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9203_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_magasin3",
+     "rel": "left"
+    },
+    {
+     "to": "v9203_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9203_3": {
+   "id": "v9203_3",
+   "title": "Magasin 3",
+   "zone": "alv",
+   "img": "inner/v9203_3",
+   "cam": {
+    "x": 304.5,
+    "y": 0,
+    "z": 489.4,
+    "yaw": -82,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_magasin3"
+    },
+    {
+     "to": "v9203_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9203_4": {
+   "id": "v9203_4",
+   "title": "Magasin 3",
+   "zone": "alv",
+   "img": "inner/v9203_4",
+   "cam": {
+    "x": 304.5,
+    "y": 0,
+    "z": 489.4,
+    "yaw": 98,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9203_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9202_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Magasin 1"
+    },
+    {
+     "to": "v9206_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Pråmkanalen"
+    },
+    {
+     "to": "v9207_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Glasbruksbron"
+    }
+   ]
+  },
+  "ih_magasin3": {
+   "id": "ih_magasin3",
+   "title": "Magasin 3",
+   "zone": "alv",
+   "img": "ih_magasin3",
+   "cam": {
+    "x": 329.3,
+    "y": 0,
+    "z": 485.9,
+    "yaw": -82,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9203_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9203_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9203_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9204_0": {
+   "id": "v9204_0",
+   "title": "Expositionshuset",
+   "zone": "alv",
+   "img": "inner/v9204_0",
+   "cam": {
+    "x": 96.4,
+    "y": 0,
+    "z": 458.4,
+    "yaw": -107.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9204_4"
+    },
+    {
+     "to": "ih_expo",
+     "rel": "back"
+    },
+    {
+     "to": "v9204_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9204_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9204_1": {
+   "id": "v9204_1",
+   "title": "Expositionshuset",
+   "zone": "alv",
+   "img": "inner/v9204_1",
+   "cam": {
+    "x": 96.4,
+    "y": 0,
+    "z": 458.4,
+    "yaw": 162.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9204_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_expo",
+     "rel": "right"
+    },
+    {
+     "to": "v9204_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9204_2": {
+   "id": "v9204_2",
+   "title": "Expositionshuset",
+   "zone": "alv",
+   "img": "inner/v9204_2",
+   "cam": {
+    "x": 96.4,
+    "y": 0,
+    "z": 458.4,
+    "yaw": -17.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9204_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_expo",
+     "rel": "left"
+    },
+    {
+     "to": "v9204_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9204_3": {
+   "id": "v9204_3",
+   "title": "Expositionshuset",
+   "zone": "alv",
+   "img": "inner/v9204_3",
+   "cam": {
+    "x": 120.3,
+    "y": 0,
+    "z": 465.8,
+    "yaw": 72.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_expo"
+    },
+    {
+     "to": "v9204_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9204_4": {
+   "id": "v9204_4",
+   "title": "Expositionshuset",
+   "zone": "alv",
+   "img": "inner/v9204_4",
+   "cam": {
+    "x": 120.3,
+    "y": 0,
+    "z": 465.8,
+    "yaw": -107.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9204_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9201_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Rosteritornet"
+    },
+    {
+     "to": "v9206_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Pråmkanalen"
+    }
+   ]
+  },
+  "ih_expo": {
+   "id": "ih_expo",
+   "title": "Expositionshuset",
+   "zone": "alv",
+   "img": "ih_expo",
+   "cam": {
+    "x": 96.4,
+    "y": 0,
+    "z": 458.4,
+    "yaw": 72.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9204_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9204_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9204_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9205_0": {
+   "id": "v9205_0",
+   "title": "Skeppet",
+   "zone": "alv",
+   "img": "inner/v9205_0",
+   "cam": {
+    "x": 181.5,
+    "y": 0,
+    "z": 562.4,
+    "yaw": -37.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9205_4"
+    },
+    {
+     "to": "ih_skeppet",
+     "rel": "back"
+    },
+    {
+     "to": "v9205_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9205_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9205_1": {
+   "id": "v9205_1",
+   "title": "Skeppet",
+   "zone": "alv",
+   "img": "inner/v9205_1",
+   "cam": {
+    "x": 181.5,
+    "y": 0,
+    "z": 562.4,
+    "yaw": -127.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9205_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_skeppet",
+     "rel": "right"
+    },
+    {
+     "to": "v9205_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9205_2": {
+   "id": "v9205_2",
+   "title": "Skeppet",
+   "zone": "alv",
+   "img": "inner/v9205_2",
+   "cam": {
+    "x": 181.5,
+    "y": 0,
+    "z": 562.4,
+    "yaw": 52.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9205_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_skeppet",
+     "rel": "left"
+    },
+    {
+     "to": "v9205_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9205_3": {
+   "id": "v9205_3",
+   "title": "Skeppet",
+   "zone": "alv",
+   "img": "inner/v9205_3",
+   "cam": {
+    "x": 196.9,
+    "y": 0,
+    "z": 542.7,
+    "yaw": 142.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_skeppet"
+    },
+    {
+     "to": "v9205_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9205_4": {
+   "id": "v9205_4",
+   "title": "Skeppet",
+   "zone": "alv",
+   "img": "inner/v9205_4",
+   "cam": {
+    "x": 196.9,
+    "y": 0,
+    "z": 542.7,
+    "yaw": -37.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9205_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9202_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Magasin 1"
+    },
+    {
+     "to": "v9204_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Expositionshuset"
+    },
+    {
+     "to": "v9207_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Glasbruksbron"
+    }
+   ]
+  },
+  "ih_skeppet": {
+   "id": "ih_skeppet",
+   "title": "Skeppet",
+   "zone": "alv",
+   "img": "ih_skeppet",
+   "cam": {
+    "x": 181.5,
+    "y": 0,
+    "z": 562.4,
+    "yaw": 142.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9205_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9205_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9205_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9206_0": {
+   "id": "v9206_0",
+   "title": "Pråmkanalen",
+   "zone": "alv",
+   "img": "inner/v9206_0",
+   "cam": {
+    "x": 261.5,
+    "y": 0,
+    "z": 334.4,
+    "yaw": 169.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9206_4"
+    },
+    {
+     "to": "ih_pramkanalen",
+     "rel": "back"
+    },
+    {
+     "to": "v9206_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9206_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9206_1": {
+   "id": "v9206_1",
+   "title": "Pråmkanalen",
+   "zone": "alv",
+   "img": "inner/v9206_1",
+   "cam": {
+    "x": 261.5,
+    "y": 0,
+    "z": 334.4,
+    "yaw": 79.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9206_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_pramkanalen",
+     "rel": "right"
+    },
+    {
+     "to": "v9206_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9206_2": {
+   "id": "v9206_2",
+   "title": "Pråmkanalen",
+   "zone": "alv",
+   "img": "inner/v9206_2",
+   "cam": {
+    "x": 261.5,
+    "y": 0,
+    "z": 334.4,
+    "yaw": -100.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9206_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_pramkanalen",
+     "rel": "left"
+    },
+    {
+     "to": "v9206_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9206_3": {
+   "id": "v9206_3",
+   "title": "Pråmkanalen",
+   "zone": "alv",
+   "img": "inner/v9206_3",
+   "cam": {
+    "x": 256.9,
+    "y": 0,
+    "z": 359,
+    "yaw": -10.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_pramkanalen"
+    },
+    {
+     "to": "v9206_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9206_4": {
+   "id": "v9206_4",
+   "title": "Pråmkanalen",
+   "zone": "alv",
+   "img": "inner/v9206_4",
+   "cam": {
+    "x": 256.9,
+    "y": 0,
+    "z": 359,
+    "yaw": 169.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9206_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9201_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Rosteritornet"
+    },
+    {
+     "to": "v9208_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Bryggudden"
+    }
+   ]
+  },
+  "ih_pramkanalen": {
+   "id": "ih_pramkanalen",
+   "title": "Pråmkanalen",
+   "zone": "alv",
+   "img": "ih_pramkanalen",
+   "cam": {
+    "x": 261.5,
+    "y": 0,
+    "z": 334.4,
+    "yaw": -10.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9206_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9206_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9206_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9207_0": {
+   "id": "v9207_0",
+   "title": "Glasbruksbron",
+   "zone": "alv",
+   "img": "inner/v9207_0",
+   "cam": {
+    "x": 464.6,
+    "y": 0,
+    "z": 594.9,
+    "yaw": 68,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9207_4"
+    },
+    {
+     "to": "ih_glasbruksbron",
+     "rel": "back"
+    },
+    {
+     "to": "v9207_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9207_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9207_1": {
+   "id": "v9207_1",
+   "title": "Glasbruksbron",
+   "zone": "alv",
+   "img": "inner/v9207_1",
+   "cam": {
+    "x": 464.6,
+    "y": 0,
+    "z": 594.9,
+    "yaw": -22,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9207_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_glasbruksbron",
+     "rel": "right"
+    },
+    {
+     "to": "v9207_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9207_2": {
+   "id": "v9207_2",
+   "title": "Glasbruksbron",
+   "zone": "alv",
+   "img": "inner/v9207_2",
+   "cam": {
+    "x": 464.6,
+    "y": 0,
+    "z": 594.9,
+    "yaw": 158,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9207_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_glasbruksbron",
+     "rel": "left"
+    },
+    {
+     "to": "v9207_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9207_3": {
+   "id": "v9207_3",
+   "title": "Glasbruksbron",
+   "zone": "alv",
+   "img": "inner/v9207_3",
+   "cam": {
+    "x": 441.4,
+    "y": 0,
+    "z": 585.5,
+    "yaw": -112,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_glasbruksbron"
+    },
+    {
+     "to": "v9207_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9207_4": {
+   "id": "v9207_4",
+   "title": "Glasbruksbron",
+   "zone": "alv",
+   "img": "inner/v9207_4",
+   "cam": {
+    "x": 441.4,
+    "y": 0,
+    "z": 585.5,
+    "yaw": 68,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9207_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9203_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Magasin 3"
+    },
+    {
+     "to": "v9208_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Bryggudden"
+    }
+   ]
+  },
+  "ih_glasbruksbron": {
+   "id": "ih_glasbruksbron",
+   "title": "Glasbruksbron",
+   "zone": "alv",
+   "img": "ih_glasbruksbron",
+   "cam": {
+    "x": 464.6,
+    "y": 0,
+    "z": 594.9,
+    "yaw": -112,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9207_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9207_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9207_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9208_0": {
+   "id": "v9208_0",
+   "title": "Bryggudden",
+   "zone": "alv",
+   "img": "inner/v9208_0",
+   "cam": {
+    "x": 442.3,
+    "y": 0,
+    "z": 268.8,
+    "yaw": 137.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9208_4"
+    },
+    {
+     "to": "ih_bryggudden",
+     "rel": "back"
+    },
+    {
+     "to": "v9208_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9208_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9208_1": {
+   "id": "v9208_1",
+   "title": "Bryggudden",
+   "zone": "alv",
+   "img": "inner/v9208_1",
+   "cam": {
+    "x": 442.3,
+    "y": 0,
+    "z": 268.8,
+    "yaw": 47.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9208_2",
+     "rel": "back"
+    },
+    {
+     "to": "ih_bryggudden",
+     "rel": "right"
+    },
+    {
+     "to": "v9208_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9208_2": {
+   "id": "v9208_2",
+   "title": "Bryggudden",
+   "zone": "alv",
+   "img": "inner/v9208_2",
+   "cam": {
+    "x": 442.3,
+    "y": 0,
+    "z": 268.8,
+    "yaw": -132.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9208_1",
+     "rel": "back"
+    },
+    {
+     "to": "ih_bryggudden",
+     "rel": "left"
+    },
+    {
+     "to": "v9208_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9208_3": {
+   "id": "v9208_3",
+   "title": "Bryggudden",
+   "zone": "alv",
+   "img": "inner/v9208_3",
+   "cam": {
+    "x": 425.4,
+    "y": 0,
+    "z": 287.2,
+    "yaw": -42.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "ih_bryggudden"
+    },
+    {
+     "to": "v9208_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9208_4": {
+   "id": "v9208_4",
+   "title": "Bryggudden",
+   "zone": "alv",
+   "img": "inner/v9208_4",
+   "cam": {
+    "x": 425.4,
+    "y": 0,
+    "z": 287.2,
+    "yaw": 137.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9208_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9206_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Pråmkanalen"
+    }
+   ]
+  },
+  "ih_bryggudden": {
+   "id": "ih_bryggudden",
+   "title": "Bryggudden",
+   "zone": "alv",
+   "img": "ih_bryggudden",
+   "cam": {
+    "x": 442.3,
+    "y": 0,
+    "z": 268.8,
+    "yaw": -42.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9208_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9208_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9208_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9301_0": {
+   "id": "v9301_0",
+   "title": "Skutbergets strand",
+   "zone": "park",
+   "img": "inner/v9301_0",
+   "cam": {
+    "x": -6957,
+    "y": 0,
+    "z": 832.5,
+    "yaw": -158.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9301_4"
+    },
+    {
+     "to": "sk_stranden",
+     "rel": "back"
+    },
+    {
+     "to": "v9301_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9301_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9301_1": {
+   "id": "v9301_1",
+   "title": "Skutbergets strand",
+   "zone": "park",
+   "img": "inner/v9301_1",
+   "cam": {
+    "x": -6957,
+    "y": 0,
+    "z": 832.5,
+    "yaw": 111.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9301_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_stranden",
+     "rel": "right"
+    },
+    {
+     "to": "v9301_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9301_2": {
+   "id": "v9301_2",
+   "title": "Skutbergets strand",
+   "zone": "park",
+   "img": "inner/v9301_2",
+   "cam": {
+    "x": -6957,
+    "y": 0,
+    "z": 832.5,
+    "yaw": -68.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9301_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_stranden",
+     "rel": "left"
+    },
+    {
+     "to": "v9301_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9301_3": {
+   "id": "v9301_3",
+   "title": "Skutbergets strand",
+   "zone": "park",
+   "img": "inner/v9301_3",
+   "cam": {
+    "x": -6947.7,
+    "y": 0,
+    "z": 855.7,
+    "yaw": 21.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_stranden"
+    },
+    {
+     "to": "v9301_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9301_4": {
+   "id": "v9301_4",
+   "title": "Skutbergets strand",
+   "zone": "park",
+   "img": "inner/v9301_4",
+   "cam": {
+    "x": -6947.7,
+    "y": 0,
+    "z": 855.7,
+    "yaw": -158.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9301_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9303_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Slalombacken"
+    },
+    {
+     "to": "v9308_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Utsikten"
+    },
+    {
+     "to": "v9305_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Campingen"
+    }
+   ]
+  },
+  "sk_stranden": {
+   "id": "sk_stranden",
+   "title": "Skutbergets strand",
+   "zone": "park",
+   "img": "sk_stranden",
+   "cam": {
+    "x": -6957,
+    "y": 0,
+    "z": 832.5,
+    "yaw": 21.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9301_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9301_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9301_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9302_0": {
+   "id": "v9302_0",
+   "title": "Klipporna",
+   "zone": "park",
+   "img": "inner/v9302_0",
+   "cam": {
+    "x": -7032.9,
+    "y": 0,
+    "z": 782.2,
+    "yaw": -129.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9302_4"
+    },
+    {
+     "to": "sk_klipporna",
+     "rel": "back"
+    },
+    {
+     "to": "v9302_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9302_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9302_1": {
+   "id": "v9302_1",
+   "title": "Klipporna",
+   "zone": "park",
+   "img": "inner/v9302_1",
+   "cam": {
+    "x": -7032.9,
+    "y": 0,
+    "z": 782.2,
+    "yaw": 140.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9302_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_klipporna",
+     "rel": "right"
+    },
+    {
+     "to": "v9302_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9302_2": {
+   "id": "v9302_2",
+   "title": "Klipporna",
+   "zone": "park",
+   "img": "inner/v9302_2",
+   "cam": {
+    "x": -7032.9,
+    "y": 0,
+    "z": 782.2,
+    "yaw": -39.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9302_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_klipporna",
+     "rel": "left"
+    },
+    {
+     "to": "v9302_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9302_3": {
+   "id": "v9302_3",
+   "title": "Klipporna",
+   "zone": "park",
+   "img": "inner/v9302_3",
+   "cam": {
+    "x": -7013.6,
+    "y": 0,
+    "z": 798,
+    "yaw": 50.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_klipporna"
+    },
+    {
+     "to": "v9302_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9302_4": {
+   "id": "v9302_4",
+   "title": "Klipporna",
+   "zone": "park",
+   "img": "inner/v9302_4",
+   "cam": {
+    "x": -7013.6,
+    "y": 0,
+    "z": 798,
+    "yaw": -129.3,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9302_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9307_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Vindskyddet"
+    },
+    {
+     "to": "v9306_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Hopptornet"
+    }
+   ]
+  },
+  "sk_klipporna": {
+   "id": "sk_klipporna",
+   "title": "Klipporna",
+   "zone": "park",
+   "img": "sk_klipporna",
+   "cam": {
+    "x": -7032.9,
+    "y": 0,
+    "z": 782.2,
+    "yaw": 50.7,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9302_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9302_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9302_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9303_0": {
+   "id": "v9303_0",
+   "title": "Slalombacken",
+   "zone": "park",
+   "img": "inner/v9303_0",
+   "cam": {
+    "x": -6908.5,
+    "y": 0,
+    "z": 879.7,
+    "yaw": 54.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9303_4"
+    },
+    {
+     "to": "sk_slalom",
+     "rel": "back"
+    },
+    {
+     "to": "v9303_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9303_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9303_1": {
+   "id": "v9303_1",
+   "title": "Slalombacken",
+   "zone": "park",
+   "img": "inner/v9303_1",
+   "cam": {
+    "x": -6908.5,
+    "y": 0,
+    "z": 879.7,
+    "yaw": -35.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9303_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_slalom",
+     "rel": "right"
+    },
+    {
+     "to": "v9303_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9303_2": {
+   "id": "v9303_2",
+   "title": "Slalombacken",
+   "zone": "park",
+   "img": "inner/v9303_2",
+   "cam": {
+    "x": -6908.5,
+    "y": 0,
+    "z": 879.7,
+    "yaw": 144.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9303_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_slalom",
+     "rel": "left"
+    },
+    {
+     "to": "v9303_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9303_3": {
+   "id": "v9303_3",
+   "title": "Slalombacken",
+   "zone": "park",
+   "img": "inner/v9303_3",
+   "cam": {
+    "x": -6928.9,
+    "y": 0,
+    "z": 865.2,
+    "yaw": -125.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_slalom"
+    },
+    {
+     "to": "v9303_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9303_4": {
+   "id": "v9303_4",
+   "title": "Slalombacken",
+   "zone": "park",
+   "img": "inner/v9303_4",
+   "cam": {
+    "x": -6928.9,
+    "y": 0,
+    "z": 865.2,
+    "yaw": 54.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9303_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9301_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Skutbergets strand"
+    },
+    {
+     "to": "v9308_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Utsikten"
+    },
+    {
+     "to": "v9309_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Sista hållplatsen"
+    }
+   ]
+  },
+  "sk_slalom": {
+   "id": "sk_slalom",
+   "title": "Slalombacken",
+   "zone": "park",
+   "img": "sk_slalom",
+   "cam": {
+    "x": -6908.5,
+    "y": 0,
+    "z": 879.7,
+    "yaw": -125.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9303_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9303_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9303_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9304_0": {
+   "id": "v9304_0",
+   "title": "Elljusspåret",
+   "zone": "park",
+   "img": "inner/v9304_0",
+   "cam": {
+    "x": -6927.9,
+    "y": 0,
+    "z": 945.9,
+    "yaw": 13,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9304_4"
+    },
+    {
+     "to": "sk_sparet",
+     "rel": "back"
+    },
+    {
+     "to": "v9304_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9304_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9304_1": {
+   "id": "v9304_1",
+   "title": "Elljusspåret",
+   "zone": "park",
+   "img": "inner/v9304_1",
+   "cam": {
+    "x": -6927.9,
+    "y": 0,
+    "z": 945.9,
+    "yaw": -77,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9304_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_sparet",
+     "rel": "right"
+    },
+    {
+     "to": "v9304_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9304_2": {
+   "id": "v9304_2",
+   "title": "Elljusspåret",
+   "zone": "park",
+   "img": "inner/v9304_2",
+   "cam": {
+    "x": -6927.9,
+    "y": 0,
+    "z": 945.9,
+    "yaw": 103,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9304_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_sparet",
+     "rel": "left"
+    },
+    {
+     "to": "v9304_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9304_3": {
+   "id": "v9304_3",
+   "title": "Elljusspåret",
+   "zone": "park",
+   "img": "inner/v9304_3",
+   "cam": {
+    "x": -6933.5,
+    "y": 0,
+    "z": 921.5,
+    "yaw": -167,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_sparet"
+    },
+    {
+     "to": "v9304_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9304_4": {
+   "id": "v9304_4",
+   "title": "Elljusspåret",
+   "zone": "park",
+   "img": "inner/v9304_4",
+   "cam": {
+    "x": -6933.5,
+    "y": 0,
+    "z": 921.5,
+    "yaw": 13,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9304_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9308_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Utsikten"
+    },
+    {
+     "to": "v9309_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Sista hållplatsen"
+    },
+    {
+     "to": "v9307_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Vindskyddet"
+    }
+   ]
+  },
+  "sk_sparet": {
+   "id": "sk_sparet",
+   "title": "Elljusspåret",
+   "zone": "park",
+   "img": "sk_sparet",
+   "cam": {
+    "x": -6927.9,
+    "y": 0,
+    "z": 945.9,
+    "yaw": -167,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9304_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9304_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9304_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9305_0": {
+   "id": "v9305_0",
+   "title": "Campingen",
+   "zone": "park",
+   "img": "inner/v9305_0",
+   "cam": {
+    "x": -6876,
+    "y": 0,
+    "z": 783.4,
+    "yaw": 132,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9305_4"
+    },
+    {
+     "to": "sk_campingen",
+     "rel": "back"
+    },
+    {
+     "to": "v9305_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9305_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9305_1": {
+   "id": "v9305_1",
+   "title": "Campingen",
+   "zone": "park",
+   "img": "inner/v9305_1",
+   "cam": {
+    "x": -6876,
+    "y": 0,
+    "z": 783.4,
+    "yaw": 42,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9305_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_campingen",
+     "rel": "right"
+    },
+    {
+     "to": "v9305_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9305_2": {
+   "id": "v9305_2",
+   "title": "Campingen",
+   "zone": "park",
+   "img": "inner/v9305_2",
+   "cam": {
+    "x": -6876,
+    "y": 0,
+    "z": 783.4,
+    "yaw": -138,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9305_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_campingen",
+     "rel": "left"
+    },
+    {
+     "to": "v9305_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9305_3": {
+   "id": "v9305_3",
+   "title": "Campingen",
+   "zone": "park",
+   "img": "inner/v9305_3",
+   "cam": {
+    "x": -6894.6,
+    "y": 0,
+    "z": 800.1,
+    "yaw": -48,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_campingen"
+    },
+    {
+     "to": "v9305_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9305_4": {
+   "id": "v9305_4",
+   "title": "Campingen",
+   "zone": "park",
+   "img": "inner/v9305_4",
+   "cam": {
+    "x": -6894.6,
+    "y": 0,
+    "z": 800.1,
+    "yaw": 132,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9305_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9309_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Sista hållplatsen"
+    },
+    {
+     "to": "v9303_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Slalombacken"
+    }
+   ]
+  },
+  "sk_campingen": {
+   "id": "sk_campingen",
+   "title": "Campingen",
+   "zone": "park",
+   "img": "sk_campingen",
+   "cam": {
+    "x": -6876,
+    "y": 0,
+    "z": 783.4,
+    "yaw": -48,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9305_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9305_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9305_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9306_0": {
+   "id": "v9306_0",
+   "title": "Hopptornet",
+   "zone": "park",
+   "img": "inner/v9306_0",
+   "cam": {
+    "x": -6976.8,
+    "y": 0,
+    "z": 841.1,
+    "yaw": -108.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9306_4"
+    },
+    {
+     "to": "sk_bryggan",
+     "rel": "back"
+    },
+    {
+     "to": "v9306_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9306_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9306_1": {
+   "id": "v9306_1",
+   "title": "Hopptornet",
+   "zone": "park",
+   "img": "inner/v9306_1",
+   "cam": {
+    "x": -6976.8,
+    "y": 0,
+    "z": 841.1,
+    "yaw": 161.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9306_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_bryggan",
+     "rel": "right"
+    },
+    {
+     "to": "v9306_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9306_2": {
+   "id": "v9306_2",
+   "title": "Hopptornet",
+   "zone": "park",
+   "img": "inner/v9306_2",
+   "cam": {
+    "x": -6976.8,
+    "y": 0,
+    "z": 841.1,
+    "yaw": -18.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9306_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_bryggan",
+     "rel": "left"
+    },
+    {
+     "to": "v9306_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9306_3": {
+   "id": "v9306_3",
+   "title": "Hopptornet",
+   "zone": "park",
+   "img": "inner/v9306_3",
+   "cam": {
+    "x": -6953.1,
+    "y": 0,
+    "z": 849,
+    "yaw": 71.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_bryggan"
+    },
+    {
+     "to": "v9306_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9306_4": {
+   "id": "v9306_4",
+   "title": "Hopptornet",
+   "zone": "park",
+   "img": "inner/v9306_4",
+   "cam": {
+    "x": -6953.1,
+    "y": 0,
+    "z": 849,
+    "yaw": -108.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9306_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9301_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Skutbergets strand"
+    },
+    {
+     "to": "v9308_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Utsikten"
+    },
+    {
+     "to": "v9305_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Campingen"
+    }
+   ]
+  },
+  "sk_bryggan": {
+   "id": "sk_bryggan",
+   "title": "Hopptornet",
+   "zone": "park",
+   "img": "sk_bryggan",
+   "cam": {
+    "x": -6976.8,
+    "y": 0,
+    "z": 841.1,
+    "yaw": 71.5,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9306_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9306_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9306_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9307_0": {
+   "id": "v9307_0",
+   "title": "Vindskyddet",
+   "zone": "park",
+   "img": "inner/v9307_0",
+   "cam": {
+    "x": -7065.7,
+    "y": 0,
+    "z": 873.1,
+    "yaw": -78.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9307_4"
+    },
+    {
+     "to": "sk_vindskyddet",
+     "rel": "back"
+    },
+    {
+     "to": "v9307_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9307_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9307_1": {
+   "id": "v9307_1",
+   "title": "Vindskyddet",
+   "zone": "park",
+   "img": "inner/v9307_1",
+   "cam": {
+    "x": -7065.7,
+    "y": 0,
+    "z": 873.1,
+    "yaw": -168.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9307_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_vindskyddet",
+     "rel": "right"
+    },
+    {
+     "to": "v9307_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9307_2": {
+   "id": "v9307_2",
+   "title": "Vindskyddet",
+   "zone": "park",
+   "img": "inner/v9307_2",
+   "cam": {
+    "x": -7065.7,
+    "y": 0,
+    "z": 873.1,
+    "yaw": 11.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9307_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_vindskyddet",
+     "rel": "left"
+    },
+    {
+     "to": "v9307_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9307_3": {
+   "id": "v9307_3",
+   "title": "Vindskyddet",
+   "zone": "park",
+   "img": "inner/v9307_3",
+   "cam": {
+    "x": -7041.2,
+    "y": 0,
+    "z": 868.2,
+    "yaw": 101.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_vindskyddet"
+    },
+    {
+     "to": "v9307_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9307_4": {
+   "id": "v9307_4",
+   "title": "Vindskyddet",
+   "zone": "park",
+   "img": "inner/v9307_4",
+   "cam": {
+    "x": -7041.2,
+    "y": 0,
+    "z": 868.2,
+    "yaw": -78.6,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9307_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9308_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Utsikten"
+    },
+    {
+     "to": "v9302_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Klipporna"
+    }
+   ]
+  },
+  "sk_vindskyddet": {
+   "id": "sk_vindskyddet",
+   "title": "Vindskyddet",
+   "zone": "park",
+   "img": "sk_vindskyddet",
+   "cam": {
+    "x": -7065.7,
+    "y": 0,
+    "z": 873.1,
+    "yaw": 101.4,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9307_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9307_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9307_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9308_0": {
+   "id": "v9308_0",
+   "title": "Utsikten",
+   "zone": "park",
+   "img": "inner/v9308_0",
+   "cam": {
+    "x": -6983,
+    "y": 0,
+    "z": 909.4,
+    "yaw": -29.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9308_4"
+    },
+    {
+     "to": "sk_utsikten",
+     "rel": "back"
+    },
+    {
+     "to": "v9308_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9308_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9308_1": {
+   "id": "v9308_1",
+   "title": "Utsikten",
+   "zone": "park",
+   "img": "inner/v9308_1",
+   "cam": {
+    "x": -6983,
+    "y": 0,
+    "z": 909.4,
+    "yaw": -119.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9308_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_utsikten",
+     "rel": "right"
+    },
+    {
+     "to": "v9308_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9308_2": {
+   "id": "v9308_2",
+   "title": "Utsikten",
+   "zone": "park",
+   "img": "inner/v9308_2",
+   "cam": {
+    "x": -6983,
+    "y": 0,
+    "z": 909.4,
+    "yaw": 60.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9308_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_utsikten",
+     "rel": "left"
+    },
+    {
+     "to": "v9308_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9308_3": {
+   "id": "v9308_3",
+   "title": "Utsikten",
+   "zone": "park",
+   "img": "inner/v9308_3",
+   "cam": {
+    "x": -6970.8,
+    "y": 0,
+    "z": 887.6,
+    "yaw": 150.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_utsikten"
+    },
+    {
+     "to": "v9308_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9308_4": {
+   "id": "v9308_4",
+   "title": "Utsikten",
+   "zone": "park",
+   "img": "inner/v9308_4",
+   "cam": {
+    "x": -6970.8,
+    "y": 0,
+    "z": 887.6,
+    "yaw": -29.1,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9308_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9301_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Skutbergets strand"
+    },
+    {
+     "to": "v9304_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Elljusspåret"
+    },
+    {
+     "to": "v9307_3",
+     "rel": "left",
+     "turn": 1,
+     "label": "Vindskyddet"
+    }
+   ]
+  },
+  "sk_utsikten": {
+   "id": "sk_utsikten",
+   "title": "Utsikten",
+   "zone": "park",
+   "img": "sk_utsikten",
+   "cam": {
+    "x": -6983,
+    "y": 0,
+    "z": 909.4,
+    "yaw": 150.9,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9308_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9308_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9308_2",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9309_0": {
+   "id": "v9309_0",
+   "title": "Sista hållplatsen",
+   "zone": "park",
+   "img": "inner/v9309_0",
+   "cam": {
+    "x": -6834.9,
+    "y": 0,
+    "z": 842.3,
+    "yaw": 93.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9309_4"
+    },
+    {
+     "to": "sk_hallplatsen",
+     "rel": "back"
+    },
+    {
+     "to": "v9309_1",
+     "rel": "right"
+    },
+    {
+     "to": "v9309_2",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9309_1": {
+   "id": "v9309_1",
+   "title": "Sista hållplatsen",
+   "zone": "park",
+   "img": "inner/v9309_1",
+   "cam": {
+    "x": -6834.9,
+    "y": 0,
+    "z": 842.3,
+    "yaw": 3.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9309_2",
+     "rel": "back"
+    },
+    {
+     "to": "sk_hallplatsen",
+     "rel": "right"
+    },
+    {
+     "to": "v9309_0",
+     "rel": "left"
+    }
+   ]
+  },
+  "v9309_2": {
+   "id": "v9309_2",
+   "title": "Sista hållplatsen",
+   "zone": "park",
+   "img": "inner/v9309_2",
+   "cam": {
+    "x": -6834.9,
+    "y": 0,
+    "z": 842.3,
+    "yaw": -176.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9309_1",
+     "rel": "back"
+    },
+    {
+     "to": "sk_hallplatsen",
+     "rel": "left"
+    },
+    {
+     "to": "v9309_0",
+     "rel": "right"
+    }
+   ]
+  },
+  "v9309_3": {
+   "id": "v9309_3",
+   "title": "Sista hållplatsen",
+   "zone": "park",
+   "img": "inner/v9309_3",
+   "cam": {
+    "x": -6859.8,
+    "y": 0,
+    "z": 844,
+    "yaw": -86.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "sk_hallplatsen"
+    },
+    {
+     "to": "v9309_4",
+     "rel": "back"
+    }
+   ]
+  },
+  "v9309_4": {
+   "id": "v9309_4",
+   "title": "Sista hållplatsen",
+   "zone": "park",
+   "img": "inner/v9309_4",
+   "cam": {
+    "x": -6859.8,
+    "y": 0,
+    "z": 844,
+    "yaw": 93.8,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9309_3",
+     "rel": "back"
+    },
+    {
+     "to": "v9305_3",
+     "rel": "right",
+     "turn": 1,
+     "label": "Campingen"
+    },
+    {
+     "to": "v9303_3",
+     "rel": "ahead",
+     "turn": 1,
+     "label": "Slalombacken"
+    }
+   ]
+  },
+  "sk_hallplatsen": {
+   "id": "sk_hallplatsen",
+   "title": "Sista hållplatsen",
+   "zone": "park",
+   "img": "sk_hallplatsen",
+   "cam": {
+    "x": -6834.9,
+    "y": 0,
+    "z": 842.3,
+    "yaw": -86.2,
+    "pitch": 3
+   },
+   "exits": [
+    {
+     "to": "v9309_0",
+     "rel": "back"
+    },
+    {
+     "to": "v9309_1",
+     "rel": "left"
+    },
+    {
+     "to": "v9309_2",
+     "rel": "right"
+    }
+   ]
+  }
+ }
+}

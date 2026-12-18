@@ -836,7 +836,9 @@ for(const [node,list] of Object.entries(OL_SPOTS)) SPOTS[node] = (SPOTS[node]||[
 // De två första gångerna är det fisk. Sedan drar det nedåt, och i håven ligger sådant någon har tappat. Den sista gången håvar du inte.
 const FISKE_NOTE={fisk:'Tjärnen under ekan: en öring ur det svarta vattnet, kall som sten. Jag släppte tillbaka den',vante:'Tjärnen under ekan: det jag drog upp var en barnvante. Den var torr på insidan. En gran på andra sidan var borta',
   nyckel:'Tjärnen under ekan: en hotellnyckel på mässingsbricka. 313. Den var varm',slut:'Tjärnen under ekan: den sista gången håvade jag inte. Granarna gick in i dimman. Linan gick uppåt. Det knackade ovanifrån'};
-SPOTS.strand=(SPOTS.strand||[]).concat([{id:'spo', x:.23, y:.66, label:'Ekan', when:s=>s.night>=2&&s.night<=4&&!s.k.fiskeSlut,
+// Fisket är vilande (2026-12-18): koden finns kvar men ekan syns inte i spelet. Sätt FISKE_PA = true för att ta tillbaka det.
+const FISKE_PA = false;
+SPOTS.strand=(SPOTS.strand||[]).concat([{id:'spo', x:.23, y:.66, label:'Ekan', when:s=>FISKE_PA&&s.night>=2&&s.night<=4&&!s.k.fiskeSlut,
   act:(s,a)=>{ if(!a.fiske) return a.say('Under ekan lyser en lykta. Du låter den vara.');
     const go=()=>a.fiske({n:s.k.fiske||0,p:'t'},r=>{ const got=(r&&r.got)||[]; for(const g of got) if(FISKE_NOTE[g]) a.note(FISKE_NOTE[g]); if(r&&r.n!=null) s.k.fiske=r.n;
       if(r&&r.result==='slut'){ s.k.fiskeSlut=1; a.sfx('crack'); return a.say('Du ligger på rygg i snön bredvid ekan. Du minns inte att du kröp ut.\n\nDu lyfter på relingen. Där under finns bara snö nu, hårt packad, som om den har legat där hela vintern.\n\nDu har flugan i handen. Linan går från den rakt ner i snön. Den är spänd.'); }

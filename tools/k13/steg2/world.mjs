@@ -124,6 +124,27 @@ for (const X of EXTRA) {
     if (d < od) { od = d; outBest = v.id; } }
   if (outBest) { nodes[X.inside].exits.push({ to: outBest, rel: X.out, turn: 1, door: 1 }); edges.push([X.inside, outBest]); }
 }
+// Områden med vackra platser (cluster.mjs): platserna och vyerna runt dem. Där gatorna är nära (70 m) leder en pil ut
+// på gatan och in från den. Resten sköter flygningen: dolda utgångar (fly) mellan områdets entré och närmaste gatubild.
+const CX = path.join(here, 'cluster-b3.json');
+if (fs.existsSync(CX)) { const C = JSON.parse(fs.readFileSync(CX, 'utf8'));
+  const has = id => id.startsWith('v9') ? !!S.done[id] || fs.existsSync(path.resolve(here, '../../../klockan13/img/' + C.nodes[id].img + '.jpg')) : fs.existsSync(path.resolve(here, '../../../klockan13/img/' + C.nodes[id].img + '.jpg'));
+  const okC = new Set(Object.keys(C.nodes).filter(has));
+  for (const id of okC) nodes[id] = { ...C.nodes[id], exits: C.nodes[id].exits.filter(e => okC.has(e.to)) };
+  const free = (n, pref) => ['left', 'right', 'ahead'].sort((x, y) => (y === pref) - (x === pref)).find(r => !n.exits.some(e => e.rel === r || (r === 'ahead' && !e.rel)));
+  let near = 0;
+  for (const p of C.places) { const v3 = p.v[3], v4 = p.v[4]; if (!okC.has(v3) || !okC.has(v4)) continue;
+    let best = null, bd = 70; for (const v of views) { const d = Math.hypot(v.x - p.bx, v.z - p.bz); if (d < bd) { bd = d; best = v; } }
+    if (!best) continue;
+    const n4 = nodes[v4], b = Math.atan2(...(() => { const f = fwd(n4.cam), dx = best.x - p.bx, dz = best.z - p.bz; return [f[0] * dz - f[1] * dx, f[0] * dx + f[1] * dz]; })()) * 180 / Math.PI;
+    const r4 = free(n4, Math.abs(b) < 45 ? 'ahead' : b > 0 ? 'right' : 'left'); if (r4) { n4.exits.push({ to: best.id, rel: r4, turn: 1, label: title(best) }); edges.push([v4, best.id]); }
+    const nb = nodes[best.id], r0 = free(nb, 'right'); if (r0) { nb.exits.push({ to: v3, rel: r0, turn: 1, label: nodes[p.id]?.title || C.nodes[v3].title }); edges.push([best.id, v3]); near++; } }
+  let fly = 0;
+  for (const A of Object.values(C.areas)) { if (!okC.has(A.entryIn) || !okC.has(A.entryOut)) continue; const e = C.nodes[A.entryIn].cam;
+    let best = null, bd = 1e9; for (const v of views) { const d = Math.hypot(v.x - e.x, v.z - e.z); if (d < bd) { bd = d; best = v; } }
+    nodes[A.entryOut].exits.push({ to: best.id, rel: 'fly', fly: 1 }); nodes[best.id].exits.push({ to: A.entryIn, rel: 'fly', fly: 1 }); fly++; }
+  console.log('områden: noder', okC.size, '| pilar till gatorna', near, '| flyglänkar', fly);
+}
 const start = 'torget';
 // gatukartan till vägvisaren: varje gatstump i gångnätet med sitt gatunamn (det namn båda ändarna har)
 const names = [], ni = s => { let i = names.indexOf(s); if (i < 0) { i = names.length; names.push(s); } return i; };
