@@ -63,6 +63,8 @@ export const STEPS = [
   // Natt 4: det som letar
   {id:'jakt', goal:'Gå till Mitt i City', node:'mall_atrium', done:s=>s.k.jakt,
    hint:['Radion sa: titta inte bort.','Gå in i atriet i Mitt i City och rör vid rulltrapporna. Håll fingret på knappen så länge den syns.']},
+  {id:'udden', goal:'Lyktan längst ut på Udden är tänd', node:'orr_udden', done:s=>!!s.k.udden||s.night>=5,
+   hint:['Radion sa att lyktan inte har någon ström.','Gå ut till Udden på Orrholmen och rör vid lyktan.']},
   {id:'ett4', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=5,
    hint:['Du såg den. Det räcker för i natt.','Vänta, eller gå runt i staden.']},
   // Natt 5: spåren i snön, och frågan på spegeln
@@ -70,10 +72,10 @@ export const STEPS = [
    hint:['Meddelandet sa: spår i snön, tjugo över tolv.','Gå till Västra Torggatan och rör vid fotspåren.']},
   {id:'g2', goal:'Följ spåren till Biskopsgården, 00:33', node:'biskop', done:s=>s.k.g2,
    hint:['Medarna hördes bort mot Biskopsgården.','Gå till Biskopsgården och rör vid snögubben.']},
-  {id:'g3', goal:'Följ spåren till Dalgrensgatan, 00:41', node:'v99_107', done:s=>s.k.g3,
-   hint:['Spåren fortsatte söderut.','Gå till Dalgrensgatan, söder om Biskopsgården, och rör vid kälken.']},
-  {id:'fraga', goal:'Någon har skrivit på en spegel. Titta i Klarälven', node:'alven', done:s=>s.k.fraga,
-   hint:['Ellen skrev att hon har lämnat en fråga på badrumsspegeln. Speglar syns i älven.','Gå till Klarälven och rör vid speglingen.']},
+  {id:'g3', goal:'Följ spåren ut till Magasinen på Tullholmen, 00:41', node:'orr_magasinen', done:s=>s.k.g3,
+   hint:['Spåren fortsatte ner mot älven, ut mot Tullholmen.','Gå till Magasinen på Tullholmen och rör vid lastdörren.']},
+  {id:'fraga', goal:'Någon har skrivit på en spegel. Titta i vaken vid Fiskebryggan', node:'orr_fiskebrygga', done:s=>s.k.fraga,
+   hint:['Ellen skrev att hon har lämnat en fråga på badrumsspegeln. Speglar syns i älven.','Gå till Fiskebryggan på Orrholmen och rör vid vaken.']},
   {id:'sang', goal:'Vad ritade du på källarväggen? Leta bland bilderna i telefonen', node:null, done:s=>s.k.sang,
    hint:['Svaret ligger i telefonen, bland de gamla bilderna.','Öppna telefonen, gå till Bilder och tryck på bilden av väggen.']},
   {id:'ett5', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=6,
@@ -97,8 +99,8 @@ export const STEPS = [
   {id:'ett7', goal:'Klockan slår ett', node:'torget', done:s=>s.night>=8,
    hint:['Klockan slår snart ett.','Vänta, eller gå runt i staden.']},
   // Natt 8: kvinnan på torget
-  {id:'tror', goal:'Läste hon det? Titta i Klarälven', node:'alven', done:s=>s.k.tror,
-   hint:['Det som händer i den riktiga staden syns i älven.','Gå till Klarälven och rör vid speglingen.']},
+  {id:'tror', goal:'Läste hon det? Titta i vattnet vid Badbryggan', node:'orr_badbrygga', done:s=>s.k.tror,
+   hint:['Det som händer i den riktiga staden syns i älven. Badbryggan går rakt ut i den.','Gå till Badbryggan på Orrholmen och rör vid vattnet.']},
   {id:'annika', goal:'Någon står och väntar på torget', node:'torget', done:s=>s.k.annika,
    hint:['Radion varnade för en kvinna på torget.','Gå till Stora Torget och rör vid kvinnan bakom bänken.']},
   {id:'ett8', goal:'Klockan slår ett', node:'torget', done:s=>!!s.k.akt2,
@@ -136,6 +138,8 @@ export const CALLS = {
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nTelefonkiosken på Tingvallagatan har varit avstängd sedan december 1926. Den som hör den ringa ombeds att inte svara.\n\nTjugo i ett. Svara.'},
   n4a:{step:'jakt', night:4, at:1e9, atNode:'mall_atrium', fx:s=>{s.k.blick=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPersoner som befinner sig i gallerian Mitt i City uppmanas att stå stilla och inte vända bort blicken från det de ser.\n\nDet rör sig bara när ingen tittar. Inte en sekund.'},
+  n4b:{step:'udden', night:4, at:0, fx:s=>{s.k.uddtips=1;},
+   txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nGatubelysningen längst ut på Orrholmsudden har tänts. Den är inte ansluten till elnätet.\n\nGå inte ut till den. Gå.'},
   n5a:{step:'g1', night:5, at:300, fx:s=>{s.k.gtips=1;},
    txt:'VIKTIGT MEDDELANDE TILL ALLMÄNHETEN.\n\nPolisen efterlyser en pojke, 8 år, försvunnen från Västra Torggatan den 13 december 1944. Pojken sågs senast i natt, klockan 00.20.\n\nAllmänheten uppmanas att inte följa spår i snön.'},
   n6a:{step:'nyckel', night:6, at:240, fx:s=>{s.k.rumtips=1;},
@@ -301,14 +305,16 @@ const ACT2_SPOTS = {
   biskop: [
     {id:'snogubbe', x:0.445, y:0.62, label:'Snögubben', key:true, when:s=>s.k.g1&&!s.k.g2,
       act:(s,a)=>{ if(EARLY(s,a,1980,'Snögubben står innanför staketet. Den har inga ögon, ingen mun. Ändå ser den ut att titta på huset.\n\nInte än.')) return;
-        s.k.g2=1;a.sfx('whisper');a.note('Biskopsgården 00:33: snögubben tittade på mig. Spåren fortsatte söderut, mot Dalgrensgatan');
-        a.say('Nu ser snögubben ut att titta på dig. Ingenting i den har flyttat sig.\n\n<!--ljud:breath-->Bakom den andas någon, kort och snabbt. I snön ligger en vante, stel av is, så gammal att mönstret har frusit bort.\n\nSpåren går vidare, söderut, mot Dalgrensgatan. Stegen är längre nu. Som om den som gick växte under tiden.');}}
+        s.k.g2=1;a.sfx('whisper');a.note('Biskopsgården 00:33: snögubben tittade på mig. Spåren fortsatte ner mot älven, ut mot Tullholmen');
+        a.say('Nu ser snögubben ut att titta på dig. Ingenting i den har flyttat sig.\n\n<!--ljud:breath-->Bakom den andas någon, kort och snabbt. I snön ligger en vante, stel av is, så gammal att mönstret har frusit bort.\n\nSpåren går vidare, ner mot älven och ut mot Tullholmen. Stegen är längre nu. Som om den som gick växte under tiden.');}}
   ],
-  v99_107: [
-    {id:'pulka', x:0.28, y:0.82, label:'Kälken', key:true, when:s=>s.k.g2&&!s.k.g3,
-      act:(s,a)=>{ if(EARLY(s,a,2460,'Gatan är tom. Inga spår. Du är först.\n\nOm du väntar här kommer det.')) return;
-        s.k.g3=1;s.k.gosta=1;a.sfx('glitch');a.mirror('pulka',350);a.note('Dalgrensgatan 00:41: kälken stod i snön. På sitsen min teckning, klockan med tretton streck. Spåren vände mot Domkyrkan');
-        a.say('Ingenting. Bara gatan och snön som faller.\n\n<!--rv-->Sedan står kälken där, i snön vid gatan, som om den alltid hade stått där. Snöret ligger i en slarvig ögla framför den.\n\nPå sitsen har någon ristat en klocka med tretton streck. Du har sett den förut. Du ritade den. Fotspåren bredvid går mot Domkyrkan.');}}
+  orr_magasinen: [
+    {id:'pulka', x:0.135, y:0.56, label:'Lastdörren', key:true, when:s=>s.k.g2&&!s.k.g3,
+      act:(s,a)=>{ if(EARLY(s,a,2460,'Lastdörren står öppen en handsbredd. Inga spår i snön. Du är först.\n\nOm du väntar här kommer det.')) return;
+        s.k.g3=1;s.k.gosta=1;a.sfx('glitch');a.mirror('orr_magasinen_pulka',350);a.note('Magasinen 00:41: kälken stod i snön. Små fotspår gick mot lastdörren. Inga kom tillbaka');
+        a.say('Lastdörren står öppen en handsbredd. Därinne är det kolsvart, och kallare än ute.\n\n<!--rv-->Sedan står kälken där, mitt i snön, som om den alltid hade stått där. Snöret ligger i en slarvig ögla bredvid den.\n\nSmå fotspår går från kälken bort mot lastdörren. Inga spår kommer tillbaka.');}},
+    {id:'ramp', x:0.08, y:0.66, label:'Lastkajen',
+      act:(s,a)=>a.say('Lastkajen är full av snö. Ingen har lastat här sedan magasinen stängdes.\n\n<!--ljud:step-->Därinne, långt in, flyttar någon något tungt. Ett steg. Sedan inget mer.')}
   ],
   // Natt 6 · Rum 313
   reception: [
@@ -635,10 +641,10 @@ export const SPOTS = {
   alven: [
     {id:'spegling', x:.55, y:.77, label:'Speglingen', key:true, when:s=>!s.f.alvenB,
       act:(s,a)=>{
-        if(s.k.sangskriven&&s.night>s.k.sangnatt&&!s.k.tror){a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.tror=1;a.note('Älven: Ellen såg XIII på fönstret. Hon lade handen mot glaset. Något stod bakom henne');
+        if(false&&s.k.sangskriven&&s.night>s.k.sangnatt&&!s.k.tror){a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.tror=1;a.note('Älven: Ellen såg XIII på fönstret. Hon lade handen mot glaset. Något stod bakom henne');
           a.mirror('hem_tror',3600);
           return a.say('Vattnet är stilla i natt, som glas.\n\n<!--rv-->I speglingen är det morgon. Köksfönstret på Älvgatan. I frosten på rutan står klockan du ritade, tretton streck, och under den <em>XIII</em>. Ellen står alldeles innanför och har lagt handen mot glaset.\n\nBakom henne, längre in i mörkret, står något alldeles stilla och tittar också. Inte på fönstret. På henne.');}
-        if(s.night>=5&&!s.k.fraga){a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.fraga=1;a.note('Älven: på badrumsspegeln stod OM DU ÄR ROBIN: VAD RITADE DU PÅ KÄLLARVÄGGEN?');
+        if(false&&s.night>=5&&!s.k.fraga){a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.fraga=1;a.note('Älven: på badrumsspegeln stod OM DU ÄR ROBIN: VAD RITADE DU PÅ KÄLLARVÄGGEN?');
           a.mirror('alven_ellen',3400);
           return a.say('Du böjer dig över vattnet.\n\n<!--rv-->Speglingen är inte staden längre. Det är ert badrum, med den spruckna kakelplattan. På spegeln, i imman: <em>OM DU ÄR ROBIN: VAD RITADE DU PÅ KÄLLARVÄGGEN?</em>\n\nNågon står framför spegeln med ryggen mot dig. Det är inte Ellen. Den läser frågan om och om igen, och huvudet lutar lite mer för varje gång.');}
         if(s.night>=2&&!s.k.spegling){a.jump(2700);a.sfx('glitch');a.big('alven');s.f.alvenB=1;s.k.spegling=1;a.note('Älven 00:45: mörkret från torget stod vid hotellet och tittade ner i vattnet. På mig');
@@ -649,6 +655,34 @@ export const SPOTS = {
         a.say('I vattnet är fler fönster tända än i husen ovanför.\n\n<!--rv-->De tända fönstren i speglingen bildar en siffra. Tretton.\n\nDu tittar upp på huset. Där är fönstren som vanligt.');}},
     {id:'bat', x:.505, y:.60, label:'Roddbåten',
       act:(s,a)=>a.say('En tom roddbåt med en tänd lykta. Strömmen går förbi den, men den ligger stilla. Den kommer aldrig närmare.')}
+  ],
+  // Orrholmen: speglingarna natt 5 och 8, och lyktan på udden natt 4
+  orr_fiskebrygga: [
+    {id:'vak', x:.71, y:.66, label:'Vaken', key:true, when:s=>s.night>=5,
+      act:(s,a)=>{
+        if(!s.k.fraga){a.sfx('glitch');a.big('orr_fiskebrygga');s.k.fraga=1;a.note('Fiskebryggan: i vaken syntes vårt badrum. På spegeln stod OM DU ÄR ROBIN: VAD RITADE DU PÅ KÄLLARVÄGGEN?');
+          a.mirror('orr_fiskebrygga_ellen',3400);
+          return a.say('Fiskelinan går spänd ner i vaken. Du lägger dig på knä på bryggan och tittar ner längs den.\n\n<!--rv-->Vattnet i vaken är inte svart längre. Det är ert badrum. På spegeln, i imman: <em>OM DU ÄR ROBIN: VAD RITADE DU PÅ KÄLLARVÄGGEN?</em>\n\nNågon står framför spegeln med ryggen mot dig. Det är inte Ellen. Den läser frågan om och om igen.');}
+        a.say('Bara svart vatten i vaken, och linan som går rakt ner i det. Den är fortfarande spänd.');}},
+    {id:'linan', x:.575, y:.58, label:'Spöet',
+      act:(s,a)=>a.say('Spöet sitter fastkilat i räcket. Ingen har stått här i natt. Snön på bryggan är orörd.\n\n<!--ljud:tick-->Linan rycker till. En gång. Sedan är den stilla igen.')}
+  ],
+  orr_badbrygga: [
+    {id:'vatten', x:.42, y:.62, label:'Vattnet', key:true, when:s=>s.night>=8,
+      act:(s,a)=>{
+        if(s.k.sangskriven&&s.night>s.k.sangnatt&&!s.k.tror){a.sfx('glitch');a.big('orr_badbrygga');s.k.tror=1;a.note('Badbryggan: Ellen såg XIII på fönstret. Hon lade handen mot glaset. Något stod bakom henne');
+          a.mirror('hem_tror',3600);
+          return a.say('Vattnet runt bryggan är stilla i natt, som glas.\n\n<!--rv-->I speglingen är det morgon. Köksfönstret på Älvgatan. I frosten på rutan står klockan du ritade, tretton streck, och under den <em>XIII</em>. Ellen står alldeles innanför och har lagt handen mot glaset.\n\nBakom henne, längre in i mörkret, står något alldeles stilla och tittar också. Inte på fönstret. På henne.');}
+        a.say('Svart vatten och isflak. Flaken ligger stilla, fast strömmen borde ta dem.');}},
+    {id:'handduk', x:.655, y:.57, label:'Handduken',
+      act:(s,a)=>a.say('En handduk hänger på räcket vid stegen, stelfrusen. Ingen har badat här sedan augusti.\n\nDen är fortfarande blöt innerst, när du rör vid den. Som om någon just har gått upp ur vattnet.')}
+  ],
+  orr_udden: [
+    {id:'lyktan', x:.535, y:.45, label:'Lyktan', key:true, when:s=>s.night>=4,
+      act:(s,a)=>{
+        if(!s.k.udden){s.k.udden=1;a.sfx('glitch');a.mirror('orr_udden_b',2600);a.note('Udden: spår av bara fötter från där jag stod, fram till lyktan. Där tog de slut');
+          return a.say('Lyktan lyser längst ut, där stigen tar slut. Ingen annan lykta på udden är tänd.\n\n<!--rv-->Sedan ser du spåren. De börjar där du står. Bara fötter, utan skor, och de går längs stigen fram till lyktan.\n\nVid stolpen tar de slut. Du har inte gått därifrån.');}
+        a.say('Lyktan surrar svagt, som om den hade ström.');}}
   ],
   sandgrund: [
     {id:'telefon', x:.50, y:.70, label:'Telefonen',

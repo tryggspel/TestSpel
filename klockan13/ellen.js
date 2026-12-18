@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=68';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=69';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES} from './lore.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -57,6 +57,7 @@ N(7,
   {id:'e_radio', goal:'Radiohuset på Drottninggatan. Du ska vara i sändning', node:RADIO, hint:['Lampan ON AIR lyser. Mikrofonen väntar på dig.','Gå till radiohuset på Drottninggatan och rör vid mikrofonen.']},
   {id:'e_lurar', goal:'Lyssna på sändningen', node:RADIO, hint:['Under din röst finns en till.','Rör vid hörlurarna i radiohuset. Han andas in före sju.']});
 N(8,
+  {id:'e_farja', goal:'Gamla färjeläget. Någon har knutit fast linan', node:'orr_farjelaget', hint:['Ingen färja har gått härifrån på femtio år. Linan är ny.','Gå till Gamla färjeläget på Orrholmen och rör vid linan.']},
   {id:'e_bakom', goal:'Stå bakom bänken på torget', node:'torget', hint:['Snön ska ligga på dina axlar när det är klart.','Gå till Stora Torget och rör vid platsen bakom bänken.']});
 N(9,
   {id:'e_trappa', goal:'Domkyrkans torn är öppet. Gå upp', node:TORN_T, hint:['Varje trappsteg har en siffra.','Gå in genom Domkyrkans port, in i tornet, och rör vid trappan.']},
@@ -69,7 +70,7 @@ N(11,
   {id:'e_buss', goal:'Nattbussen står på Järnvägsgatan', node:'v197_224', hint:['Längst bak, vid fönstret.','Gå till Järnvägsgatan och rör vid bussen.']});
 N(12,
   {id:'e_spegel', goal:'Hallspegeln har immat. Inifrån', node:HALL, hint:['Någon har skrivit till dig.','Rör vid spegeln i hallen och skriv ett svar.']},
-  {id:'e_vand', goal:'Stövlarna har vänt sig', node:HALL, hint:['Nu pekar de mot dörren.','Rör vid stövlarna i hallen.']});
+  {id:'e_skolan', goal:'Ett fönster lyser i Orrholmens skola', node:'orr_skolan', hint:['Han gick där. Klassrummet längst upp.','Gå till Orrholmens skola och rör vid det tända fönstret.']});
 // Ellens hemlighet och mötet natt 7: hon hittar efterlysningen från 1999 innan Robin förstår vem mannen var
 { const i=E_STEPS.findIndex(x=>x.id==='ett7'); E_STEPS.splice(i,0,{id:'e_lada', goal:'Det ligger något i hallbyråns översta låda', node:HALL, done:s=>!!s.k.e_lada||s.night>7, hint:['Han har aldrig pratat om sin pappa.','Gå till hallen och rör vid hallbyrån.']}); }
 E_STEPS.push({id:'e_sista', goal:'Den sista natten. Gå till bänken på torget innan klockan slår', node:'torget', done:s=>!!s.k.slut,
@@ -102,7 +103,7 @@ const E_SPOTS = {
       act:(s,a)=>{ const ord=otherHall();
         a.ask('Spegeln har immat. Inifrån, som om någon har stått alldeles framför den på andra sidan glaset och andats länge. I imman står det skrivet med ett finger. Bokstäverna är spegelvända. De är skrivna till dig.\n\n<em>'+esc(ord||'hej')+'</em>\n\nDu lyfter fingret. Du kan svara.','*', txt=>{ s.k.e_spegel=1; s.k.e_svar=String(txt).slice(0,40); a.sfx('whisper'); a.note('Hallspegeln: det stod '+(ord||'hej')+'. Jag svarade '+s.k.e_svar);
           say(a,'Du skriver: <em>'+esc(s.k.e_svar)+'</em>\n\nDina bokstäver hamnar bredvid hans. Sedan torkar någon bort sin egen text på andra sidan, långsamt, med handflatan.\n\nAvtrycket av handen stannar kvar i imman. Den är större än din. Du lägger din hand i den. Glaset är varmt på hans sida.'); }); }},
-    {id:'stovlarna2', x:.62, y:.85, label:'Stövlarna', key:true, when:s=>s.night>=12&&s.k.e_spegel&&!s.k.e_vand,
+    {id:'stovlarna2', x:.62, y:.85, label:'Stövlarna', when:s=>s.night>=12&&s.k.e_spegel&&!s.k.e_vand,
       act:(s,a)=>{ s.k.e_vand=1; a.sfx('breath'); a.note('Natt 12: stövlarna i hallen har vänt sig. Tårna pekar mot dörren. Som när han ska gå');
         say(a,'Stövlarna har vänt sig. Tårna pekar mot dörren nu. Snön i sulorna har frusit till is.\n\nSå ställer han dem när han ska gå. Du ställer dem rätt igen, mot lägenheten.\n\n<!--ljud:step-->När du har gått in i köket hör du det bakom dig. Två små ljud. Gummi mot trägolv.'); }}
   ],
@@ -321,6 +322,13 @@ function actEndEllen(s){
 // Natt 8 kör hon själv nattlinje 6, och ska stanna vid hans saker i stället för att väja.
 const ADD = (night,...st) => { const i=E_STEPS.findIndex(x=>x.id===(night===1?'ett':'ett'+night)); E_STEPS.splice(i,0,...st.map(x=>({...x,done:x.done||(s=>!!s.k[x.id])}))); };
 const SPOT = (node,...sp) => { E_SPOTS[node]=(E_SPOTS[node]||[]).concat(sp); };
+// Orrholmen: färjeläget natt 8, skolan natt 12
+SPOT('orr_farjelaget', {id:'linan', x:.61, y:.80, label:'Linan', key:true, when:s=>s.night>=8&&!s.k.e_farja,
+  act:(s,a)=>{ s.k.e_farja=1; a.sfx('breath'); a.mirror('orr_farjelaget_b',2600); a.note('Färjeläget: linan var knuten med hans knut. Mitt på linan satt en halsduk, fastfrusen i isen');
+    say(a,'Förtöjningslinan går från pollaren rakt ner i det svarta vattnet, spänd som om en båt låg i andra änden. Det finns ingen båt.\n\nKnuten runt pollaren är hans. Dubbel, med en extra vända, som han lärde dig på bryggan första sommaren.\n\n<!--rv-->Mitt på linan, ute över vattnet, sitter något knutet. Stickat, mörkt av vatten, med ändarna fastfrusna i isen. Du behöver inte gå närmare för att veta vems det är.'); }});
+SPOT('orr_skolan', {id:'fonstret', x:.49, y:.55, label:'Det tända fönstret', key:true, when:s=>s.night>=12&&!s.k.e_skolan,
+  act:(s,a)=>{ s.k.e_skolan=1; a.sfx('tick'); a.mirror('orr_skolan_b',2400); a.note('Skolan: ljuset flyttade sig ett fönster när jag tittade. Som någon som byter plats');
+    say(a,'Hela skolan är mörk utom ett klassrum på övervåningen. Han berättade om det en gång. Han satt vid fönstret och ritade klockor när de andra räknade.\n\n<!--ljud:tick-->Du står kvar och tittar upp.\n\n<!--rv-->Ljuset slocknar. I samma ögonblick tänds fönstret bredvid. Som när någon reser sig och byter plats, för att se bättre.'); }});
 const BUSSEN = 'v197_224', BRON = 'v209_210';
 // hur mycket Robin glömde i spelarens eget spel: så många rader i hans telefon är tomma (minst två, högst sex)
 const tomma = () => Math.max(2,Math.min(6,(OTHER&&OTHER.k.gl)||3));

@@ -1,8 +1,8 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=68';
-import {ELLEN} from './ellen.js?v=42';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=69';
+import {ELLEN} from './ellen.js?v=43';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=8';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -1780,6 +1780,7 @@ function ballTick(now){
 // Varje gåta har sitt eget ögonblick, och natten har sina egna överraskningar som kommer när man minst anar det.
 function rayTo(u,v,str,sec,col,fall=2.4){FX.ray=[u,v];FX.rf=fall;if(col)FX.rc=col;return tween(FX,{rs:str},sec,'io');}
 function shakeFor(sec,amp){const e=performance.now()+sec*1000;const f=()=>{if(performance.now()>e)return;cam.shake=Math.max(cam.shake,amp*(.6+.4*Math.random()));setTimeout(f,60);};f();}
+const WATER={orr_fiskebrygga:[.71,.66],orr_badbrygga:[.42,.62]};
 function big(kind){
   const W1=(ms,f)=>setTimeout(f,ms);
   if(kind==='dom'){
@@ -1795,9 +1796,10 @@ function big(kind){
     for(let i=0;i<5;i++)W1(200+i*620,()=>{cam.shake=.55+i*.12;FX.flash=.05;});
     W1(200+4*620,()=>{cam.flick=1;AUDIO.play('boom',.8);});
   }
-  else if(kind==='alven'){
-    // speglingen: staden tystnar, hjärtat slår, och ett kallt ljus strålar upp ur vattnet
-    AUDIO.duck(6,.05);AUDIO.play('heart',5);rayTo(.55,.78,.7,3,[.6,.8,1],2.8).then(()=>W1(4000,()=>rayTo(.55,.78,0,4)));FX.freezeT=1;W1(6000,()=>{FX.freezeT=0;});
+  else if(kind==='alven'||WATER[kind]){
+    // speglingen: staden tystnar, hjärtat slår, och ett kallt ljus strålar upp ur vattnet (vid älven eller vid bryggorna på Orrholmen)
+    const [wx,wy]=WATER[kind]||[.55,.78];
+    AUDIO.duck(6,.05);AUDIO.play('heart',5);rayTo(wx,wy,.7,3,[.6,.8,1],2.8).then(()=>W1(4000,()=>rayTo(wx,wy,0,4)));FX.freezeT=1;W1(6000,()=>{FX.freezeT=0;});
   }
   else if(kind==='kung'){
     // lyktan mot glaset: glaset spricker, ett vitt sken, gestalten flyr ur speglingen
