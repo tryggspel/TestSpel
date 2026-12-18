@@ -3,7 +3,7 @@
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=70';
 import {ELLEN} from './ellen.js?v=43';
-import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_LAND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=4';
+import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=5';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -901,14 +901,20 @@ async function resa(kind,to){if(busy||!W0.nodes[to])return;
     if(r.result==='klar'){S.k.isKlar=1;tid(IS_TID);note('Isflaken: jag tog mig över älven, från flak till flak. Mitt ute fanns en hand under isen. Den följde med');busy=true;ride=true;try{await show(to);}finally{ride=false;}ut();save();hud();showClock();return;}
     if(r.result==='tagen'){tid(IS_TID);note('Isflaken: vattnet tog mig. Jag vaknade på bryggan');}
     busy=true;try{await show(fran);}finally{ut();}save();hud();showClock();showCard(IS_SLUT[r.result]||IS_SLUT.klev);return;}
-  const steg=FARJA_RIDE[S.node+'>'+to];if(!steg)return;
-  ride=true;busy=true;clearSpots();AUDIO.play('swell');
-  try{for(const [n,txt] of steg){await dark(800);await show(n);cam.fadeT=0;busy=false;await card(txt);busy=true;}
-    await dark(800);tid(FARJA_TID);ride=false;await show(to);cam.fadeT=0;if(FARJA_LAND[to]){busy=false;await card(FARJA_LAND[to]);}}
+  const L=FARJA_RIDE[S.node+'>'+to];if(!L)return;
+  ride=true;busy=true;clearSpots();AUDIO.play('swell');let r={result:'framme'};
+  try{for(const [n,txt] of L.ut){await dark(800);await show(n);cam.fadeT=0;busy=false;await card(txt);busy=true;}
+    // vid ratten: du styr genom isen (styr.js)
+    $('hud').hidden=true;AUDIO.duck(900,.02);
+    try{r=await import('./styr.js?v=1').then(m=>m.startStyr({steg:L.steg,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}catch(err){console.error(err);}
+    AUDIO.duck(.1,1);$('hud').hidden=false;S.k.farjaN=(S.k.farjaN||0)+1;if(r.result==='grund')S.k.farjaGrund=(S.k.farjaGrund||0)+1;
+    tid(FARJA_TID+(r.result==='grund'?240:0));
+    if(r.result==='grund'){ride=false;await dark(400);await show(to);cam.fadeT=0;busy=false;await card(FARJA_GRUND);}
+    else{const [n,txt]=L.inn;await show(n);cam.fadeT=0;busy=false;await card(txt);busy=true;await dark(800);ride=false;await show(to);cam.fadeT=0;}}
   catch(err){console.error(err);ride=false;try{await show(to);}catch{}cam.fadeT=0;}
   finally{ride=false;busy=false;save();hud();}
 }
-function addResaNodes(){const F=W0.nodes.orr_farjelaget;if(!F)return;for(const d of FARJA_NODES)W0.nodes[d.id]={id:d.id,title:d.title,zone:'alv',img:d.img,cam:{...F.cam},exits:[]};}
+function addResaNodes(){const F=W0.nodes.orr_farjelaget;if(!F)return;for(const d of [...FARJA_NODES,{id:'is_5',title:'Stranden vid Naturum',img:'is_5'},{id:'farja_ih',title:'Inre hamn',img:'farja_ih'}])W0.nodes[d.id]={id:d.id,title:d.title,zone:'alv',img:d.img,cam:{...F.cam},exits:[]};}
 function clearSpots(){$('spots').replaceChildren();exitEls=[];spotEls=[];}
 // Gå dit (som Zip i Myst och filmkameran i RDR2): har du redan varit vid målet, eller på gatan precis utanför,
 // tar ett tryck dig hela vägen som en kort resa med glimtar. Klockan går lika mycket som om du gått.
@@ -1285,7 +1291,7 @@ function drawMap(){
 const isStory=m=>!/^v\d/.test(m.id)&&m.cam.x<1000&&m.zone!=='mall';
 // Viktiga platser: alltid utmärkta på kartan, med namn, och som knappar under den stora kartan (tryck för att gå dit)
 const MP_NODE='v148_149';   // Kungsgatan 6D: bilden där kontorets skylt syns
-const LANDMARKS=[['mb_entren','Mariebergsskogen'],['mb_karusellen','Nöjesfältet i Mariebergsskogen'],['mb_naturum','Naturum vid älven'],['ih_lofbergs','Inre hamn · Rosteritornet'],['ih_pramkanalen','Pråmkanalen'],['ih_glasbruksbron','Glasbruksbron'],['sk_hallplatsen','Skutberget'],['sk_stranden','Skutbergets strand'],['sk_utsikten','Utsikten över Vänern'],['bibl','Stadsbiblioteket'],[MP_NODE,'MusicPartner'],['v197_224','Nattlinje 6 (test)']];
+const LANDMARKS=[['orr_farjelaget','Färjan · Gamla färjeläget'],['kungsgatan','Nattbussen · Busskuren på Kungsgatan'],['orr_badbrygga','Isflaken · Badbryggan'],['mb_entren','Mariebergsskogen'],['mb_karusellen','Nöjesfältet i Mariebergsskogen'],['mb_naturum','Naturum vid älven'],['ih_lofbergs','Inre hamn · Rosteritornet'],['ih_pramkanalen','Pråmkanalen'],['ih_glasbruksbron','Glasbruksbron'],['sk_hallplatsen','Skutberget'],['sk_stranden','Skutbergets strand'],['sk_utsikten','Utsikten över Vänern'],['bibl','Stadsbiblioteket'],[MP_NODE,'MusicPartner'],['v197_224','Nattlinje 6 (test)']];
 const isLmk=id=>LANDMARKS.some(l=>l[0]===id);
 function drawCity(c,R,big){
   const g=c.getContext('2d'),n=W0.nodes[S.node],w=c.width,h=c.height,s=w/R,k=w/240,cx=n.cam.x,cz=n.cam.z;
@@ -1334,7 +1340,7 @@ function drawCity(c,R,big){
   g.fillStyle='#fff';g.strokeStyle='rgba(8,12,16,.9)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x+fx*L,y+fz*L);g.lineTo(x-fx*L*.6-fz*L*.6,y-fz*L*.6+fx*L*.6);g.lineTo(x-fx*L*.25,y-fz*L*.25);g.lineTo(x-fx*L*.6+fz*L*.6,y-fz*L*.6-fx*L*.6);g.closePath();g.stroke();g.fill();
 }
 // TEST: genvägar i kartan rakt in i de nya 3D-momenten. Rör inte berättelsen eller sparningen. Tas bort efter test (TESTSPEL, data-test nedan).
-const TESTSPEL=[['Orrholmen · Strandpromenaden (test)',()=>show('v1062_1065')],['Orrholmen · Gamla färjeläget (test)',()=>show('orr_farjelaget')],['Orrholmen · Badbryggan (test)',()=>show('orr_badbrygga')],['Orrholmen · Fiskebryggan (test)',()=>show('orr_fiskebrygga')],['Orrholmen · Magasinen (test)',()=>show('orr_magasinen')],['Orrholmen · Parkens paviljong (test)',()=>show('orr_paviljong')],['Orrholmen · Parkkiosken (test)',()=>show('orr_kiosken')],['Orrholmen · Skolan (test)',()=>show('orr_skolan')],['Orrholmen · Udden (test)',()=>show('orr_udden')],['Radiohuset · rösten under bruset (test)',a=>a.rost(TESTSVAR)],['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
+const TESTSPEL=[['Färjan · styr till Inre hamn',async a=>{await show('orr_farjelaget');a.resa('farja','ih_lofbergs');}],['Nattbussen · kör linje 6 till Skutberget',async a=>{await show('kungsgatan');a.resa('buss','sk_hallplatsen');}],['Isflaken · över älven',async a=>{await show('orr_badbrygga');a.resa('is','mb_naturum');}],['Orrholmen · Strandpromenaden (test)',()=>show('v1062_1065')],['Orrholmen · Gamla färjeläget (test)',()=>show('orr_farjelaget')],['Orrholmen · Badbryggan (test)',()=>show('orr_badbrygga')],['Orrholmen · Fiskebryggan (test)',()=>show('orr_fiskebrygga')],['Orrholmen · Magasinen (test)',()=>show('orr_magasinen')],['Orrholmen · Parkens paviljong (test)',()=>show('orr_paviljong')],['Orrholmen · Parkkiosken (test)',()=>show('orr_kiosken')],['Orrholmen · Skolan (test)',()=>show('orr_skolan')],['Orrholmen · Udden (test)',()=>show('orr_udden')],['Radiohuset · rösten under bruset (test)',a=>a.rost(TESTSVAR)],['Bana 13 · natten (test)',a=>a.bowl({mode:'natt'},TESTSVAR)],['Bana 13 · hel serie (test)',a=>a.bowl({mode:'fri'},TESTSVAR)],['Värmeverket · ventilerna (test)',a=>a.hall({task:'ventil',order:[3,1,2],known:true,p0:.15},TESTSVAR)],['Värmeverket · vattnet (test)',a=>a.hall({task:'kabel',p0:.15},TESTSVAR)],
     ['Värmeverket · tändlågan (test)',a=>a.hall({task:'laga',p0:.2,near:['','Andningen bakom pannan kommer närmare.','Den står precis bakom pannan nu.','Den är här.']},TESTSVAR)],['Värmeverket · spaken (test)',a=>a.hall({task:'spak',p0:.2,near:['','Steg bakom dig, fram och tillbaka.','Stegen stannar. Någon står och tittar på dig.','En hand läggs bredvid din på spaken.']},TESTSVAR)]];
 const TESTSVAR=r=>toast('Test: '+({klar:'klarat',kvar:'käglor kvar',tagen:'det tog dig',tryck:'trycket nådde toppen',klev:'du gick ut',slut:'du håvade inte',ingen3d:'3D-läget gick inte att starta'}[r&&r.result]||'slut')+(r&&r.score!=null?' · '+r.score+' poäng':''));
 function renderLmk(){const box=$('lmk');if(!box)return;const n=W0.nodes[S.node],far=n.cam.x>1000;

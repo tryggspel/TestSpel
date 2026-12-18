@@ -30,8 +30,8 @@ export const BUSS_FRAMME = {
 export const FARJA_STOPS = [
   {id:'orr_farjelaget', title:'Gamla färjeläget', x:.49, y:.47, label:'Väntsalen',
    txt:'Lampan över väntsalens dörr lyser. Ingen färja har gått härifrån på femtio år.\n\n<!--ljud:bell-->Ute i dimman ringer en klocka, en gång, som på en färja som lägger till.'},
-  {id:'alven', title:'Klarälven vid Stadshotellet', x:.38, y:.60, label:'Färjan',
-   txt:'Roddbåten med lyktan ligger stilla mitt i strömmen, som den alltid gör.\n\n<!--ljud:bell-->Bakom den, i dimman, ringer en klocka en gång. Som på en färja som lägger till.'},
+  {id:'ih_lofbergs', title:'Inre hamn', x:.30, y:.72, label:'Kajen',
+   txt:'Under rosteritornet går kajen rakt ner i svart vatten. Järnringarna i stenen är frusna.\n\n<!--ljud:bell-->Ute i dimman ringer en klocka en gång. Som på en färja som lägger till.'},
   {id:'mb_naturum', title:'Mariebergsskogen', x:.86, y:.80, label:'Stranden',
    txt:'Nedanför Naturum går stranden ner i svart vatten.\n\n<!--ljud:bell-->Ute i dimman ringer en klocka en gång. Som på en färja som lägger till.'}
 ];
@@ -41,27 +41,29 @@ export const FARJA_NODES = [
   {id:'farja_3', title:'Färjan, styrhytten', img:'farja_3'},
   {id:'farja_4', title:'Färjan, framme', img:'farja_4'}
 ];
-// färderna, från>till. farja_1 visar Orrholmens kaj bakom dig, farja_4 Stadshotellet framför dig.
+// färderna, från>till: avfärden (bild och text), styrningen genom isen (styr.js) och ankomsten.
+// farja_1 visar Orrholmens kaj, farja_ih Inre hamn framför fören, is_5 stranden vid Naturum.
 const UT_ORR=['farja_1','<!--ljud:bell-->Färjan lägger ut utan att någon har kastat loss. Kajen glider bort bakom dig.\n\nLyktan på relingen brinner med en låga som inte fladdrar.'];
+const UT=['farja_2','<!--ljud:bell-->Färjan lägger ut. Kajen försvinner i dimman bakom dig.\n\nIsflaken skrapar mot skrovet. Det låter som någon som knackar.'];
+const RATT=['farja_3','Styrhytten lyser. Ingen står vid ratten.\n\nDu ställer dig där och lägger händerna på den. Den är varm, som om någon nyss släppte.'];
 const IN_ORR=['farja_1','Färjeläget kommer fram ur dimman. Väntsalen. Lyktorna. Pollaren.\n\nDu kliver i land. Bakom dig är vattnet tomt.'];
-const MITT=['farja_2','Mitt på älven tar dimman allt. Bara svart vatten och isflak som skrapar mot skrovet.\n\n<!--ljud:breath-->Någonstans i dimman andas någon. I samma takt som du.'];
-const MITT2=['farja_2','<!--ljud:bell-->Färjan lägger ut. Stranden försvinner i dimman bakom dig.\n\nIsflaken skrapar mot skrovet. Det låter som någon som knackar.'];
-const HYTT=['farja_3','Styrhytten lyser. Ratten står still.\n\n<!--ljud:tick-->Ingen står vid den. Ingen har gått på däck: snön är orörd.\n\nÄndå håller färjan kursen.'];
-const HYTT2=['farja_3','Styrhytten lyser. Ratten vrider sig lite, åt babord, som om någon rättade kursen.\n\n<!--ljud:breath-->Ingen står vid den.'];
-const IN_STAD=['farja_4','Stadshotellet växer fram ur dimman. Färjan saktar in av sig själv.\n\nDu kliver i land. När du vänder dig om ligger bara roddbåten kvar i strömmen.'];
-const MOT_MB=['farja_3','Den andra stranden kommer närmare. Mellan träden skymtar något runt och högt, ett hjul.\n\n<!--ljud:breath-->Någon har ställt dit ett ljus i en av gondolerna.'];
+const IN_IH=['farja_ih','Rosteritornet växer fram ur dimman, och kajen nedanför. Färjan saktar in av sig själv.\n\nDu kliver i land. När du vänder dig om är vattnet tomt.'];
+const IN_MB=['is_5','Stranden nedanför Naturum. Färjan glider in mot isen och stannar.\n\n<!--ljud:breath-->Inne i skogen spelar ett positiv, långsamt och falskt, som från en karusell som har stått still i femtio år.'];
+// rännorna: gap = var den öppna rännan ligger i bilden, drag = skuggan drar ratten åt det hållet
+const R_V={img:'ranna_v',gap:.39,txt:'Flaken kommer emot dig ur dimman. Någonstans finns en ränna.'};
+const R_H={img:'ranna_h',gap:.60};
+const R_M={img:'ranna_m',gap:.50,tol:.06};
+const R_S={img:'ranna_skugga',gap:.40,drag:1,txt:'Motorn tystnar. Ratten vrider sig i dina händer, åt styrbord, som om något under ytan drog i rodret.\n\nHåll emot.'};
+const L=(ut,steg,inn)=>({ut,steg,inn});
 export const FARJA_RIDE = {
-  'orr_farjelaget>alven':[UT_ORR,MITT,HYTT,IN_STAD],
-  'alven>orr_farjelaget':[MITT2,HYTT2,IN_ORR],
-  'orr_farjelaget>mb_naturum':[UT_ORR,MITT,MOT_MB],
-  'mb_naturum>orr_farjelaget':[MITT2,HYTT2,IN_ORR],
-  'alven>mb_naturum':[MITT2,HYTT,MOT_MB],
-  'mb_naturum>alven':[MITT2,HYTT2,IN_STAD]
+  'orr_farjelaget>ih_lofbergs':L([UT_ORR,RATT],[R_V,R_H,R_S,R_M],IN_IH),
+  'ih_lofbergs>orr_farjelaget':L([UT,RATT],[R_H,R_S,R_V,R_M],IN_ORR),
+  'orr_farjelaget>mb_naturum':L([UT_ORR,RATT],[R_M,R_S,R_H],IN_MB),
+  'mb_naturum>orr_farjelaget':L([UT,RATT],[R_V,R_S,R_M],IN_ORR),
+  'ih_lofbergs>mb_naturum':L([UT,RATT],[R_V,R_M,R_S,R_H],IN_MB),
+  'mb_naturum>ih_lofbergs':L([UT,RATT],[R_H,R_S,R_V,R_M],IN_IH)
 };
-// när färjan lägger till: en rad vid bryggan (bara Mariebergsskogen, de andra slutar med bilden ovan)
-export const FARJA_LAND = {
-  mb_naturum:'Färjan lägger till vid stranden nedanför Naturum.\n\n<!--ljud:breath-->Inne i skogen spelar ett positiv, långsamt och falskt, som från en karusell som har stått still i femtio år.'
-};
+export const FARJA_GRUND='<!--fx:blink-->Du står i snön vid vattnet. Kläderna är blöta upp till knäna.\n\nDu minns inte att du gick i land. Ute i dimman knakar isen mot ett skrov.';
 
 // tryckpunkterna vid hållplatserna och bryggorna. a.resa(kind, till) sköter färden (walk.js).
 export function resaSpots(id, s){
