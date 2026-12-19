@@ -896,7 +896,7 @@ async function resa(kind,to){if(busy||!W0.nodes[to])return;
   if(kind==='buss'){api.drive({after:async r=>{tid(BUSS_TID);busy=true;ride=true;try{await dark(400);await show(to);}finally{ride=false;busy=false;cam.fadeT=0;}save();hud();showCard(BUSS_FRAMME[r&&r.result]||BUSS_FRAMME.framme);}});return;}
   if(kind==='is'){busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);const fran=S.node;
     const ut=()=>{AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;};
-    let r;try{r=await import('./isflak.js?v=2').then(m=>m.startIsflak({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}catch(err){console.error(err);r={result:'klev'};}
+    let r;try{r=await import('./isflak.js?v=3').then(m=>m.startIsflak({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}catch(err){console.error(err);r={result:'klev'};}
     S.k.isN=(S.k.isN||0)+1;
     if(r.result==='klar'){S.k.isKlar=1;tid(IS_TID);note('Isflaken: jag tog mig över älven, från flak till flak. Mitt ute gled något blekt fram under ytan. Det följde efter mig');busy=true;ride=true;try{await show(to);}finally{ride=false;}ut();save();hud();showClock();return;}
     if(r.result==='tagen'){tid(IS_TID);note('Isflaken: vattnet tog mig. Jag vaknade på bryggan');}
@@ -906,7 +906,7 @@ async function resa(kind,to){if(busy||!W0.nodes[to])return;
   try{for(const [n,txt] of L.ut){await dark(800);await show(n);cam.fadeT=0;busy=false;await card(txt);busy=true;}
     // vid ratten: du styr genom isen (styr.js)
     $('hud').hidden=true;AUDIO.duck(900,.02);
-    try{r=await import('./styr.js?v=4').then(m=>m.startStyr({langd:L.langd,fran:fran0,till:to,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}catch(err){console.error(err);}
+    try{r=await import('./styr.js?v=5').then(m=>m.startStyr({langd:L.langd,fran:fran0,till:to,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}catch(err){console.error(err);}
     AUDIO.duck(.1,1);$('hud').hidden=false;S.k.farjaN=(S.k.farjaN||0)+1;if(r.result==='grund')S.k.farjaGrund=(S.k.farjaGrund||0)+1;
     tid(FARJA_TID+(r.result==='grund'?240:0));
     if(r.result==='grund'){ride=false;await dark(400);await show(to);cam.fadeT=0;busy=false;await card(FARJA_GRUND);}

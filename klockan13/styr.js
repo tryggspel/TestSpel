@@ -58,9 +58,9 @@ export async function startStyr(o={}){
   let res;const P=new Promise(r=>res=r);const ingen=()=>{box.remove();st.remove();return {result:'framme',small:0,ingen3d:true};};
   if(!gl)return ingen();
   const suf=o.touch?'_m':'';const VY={orr_farjelaget:'vy_orr',ih_lofbergs:'vy_ih',mb_naturum:'vy_mb'},vyA=VY[o.fran],vyB=VY[o.till];
-  const vyP=Promise.all([vyA&&load('img/'+vyA+'_n'+suf+'.jpg?v=1'),vyA&&load('img/'+vyA+'_f'+suf+'.jpg?v=1'),vyB&&load('img/'+vyB+'_f'+suf+'.jpg?v=1'),vyB&&load('img/'+vyB+'_n'+suf+'.jpg?v=1'),load('img/styr_ting.jpg?v=1')]);
+  const vyP=Promise.all([vyA&&load('img/'+vyA+'_n'+suf+'.jpg?v=1'),vyA&&load('img/'+vyA+'_f'+suf+'.jpg?v=1'),vyB&&load('img/'+vyB+'_f'+suf+'.jpg?v=1'),vyB&&load('img/'+vyB+'_n'+suf+'.jpg?v=1'),load('img/styr_ting.jpg?v=1'),load('img/akter'+suf+'.jpg?v=1'),load('img/akter_mask.jpg?v=1')]);
   const [iBg,iMask,iVat,iFlak]=await Promise.all([load('img/ranna_skugga'+suf+'.jpg?v=1'),load('img/for_mask.jpg?v=1'),load('img/styr_vatten'+suf+'.jpg?v=1'),load('img/styr_flak'+suf+'.jpg?v=1')]);
-  if(!iBg||!iMask||!iVat||!iFlak)return ingen();const [iAn,iAf,iBf,iBn,iTing]=await vyP;
+  if(!iBg||!iMask||!iVat||!iFlak)return ingen();const [iAn,iAf,iBf,iBn,iTing,iAkt,iAktM]=await vyP;
   // ---------- gl ----------
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x;};
   const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return {p,u,a:k=>gl.getAttribLocation(p,k)};};
@@ -69,7 +69,7 @@ export async function startStyr(o={}){
     if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}
     else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;};
   const tBg=tex(iBg,false,false),tMask=tex(iMask,false,false),tVat=tex(iVat,true,true),tFlak=tex(iFlak,false,true);
-  const tAn=iAn&&tex(iAn,false,false),tAf=iAf&&tex(iAf,false,false),tBf=iBf&&tex(iBf,false,false),tBn=iBn&&tex(iBn,false,false),tTing=iTing&&tex(iTing,false,true);
+  const tAn=iAn&&tex(iAn,false,false),tAf=iAf&&tex(iAf,false,false),tBf=iBf&&tex(iBf,false,false),tBn=iBn&&tex(iBn,false,false),tTing=iTing&&tex(iTing,false,true),tAkt=iAkt&&iAktM&&tex(iAkt,false,false),tAktM=tAkt&&tex(iAktM,false,false);
   const hor=n=>HOR[n]||.5,tArr=new Float32Array(40*36),bTing=gl.createBuffer();
   const pW=prog(VS,FS_W),pF=prog(VS,FS_F),pB=prog(VS_Q,FS_B),pBow=prog(VS_BOW,FS_BOW),pS=prog(VS_S,FS_S);
   const bQuad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bQuad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -120,11 +120,12 @@ export async function startStyr(o={}){
     if(n==='fagel'&&tTing){skri();for(let i=0;i<7;i++)floes.push({ting:1,up:1,tile:1,x:S.fx+(Math.random()-.5)*11,z:S.z+78+Math.random()*26,y:3.6+Math.random()*2.8,hx:2.6,hz:1.46,sk:.6+Math.random()*.8,rx:0,rz:0,flip:Math.random()<.5?1:-1,rot:0,a:.55+Math.random()*.35,vx:(Math.random()-.5)*3,vz:-34-Math.random()*10,spin:0,hit:1,near:1,fri:1});setTimeout(()=>{S.shake=Math.max(S.shake,.45);skri();},1900);}
     if(n==='skrik'){isskrik();S.shake=Math.max(S.shake,.3);const side=Math.random()<.5?-1:1;for(let i=0;i<2;i++){const z=S.z+66+i*14,f=floe(0,z,true),c=led(z),g=gap(z);f.x=c+side*(g+f.rx+4);f.gx=c+side*(f.rx+g*.5);floes.push(f);}say('Isen skriker. Flaken rör sig.',3600);}
     if(n==='ogon'){S.og={x:led(S.z+34)-S.fx,z:S.z+34,a:0,ut:0};}
-    if(n==='kast'){say('Något kastar is ur dimman.',3600);for(let i=0;i<3;i++)setTimeout(()=>{if(S.grund||S.done)return;vin();const T=1.5,f=floe(0,0,false);f.hx*=.55;f.hz*=.55;f.rx*=.55;f.rz*=.55;f.hit=1;f.kast=1;f.fly={t:0,T,x0:S.fx+(Math.random()-.5)*30,z0:S.z+95,x1:S.fx+S.vx*T*.6+(Math.random()<.5?-1:1)*(4.6+Math.random()*1.6),z1:S.z+S.v*T+34};f.x=f.fly.x0;f.z=f.fly.z0;f.y=12;floes.push(f);},i*1700);}
+    if(n==='kast'){say('Något kastar is ur dimman.',3600);for(let i=0;i<3;i++)setTimeout(()=>{if(S.grund||S.done)return;vin();const T=1.5,f=floe(0,0,false);f.hx*=.55;f.hz*=.55;f.rx*=.55;f.rz*=.55;f.hit=1;f.kast=1;f.fly={t:0,T,x0:S.fx+(Math.random()-.5)*30,z0:S.z+95,x1:S.fx+S.vx*T*.6+(Math.random()<.5?-1:1)*(5.4+Math.random()*1.6),z1:S.z+S.v*T+34};f.x=f.fly.x0;f.z=f.fly.z0;f.y=12;floes.push(f);},i*1700);}
     if(n==='eka'&&tTing){floes.push({ting:1,eka:Math.random()<.5?-1:1,tile:0,x:led(S.z+92),z:S.z+92,hx:8.6,hz:4.84,rx:1.25,rz:3.3,flip:1,rot:Math.PI/2,a:1,vx:0,vz:-4.5,spin:0,hit:0,near:0,fri:1});say('En eka driver emot dig, mot strömmen. Tom.',4200);}};
   // ---------- tillstånd ----------
   let W=0,H=0,ASP=1,FOV=1,PITCH=.2,HY=3.2;const fit=()=>{const d=Math.min(devicePixelRatio||1,o.touch?1.6:2);W=cv.width=Math.round(innerWidth*d);H=cv.height=Math.round(innerHeight*d);ASP=W/H;FOV=ASP<1?1.5:1.05;PITCH=ASP<1?.36:.2;HY=ASP<1?5.6:3.2;gl.viewport(0,0,W,H);};fit();addEventListener('resize',fit);
-  const S={z:0,v:0,fx:0,tx:0,vx:0,small:0,shake:0,roll:0,yaw:0,done:null,dim:0,sk:0,skx:6,skz:-30,slow:0,auto:false,t:0,L,said:{},grund:0,cx0:0};
+  const S={z:0,v:0,fx:0,tx:0,vx:0,small:0,shake:0,roll:0,yaw:0,done:null,dim:0,sk:0,skx:6,skz:-30,slow:0,auto:false,t:0,L,said:{},grund:0,cx0:0,bak:!!(tAn&&tAkt),blk:0};const BAK=64;
+  if(S.bak)for(let i=0;i<16;i++){const z=4+rnd()*40,sd=rnd()<.5?-1:1;if(rnd()<.45){const f=floe(sd*(9+rnd()*24),z,false);f.hit=1;floes.push(f);}else brash(sd*(5+rnd()*26),z,1.4+rnd()*2);}
   const say=(t,ms=5200)=>{sub.textContent=t;sub.classList.add('in');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>sub.classList.remove('in'),ms);};
   const end=r=>{if(S.done)return;S.done=r;if(r==='framme')bell();box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.STYR)delete window.STYR;res({result:r,small:S.small});},1000);};
   const hit=f=>{f.hit=1;if(o.debug)(S.logg=S.logg||[]).push(Math.round(S.z)+(f.eka?' eka':f.gx!=null?' glid':f.kast?' kast':' flak'));const dir0=f.x>=S.fx?1:-1;if(S.inv>0){f.vx=dir0*4;f.vz=4;f.spin=dir0*.5;skrap();S.shake=Math.max(S.shake,.3);return;}S.inv=1.8;S.small++;S.shake=1;S.slow=1;crunch();const dir=f.x>=S.fx?1:-1;f.vx=dir*(3+Math.random()*2);f.vz=5;f.spin=dir*(.4+Math.random()*.5);
@@ -136,7 +137,8 @@ export async function startStyr(o={}){
   let raf=0,last=performance.now(),keyL=0,keyR=0,padX=0,mouseX=null;
   const tick=now=>{raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
     // fart: lägger ut långsamt, tappar fart vid smäll, stannar på grund och vid land
-    const vmax=S.grund?0:(S.z>L?lerp(12.5,2,ss(L,L+30,S.z)):12.5)*(S.z>SK0&&S.z<SK1?.78:1);S.slow*=Math.pow(.25,dt);S.inv=Math.max(0,(S.inv||0)-dt);
+    if(S.bak){S.tx=led(S.z+9);S.inv=1;if(S.z>BAK-6){S.blk=Math.min(1,S.blk+dt*2.4);if(S.blk>=1){S.bak=false;keys.style.opacity='1';setTimeout(()=>keys.style.opacity='0',8000);say('Du vänder dig mot fören. Flaken kommer ur dimman.\n\nDet finns en ränna genom isen. Håll färjan i den.',6000);}}}else S.blk=Math.max(0,S.blk-dt*1.5);
+    const bak=S.bak,vmax=S.grund?0:(bak?8.5:S.z>L?lerp(12.5,2,ss(L,L+30,S.z)):12.5)*(S.z>SK0&&S.z<SK1?.78:1);S.slow*=Math.pow(.25,dt);S.inv=Math.max(0,(S.inv||0)-dt);
     S.v=lerp(S.v,vmax*(1-.7*S.slow),1-Math.pow(S.grund?.15:.45,dt));S.z+=S.v*dt;gen(S.z+135);
     // styrning: tangenter och spak flyttar målet, tummen och musen sätter det
     const kx=(keyR-keyL)+padX;if(kx)S.tx+=kx*10*dt;if(mouseX!=null&&!o.touch)S.tx=S.cx0+mouseX*17;if(S.auto)S.tx=led(S.z+9);
@@ -157,48 +159,48 @@ export async function startStyr(o={}){
     for(let i=floes.length-1;i>=0;i--){const f=floes[i];f.x+=f.vx*dt;f.z+=f.vz*dt;f.rot+=f.spin*dt;if(!f.fri){f.vx*=Math.pow(.3,dt);f.vz*=Math.pow(.3,dt);f.spin*=Math.pow(.4,dt);}
       if(f.gx!=null&&!f.hit)f.x=lerp(f.x,f.gx,1-Math.pow(.45,dt));if(f.eka&&!f.hit)f.x=led(f.z)+f.eka*gap(f.z)*.6;
       if(f.fly){const w=f.fly;w.t+=dt;const k=Math.min(1,w.t/w.T);f.x=lerp(w.x0,w.x1,k);f.z=lerp(w.z0,w.z1,k);f.y=12*(1-k)*(1-k)+5*4*k*(1-k)*(1-k);f.rot+=dt*2;if(k>=1){f.fly=null;f.y=0;f.hit=0;plask();S.shake=Math.max(S.shake,.35);for(let q=0;q<4;q++)brash(f.x+(Math.random()-.5)*3,f.z+(Math.random()-.5)*3,1+Math.random(),(Math.random()-.5)*6,(Math.random()-.5)*6,(Math.random()-.5)*3);}}
-      const dz=f.z-S.z;if(dz<-8){floes.splice(i,1);continue;}if(dz>140)continue;
-      if(!f.hit&&dz<10*HY/3.2+f.rz&&dz>1&&!S.grund){for(const [hx,hz0,r] of HULL){const hz=hz0*HY/3.2,ex=(S.fx+hx-f.x)/(f.rx+r),ez=(hz-dz)/(f.rz+r);if(ex*ex+ez*ez<1){hit(f);break;}}
+      const dz=f.z-S.z;if(dz<(bak?-90:-8)){floes.splice(i,1);continue;}if(dz>140)continue;
+      if(!f.hit&&dz<10*HY/3.2+f.rz&&dz>1&&!S.grund&&!bak){for(const [hx,hz0,r] of HULL){const hz=hz0*HY/3.2,ex=(S.fx+hx-f.x)/(f.rx+r),ez=(hz-dz)/(f.rz+r);if(ex*ex+ez*ez<1){hit(f);break;}}
         if(!f.hit&&!f.near&&dz<5){const d=Math.abs(f.x-S.fx)-f.rx-3.2;if(d<1.3){f.near=1;skrap();S.shake=Math.max(S.shake,.25);}}}
       quads.push(f);}
-    quads.sort((a,b)=>b.z-a.z);let n=0,nt=0;
-    for(const f of quads){if(f.ting){if(nt>=40)continue;const cx=f.x-S.fx,cz=f.z-S.z,c=Math.cos(f.rot),s2=Math.sin(f.rot);let j=nt*36;
+    quads.sort((a,b)=>bak?a.z-b.z:b.z-a.z);let n=0,nt=0;const vs=bak?-1:1;
+    for(const f of quads){if(f.ting){if(nt>=40||bak)continue;const cx=f.x-S.fx,cz=f.z-S.z,c=Math.cos(f.rot),s2=Math.sin(f.rot);let j=nt*36;
         for(const q of [0,1,2,2,1,3]){const a=q&1?1:-1,b=q&2?1:-1,k=f.sk||1,lx=a*f.hx*k,lz=b*f.hz*k;if(f.up){tArr[j++]=cx+lx;tArr[j++]=f.y+lz+a*Math.sin(S.t*9+f.x)*.25;tArr[j++]=cz;}else{tArr[j++]=cx+lx*c-lz*s2;tArr[j++]=.03;tArr[j++]=cz+lx*s2+lz*c;}
           tArr[j++]=f.tile*.5+((f.flip*a)*.5+.5)*.5*.99+.002;tArr[j++]=(.5-b*.5)*.99+.005;tArr[j++]=f.a;}nt++;continue;}
-      if(n>=MAXQ)break;const tu=(f.tile%3)/3,tv=((f.tile/3)|0)/2,c=Math.cos(f.rot),s=Math.sin(f.rot),cx=f.x-S.fx,cz=f.z-S.z;let j=n*36;
+      if(n>=MAXQ)break;const tu=(f.tile%3)/3,tv=((f.tile/3)|0)/2,c=Math.cos(f.rot),s=Math.sin(f.rot),cx=vs*(f.x-S.fx),cz=vs*(f.z-S.z);if(cz<-9)continue;let j=n*36;
       for(const q of [0,1,2,2,1,3]){const a=q&1?1:-1,b=q&2?1:-1,lx=a*f.hx,lz=b*f.hz;
         fArr[j++]=cx+lx*c-lz*s;fArr[j++]=.02+(f.y||0);fArr[j++]=cz+lx*s+lz*c;fArr[j++]=tu+((f.flip*a)*.5+.5)/3*.994+.001;fArr[j++]=tv+(.5-b*.5)/2*.994+.0015;fArr[j++]=f.a;}n++;}
     // kamera
-    const sx=(Math.random()-.5)*S.shake,sy=(Math.random()-.5)*S.shake,yaw=S.yaw+sx*.03,pitch=PITCH+Math.sin(S.t*1.1)*.006+sy*.03-S.slow*.02,roll=S.roll+Math.sin(S.t*.8)*.008+sx*.04;
+    const sx=(Math.random()-.5)*S.shake,sy=(Math.random()-.5)*S.shake,yaw=S.yaw+sx*.03,pitch=(bak?PITCH*.3:PITCH)+Math.sin(S.t*1.1)*.006+sy*.03-S.slow*.02,roll=S.roll+Math.sin(S.t*.8)*.008+sx*.04;
     const py=1/Math.tan(FOV/2),px=py/ASP,A=(FAR+NEAR)/(FAR-NEAR),B=-2*FAR*NEAR/(FAR-NEAR);
-    S.dim=lerp(S.dim,S.done?0:1,1-Math.pow(.2,dt));const dim=S.dim*(1-.22*S.sk);
+    S.dim=lerp(S.dim,S.done?0:1,1-Math.pow(.2,dt));const dim=S.dim*(1-.22*S.sk)*(1-S.blk);
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
     // dimman och lyktan: spelets bild, med horisonten på kamerans horisont
     gl.useProgram(pB.p);gl.bindBuffer(gl.ARRAY_BUFFER,bQuad);let a=pB.a('aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
     const hImg=Math.max(2.5,2.76*ASP/(16/9)),wImg=hImg*(16/9)/ASP;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tBg);gl.uniform1i(pB.u.uT,0);
     gl.uniform4f(pB.u.uBg,-Math.tan(yaw)*px,Math.tan(pitch)*py,wImg,hImg);gl.uniform1f(pB.u.uRoll,roll);gl.uniform1f(pB.u.uAsp,ASP);gl.uniform1f(pB.u.uDim,dim);gl.uniform1f(pB.u.uHor,.335);gl.uniform1f(pB.u.uA,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     // platsen man lämnar och platsen man är på väg till, sedda från vattnet, genom dimman
-    const vy=(t,nm,al,zo)=>{if(!t||al<.004)return;const hI=Math.max(2.2,2.0*ASP/(16/9)*1.25)*zo,wI=hI*(16/9)/ASP;gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pB.u.uBg,-Math.tan(yaw)*px,Math.tan(pitch)*py,wI,hI);gl.uniform1f(pB.u.uHor,hor(nm));gl.uniform1f(pB.u.uA,Math.min(.998,al));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
-    {const z=S.z,aN=1-ss(22,48,z),aF=ss(18,44,z)*(1-ss(85,165,z));vy(tAf,vyA+'_f',aF,1.1-ss(18,165,z)*.15);vy(tAn,vyA+'_n',aN,.8-ss(0,48,z)*.14);
+    const vy=(t,nm,al,zo)=>{if(!t||al<.004)return;const hI=Math.max(2.2*zo,2.0*ASP/(16/9)*1.25*zo,2.04*ASP/(16/9)),wI=hI*(16/9)/ASP;gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform4f(pB.u.uBg,-Math.tan(yaw)*px,Math.tan(pitch)*py,wI,hI);gl.uniform1f(pB.u.uHor,hor(nm));gl.uniform1f(pB.u.uA,Math.min(.998,al));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
+    {const z=S.z;if(bak){vy(tAf,vyA+'_f',ss(26,56,z),1.12-ss(26,BAK,z)*.12);vy(tAn,vyA+'_n',1-ss(30,58,z),1.02-ss(0,58,z)*.2);}
       const bF=ss(L-190,L-110,z)*(1-ss(L-55,L-5,z)),bN=ss(L-75,L-10,z);vy(tBf,vyB+'_f',bF,1+ss(L-190,L,z)*.25);vy(tBn,vyB+'_n',bN,.7+ss(L-75,L+26,z)*.22);}
     const cam=p=>{gl.uniform1f(p.u.uH,HY);gl.uniform3f(p.u.uAng,yaw,pitch,roll);gl.uniform4f(p.u.uProj,px,py,A,B);};
     const attr=p=>{for(const [nm,sz,off] of ATTR){const l=p.a(nm);if(l<0)continue;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,24,off);}};
     // vattnet
     gl.useProgram(pW.p);cam(pW);gl.bindBuffer(gl.ARRAY_BUFFER,bWat);attr(pW);
-    gl.bindTexture(gl.TEXTURE_2D,tVat);gl.uniform1i(pW.u.uT,0);gl.uniform1f(pW.u.uCamX,S.fx);gl.uniform1f(pW.u.uDist,S.z);gl.uniform1f(pW.u.uTime,S.t);gl.uniform2f(pW.u.uFog,FOG0,FOG1);gl.uniform1f(pW.u.uWake,S.fx);
+    gl.bindTexture(gl.TEXTURE_2D,tVat);gl.uniform1i(pW.u.uT,0);gl.uniform1f(pW.u.uCamX,vs*S.fx);gl.uniform1f(pW.u.uDist,vs*S.z);gl.uniform1f(pW.u.uTime,S.t);gl.uniform2f(pW.u.uFog,FOG0,FOG1);gl.uniform1f(pW.u.uWake,vs*S.fx);
     gl.uniform4f(pW.u.uOg,S.og?S.og.x+S.fx-S.fx:0,S.og?S.og.z-S.z:0,S.og?S.og.a*dim:0,0);gl.uniform4f(pW.u.uSk,S.skx,S.skz,S.sk*dim,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     // isen
     gl.useProgram(pF.p);cam(pF);gl.bindBuffer(gl.ARRAY_BUFFER,bFl);gl.bufferSubData(gl.ARRAY_BUFFER,0,fArr.subarray(0,n*36));attr(pF);
     gl.bindTexture(gl.TEXTURE_2D,tFlak);gl.uniform1i(pF.u.uT,0);gl.uniform1f(pF.u.uCamX,S.fx);gl.uniform2f(pF.u.uFog,FOG0,FOG1);gl.drawArrays(gl.TRIANGLES,0,n*6);
     if(nt&&tTing){gl.bindBuffer(gl.ARRAY_BUFFER,bTing);gl.bufferData(gl.ARRAY_BUFFER,tArr.subarray(0,nt*36),gl.DYNAMIC_DRAW);attr(pF);gl.bindTexture(gl.TEXTURE_2D,tTing);gl.uniform2f(pF.u.uFog,FOG0+30,FOG1+40);gl.drawArrays(gl.TRIANGLES,0,nt*6);}
     // snön: far emot dig med farten
-    for(let i=0;i<NS;i++){const k=i*4;sArr[k]+=(-1.6-S.vx*.5)*dt;sArr[k+1]-=1.3*dt;sArr[k+2]-=(S.v+1.5)*dt;if(sArr[k+2]<.3){sArr[k+2]+=46;sArr[k]=(Math.random()-.5)*46;}if(sArr[k+1]<0)sArr[k+1]+=9;if(sArr[k]<-23)sArr[k]+=46;if(sArr[k]>23)sArr[k]-=46;}
+    for(let i=0;i<NS;i++){const k=i*4;sArr[k]+=(-1.6-S.vx*.5)*dt;sArr[k+1]-=1.3*dt;sArr[k+2]-=vs*(S.v+1.5)*dt;if(sArr[k+2]<.3){sArr[k+2]+=46;sArr[k]=(Math.random()-.5)*46;}else if(sArr[k+2]>46.3)sArr[k+2]-=46;if(sArr[k+1]<0)sArr[k+1]+=9;if(sArr[k]<-23)sArr[k]+=46;if(sArr[k]>23)sArr[k]-=46;}
     gl.useProgram(pS.p);cam(pS);gl.uniform1f(pS.u.uPx,H);gl.bindBuffer(gl.ARRAY_BUFFER,bSn);gl.bufferData(gl.ARRAY_BUFFER,sArr,gl.DYNAMIC_DRAW);a=pS.a('aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.POINTS,0,NS);
     // fören: urklippt ur samma bild, kränger och stampar
     const hpx=Math.max(W/(16/9),H*.62),wN=hpx*(16/9)/W,hN=hpx/H,drop=.15*hN*2,bob=Math.sin(S.t*1.3)*.008-S.slow*.03+sy*.02,br=roll*1.6,bx=-S.vx*.006+sx*.01;
     const cr=Math.cos(br),sr=Math.sin(br),Y0=-1-drop+bob;let q=0;for(const [u,v] of [[0,1],[1,1],[0,0],[1,0]]){const lx=(u-.5)*2*wN*ASP,ly=(1-v)*2*hN;bowArr[q++]=(lx*cr-ly*sr)/ASP+bx;bowArr[q++]=Y0+lx*sr+ly*cr;bowArr[q++]=u;bowArr[q++]=v;}
     gl.useProgram(pBow.p);gl.bindBuffer(gl.ARRAY_BUFFER,bBow);gl.bufferData(gl.ARRAY_BUFFER,bowArr,gl.DYNAMIC_DRAW);a=pBow.a('aP');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,16,0);a=pBow.a('aUV');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,16,8);
-    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tBg);gl.uniform1i(pBow.u.uT,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tMask);gl.uniform1i(pBow.u.uM,1);gl.uniform1f(pBow.u.uDim,dim);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,bak?tAkt:tBg);gl.uniform1i(pBow.u.uT,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bak?tAktM:tMask);gl.uniform1i(pBow.u.uM,1);gl.uniform1f(pBow.u.uDim,dim);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);
   };
   // ---------- styrning ----------
   const kd=e=>{if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;mouseX=null;};
@@ -212,6 +214,6 @@ export async function startStyr(o={}){
   const pad=()=>{if(S.done)return;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(p){const x=p.axes[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)mouseX=null;}setTimeout(pad,30);};pad();
   if(o.debug)window.STYR={S,floes,led,gap,end,L,SK0,SK1};
   requestAnimationFrame(()=>{box.style.opacity='1';});raf=requestAnimationFrame(tick);
-  setTimeout(()=>say('Flaken kommer ur dimman. Det finns en ränna genom isen.\n\nHåll färjan i den.',5600),900);
+  setTimeout(()=>say(S.bak?'Färjan lägger ut. Kajen glider bort bakom dig, in i dimman.':'Flaken kommer ur dimman. Det finns en ränna genom isen.\n\nHåll färjan i den.',S.bak?5200:5600),900);if(S.bak)keys.style.opacity='0';
   return P;
 }
