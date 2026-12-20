@@ -22,21 +22,26 @@ export function acoustics(kind,zone,x,wind,grip,speed,depth=0,side=0){
     left:walls*(.043+x*.012),right:walls*(.058-x*.012)};
 }
 export class Weather {
+  snowfall=1;
   time=0;wind=0;gust=0;coat=0;effort=0;patch=null;grip=1;drift=0;
-  tick(dt,outdoors,cam,zone,moving,run,allowIce,pos,slow){
+  tick(dt,outdoors,cam,zone,moving,run,allowIce,pos,slow,climate){
     this.time+=dt;
     const t=this.time;
     const open=zone==='park'||zone==='alv'||zone==='torg';
-    const gust=Math.pow(.5+.5*Math.sin(t*.59+.8*Math.sin(t*.17)),4);
+    const phase=climate?.phase||0;
+    const exposure=climate?.exposure??(open?1:.82);
+    const gust=Math.pow(.5+.5*Math.sin(t*.59+.8*Math.sin(t*.17)+phase),4);
+    const snow=outdoors?.62+exposure*(.25+.25*gust):1;
+    this.snowfall=approach(this.snowfall,snow,1-Math.exp(-dt*.68));
     const angle=(cam?.yaw||0)*Math.PI/180;
     const cross=Math.sin(angle+.54*Math.sin(t*.125)+.18*Math.sin(t*.85));
     const k=1-Math.exp(-dt*2.7);
     this.gust=approach(this.gust,outdoors?gust:0,k);
-    this.wind=approach(this.wind,outdoors?cross*(.23+.77*gust)*(open?1:.82):0,k);
+    this.wind=approach(this.wind,outdoors?cross*(.23+.77*gust)*exposure:0,k);
     this.drift+=dt*this.wind;
     this.effort=approach(this.effort,moving?(run?1:.25):0,1-Math.exp(-dt*(moving?.86:.22)));
     const loss=!outdoors?.14:run?.038:.004;
-    const deposition=outdoors?(.022+.065*Math.abs(this.wind)):0;
+    const deposition=outdoors?(.022+.065*Math.abs(this.wind))*this.snowfall:0;
     this.coat=limit(this.coat+dt*(deposition*(1-this.coat)-loss*this.coat));
     this.patch=outdoors&&allowIce&&cam&&zone==='gata'?icePatch(cam):null;
     this.grip=traction(this.patch,pos,slow);

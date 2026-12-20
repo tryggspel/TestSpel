@@ -34,6 +34,17 @@ Kontrollera skyltar, kantsten, gatlyktor och snö vid start, i båda bildbytena 
 
 Före lansering behövs test av bildtider, minne och två samtidiga fingrar på riktiga telefoner samt kontroll av varje ny bildserie. Riktpunkterna kan hålla horisonten stabil men kan inte återskapa en fasad som saknas i ett fotografi.
 
+## D · en levande stad
+
+Utgångspunkt 2494799 på klockan13-next. Se [stadsprovet](NEXT.md). Fyra manuellt granskade vyer får två förändringar var. När nya gatubilder ersätter originalen måste glasets koordinater och berörda mellanbilder i city.mjs kontrolleras på nytt.
+
+- D1 och D2. Fönsterljus följer fotografiets texturkoordinater i WebGL. Det befintliga lamp- och fasadmotivet används även när ljuset dämpas. En andra förändring kan ske vid ett återbesök. Den tidigare runda glöden är borttagen.
+- D3. Korta ljud från lås, förtöjning och avlägsen motor får egen stereoposition, avståndsdämpning och en tidig reflex. Placeringen bygger på plats och blick när ljudet startar.
+- D4. Platsens koordinater och vindutsatthet styr lokala byar och snöns synlighet. Övergången är gradvis.
+- D5. S.city lagrar nivåerna utanför nattens tillfälliga flaggor. S.cityLast och S.cityNight skiljer omladdning från ny natt eller återbesök. Båda rollerna använder sina egna sparfiler. Börja om rensar minnet.
+
+Fortsatt granskning behövs på fysiska telefoner, vid extrema utsnitt och mellan flera riktningar runt samma hus. Endast angivna fotografier har lokalt fönsterljus. Inga nya byggnader, figurer eller fordon har lagts till.
+
 ## 3D-provet
 
 Öppna kaj.html från NEXT. Gå med WASD eller spak. Dra för att ändra blicken. Shift springer. Vid 3–7 meters förflyttning längs mitten av gatan öppnar E eller knappen en närbild av hamnkontoret. Escape eller Backa avbryter. Börja om återställer positionen och återspelningsminnet. Kontorets förändringar finns kvar.

@@ -359,5 +359,42 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  // Separat signalväg för staden. Låt dialog, steg och telefon behålla sitt stereoläge.
+  function street({kind,pan,distance,blocked}){
+    if(!ctx||muted)return;
+    const t=now()+distance/343;
+    const source=ctx.createGain(),wall=ctx.createBiquadFilter();
+    wall.type='lowpass';wall.frequency.value=blocked?1050:3100;
+    source.gain.value=1/(1+distance*.043);
+    source.connect(wall);
+    const stereo=ctx.createStereoPanner?.();
+    if(stereo){
+      stereo.pan.setValueAtTime(pan,t);
+      if(kind==='engine')stereo.pan.linearRampToValueAtTime(-pan*.7,t+4);
+      wall.connect(stereo);stereo.connect(master);
+    }else wall.connect(master);
+    const delay=ctx.createDelay(.3),bounce=ctx.createGain();
+    delay.delayTime.value=blocked?.094:.155;bounce.gain.value=blocked?.16:.08;
+    wall.connect(delay);delay.connect(bounce);bounce.connect(master);
+    if(kind==='latch'){
+      nz(t,.13,910,1.8,.15,source);
+      tone(t+.045,206,.17,.036,source);
+      nz(t+.18,.24,420,1.6,.12,source);
+    }else if(kind==='mooring'){
+      for(const dt of [0,.63,1.55]){
+        nz(t+dt,.29,860,3,.092,source);
+        tone(t+dt,522,.62,.021,source);
+        tone(t+dt,808,.26,.011,source);
+      }
+    }else{
+      const tyre=ctx.createBufferSource(),motor=ctx.createOscillator(),gain=ctx.createGain();
+      tyre.buffer=noise();tyre.loop=true;motor.type='triangle';
+      motor.frequency.setValueAtTime(91,t);motor.frequency.linearRampToValueAtTime(66,t+4);
+      const low=ctx.createBiquadFilter();low.frequency.value=410;
+      tyre.connect(low);low.connect(gain);motor.connect(gain);gain.connect(source);
+      env(gain,t,1.9,.063,2.4);
+      tyre.start(t);motor.start(t);tyre.stop(t+4.4);motor.stop(t+4.4);
+    }
+  }
+  return {street,setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

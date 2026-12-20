@@ -24,9 +24,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         const buf=await ctx.startRendering();
         result.push([0,1].map(i=>buf.getChannelData(i).reduce((a,v)=>a+v*v,0)));
       }
+      for(const kind of ['latch','engine','mooring']){
+        const ctx=new OfflineAudioContext(2,48000,48000);
+        window.AudioContext=function(){return ctx};
+        const audio=createAudio();audio.start();
+        audio.street({kind,pan:-.75,distance:18,blocked:kind!=='mooring'});
+        const buf=await ctx.startRendering();
+        result.push([0,1].map(i=>buf.getChannelData(i).reduce((a,v)=>a+v*v,0)));
+      }
       return result;
     });
     console.log(levels);
+    for(const [l,r] of levels.slice(2))assert.ok(Number.isFinite(l+r)&&l>r);
     assert.ok(levels[0][0]>levels[0][1]*1.08&&levels[1][1]>levels[1][0]*1.08);
   }finally{await browser.close()}
 })();

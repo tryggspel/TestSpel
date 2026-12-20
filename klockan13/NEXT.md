@@ -5,6 +5,14 @@ Se [utvecklingsplanen](PLAN.md) för versionerna 6–9, reglagen, återställnin
 Kör node kaj-smoke.cjs för provsträckan, dörren, nyckeln och omladdning.
 Testgren från 00c6c05. Öppna NEXT eller F8 och välj en profil. Realistisk är förvald. Ändringar gäller direkt. Spara profil behåller dem efter omladdning. Original återanvänder den tidigare styrningen och kamerarörelsen med separat lagring och gemensamma felrättningar.
 
+## D · en levande stad
+
+Öppna **[stadsprovet på Kungsgatan](./?prov=staden)** med profilen Realistisk. Stå kvar i några sekunder och titta på översta våningen till vänster. I detta prov döljs platsnamn och uppdrag vid start så att glaset syns. Använd hörlurar på normal volym. Ladda om för att upprepa. Provernas händelser och positioner sparas inte.
+
+Prova även de tre sträckorna nedan. På Kungsgatan dämpas ett befintligt lampljus. På Tingvallagatan finns förändringen på högra fasaden. På Älvgatan sker den till vänster. Dra bilden åt sidan på smala skärmar.
+
+I vanliga NEXT krävs ungefär 6–8 sekunder i respektive gatubild. Gå till en annan plats, kom tillbaka och dröj dig kvar igen. Första förändringen finns kvar och ytterligare ett fönster kan förändras. En ny natt räknas också. Omladdning på samma plats räknas inte. Händelserna stannar när menyer eller dialog är öppna. Profilen Original visar inte de nya fönsterljusen.
+
 ## A–C · provsträckor
 
 Öppna en länk i NEXT och tryck Prova gång. Använd Realistisk med Gång i gatubilden. För spaken framåt eller håll W. Stanna halvvägs, backa och gå sedan hela vägen. Ladda om för att återvända till provets start. Provets position sparas inte. Profilinställningar delas med vanliga NEXT.
@@ -66,6 +74,10 @@ movement.mjs beräknar relativ fart, snömotstånd, inbromsning och kamerafjädr
 Sparningar, säkerhetskopior, meddelanden mellan roller och inställningar använder k13next. Inga sparningar migreras automatiskt. Cacheversionerna är separata för ändrade ingångsfiler. Bara grenen klockan13-next ska användas för detta arbete.
 
 ## Test
+
+- node city.test.mjs kontrollerar sju fall för stadsminne, väder och ljud.
+- SHOT_DIR=/tmp/stad node city-smoke.cjs tar bilder före och efter på fyra platser. PORTRAIT=1 kör bara stadsprovet i stående format.
+- SAVE=1 node city-smoke.cjs provar den vanliga NEXT-sparningen i en isolerad webbläsare. Nattbytet simuleras i testets sparfil.
 
 - LONG_WALK=1 node smoke.cjs kontrollerar två gatubyten i följd, fotoläge via NEXT och fortsatt gång med spak. Använd bilder och djupkartor för v22_87, v87_200 och v200_201.
 
