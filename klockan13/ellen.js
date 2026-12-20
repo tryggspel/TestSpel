@@ -12,7 +12,7 @@ import {STREET_TEXT} from './gator.js?v=1';
 export const ELLEN = typeof location!=='undefined' && /[?&]ellen\b/.test(location.search);
 
 // det Robin har skrivit, om det finns ett sådant spel i den här webbläsaren
-const OTHER = (()=>{ try{ const o=JSON.parse(localStorage.getItem('klockan13:inner:3')||'null'); return o&&o.k?o:null; }catch{ return null; } })();
+const OTHER = (()=>{ try{ const o=JSON.parse(localStorage.getItem('k13next:inner:3')||'null'); return o&&o.k?o:null; }catch{ return null; } })();
 const otherImma = () => { const im=OTHER&&OTHER.imma||{}; const v=Object.keys(im).sort((a,b)=>a-b).map(k=>im[k]).find(x=>x&&String(x).trim()); return v?String(v).trim():''; };
 const otherHall = () => (OTHER&&OTHER.k.hallord&&String(OTHER.k.hallord).trim())||'';
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -395,7 +395,7 @@ SPOT('verk', {id:'pannan', x:.65, y:.62, label:'Pannan', key:true, when:s=>s.nig
   act:(s,a)=>{ s.k.e_panna=1; a.sfx('whisper'); a.note('Pannan i Värmeverket var kroppsvarm. Någon där inne sa mitt namn, och: vänta tills klockan slår');
     say(a,'Lågan bakom glaset i pannan är blå och liten. Den fladdrar inte. Den andas.\n\nDu lägger handen mot plåten. Den är inte het. Den är kroppsvarm.\n\n<!--ljud:whisper-->Inifrån, väldigt nära, som genom en tunn vägg: <em>”Ellen. Säg det inte än. Vänta tills klockan slår.”</em>'); }});
 SPOT('torget', {id:'sistaraden', x:.30, y:.62, label:'Hans telefon', key:true, when:s=>s.night>=13&&!s.k.e_rad,
-  act:(s,a)=>a.ask('Du står vid bänken med hans telefon i handen.\n\nRaderna är hans. Alla utom den sista. Den är tom, och markören blinkar i den, som om telefonen väntade på just dig.\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('klockan13:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+s.k.e_rad);
+  act:(s,a)=>a.ask('Du står vid bänken med hans telefon i handen.\n\nRaderna är hans. Alla utom den sista. Den är tom, och markören blinkar i den, som om telefonen väntade på just dig.\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('k13next:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+s.k.e_rad);
     say(a,'Du skriver: <span class="smsb ut">'+esc(s.k.e_rad)+'</span>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <span class="smsk">Läst 00.13</span>\n\nDet har inte gått en sekund. Han har väntat på den raden i tretton nätter.'); })});
 
 // ---------- Gator berättelsen annars aldrig går längs: fyra spår till ----------

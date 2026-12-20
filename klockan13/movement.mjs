@@ -35,6 +35,7 @@ export class Movement {
   get classic(){return this.name==='Original'}
   clear(){
     this.held=new Map();
+    this.latest=null;
     this.pending=null;
     this.slow=false;
     this.power=1;
@@ -42,30 +43,33 @@ export class Movement {
   press(source,dir,power,busy,now){
     const changed=this.held.get(source)?.dir!==dir;
     if(changed) this.held.delete(source);
-    this.held.set(source,{dir,power});
-    if(!changed) return;
+    if(!changed){this.held.get(source).power=power;return}
+    this.latest={source,dir,power};
+    this.held.set(source,this.latest);
+
     this.pending=null;
-    if(busy) this.pending={dir,until:now+160};
+    if(busy) this.pending={source,dir,until:now+160};
     else {this.power=power;return dir}
   }
   release(source){
     this.held.delete(source);
-    // Ett släpp avslutar kontinuerlig gång. Endast avsiktliga klick får leva kvar.
-    this.pending=null;
+    if(this.latest?.source===source)this.latest=[...this.held.values()].at(-1);
+    if(this.pending?.source===source)this.pending=null;
   }
   next(now){
     const tap=this.pending;
     this.pending=null;
-    if(tap && now<=tap.until) return tap.dir;
-    const h=[...this.held.values()].at(-1);
+    if(tap && (now<=tap.until||this.held.has(tap.source))) return tap.dir;
+    const h=this.latest;
     if(h?.dir==='ahead'){this.power=h.power;return h.dir}
   }
-  tick(dt,walk,run,deep,turn,continuing){
+  tick(dt,walk,run,deep,turn,continuing,remaining=1){
     const [normal,sprint,accel,brake]=this.params;
-    const h=[...this.held.values()].at(-1);
+    const h=this.latest;
     if(h) this.power=h.power;
     const power=this.slow?.5:.43+.57*this.power;
-    const target=walk||continuing ? (walk<0?.8:run&&!this.slow?sprint:normal)*power : 0;
+    let target=walk||continuing ? (walk<0?.8:run&&!this.slow?sprint:normal)*power : 0;
+    if(walk&&!h)target=Math.min(target,Math.sqrt(2*brake*remaining));
     // Små delsteg håller fjädern stabil även vid låga bildfrekvenser.
     const n=Math.max(1,Math.ceil(dt*120)), d=dt/n;
     for(let i=0;i<n;i++){

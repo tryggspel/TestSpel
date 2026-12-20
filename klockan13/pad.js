@@ -38,6 +38,7 @@ function move(dx,dy){const list=(layer()||[]).filter(vis);if(!list.length)return
 
 const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,pads=0,raf=0,active=false,tick=0,wasRing=false;
 function press(i,on){
+  if(document.getElementById('nextPanel')?.open)return;
   if(i===0){                                                             // A
     if(on){const list=(layer()||[]).filter(vis);
       if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur.tagName==='INPUT'){cur.focus();}else cur.click();}return;}
@@ -56,14 +57,15 @@ function press(i,on){
   else if(i===8)key('f','KeyF');                                         // Vy
   else if(i===12)move(0,-1);else if(i===13)move(0,1);else if(i===14)move(-1,0);else if(i===15)move(1,0);
 }
-function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);if(!gp)return;
+function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);if(!gp){window.nextStick?.(0,0);return;}
   gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on!==!!held[i]){held[i]=on;if(on){active=true;window.K13?.wake?.();}press(i,on);}});
   if(Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.3||Math.hypot(gp.axes[2]||0,gp.axes[3]||0)>.3)window.K13?.wake?.();
   // styrspaken: ett steg när den förs ut, sedan upprepning medan den hålls
   // höger spak: blickens riktning
   const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.18||rsOn){rsOn=Math.hypot(rx,ry)>.18;window.K13?.lookAt?.(rsOn?rx:0,rsOn?ry:0);}
   const x=gp.axes[0]||0,y=gp.axes[1]||0,m=Math.hypot(x,y),now=performance.now();
-  const dir=m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
+  const walking=window.nextStick?.(x,y);
+  const dir=walking||m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
   if(dir&&(dir!==stickDir||now-stickT>320)){active=true;stickT=now;move(dir==='r'?1:dir==='l'?-1:0,dir==='d'?1:dir==='u'?-1:0);}
   if(!dir)stickT=0;stickDir=dir;
   // markeringen följer med när bilden byts (nya pilar efter ett steg)
@@ -74,7 +76,7 @@ function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamep
   if(active&&(++tick%6===0||!cur)){const L=layer(),list=(L||[]).filter(vis);if(!L||!list.length){if(cur)setFocus(null);}else if(!cur||!list.includes(cur)||(auto&&pick(list)!==cur))setFocus(pick(list),true);}
 }
 addEventListener('gamepadconnected',()=>{pads++;document.body.classList.add('pad');if(!raf)poll();});
-addEventListener('gamepaddisconnected',()=>{pads=Math.max(0,pads-1);if(!pads){cancelAnimationFrame(raf);raf=0;setFocus(null);document.body.classList.remove('pad');}});
+addEventListener('gamepaddisconnected',()=>{window.nextStick?.(0,0);key('Shift','ShiftRight','keyup');pads=Math.max(0,pads-1);if(!pads){cancelAnimationFrame(raf);raf=0;setFocus(null);document.body.classList.remove('pad');}});
 // musen eller fingret tar över: markeringen försvinner tills kontrollen används igen
 addEventListener('pointermove',()=>{active=false;if(cur)setFocus(null);},{passive:true});
 // skak: de tunga ljuden känns i handen (bara när en kontroll är ansluten och kan skaka)

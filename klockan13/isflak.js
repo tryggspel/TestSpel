@@ -119,7 +119,7 @@ export async function startIsflak(o={}){
     d:{x:0,z:0,mode:'borta',t:0,ljus:0,a:0},WD};
   const say=(t,ms=4800)=>{sub.textContent=t;sub.classList.add('in');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>sub.classList.remove('in'),ms);};
   const once=(k,t,ms)=>{if(S.said[k])return;S.said[k]=1;say(t,ms);};
-  const end=r=>{if(S.done)return;S.done=r;box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',release);removeEventListener('pointercancel',release);removeEventListener('pointermove',pm);try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.ISFLAK)delete window.ISFLAK;res({result:r,fall:S.fall});},1000);};
+  const end=r=>{if(S.done)return;S.done=r;box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',finishPointer);removeEventListener('pointercancel',cancelPointer);removeEventListener('pointermove',pm);removeEventListener('blur',cancelAim);try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.ISFLAK)delete window.ISFLAK;res({result:r,fall:S.fall});},1000);};
   const flakVid=(x,z,dt=0)=>{let b=null;for(const f of floes){if(!f.rx||f.wet>.9)continue;const ex=(x-f.x-f.vx*dt)/(f.rx*.95),ez=(z-f.z)/(f.rz*.95);if(ex*ex+ez*ez<1&&(!b||f.fast))b=f;}return b;};
   const bar=f=>Math.max(1.1,f.bar-S.fall*.5);
   const sta=(f,x,z)=>{S.mode='stå';S.on=f;S.stand=0;S.cr=0;S.hold=false;S.ax=-.4;S.az=4.6;if(f&&!f.fast){S.ox=x-f.x;S.oz=z-f.z;f.dip=1;S.bobV=-1.6*(2.6/f.rx);}else{S.on=null;S.px=x;S.pz=z;}};
@@ -150,7 +150,11 @@ export async function startIsflak(o={}){
   let dx0=0,dy0=0,ax0=0,az0=0,kx=0,kz=0,padA=false,cam={yaw:YAW0,pitch:.3,px:1,py:1};
   const peka=(cx,cy)=>{const nx=cx/innerWidth*2-1,ny=1-cy/innerHeight*2;const x=nx/cam.px,y=ny/cam.py,cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),y2=y*cp-sp,z2=y*sp+cp,cy2=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),wx=x*cy2+z2*sy,wz=-x*sy+z2*cy2;
     if(y2>-.02){S.ax=wx*40;S.az=wz*40;}else{const t=-S.h/y2;S.ax=wx*t;S.az=wz*t;}cap();};
-  const pm=e=>{if(!S.hold)return;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);else{const k=13/Math.min(innerWidth,innerHeight*1.5);S.ax=ax0+(e.clientX-dx0)*k;S.az=az0-(e.clientY-dy0)*k;cap();}};
+  let pointer=null;
+  const cancelAim=()=>{pointer=null;S.hold=false;nere.clear();kset();};
+  const cancelPointer=e=>{if(e.pointerId===pointer)cancelAim();};
+  const finishPointer=e=>{if(e.pointerId!==pointer)return;pointer=null;release();};
+  const pm=e=>{if(!S.hold||pointer!==e.pointerId)return;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);else{const k=13/Math.min(innerWidth,innerHeight*1.5);S.ax=ax0+(e.clientX-dx0)*k;S.az=az0-(e.clientY-dy0)*k;cap();}};
   // ---------- varje bildruta ----------
   const quads=[],ATTR=[['aP',3,0],['aUV',2,12],['aA',1,20]];let raf=0,lastT=performance.now();
   const tick=now=>{raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;S.t+=dt;const D=S.d;
@@ -213,9 +217,9 @@ export async function startIsflak(o={}){
   const KEY={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1],a:[-1,0],d:[1,0],w:[0,1],s:[0,-1]};const nere=new Set();
   const kset=()=>{kx=0;kz=0;for(const k of nere){kx+=KEY[k][0];kz+=KEY[k][1];}};
   const kd=e=>{if(e.repeat)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();press();}if(KEY[e.key]){nere.add(e.key);kset();}if(e.key==='Escape'&&S.mode==='stå'&&!S.on&&S.pz<0)end('klev');};
-  const ku=e=>{if(e.key===' '||e.key==='Enter')release();if(KEY[e.key]){nere.delete(e.key);kset();}};
-  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('pointermove',pm);
-  box.addEventListener('pointerdown',e=>{if(e.target===btnUt)return;e.preventDefault();if(!press())return;dx0=e.clientX;dy0=e.clientY;ax0=S.ax;az0=S.az;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);});box.addEventListener('contextmenu',e=>e.preventDefault());
+  const ku=e=>{if(e.key===' '||e.key==='Enter'){if(pointer===null)release();}if(KEY[e.key]){nere.delete(e.key);kset();}};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointerup',finishPointer);addEventListener('pointercancel',cancelPointer);addEventListener('pointermove',pm);addEventListener('blur',cancelAim);box.addEventListener('lostpointercapture',cancelPointer);
+  box.addEventListener('pointerdown',e=>{if(e.target===btnUt)return;e.preventDefault();if(pointer!==null||S.hold||!press())return;pointer=e.pointerId;box.setPointerCapture?.(pointer);dx0=e.clientX;dy0=e.clientY;ax0=S.ax;az0=S.az;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);});box.addEventListener('contextmenu',e=>e.preventDefault());
   btnUt.addEventListener('click',()=>{if(S.mode==='stå'&&!S.on&&S.pz<0)end('klev');});
   const pad=()=>{if(S.done)return;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(p){const a=!!(p.buttons[0]&&p.buttons[0].pressed);if(a&&!padA)press();if(!a&&padA)release();padA=a;const x=p.axes[0]||0,y=p.axes[1]||0;if(nere.size===0){kx=Math.abs(x)>.15?x:0;kz=Math.abs(y)>.15?-y:0;}if(p.buttons[1]&&p.buttons[1].pressed&&S.mode==='stå'&&!S.on&&S.pz<0)end('klev');}setTimeout(pad,30);};pad();
   if(o.debug)window.ISFLAK={S,floes,press,release,end,WD,flakVid};

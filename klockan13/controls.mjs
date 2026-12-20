@@ -103,6 +103,7 @@ export function install(m,allowed,send,reset){
   window.nextStick=(x,y)=>{
     const value=stick(x,y);
     if(!value)blocked=false;
+    if(!document.hasFocus())return true;
     if(m.classic||panel.open||!allowed()){
       if(value)blocked=true;
       if(m.held.has('pad'))m.release('pad');
@@ -111,6 +112,7 @@ export function install(m,allowed,send,reset){
     if(!blocked)send('pad',value);
     return true;
   };
+  addEventListener('blur',()=>{blocked=true;release()});
   const touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
   return {panel,frame(now){
     const show=!panel.open&&allowed();
@@ -121,6 +123,7 @@ export function install(m,allowed,send,reset){
     if(now-start>=500){
       const ms=(now-start)/count;
       panel.querySelector('output').textContent=Math.round(1000/ms)+' FPS · '+ms.toFixed(1)+' ms · Fart ×'+m.speed.toFixed(2);
+      open.title='F8 · '+panel.querySelector('output').textContent;
       count=0;start=now;
     }
   }};
