@@ -29,23 +29,43 @@ export class City {
   visit(s,id){
     if(!s.city)restoreCity(s);
     this.node=id;this.elapsed=0;this.fade=1;
-    this.fired=false;
+    this.fired=false;this.seenFor=this.awayFor=0;
     this.target=nodes.includes(id)?(s.city[id]||0):0;
   }
-  tick(s,dt,active,demo=false){
+  // Fönstret får bara växla när spelaren faktiskt har sett det och
+  // sedan vänt bort blicken. Använd marginal så att hela rutan är dold.
+  watch(s,view,dt,back=false){
+    const level=s.city?.[this.node]||0;
+    const pane=rooms.get('inner/'+this.node)?.[level];
+    if(!pane||s.node!==this.node||this.fired||s.f.unseenRoom)return false;
+    const lo=view[0]-view[2]/2,hi=view[0]+view[2]/2;
+    const x=pane[0]/800,end=pane[2]/800;
+    if(!back&&lo<x&&hi>end)this.seenFor+=dt;
+    const hidden=back||hi<x-.02||lo>end+.02;
+    this.awayFor=hidden?this.awayFor+dt:0;
+    if(this.seenFor<.6||this.awayFor<.4)return false;
+    if(level===1&&s.cityLast===this.node&&s.cityNight===s.night)return false;
+    this.change(s,level);
+    this.fade=1;s.f.unseenRoom=true;
+    return true;
+  }
+  change(s,level){
+    this.fired=true;this.fade=0;
+    s.city[this.node]=this.target=level+1;
+    s.cityLast=this.node;s.cityNight=s.night;
+    return {id:this.node,level:this.target};
+  }
+  tick(s,dt,active,demo=false,hold=false){
     if(!active||this.node!==s.node)return null;
     this.elapsed+=dt;
     this.fade=Math.min(1,this.fade+dt/1.35);
     const id=s.node;
     if(!nodes.includes(id)||this.fired)return null;
     const level=s.city[id]||0;
-    if(level===2||this.elapsed<(demo?2.8:5.5+nodes.indexOf(id)*.8))return null;
+    if(hold||level===2||this.elapsed<(demo?2.8:5.5+nodes.indexOf(id)*.8))return null;
     // Ny natt eller en annan faktiskt besökt plats låser upp nästa rum.
     if(level===1&&s.cityLast===id&&s.cityNight===s.night)return null;
-    this.fired=true;this.fade=0;
-    s.city[id]=this.target=level+1;
-    s.cityLast=id;s.cityNight=s.night;
-    return {id,level:this.target};
+    return this.change(s,level);
   }
   leave(s,id){
     if(s.cityLast&&s.cityLast!==id)delete s.cityLast;

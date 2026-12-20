@@ -32,6 +32,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         const buf=await ctx.startRendering();
         result.push([0,1].map(i=>buf.getChannelData(i).reduce((a,v)=>a+v*v,0)));
       }
+      // Jämför samma snöprov i två separata mixar med olika ljudnivå.
+      const voice={seed:731},waves=[];
+      for(const vol of [1,.43]){
+        const ctx=new OfflineAudioContext(2,8192,48000);
+        window.AudioContext=function(){return ctx};
+        const audio=createAudio();audio.start();
+        audio.play('step',{voice,vol,side:1,kind:'snow',space:acoustics('snow','gata',0,0,1,.85)});
+        if(!voice.buffer)throw Error('Stegprovet saknas');
+        const buf=await ctx.startRendering();waves.push(buf.getChannelData(1));
+      }
+      let ab=0,aa=0,bb=0;
+      for(let i=0;i<6000;i++){
+        const a=waves[0][i],b=waves[1][i];ab+=a*b;aa+=a*a;bb+=b*b;
+      }
+      if(!(ab/Math.sqrt(aa*bb)>.95&&bb<aa*.35))throw Error('Ekot tappade stegets klang eller dämpning');
       return result;
     });
     console.log(levels);

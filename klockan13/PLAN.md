@@ -67,11 +67,13 @@ Vid hamnkontoret kan spelaren öppna på glänt, öppna helt, stänga, backa, kn
 
 ## 9 · Intelligent skräckregissör och Den trettonde rörelsen
 
-Regler och minne körs lokalt. NEXT har en brytare för adaptiv skräck. Upprepade blickar bakåt kan ge ljud och en kort ljusförändring. Löpning kan följas av extra steg, stillhet av en tänd ruta på Kungsgatan. Ett tidigare bortvalt vägval kan styra ljudets riktning. Blick nedåt kan påverka skuggans timing.
+Etapp E utgår från e3fb746 på klockan13-next. [Prova och testa](NEXT.md). Effekterna i huvudspelet använder befintliga gatubilder och lokalt genererade ljud. Inga nya skuggor eller figurer har lagts till.
 
-Under aktiv utomhusgång samplas förflyttning, riktning, gångfas och steg med tidsstämpel. Efter 13 sekunder läses fördröjda prover med interpolation. Huvudspelet använder utvalda tidsfönster. På kajen är ekot lättare att prova. Det fördröjda ljudet finns kvar. Den tecknade gestalten och speglingen framför spelaren har tagits bort i båda vyerna. Minnet används lokalt och skickas inte till någon AI-tjänst.
-
-Fortsätt med exakt översättning mellan flera gatukoordinater, spegelytor med korrekt sikt och skymning, blicktest mot själva skuggan och balansering så att överraskningar inte upprepas för ofta. Testa även långsamma enheter, fysisk telefon och handkontroll, båda roller och sparade nätter före lansering.
+- FootfallEcho håller tretton sekunders rörelseprover i arbetsminnet. Stegen återanvänder underlag, anslag, sida, volymförhållanden och ljudprov. De samplas i spelloopen. Tidpunkten kan därför avvika med en bildruta och ljudenhetens fördröjning.
+- I huvudspelet väljs en följd av minst två steg när spelaren stannar, springer eller backar. Svaret kan pågå i 4,8 sekunder. Nästa följd kan börja tidigast 39 sekunder efter den förra. Ekoprovet släpper igenom även enstaka steg.
+- Spelaren måste se fönstret i minst 0,6 sekunder och sedan vända sig bort minst 0,4 sekunder. Den dolda förändringen kan ske en gång per natt i de fyra granskade vyerna när det finns en ledig förändring. Stadens vanliga händelser är separata.
+- S.bypassed rymmer högst 24 bortval vid korsningar. Bara genomförda val mellan öppna gatuvägar räknas. Varje bortvald väg kan ge ljud en gång per natt. Att välja vägen rensar dess post. Ingen tidsserie eller ljudbuffert hamnar i sparningen.
+- Återstående kontroller inför lansering gäller spelbalans över hela berättelsen, båda rollerna, fysisk mobil och ljudfördröjning med trådlösa hörlurar.
 
 ## Grafikreferens
 

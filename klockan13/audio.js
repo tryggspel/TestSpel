@@ -91,6 +91,10 @@ export function createAudio(){
     bed.windPan?.pan.setTargetAtTime(.42*wind,t,.22);
   }
   function step(o={}){if(!ctx)return;const kind=o.kind||'snow',t=now(),out=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;out.gain.value=o.vol??1;
+    // Ett litet frö och samma snöprov bevarar anslaget vid återspelning.
+    // Objektet finns bara i den lokala rörelsehistoriken.
+    let seed=o.voice?.seed;
+    const random=seed===undefined?Math.random:()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     const space=o.space;
     // Snö dämpar de höga frekvenserna. En kort rullning följer hälen.
     const soft=space?.powder||0,impact=space?.impact??1;
@@ -112,16 +116,16 @@ export function createAudio(){
         scrape.buffer=noise();bp.type='bandpass';bp.frequency.value=3200+space.speed*1200;bp.Q.value=1.8;
         scrape.connect(bp);bp.connect(g);g.connect(out);
         env(g,t,.018,.088*space.ice,.09+.13*space.speed);
-        scrape.start(t,Math.random()*2);scrape.stop(t+.32);
+        scrape.start(t,random()*2);scrape.stop(t+.32);
       }
     }
     if(pan){pan.pan.value=(o.side||0)*(space ? .22 : .14)+(space?.pan||0);out.connect(pan);pan.connect(master);}else out.connect(master);
-    if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=crunch();n.playbackRate.value=space ? .87+space.speed*.21+Math.random()*.07-soft*.11 : .85+Math.random()*.3;
-      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:(1500+Math.random()*600)*(1-.32*soft);bp.Q.value=.8;const g=ctx.createGain();g.gain.value=impact*(br?.14:.26*(1-.63*(space?.ice||0)));n.connect(bp);bp.connect(g);g.connect(out);n.start(t+(space&&!br?.016+.035*soft:0));
+    if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=o.voice?(o.voice.buffer??=crunch()):crunch();n.playbackRate.value=space ? .87+space.speed*.21+random()*.07-soft*.11 : .85+random()*.3;
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:(1500+random()*600)*(1-.32*soft);bp.Q.value=.8;const g=ctx.createGain();g.gain.value=impact*(br?.14:.26*(1-.63*(space?.ice||0)));n.connect(bp);bp.connect(g);g.connect(out);n.start(t+(space&&!br?.016+.035*soft:0));
       // tyngden i steget: ett mjukt dovt ljud i marken (på bron ett ihåligt dunk i plankor och järn)
       const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(br?110:80,t);o2.frequency.exponentialRampToValueAtTime(45,t+.12);o2.connect(g2);g2.connect(out);env(g2,t,.004,impact*(br?.13:.05),br?.22:.1+.055*soft);o2.start(t);o2.stop(t+.3);
-      if(br){const r=ctx.createBufferSource();r.buffer=noise();const rb=ctx.createBiquadFilter();rb.type='bandpass';rb.frequency.value=240+Math.random()*40;rb.Q.value=9;const rg=ctx.createGain();r.connect(rb);rb.connect(rg);rg.connect(out);env(rg,t,.003,.2,.16);r.start(t,Math.random()*2);r.stop(t+.25);}}
-    else{const n=ctx.createBufferSource();n.buffer=noise();const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2600+Math.random()*900;hp.Q.value=1.2;const g=ctx.createGain();n.connect(hp);hp.connect(g);g.connect(out);env(g,t,.001,.12,.035);n.start(t,Math.random()*2);n.stop(t+.08);
+      if(br){const r=ctx.createBufferSource();r.buffer=noise();const rb=ctx.createBiquadFilter();rb.type='bandpass';rb.frequency.value=240+random()*40;rb.Q.value=9;const rg=ctx.createGain();r.connect(rb);rb.connect(rg);rg.connect(out);env(rg,t,.003,.2,.16);r.start(t,random()*2);r.stop(t+.25);}}
+    else{const n=ctx.createBufferSource();n.buffer=noise();const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2600+random()*900;hp.Q.value=1.2;const g=ctx.createGain();n.connect(hp);hp.connect(g);g.connect(out);env(g,t,.001,.12,.035);n.start(t,random()*2);n.stop(t+.08);
       const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(150,t);o2.frequency.exponentialRampToValueAtTime(70,t+.06);o2.connect(g2);g2.connect(out);env(g2,t,.002,.08,.07);o2.start(t);o2.stop(t+.12);
       const ec=kind==='echo',d=ctx.createDelay(1),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),eg=ctx.createGain();d.delayTime.value=ec?.19:.07;fb.gain.value=ec?.42:.2;lp.type='lowpass';lp.frequency.value=1800;eg.gain.value=ec?.5:.22;
       out.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(eg);eg.connect(master);setTimeout(()=>{try{d.disconnect();fb.disconnect();lp.disconnect();eg.disconnect();}catch{}},2500);}

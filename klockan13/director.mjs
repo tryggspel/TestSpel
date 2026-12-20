@@ -37,7 +37,7 @@ export class Thirteen{
     this.queue.push({...pose,time:this.time});
     while(this.queue.length&&this.queue[0].time<=goal+1e-8){
       this.prev=this.queue.shift();
-      if(this.prev.step)play(this.prev.step);
+      if(this.prev.step)play(this.prev.step,this.prev);
     }
     const a=this.prev,b=this.queue[0];
     if(!a||!b||a.node!==b.node)return a;
@@ -64,4 +64,72 @@ export class Routes{
     const {to,ang}=this.heard;this.heard=null;this.count.delete(to);
     return Math.max(-1,Math.min(1,ang/80));
   }
+}
+
+// Ett kort svar på en verklig stegserie. Ingen timer överlever paus eller nattbyte.
+export class FootfallEcho{
+  history=new Thirteen();
+  recent=[];
+  until=-1;ready=0;played=0;recorded=0;
+  get active(){return this.history.time<this.until}
+  advance(dt,pose,{demo=false,rest=0,flight=0,retreat=0,quiet=true},play){
+    const t=this.history.time+dt;
+    if(pose.step)this.recorded++;
+    this.history.push(dt,pose,(foot,original)=>{
+      this.recent=this.recent.filter(stamp=>original.time-stamp<=4);
+      this.recent.push(original.time);
+      if(!quiet)return;
+      if(!demo&&!this.active){
+        if(t<this.ready)return;
+        // Vid första nedslaget känner vi redan till de följande tretton sekunderna.
+        if(this.recent.length<2&&!this.history.queue.some(q=>q.step&&q.time-original.time<4))return;
+        if(rest<.65&&flight<1&&retreat<.6)return;
+        this.until=t+4.8;
+        this.ready=t+39;
+      }
+      if(demo)this.until=t+1.5;
+      this.played++;
+      play({...foot,vol:foot.vol*.43},t-original.time);
+    });
+  }
+}
+
+// Enbart bortvalda, tillgängliga korsningsvägar lagras i sparfilen.
+// Inga tidstämplade rörelser eller ljudbuffertar hör hemma där.
+const streetId=id=>typeof id==='string'&&/^v\d+_\d+$/.test(id);
+function candidates(exits){
+  return exits.filter(e=>streetId(e.to)&&!e.turn&&!e.door&&!e.rev&&!e.flip&&
+    e.rel!=='back'&&!e.needs&&Number.isFinite(e.ang));
+}
+function remembered(s){
+  if(!Array.isArray(s.bypassed))return [];
+  return s.bypassed.slice(-24).filter(r=>r&&streetId(r.from)&&streetId(r.to)&&
+    Number.isInteger(r.count)&&r.count>0&&r.count<=3&&Number.isInteger(r.night)&&r.night>0&&r.night<=s.night);
+}
+export function rememberChoice(s,from,to,exits){
+  if(!streetId(from))return;
+  const options=candidates(exits);
+  if(!options.some(e=>e.to===to))return;
+  let rows=remembered(s);
+  for(const e of options){
+    const same=r=>r.from===from&&r.to===e.to;
+    const old=rows.find(same);
+    rows=rows.filter(r=>!same(r));
+    if(e.to!==to&&options.length>1)rows.push({from,to:e.to,
+      count:Math.min(3,(old?.count||0)+1),night:old?.night||s.night,heard:old?.heard||0});
+  }
+  s.bypassed=rows.slice(-24);
+}
+export function avoidedSound(s,exits,look){
+  const options=candidates(exits);
+  const rows=remembered(s).filter(r=>r.from===s.node&&r.heard!==s.night&&
+    (r.count>=2||r.night<s.night)).sort((a,b)=>a.night-b.night||b.count-a.count);
+  for(const r of rows){
+    const exit=options.find(e=>e.to===r.to);
+    if(!exit)continue;
+    r.heard=s.night;
+    const pan=Math.max(-.94,Math.min(.94,Math.sin(exit.ang*Math.PI/180)-look*.32));
+    return {kind:r.night<s.night?'latch':'engine',distance:28,blocked:true,pan};
+  }
+  return null;
 }

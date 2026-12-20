@@ -5,6 +5,16 @@ Se [utvecklingsplanen](PLAN.md) för versionerna 6–9, reglagen, återställnin
 Kör node kaj-smoke.cjs för provsträckan, dörren, nyckeln och omladdning.
 Testgren från 00c6c05. Öppna NEXT eller F8 och välj en profil. Realistisk är förvald. Ändringar gäller direkt. Spara profil behåller dem efter omladdning. Original återanvänder den tidigare styrningen och kamerarörelsen med separat lagring och gemensamma felrättningar.
 
+## E · Den trettonde rörelsen
+
+Öppna [ekoprovet på Kungsgatan](./?prov=eko) med ljud på. Välj Realistisk, Gång i gatubilden och Adaptiv skräck i NEXT. Gå två eller tre steg med spaken eller W, släpp och lyssna. Varje steg hörs svagare tretton aktiva sekunder efter det ursprungliga steget. Pröva en kort paus mellan stegen. Provet sparar ingen spelposition.
+
+Se på översta våningen i huset till vänster. Titta bakåt med Q när du står still på platsen. På stående mobil kan du dra vyn tills huset är helt ur bild, vänta en sekund och dra tillbaka. I provet väntar fönstret tills du har tittat bort.
+
+I vanlig NEXT väljer regissören korta tillfällen efter exempelvis ett stopp, backning eller löpning. Ljudet kommer inte vid varje steg. I en korsning kan en väg du har valt bort två gånger ge ett avlägset motorljud när du återvänder. Om du lämnade den en tidigare natt kan du höra ett lås i den riktningen. Kartresor räknas inte som personliga vägval.
+
+Fotoläge och menyer pausar rörelsehistoriken. Stäng av Adaptiv skräck för att tömma den. Det vanliga vädret, stadens sparade fönster, berättelsens egna ljud och tidigare vägval finns kvar.
+
 ## D · en levande stad
 
 Öppna **[stadsprovet på Kungsgatan](./?prov=staden)** med profilen Realistisk. Stå kvar i några sekunder och titta på översta våningen till vänster. I detta prov döljs platsnamn och uppdrag vid start så att glaset syns. Använd hörlurar på normal volym. Ladda om för att upprepa. Provernas händelser och positioner sparas inte.
@@ -74,6 +84,10 @@ movement.mjs beräknar relativ fart, snömotstånd, inbromsning och kamerafjädr
 Sparningar, säkerhetskopior, meddelanden mellan roller och inställningar använder k13next. Inga sparningar migreras automatiskt. Cacheversionerna är separata för ändrade ingångsfiler. Bara grenen klockan13-next ska användas för detta arbete.
 
 ## Test
+
+- node echo.test.mjs testar tidsintervall, återhämtning, vägminne och blick.
+- node echo-smoke.cjs spelar upp ekoprovet i Chromium. PORTRAIT=1 testar panorering med musdrag i stående format. NIGHT=1 kontrollerar ett tidigare bortval i en lokal sparning och laddar om sidan.
+- node audio-smoke.cjs jämför även stegets och ekots vågformer i två separata ljudmixar.
 
 - node city.test.mjs kontrollerar sju fall för stadsminne, väder och ljud.
 - SHOT_DIR=/tmp/stad node city-smoke.cjs tar bilder före och efter på fyra platser. PORTRAIT=1 kör bara stadsprovet i stående format.
