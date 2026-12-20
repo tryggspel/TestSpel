@@ -17,7 +17,10 @@ export function install(m,allowed,send,reset,onOpen){
   <button type="button" id="nextSave">Spara profil</button>
   <button type="button" id="nextPhoto">Fotoläge · P</button>
   <p><a style="color:#ffdc95" href="kaj.html" target="_blank" rel="noopener">Prova Kungsgatan i 3D ↗</a> · Öppnas separat</p>
-  <output id="nextStats"></output></form>`;
+  <output id="nextStats"></output>
+  <details id="perf"><summary>Prestanda och sparning</summary>
+  <p id="perfData" style="white-space:pre-line;font-variant-numeric:tabular-nums"></p>
+  <small>De senaste 240 bildrutorna i spelet. Minnesvärdena uppskattas från bildstorlekarna.</small></details></form>`;
   const pad=document.createElement('button');
   pad.id='nextPad';
   pad.ariaLabel='Dra för att gå';

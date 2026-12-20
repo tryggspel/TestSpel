@@ -400,5 +400,10 @@ export function createAudio(){
       tyre.start(t);motor.start(t);tyre.stop(t+4.4);motor.stop(t+4.4);
     }
   }
-  return {street,setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  function background(hidden){
+    if(!ctx||ctx.state==='closed')return;
+    if(hidden)ctx.suspend?.().catch(()=>{});
+    else if(ctx.state!=='running')ctx.resume?.().catch(()=>{});
+  }
+  return {background,street,setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

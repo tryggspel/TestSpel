@@ -558,3 +558,11 @@ body:not(.est) #lids u{opacity:0}
   #btnPhone small{display:none}
   #place{min-width:0;overflow-wrap:anywhere}
 }
+
+#perf{margin:16px 0 0;border-top:1px solid #b9d1da4a;padding:14px 0}
+#perf summary{cursor:pointer;color:#ffdc95}
+#recovery{margin:auto;inset:0;max-width:min(26rem,88vw);padding:24px;color:#eee8db;background:#101921;border:1px solid #b9d1da66;border-radius:16px;line-height:1.55;pointer-events:auto}
+#recovery::backdrop{background:#060a10df}
+#recovery h2{font:600 1.8rem var(--serif)}
+#recovery p{margin:1rem 0}
+#recovery button{padding:12px 16px;margin:6px 6px 0 0;border-radius:24px;border:1px solid #abb8bf;background:#223344;color:#fff;cursor:pointer}

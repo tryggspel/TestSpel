@@ -1,5 +1,9 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
 
+## F · Prestanda och sparning
+
+Se [lanseringsprovet](RELEASE.md) för mätvärden, återställning och mobilkrav. Öppna NEXT eller F8 och välj Prestanda och sparning.
+
 Se [utvecklingsplanen](PLAN.md) för versionerna 6–9, reglagen, återställningspunkterna och återstående arbete.
 
 Kör node kaj-smoke.cjs för provsträckan, dörren, nyckeln och omladdning.

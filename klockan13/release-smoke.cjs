@@ -1,0 +1,90 @@
+// Lokalt prov med riktiga startbilder, djupkartor och spärrad nättrafik.
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
+const key='k13next:inner:3',ellen='k13next:ellen:2';
+const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,visited:{[node]:1},city:{v22_87:1}});
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ try{
+ const errors=[];
+ async function page(mode){
+  const p=await browser.newPage({viewport:{width:420,height:240},deviceScaleFactor:.55,hasTouch:true});
+  p.setDefaultTimeout(150000);
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  p.on('console',m=>{if(/GL_INVALID|INVALID_OPERATION|INVALID_ENUM|shader|Grafikfel/i.test(m.text()))errors.push(m.text())});
+  let fail=mode==='network'||mode==='module';
+  await p.route('**/*',r=>{
+    const url=new URL(r.request().url()),path=url.pathname.slice(1)||'index.html';
+    if(url.host!=='localhost'||path.includes('..'))return r.abort();
+    if(fail&&path===(mode==='module'?'runtime.mjs':'world-inner.json')){fail=false;return r.fulfill({status:503,body:'offline'})}
+    const file=process.env.BASE_DIR&&/\.(js|mjs|css|html)$/.test(path)?process.env.BASE_DIR+'/'+path:path;
+    if(path==='walk.js'&&!process.env.BASE_DIR){
+      // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
+      return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+
+       '\nwindow.inspectRoutes=()=>({first:STEPS[0].id,role:ROLE.id,nodes:W0.nodes,goals:GOAL_NODE,start:START});window.roundTrip=async()=>readCode(await saveCode());'});
+    }
+    if(fs.existsSync(file))return r.fulfill({path:file,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
+    if(path.includes('/v22_87_')||path.includes('/v64_155_'))errors.push('Saknar '+path);
+    if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});
+    return r.abort();
+  });
+  await p.addInitScript(({key,ellen,robin,other})=>{
+    if(!localStorage.getItem(key)){
+      localStorage.setItem(key,'{');localStorage.setItem(key+':bak',robin);
+      localStorage.setItem(ellen,other);
+    }
+    const gl=WebGL2RenderingContext.prototype,upload=gl.texImage2D,mip=gl.generateMipmap;
+    window.stats={images:[],mips:0};
+    gl.texImage2D=function(...a){
+      if(a[5]?.naturalWidth)stats.images.push([a[5].src.split('/').pop(),a[5].naturalWidth,a[5].naturalHeight,a[2]]);
+      return upload.apply(this,a);
+    };
+    gl.generateMipmap=function(...a){stats.mips++;return mip.apply(this,a)};
+  },{key,ellen,robin:seed('v22_87'),other:seed('v64_155')});
+  await p.goto('http://localhost/'+(mode==='ellen'?'?ellen':''));
+  return p;
+ }
+ async function audit(p,expected){
+  const summary=await p.evaluate(async()=>{
+    const {first,role,nodes,goals,start}=inspectRoutes();
+    const seen=new Set([start]),bad=[];
+    for(const id of seen)for(const e of nodes[id].exits)nodes[e.to]?seen.add(e.to):bad.push(e.to);
+    return {first,role,start,seen:seen.size,bad,goals:goals.filter(Boolean).length,
+      missing:goals.filter(g=>g&&!seen.has(g)),restored:(await roundTrip()).node};
+  });
+  console.log('Berättelse',summary);assert.equal(summary.role,expected);
+  assert.equal(summary.start,expected==='ellen'?'hem_hall':'torget');
+  assert.equal(summary.first==='e_stovlar',expected==='ellen');
+  assert.ok(summary.goals>0);
+  assert.deepEqual(summary.bad,[]);
+  assert.deepEqual(summary.missing,[]);
+  assert.equal(summary.restored,await p.evaluate(()=>K13.node));
+ }
+ const p=await page('robin');
+ await p.click('#btnStart');await p.waitForFunction(()=>K13.city.elapsed>.1);
+ const info=await p.evaluate(()=>({...stats,node:K13.node,t:K13.clock.t,metrics:K13.performance}));
+ console.log(info);assert.equal(info.node,'v22_87');assert.equal(info.t,90);
+ if(process.env.BASE_DIR)return;
+ await audit(p,'portier');
+ assert.equal(info.mips,1);assert.ok(info.images.some(([file,,,format])=>file.endsWith('_d.jpg')&&format===33321));
+ assert.equal(info.metrics.fallbacks,0);
+ await p.keyboard.press('F8');await p.waitForSelector('#nextPanel[open]');
+ await p.click('#perf summary');await p.waitForFunction(()=>document.querySelector('#perfData').textContent.includes('MiB'));
+ await p.keyboard.press('Escape');
+ await p.evaluate(()=>document.querySelector('#gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+ await p.waitForSelector('#recovery[open]');
+ assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).t,key),90);
+ await p.click('#resumeGame');await p.waitForSelector('#btnStart:enabled');
+ assert.equal(await p.evaluate(()=>K13.node),'v22_87');await p.close();
+ for(const fault of ['network','module']){
+ const q=await page(fault);
+ await q.waitForSelector('#recovery[open]');
+ assert.equal(await q.evaluate(k=>localStorage.getItem(k+':bak'),key),seed('v22_87'));
+ await q.click('#resumeGame');await q.waitForSelector('#btnStart:enabled');
+ assert.equal(await q.evaluate(()=>K13.node),'v22_87');await q.close();
+ }
+ const e=await page('ellen');await e.click('#btnStart');await e.waitForFunction(()=>K13.city.elapsed>.1);
+ assert.equal(await e.evaluate(()=>K13.node),'v64_155');
+ assert.equal(await e.evaluate(k=>localStorage.getItem(k+':bak'),key),seed('v22_87'));
+ await audit(e,'ellen');await e.close();assert.deepEqual(errors,[]);console.log('OK · grafik, reservkopia, nätfel och båda rollerna');
+ }finally{await browser.close()}
+})();

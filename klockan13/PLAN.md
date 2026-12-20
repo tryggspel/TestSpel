@@ -78,3 +78,7 @@ Etapp E utgår från e3fb746 på klockan13-next. [Prova och testa](NEXT.md). Eff
 ## Grafikreferens
 
 Använd Higgsfield för nya bilder i den här serien. Referensen är img/inner/v22_87_m.jpg. Bevara kyligt vinterljus, varm natriumbelysning, skarpa material och tydliga svenska skyltar. Undvik inbrända snöpartiklar och gränssnittselement. Kontrollera kostnad, projektion, detaljer och kontaktpunkter före fler beställningar. Hamnkontoret levererades i 4K. Originalet är 3634 × 4544. Spelets WebP är 2047 × 2560.
+
+## F · Stabilitet
+
+[Lanseringsprovet](RELEASE.md) samlar prestandamål, felprov och kvarvarande manuella kontroller. Återställningspunkt före F är 1100c56.
