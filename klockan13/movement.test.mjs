@@ -196,3 +196,35 @@ test('Löpsteget visar högst en fri hand. Lampan hålls stadigt.',()=>{
   assert.equal(before.angle,after.angle);assert.equal(before.yaw,after.yaw);
   assert.ok(Math.abs(before.x-after.x)<.027);
 });
+
+import {Passage,offset} from './passage.mjs';
+test('Gatubyte går att pausa vid båda gränserna och backa utan ankomst',()=>{
+  const p=new Passage();
+  assert.equal(p.step(.05,0,1),null);
+  for(let i=0;i<32;i++)assert.equal(p.step(.05,1,1),null);
+  const k=p.k;
+  for(let i=0;i<120;i++)assert.equal(p.step(.05,0,1),null);
+  assert.equal(p.k,k);
+  let result=null;
+  for(let i=0;i<40&&result===null;i++)result=p.step(.05,-1,1);
+  assert.equal(result,false);
+  assert.equal(p.k,0);
+  for(let i=0;i<33;i++)result=p.step(.05,1,1);
+  assert.equal(result,true);
+  assert.equal(p.k,1);
+});
+test('Samma sträcka vid 30, 60 och 120 bilder per sekund. Lägre fart ger kortare sträcka.',()=>{
+  for(const fps of [30,60,120]){
+    const p=new Passage();
+    for(let i=0;i<fps;i++)p.step(1/fps,.75,.66);
+    assert.ok(Math.abs(p.k-.3)<1e-10);
+  }
+});
+test('Bildpassning känner igen förskjutning och avstår i dimma eller vid upprepade mönster',()=>{
+  const a=new Uint8Array(64*36),b=a.slice();
+  assert.deepEqual(offset(a,b),[0,0]);
+  for(let i=0;i<a.length;i++)a[i]=b[i]=i%2*255;
+  assert.deepEqual(offset(a,b),[0,0]);
+  for(let i=0;i<a.length;i++)b[i+2-64]=a[i]=Math.sin(i*i)*100+125;
+  assert.deepEqual(offset(a,b),[2/64,-1/36]);
+});

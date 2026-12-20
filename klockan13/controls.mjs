@@ -1,6 +1,6 @@
 import {profiles,sliders,stick} from './movement.mjs?v=4';
 
-export function install(m,allowed,send,reset){
+export function install(m,allowed,send,reset,onOpen){
   const key='k13next:settings:1';
   const panel=document.createElement('dialog');
   panel.id='nextPanel';
@@ -12,6 +12,7 @@ export function install(m,allowed,send,reset){
   <div id="nextSliders"></div>
   <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
   <button type="button" id="nextSave">Spara profil</button>
+  <button type="button" id="nextPhoto">Fotoläge · P</button>
   <output id="nextStats"></output></form>`;
   const pad=document.createElement('button');
   pad.id='nextPad';
@@ -23,6 +24,7 @@ export function install(m,allowed,send,reset){
   open.title='Rörelse · F8';
   const css=document.createElement('style');
   css.textContent=`
+  body.photo > :not(#gl):not(#fx){display:none!important}
   #nextPanel,#nextOpen,#nextPad{position:fixed;color:#efeada;background:#0b141aeb;border:1px solid #b9d1da66;font:14px system-ui;z-index:500;pointer-events:auto}
   #nextPanel{margin:auto;inset:0;width:min(340px,88vw);padding:22px;max-height:85dvh;overflow:auto;touch-action:pan-y;border-radius:16px;text-align:left}
   #nextPanel::backdrop{background:#01071088}
@@ -55,7 +57,7 @@ export function install(m,allowed,send,reset){
     ice.checked=m.ice;ice.disabled=m.classic||!m.near;near.checked=m.near;
     near.disabled=m.classic;
     help.textContent=m.near&&!m.classic?
-      'På innerstadens gator kan du gå med WASD eller spaken. Släpp för att stanna. Håll W till gatubytet eller välj väg direkt med piltangenterna eller bilden. Shift springer. Håll Z för säkert grepp på blåskimrande is.':standard;
+      'På innerstadens gator kan du gå med WASD eller spaken. Släpp för att stanna. Håll W genom gatubytet. Släpp för att pausa, backa med S eller dra spaken bakåt. P döljer gränssnittet. Tryck på bilden för att återgå. Shift springer. Håll Z för säkert grepp på blåskimrande is.':standard;
   }
   near.onchange=()=>{reset();m.near=near.checked;instructions();save.textContent='Spara profil'};
   try{
@@ -90,7 +92,7 @@ export function install(m,allowed,send,reset){
     try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
-  open.onclick=()=>{reset();panel.showModal()};
+  open.onclick=()=>{reset();onOpen();panel.showModal()};
   addEventListener('keydown',e=>{
     if(e.key==='F8'){
       e.preventDefault();
