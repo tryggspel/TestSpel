@@ -40,7 +40,7 @@ export class Weather {
     this.grip=traction(this.patch,pos,slow);
   }
   // Ett tunt lager drivsnö. Partiklarna lämnar bildkanten innan de återanvänds.
-  ground(c,w,h,pos,lamp){
+  ground(c,w,h,pos){
     const t=this.time,wind=this.wind;
     c.save();
     if(this.patch){
@@ -58,7 +58,7 @@ export class Weather {
       c.fillStyle='#cef1ff';
       for(let i=1;i<=29;i++){
         const dx=.76*Math.sin(i*37),dy=.74*Math.cos(i*13.4);
-        c.globalAlpha=limit(1-dx*dx-dy*dy)*(.39+lamp*.24);
+        c.globalAlpha=limit(1-dx*dx-dy*dy)*.39;
         c.fillRect(dx-.08,dy,.03+.18*Math.abs(Math.sin(i)),.018);
       }
       c.restore();

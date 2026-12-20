@@ -93,9 +93,9 @@ test('Nätet har täta kanter och vänder inga trianglar vid ytterlägen',()=>{
 
 import {Winter,model} from './winter.mjs';
 
-test('3D-modellerna har giltiga trianglar och enhetsnormaler',()=>{
-  for(const grip of [false,true]){
-    const {vertices,indices}=model(grip);
+test('Löphandsken har giltiga trianglar och enhetsnormaler',()=>{
+  {
+    const {vertices,indices}=model();
     assert.ok(vertices.every(Number.isFinite));
     assert.equal(indices.length%3,0);
     assert.ok(indices.every(i=>i<vertices.length/10));
@@ -123,18 +123,6 @@ test('Sidsteg kan aldrig skapa en rad sulor i bildens nederkant',()=>{
   for(let i=0;i<16;i++)w.imprint({x:i/10,z:0},i%2?1:-1,i);
   w.draw({},1280,590,{x:1.5,z:0},17);
 });
-test('Lampan följer siktet, släcks i dialog och minns sitt läge',()=>{
-  const w=new Winter(),g={amp:1,ph:.5,run:1};
-  w.on=true;
-  for(let i=0;i<30;i++)w.update(1/60,i/60,true,g,[1,-1],0);
-  assert.equal(w.power,1);
-  assert.ok(w.x>.9&&w.y<.2);
-  assert.equal(w.swing,0);
-  w.update(.02,1,false,g,[0,0],1);
-  assert.equal(w.power,0);
-  assert.equal(w.on,true);
-});
-
 import {Weather,acoustics,traction,icePatch} from './weather.mjs';
 const cam={x:-164.5,z:-47.3,yaw:97.3};
 
@@ -184,7 +172,7 @@ test('Vid gång och smyg håller sig båda händerna under synfältet',()=>{
     for(const side of [-1,1])assert.equal(handPose(w,side,1280/590),null);
   }
 });
-test('Löpsteget visar högst en fri hand. Lampan hålls stadigt.',()=>{
+test('Löpsteget visar högst en fri hand.',()=>{
   const w=new Winter(),seen=new Set();
   for(let i=0;i<240;i++){
     w.update(1/60,i/60,true,{amp:1,ph:i/21,run:1},[0,0],1);
@@ -197,12 +185,6 @@ test('Löpsteget visar högst en fri hand. Lampan hålls stadigt.',()=>{
     }
   }
   assert.equal(seen.size,2);
-  w.on=true;
-  const before=handPose(w,1,2.17);
-  w.swing*=-1;
-  const after=handPose(w,1,2.17);
-  assert.equal(before.angle,after.angle);assert.equal(before.yaw,after.yaw);
-  assert.ok(Math.abs(before.x-after.x)<.027);
 });
 
 import {Passage,offset} from './passage.mjs';
@@ -250,7 +232,7 @@ test('Egna sulor syns endast efter backning. W döljer dem även i bakåtglid.',
 
 import {Director,Exposure,Thirteen} from './director.mjs';
 import {Walker,posts} from './quay.mjs';
-import {elbow} from './office.mjs';
+
 test('Tretton sekunder, även med olika bildfrekvens. Varje eko hörs en gång.',()=>{
   for(const fps of [30,60,120]){
     const history=new Thirteen(),steps=[];
@@ -285,12 +267,6 @@ test('Fysiskt stopp vid pollare och hamnkontor ger inga fler steg',()=>{
     assert.equal(before,steps);assert.ok(w.contact);assert.ok(w.z<8);
   }
 });
-test('Båda armlänkarna når handtaget med bibehållen längd',()=>{
-  const [x,y]=elbow(.07,-.77);
-  assert.ok(Math.abs(Math.hypot(x-.07,y+.77)-1.7)<1e-6);
-  assert.ok(Math.abs(Math.hypot(x-1.42,y-.48)-1.7)<1e-6);
-});
-
 import {Routes} from './director.mjs';
 test('Ljud från en förbigången gata utlöses högst en gång per val',()=>{
   const r=new Routes(),turn=[{to:'kaj',ang:-70}];

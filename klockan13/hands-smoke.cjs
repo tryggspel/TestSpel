@@ -16,9 +16,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);return sh;
       },null);
       const data=new Uint8Array(1280*590*4),results=[];
-      for(const [run,side,lamp] of [[0,1,false],[0,-1,false],[1,-1,false],[1,1,false],[0,1,true]]){
+      for(const [run,side] of [[0,1],[0,-1],[1,-1],[1,1]]){
         gl.clear(gl.COLOR_BUFFER_BIT);
-        const w=new Winter();w.on=lamp;
+        const w=new Winter();
         for(let i=0;i<60;i++)w.update(1/60,i/60,true,{amp:1,ph:side*.5,run},[0,0],1);
         draw(w,1280/590,false,0,.2);
         gl.readPixels(0,0,1280,590,gl.RGBA,gl.UNSIGNED_BYTE,data);
@@ -35,6 +35,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     console.log('Synlig höjd i pixlar vid maximal pendling',heights);
     assert.deepEqual(heights.slice(0,2),[0,0]);
     assert.ok(heights[2]>0&&heights[2]<50&&heights[2]===heights[3]);
-    assert.ok(heights[4]>heights[3]);
+
   }finally{await browser.close()}
 })();

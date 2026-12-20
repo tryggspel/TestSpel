@@ -1,29 +1,5 @@
-import {booth,line,glow} from './harbour.mjs';
+import {booth,line,glow} from './harbour.mjs?v=2';
 import {clamp} from './quay.mjs';
-// Två länkar, med armbågen på utsidan. Alla mått i närbildens lokala koordinater.
-export function elbow(x,y){
-  const dx=x-1.42,dy=y-.48,d=Math.min(3.399,Math.hypot(dx,dy));
-  const k=Math.sqrt(1.7**2-d*d/4)/(d||1);
-  return [1.42+dx*.5-dy*k,.48+dy*.5+dx*k];
-}
-export function arm(g,x,y,grip){
-  const [ex,ey]=elbow(x,y);
-  g.save();g.lineCap='round';
-  line(g,1.42,.48,ex,ey,.39,'#14212a');
-  line(g,ex,ey,x,y,.285,'#243744');line(g,ex,ey,x,y,.214,'#334753');
-  line(g,x+.07,y+.06,x,y,.265,'#15222d');
-  g.translate(x,y);g.rotate(-.63);
-  line(g,0,0,0,-.17,.23,'#17202b');
-  for(let i=0;i<4;i++){
-    const a=grip*(1+i*.09),fx=(i-1.5)*.056;
-    const fy=-.18-(i===3?.066:.115);
-    line(g,fx,-.16,fx,fy,.057,'#26313e');
-    line(g,fx,fy,fx-.04*Math.sin(a),fy-.075*Math.cos(a),.052,'#394450');
-    line(g,fx-.04*Math.sin(a),fy-.075*Math.cos(a),fx-.066*Math.sin(a),fy-.075*Math.cos(a)-.05*Math.cos(2*a),.046,'#202a34');
-  }
-  line(g,-.08,-.08,-.15,-.17,.078,'#29323c');
-  line(g,-.15,-.17,-.15+.09*grip,-.25,.071,'#364452');g.restore();
-}
 export class Office{
   open=false;action=null;phone=false;photo=false;
   constructor(state,sound){
@@ -79,12 +55,6 @@ export class Office{
         g.fillStyle='#e7d8bd';g.fillRect(-.44,-1.6,.89,.73);
         g.fillStyle='#343342';g.font='.09px Georgia';g.fillText('Du kom tillbaka.',-.34,-1.29);
       }else g.drawImage(document.querySelector('canvas'),.44,-.824,.189,.124);
-    }
-    if(a){
-      const k=clamp(Math.min(a.t/.52,(1.65-a.t)/.4),0,1),p=clamp((a.t-.45)*2,0,1);
-      const [x,y]={door:[-.19-s.door*.56,-.96],knock:[-.47,-1.36+.07*Math.sin(a.t*19)],
-        clear:[.31+p*.56,-1.49],sign:[-.31+p*.56,-2.22],key:[.45,-.65],mail:[.49,-.8],photo:[.65,-.69]}[a.id];
-      arm(g,1.15*(1-k)+(x+.15)*k,.58*(1-k)+(y+.19)*k,clamp((a.t-.35)*5,0,1)*k);
     }
     g.restore();
   }

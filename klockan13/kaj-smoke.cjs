@@ -29,8 +29,8 @@ try{
  await p.click('[value=key]');
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('k13next:kaj:1')).key);
  await p.click('[value=back]');
- await p.keyboard.press('l');assert.equal(await p.getAttribute('#light','aria-pressed'),'true');
- await p.keyboard.down('w');await at(12);await p.keyboard.up('w');await shot(2);
+ await p.keyboard.press('l');assert.equal(await p.locator('#light').count(),0);
+ await p.keyboard.down('w');await at(12);await p.keyboard.up('w');if(process.env.SHOTS)await p.waitForTimeout(14000);await shot(2);
  await p.keyboard.down('w');await at(15);await p.keyboard.up('w');
  await p.keyboard.down('s');await p.waitForFunction(()=>document.querySelector('#metres').textContent.startsWith('13,'));await p.keyboard.up('s');
  await p.click('#reset');await p.setViewportSize({width:390,height:705});
@@ -40,6 +40,6 @@ try{
  assert.ok((await p.evaluate(memory)).door>.25);
  assert.equal((await p.evaluate(memory)).key,true);
  assert.deepEqual(errors,[]);
- console.log('OK · 3D, gång, löpning, lampa, gräns, backning och omstart');
+ console.log('OK · 3D, gång, löpning utan ficklampa, gräns, backning och omstart');
 }finally{await browser.close()}
 })()

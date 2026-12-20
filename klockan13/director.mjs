@@ -1,18 +1,17 @@
 // Bara korttidsminne. Inga indata loggas eller skickas från webbläsaren.
 export class Director{
-  rest=0;flight=0;retreat=0;light=0;pressure=0;wait=16;last='';
-  tick(dt,speed,reverse,torch){
+  rest=0;flight=0;retreat=0;pressure=0;wait=16;last='';
+  tick(dt,speed,reverse){
     this.rest=speed<.08?this.rest+dt:0;
     this.flight=Math.max(0,Math.min(6,this.flight+dt*(speed>1.18?1:-.32)));
     this.retreat=Math.max(0,Math.min(4,this.retreat+dt*(reverse?2:-.23)));
-    this.light=Math.max(0,Math.min(8,this.light+dt*(torch?1:-1)));
     this.pressure=Math.max(0,this.pressure-dt/55);
     this.wait-=dt;
   }
   choose(){
     if(this.wait>0)return null;
     const event=this.pressure>.64?'quiet':this.retreat>.6?'behind':this.flight>1?'chain':
-      this.light>3?'dim':this.rest>4?'step':'whisper';
+      this.rest>4?'step':'whisper';
     const chosen=this.last===event?'quiet':event;
     this.last=chosen;
     this.wait=chosen==='quiet'?13:21+this.pressure*16;
@@ -48,22 +47,6 @@ export class Thirteen{
     return out;
   }
 }
-export function figure(g,x,y,h,m,alpha,reflection=false){
-  if(!m||h<=0||alpha<=0)return;
-  g.save();g.translate(x,y);g.scale(h,reflection?-h*.48:h);
-  g.globalAlpha=Math.min(1,alpha);g.fillStyle=g.strokeStyle='#111b23';g.lineCap='round';
-  g.beginPath();g.ellipse(.03*m.yaw,-.906,.078,.099,0,0,7);g.fill();
-  g.beginPath();g.roundRect(-.114,-.83,.228,.5,.068);g.fill();
-  const stride=Math.sin(m.phase*Math.PI);
-  for(const s of [-1,1]){
-    g.lineWidth=.066;g.beginPath();g.moveTo(.098*s,-.746);
-    g.lineTo(s*(.139+.034*stride),-.37+.05*s*stride);g.stroke();
-    g.lineWidth=.084;g.beginPath();g.moveTo(s*.052,-.38);
-    g.lineTo(s*.057+stride*.071,-.046-.064*Math.max(0,s*stride));g.stroke();
-  }
-  g.restore();
-}
-
 // Kom ihåg vägar som erbjudits flera gånger utan att spelaren har valt dem.
 export class Routes{
   count=new Map();previous=null;choices=[];heard=null;

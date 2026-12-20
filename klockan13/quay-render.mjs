@@ -47,9 +47,6 @@ void main(){
    vec2 win=abs(uv-vec2(122.,155.));
    col+=vec3(.75,.42,.16)*state.w*(1.-smoothstep(.85,1.,max(win.x/10.,win.y/21.)));
    if(surface==1){
-     vec2 pool=(world.xz-vec2(.81,17.4))/vec2(.76,2.1);
-     float puddle=1.-smoothstep(.72,1.,length(pool)+.065*sin(world.z*11.));
-     col=mix(col,vec3(.22,.31,.36)+vec3(.73,.55,.31)*exp(-25.*pool.x*pool.x)*(.6+.2*sin(world.z*18.+state.x)),.49*puddle);
      float nearest=clamp(round((world.z-3.9)/4.5),0.,5.)*4.5+3.9;
      vec2 q=world.xz-vec2(2.48,nearest);
      col*=1.-.52*exp(-dot(q,q)*9.);
@@ -61,15 +58,6 @@ void main(){
    col=mix(col,vec3(.39,.48,.5),1.-exp(-.022*d));
  }
  vec2 screen=(gl_FragCoord.xy-.5*size)/size.y;
- float beam=state.y*exp(-dot(screen,screen)*19.)/(1.+d*d*.014);
- if(surface==1&&state.y>.0){
-   for(int i=0;i<6;i++){
-     vec2 q=vec2(2.48,3.9+4.5*float(i))-eye.xz;
-     vec2 dir=world.xz-eye.xz;
-     float k=clamp(dot(q,dir)/max(.001,dot(dir,dir)),0.,1.);
-     beam*=1.-.84*(1.-smoothstep(.1,.18,length(q-dir*k)))*smoothstep(.46,.51,k);
-   }
- }
  float moon=.055+.035*cos(state.x*.19+world.x*.13);
  col+=vec3(.38,.57,.8)*moon;
  col+=vec3(.19,.28,.4)*optics.y*exp(-dot(screen-vec2(.24,-.35),screen-vec2(.24,-.35))*8.);
@@ -81,7 +69,7 @@ void main(){
    col=mix(col,vec3(.44,.55,.61)+cone*vec3(.85,.53,.27),fog);
  }
  col*=optics.x;
- col+=vec3(.81,.8,.67)*beam*(.25+col);
+
  col*=1.-.17*dot(screen,screen);
  color=vec4(col,1.);
 }`;
@@ -125,11 +113,19 @@ export async function renderer(canvas){
   for(const [i,n,offset] of [[0,3,0],[1,1,12],[2,1,16]]){
     gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,20,offset);
   }
-  const img=new Image();img.src='img/inner/v22_87_m.jpg';await img.decode();
+  const img=new Image();
+  if(!navigator.connection?.saveData&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=2752){
+    img.src='img/inner/v22_87.jpg';
+    try{await img.decode()}catch{img.removeAttribute('src')}
+  }
+  if(!img.naturalWidth){img.src='img/inner/v22_87_m.jpg';await img.decode()}
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
   for(const side of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,side,gl.MIRRORED_REPEAT);
-  gl.generateMipmap(gl.TEXTURE_2D);gl.enable(gl.DEPTH_TEST);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+  if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  gl.enable(gl.DEPTH_TEST);
   return (eye,yaw,pitch,state,quality,gain,phone,calm)=>{
     const ratio=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(innerWidth*innerHeight)))*quality;
     const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
