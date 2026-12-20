@@ -1,0 +1,200 @@
+// Vinterutrustning. Alla mått tillhör förstapersonsvyn.
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+const unit=a=>a.map(v=>v/(Math.hypot(...a)||1));
+const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+
+// Svarvade profiler för ärm, fingerleder, handlov och ficklampans metallhölje.
+export function model(grip){
+  const vertices=[],indices=[];
+  function tube(a,b,profile,color,mat=0,flat=1,n=20){
+    const axis=unit(b.map((v,i)=>v-a[i]));
+    const side=unit(cross(axis,Math.abs(axis[2])>.98?[0,1,0]:[0,0,1]));
+    const top=cross(side,axis);
+    for(let i=0;i<profile.length;i++){
+      const [t,r]=profile[i],center=mix(a,b,t);
+      for(let j=0;j<n;j++){
+        const angle=j*Math.PI*2/n,c=Math.cos(angle),s=Math.sin(angle);
+        const point=center.map((v,k)=>v+r*(side[k]*c+flat*top[k]*s));
+        const prev=profile[Math.max(0,i-1)],next=profile[Math.min(profile.length-1,i+1)];
+        const slope=(next[1]-prev[1])/Math.max(.001,(next[0]-prev[0])*Math.hypot(...b.map((v,k)=>v-a[k])));
+        const normal=unit(axis.map((v,k)=>side[k]*c+top[k]*s/flat-v*slope));
+        const id=vertices.length/10;
+        vertices.push(...point,...normal,...color,mat);
+        if(i){const h=j+1===n?id-n+1:id+1;indices.push(id-n,id,h,h,h-n,id-n)}
+      }
+    }
+  }
+  const leather=[.115,.127,.146],knit=[.14,.164,.18],coat=[.14,.195,.213];
+  function oval(a,b,r,color=leather,flat=.87,mat=0){
+    tube(a,b,Array.from({length:15},(_,i)=>[(1-Math.cos(i*Math.PI/14))*.5,r*Math.sin(i*Math.PI/14)]),color,mat,flat);
+  }
+  const wrist=[.23,-.19,.08],arm=[1.43,-1.55,.61];
+  tube(arm,wrist,[[0,.54],[.31,.53],[.44,.48],[.5,.51],[.54,.46],[.63,.43],[.69,.47],[.74,.44],[.77,.4],[.8,.43],[.91,.4],[.93,.36],[.94,.39],[.99,.38],[1,0]],coat,1);
+  tube(arm,wrist,[[.75,.41],[.76,.443],[.79,.44],[.8,.415]],[.29,.34,.33],1);
+  tube(arm,wrist,[[.88,.41],[.89,.415],[.94,.41],[.95,.36]],[.075,.09,.105],0);
+  tube([.39,-.35,.105],[.05,.01,.03],[[0,.32],[.1,.35],[.25,.33],[.87,.31],[1,.28]],knit,2);
+  oval([.43,-.35,.04],[-.27,.26,-.04],.346,leather,.7);
+  if(grip){
+    const a=[.29,-.21,.17],b=[-.74,.77,-1.12],metal=[.085,.106,.12];
+    tube(a,b,[[0,0],[.001,.164],[.014,.18],[.055,.18],[.06,.165],[.54,.164],[.57,.196],[.62,.2],[.74,.277],[.97,.28],[1,.265],[1,0]],metal,3,1,36);
+    function band(t,r,w,color=metal){
+      tube(a,b,[[t,r-.02],[t+.003,r],[t+w,r],[t+w+.003,r-.02]],color,3,1,36);
+    }
+    for(let i=0;i<5;i++)band(.61+i*.027,.225+i*.014,.012);
+    band(.774,.283,.026,[.59,.316,.102]);
+    band(.945,.29,.028,[.21,.26,.27]);
+    band(.981,.275,.014,[.94,.8,.55]);
+    // Fingrarna sluter sig kring greppet. Tummen vilar över strömbrytaren.
+    for(let j=0;j<4;j++){
+      const x=.23-j*.094,y=-.16+j*.094;
+      oval([x+.22,y+.07,-.21-j*.085],[x+.09,y+.22,.15-j*.074],.098,knit);
+    }
+    oval([.21,-.19,.235],[-.15,.284,.145],.137,leather);
+    oval([-.064,.174,.165],[-.30,.365,-.025],.118,knit);
+    oval([-.075,.047,.224],[-.192,.249,.195],.069,[.077,.084,.093],.48);
+  }else{
+    // Baksidan av handsken. Olika långa fingrar med lätt böjda ytterleder.
+    for(let j=0;j<4;j++){
+      const x=-.315+j*.127,y=.018+j*.103,L=[.39,.5,.53,.465][j];
+      const joint=[x-L*.61,y+L*.52,-.115];
+      oval([x+.19,y-.15,.01],joint,.107,knit);
+      oval([joint[0]+.087,joint[1]-.06,-.068],[joint[0]-.048,joint[1]+.045,-.36],.093,leather);
+      oval([x+.08,y-.065,.094],[x-.104,y+.08,.045],.049,leather,.62);
+    }
+    oval([-.02,-.18,.06],[-.46,-.146,-.134],.124);
+    oval([-.385,-.153,-.086],[-.54,-.068,-.32],.105,knit);
+    oval([.255,-.12,.24],[-.213,.243,.148],.195,[.09,.102,.123],.26);
+  }
+  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+}
+
+const vertex=`#version 300 es
+layout(location=0) in vec3 p;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 fabric;
+layout(location=3) in float kind;
+uniform vec4 pose;
+uniform vec3 view;
+out vec3 N,C,P;
+flat out int M;
+void main(){
+  float a=pose.z;
+  mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
+  vec3 q=p;
+  q.xz=mat2(cos(view.z),sin(view.z),-sin(view.z),cos(view.z))*q.xz;
+  float w=1.-q.z*.19;
+  vec2 scale=vec2(view.y,1.)*pose.w;
+  gl_Position=vec4(pose.xy*w+scale*(r*q.xy),-q.z*.35,w);
+  vec3 norm=normal;
+  norm.xz=mat2(cos(view.z),sin(view.z),-sin(view.z),cos(view.z))*norm.xz;
+  N=vec3(r*norm.xy,norm.z);
+  N.x*=sign(view.y);
+  P=p;C=fabric;M=int(kind);
+}`;
+const fragment=`#version 300 es
+precision highp float;
+in vec3 N,C,P;
+flat in int M;
+uniform vec3 light;
+out vec4 outColor;
+void main(){
+  vec3 n=normalize(N);
+  vec3 l=normalize(vec3(-.44,.89,.35));
+  float frost=pow(1.-abs(n.z),3.);
+  float grain=fract(sin(dot(floor(P.xy*172.+P.z*23.),vec2(23.37,17.53)))*13432.);
+  float weave=sin((P.x+P.y)*143.)*cos((P.x-P.y)*152.);
+  vec3 base=C;
+  if(M==1)base*=light.z>.5?vec3(1.7,.64,.59):vec3(1.);
+  if(M==2)base*=.84+.16*sin((P.x+P.y)*145.);
+  float spec=pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),M==3?35.:16.);
+  vec3 col=base*(.38+.82*max(0.,dot(n,l)))+vec3(.65,.82,1.)*(.133*frost+spec*(M==3?.37:.065));
+  col+=light.x*max(0.,dot(n,vec3(-.6,.65,-.42)))*vec3(.18,.131,.071);
+  if(M!=3)col+=grain*.034-.017+weave*.011;
+  if(M==3 && C.r>.9)col=vec3(1.,.89,.68);
+  outColor=vec4(col*light.y,1.);
+}`;
+
+export function gloves(gl,compile,world){
+  const program=gl.createProgram();
+  gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));
+  gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  const uniform=k=>gl.getUniformLocation(program,k);
+  const pose=uniform('pose'),view=uniform('view'),light=uniform('light');
+  const objects=[false,true].map(grip=>{
+    const {vertices,indices}=model(grip),vao=gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+    for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===3?1:3,gl.FLOAT,false,40,i*12)}
+    gl.bindVertexArray(null);return {vao,count:indices.length};
+  });
+  return (gear,ratio,ellen,fade)=>{
+    if(!gear.show)return;
+    gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.uniform3f(light,gear.power,1-fade,ellen?1:0);
+    for(const side of [-1,1]){
+      const lamp=side===1&&gear.on,object=objects[+lamp];
+      if(!lamp&&gear.lift<.008)continue;
+      const scale=Math.min(1,ratio*1.12);
+      const swing=side*gear.swing;
+      const x=side*(.63-.105*swing)+(lamp?(gear.x-.5)*.24:0);
+      const y=lamp?-.747+(1-gear.power)*-.66+(.5-gear.y)*.19+gear.bob:-1.205+gear.lift+.178*swing+gear.bob;
+      gl.uniform4f(pose,x,y,(lamp?(.5-gear.x)*.7+(.5-gear.y)*-.65:0)+swing*.13,.46*scale);
+      gl.uniform3f(view,0,side/ratio,lamp?(gear.x-.5)*.51:swing*.23);
+      gl.bindVertexArray(object.vao);gl.drawElements(gl.TRIANGLES,object.count,gl.UNSIGNED_SHORT,0);
+    }
+    gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);gl.useProgram(world);
+  };
+}
+
+export class Winter {
+  constructor(){
+    this.on=this.show=false;this.power=this.swing=this.lift=this.bob=0;
+    this.x=.5;this.y=.56;this.node=null;this.tracks=[];
+  }
+  update(dt,t,show,gait,aim,intensity){
+    this.show=show;
+    const blend=1-Math.exp(-11*dt);
+    const wave=Math.sin(gait.ph*Math.PI)*gait.amp*intensity;
+    this.swing+=(wave-this.swing)*blend;
+    this.lift=(.194+.085*gait.run)*gait.amp*intensity;
+    this.bob=intensity*(.009*Math.sin(t*1.52)+.04*Math.abs(wave));
+    this.x+=(clamp(.5+.43*aim[0]+.018*this.swing,.055,.945)-this.x)*blend;
+    this.y+=(clamp(.55+.4*aim[1]-this.bob*.46,.05,.95)-this.y)*blend;
+    this.power=show&&this.on?Math.min(1,this.power+dt*6):0;
+  }
+  place(node,t){
+    if(node!==this.node){this.node=node;this.tracks=[]}
+    while(this.tracks.length&&t-this.tracks[0].t>32)this.tracks.shift();
+  }
+  imprint(pos,side,t){
+    this.tracks.push({x:pos.x+side*.095,z:pos.z+.11,side,t});
+    if(this.tracks.length>24)this.tracks.shift();
+  }
+  draw(fc,w,h,pos,t){
+    const scale=Math.min(w,h*1.65);
+    for(const mark of this.tracks){
+      const dz=mark.z-pos.z;
+      if(dz<-.26)continue;
+      const k=1/(1+.43*dz);
+      const x=w*.5+(mark.x-pos.x)*scale*.32*k;
+      const y=h*(.51+.46*k);
+      const fade=clamp((32-t+mark.t)/10,0,1)*clamp((dz+.26)*6,0,1);
+      const r=scale*.013*k;
+      fc.save();fc.translate(x,y);fc.rotate(mark.side*.12);
+      fc.scale(r*mark.side,r*k*.71);fc.globalAlpha=fade*.67;
+      fc.fillStyle='rgba(200,225,230,.38)';
+      fc.beginPath();fc.ellipse(.08,.14,1.08,2.38,0,0,7);fc.fill();
+      fc.fillStyle='rgba(18,32,41,.63)';
+      fc.beginPath();fc.roundRect(-1,-2.36,2,2.87,[.88,.9,.42,.3]);fc.fill();
+      fc.beginPath();fc.roundRect(-.85,.66,1.68,1.58,.36);fc.fill();
+      fc.strokeStyle='#0c1721';fc.lineWidth=.21;
+      for(const row of [-1.75,-1.18,-.61,-.04,1.09,1.6]){
+        fc.beginPath();fc.moveTo(-.65,row);fc.lineTo(0,row+.29);fc.lineTo(.65,row);fc.stroke();
+      }
+      fc.restore();
+    }
+  }
+}

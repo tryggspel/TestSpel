@@ -90,3 +90,39 @@ test('Nätet har täta kanter och vänder inga trianglar vid ytterlägen',()=>{
     }
   }
 });
+
+import {Winter,model} from './winter.mjs';
+
+test('3D-modellerna har giltiga trianglar och enhetsnormaler',()=>{
+  for(const grip of [false,true]){
+    const {vertices,indices}=model(grip);
+    assert.ok(vertices.every(Number.isFinite));
+    assert.equal(indices.length%3,0);
+    assert.ok(indices.every(i=>i<vertices.length/10));
+    for(let i=3;i<vertices.length;i+=10)
+      assert.ok(Math.abs(Math.hypot(vertices[i],vertices[i+1],vertices[i+2])-1)<1e-5);
+  }
+});
+test('Fotspår hålls lokala, tonar bort och försvinner vid gatubyte',()=>{
+  const w=new Winter();
+  w.place('gata',0);
+  for(let i=0;i<30;i++)w.imprint({x:.1,z:0},i%2?1:-1,i);
+  assert.equal(w.tracks.length,24);
+  assert.ok(w.tracks[0].x<w.tracks[1].x);
+  w.place('gata',63);
+  assert.equal(w.tracks.length,0);
+  w.imprint({x:.1,z:0},1,64);
+  w.place('annan',64);
+  assert.equal(w.tracks.length,0);
+});
+test('Lampan följer siktet, släcks i dialog och minns sitt läge',()=>{
+  const w=new Winter(),g={amp:1,ph:.5,run:1};
+  w.on=true;
+  for(let i=0;i<30;i++)w.update(1/60,i/60,true,g,[1,-1],0);
+  assert.equal(w.power,1);
+  assert.ok(w.x>.9&&w.y<.2);
+  assert.equal(w.swing,0);
+  w.update(.02,1,false,g,[0,0],1);
+  assert.equal(w.power,0);
+  assert.equal(w.on,true);
+});

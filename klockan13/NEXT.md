@@ -1,6 +1,14 @@
-# Klockan 13 NEXT · Gång i gatubilden 2.0
+# Klockan 13 NEXT · Vinterutrustning 3.0
 
 Testgren från 00c6c05. Öppna NEXT eller F8 och välj en profil. Realistisk är förvald. Ändringar gäller direkt. Spara profil behåller dem efter omladdning. Original återanvänder den tidigare styrningen och kamerarörelsen med separat lagring och gemensamma felrättningar.
+
+## Handskar, ljus och spår
+
+- Tryck L, använd höger axelknapp (RB/R1) eller tryck på lampsymbolen. Sikta med musen, genom att dra över bilden eller med höger spak. I dialoger och minispel vilar utrustningen. Isflaken har kvar sin egen lampa.
+- Prova profilen Realistisk på Kungsgatan. Händerna pendlar upp i bild när du går och sänks i vila. Med tänd lampa håller du höger hand uppe. Ellen har vinröd jacka och Nattportieren en blågrön. Stabil tar bort pendlingen medan ficklampan fortfarande går att använda.
+- Gå på en snöig gata, ta ett sidsteg och backa. Kängavtrycken följer stegen i den lokala vyn. De försvinner efter 32 sekunder eller vid platsbyte. Högst 24 avtryck visas. Berättelsens barfotaspår är separata.
+- winter.mjs innehåller procedurgenererade 3D-modeller för förstapersonsvyn. Lampans ljus beräknas på gatubildens djupkarta med en mjuk ljuskägla och lokal skuggning. Skymda ytor och reflektioner utanför bilden kan inte rekonstrueras. Kroppsskuggan är en projicerad silhuett, anpassad till ljusdata, steg, sidoläge och höjd arm. Den visas där ljusunderlag finns i snöiga utomhusvyer. Fotspåren har en förenklad markprojektion.
+- Utrustningen ändrar inga uppdrag, sparfiler eller föremål. Ficklampan har ingen batterigräns och startar släckt vid omladdning.
 
 ## Kontroller
 
@@ -21,7 +29,7 @@ Sparningar, säkerhetskopior, meddelanden mellan roller och inställningar anvä
 
 Kör från katalogen klockan13 med Node 24.
 
-- node movement.test.mjs kör sju tester av riktning, spak, bildfrekvens, kamera, gränser och triangelnät.
-- node smoke.cjs kräver Playwright och Chromium. Ange CHROME om binären ligger på annan plats än /usr/bin/chromium. Testet laddar lokala filer, använder platshållare för saknade bilder och blockerar extern trafik. Det kontrollerar sidsteg och stopp på Kungsgatan, oförändrad klocka, gatubyte, pekspakens plats, sparning efter omladdning, profilval, simulerad spak och avbrutet pektryck på isen.
+- node movement.test.mjs kör tio tester av riktning, spak, bildfrekvens, kamera, gränser, triangelnät, utrustning, ljus och fotspår.
+- node smoke.cjs kräver Playwright och Chromium. Ange CHROME om binären ligger på annan plats än /usr/bin/chromium. Testet laddar lokala filer, använder platshållare för saknade bilder och blockerar extern trafik. Det kontrollerar vintermodellen, lampsymbolen, skuggan, fotspår, sidsteg och stopp på Kungsgatan, oförändrad klocka, gatubyte, pekspakens plats, sparning efter omladdning, profilval, simulerad spak och avbrutet pektryck på isen.
 
 Båda testserierna gick igenom i utvecklingsmiljön. Kontrollera även på fysisk mobil och handkontroll, testa att öppna kartan under gång och spela båda rollernas berättelser före lansering. Bildtider i mjukvarurenderad Chromium är inte representativa för spelhårdvara.
