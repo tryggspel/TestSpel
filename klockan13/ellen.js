@@ -4,7 +4,7 @@
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=70';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=81';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES} from './lore.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -119,10 +119,10 @@ const E_SPOTS = {
     {id:'bank', x:.30, y:.69, label:'Bänken', key:true, when:s=>!s.k.e_banken,
       act:(s,a)=>{ s.k.e_banken=1; a.sfx('swell'); a.note('Stora Torget: på bänken hans kaffe från Stadshotellet. Varmt. I snön på bänken en grop efter någon som suttit där');
         say(a,'Mitt på torget står något mörkt, högt som en människa, utan kanter. Annars är torget tomt. På bänken står en pappmugg från Stadshotellet. Den är varm genom vanten.\n\nTräet på bänken är varmt, som efter någon som har suttit här länge. Du sätter dig.\n\n<!--ljud:whisper-->En klocka börjar slå. Du räknar inte. Men alldeles bredvid dig räknar någon, tyst, med läpparna.'); }},
-    {id:'bakom', x:.37, y:.6, label:'Bakom bänken', key:true, when:s=>s.night>=8&&!s.k.e_bakom,
-      act:(s,a)=>a.choose('Du ställer dig bakom bänken. Du vet inte varför. Det är bara där man ska stå. Snön lägger sig på dina axlar.\n\n<!--ljud:breath-->På bänken ångar en pappmugg. Ångan stiger rakt upp. Ingen sitter där. Ändå hör du någon andas, alldeles framför muggen.\n\nDet ligger snö tjockt på dina axlar nu, som på någon som har väntat.',
+    {id:'bakom', x:.37, y:.6, label:'Bakom bänken', key:true, when:s=>s.night>=8&&!s.k.e_bakom&&(s.night>8||s.k.vinter_e_ih_bryggudden),
+      act:(s,a)=>a.choose((s.k.vinter_e_ih_bryggudden?'Du gör som rösten vid Bryggudden sa. Du ställer dig bakom bänken.':'Du ställer dig bakom bänken. Du vet inte varför. Det är bara där man ska stå.')+' Snön lägger sig på dina axlar.\n\n<!--ljud:breath-->På bänken ångar en pappmugg. Ångan stiger rakt upp. Ingen sitter där. Ändå hör du någon andas, alldeles framför muggen.\n\nDet ligger snö tjockt på dina axlar nu, som på någon som har väntat.',
         [['Lägg handen på bänken',()=>{ s.k.e_bakom=1; s.k.e_hand=1; a.sfx('breath'); a.note('Bakom bänken: jag lade handen på bänken. Den var varm, som en rygg');
-            say(a,'Du lägger handen på ryggstödet. Det är varmt. Som hans rygg genom jackan, när du lägger handen där i kön på Ica.\n\nNågot under din hand stelnar. Håller andan.\n\nDu tar inte bort handen. Du står så tills klockan har slagit.'); }],
+            say(a,'Du lägger handen på ryggstödet. Det är varmt. Som hans rygg genom jackan, när du lägger handen där i kön på Ica.\n\nNågot under din hand stelnar. Håller andan.\n\nDu tar inte bort handen. Du står så tills du inte längre känner fingrarna.'); }],
          ['Säg något',()=>{ s.k.e_bakom=1; a.sfx('whisper'); a.note('Bakom bänken: jag försökte säga hans namn. Det enda som kom var: jag är här');
             say(a,'Du öppnar munnen för att säga hans namn.\n\nDet som kommer är: <em>Jag är här.</em>\n\n<!--ljud:breath-->Alldeles framför dig andas någon ut, långsamt. Som när någon böjer huvudet.'); }]]) },
     {id:'final', x:.30, y:.69, label:'Bänken', key:true, when:s=>s.night>=13&&!s.k.slut,
@@ -459,6 +459,10 @@ function apply(){
   POSTS.length=0;
   Object.assign(ACT,{name:'Ellen',kick:'SLUT',next:'KLOCKAN 13 · ELLEN',done:s=>!!s.k.slut});
   Object.assign(ROLE,{id:'ellen', start:HALL, kick:'Hallen', anc:{u:.62,v:.8},
+    minns:{
+      3:s=>s.k.vinter_e_sk_bryggan?'Du sträcker ut armen i sömnen. Du försöker fortfarande räcka honom handduken.':'',
+      6:s=>s.k.vinter_e_mb_skvaltkvarnen?'Du hör skrattet från kvarnen en gång till. För ett ögonblick minns du hur han såg ut när han skrattade.':''
+    },
     wake:()=>E_INTRO[2], wakeDefault:'Du vaknar i hallen. 00.13.', actEnd:s=>actEndEllen(s)+((OTHER&&OTHER.k&&OTHER.k.slut==='tillsammans'&&s.k.slut==='namn')?'<br><br>Uppe i tornet säger någon ditt namn tillbaka. Två röster, på samma gång.':'')+SOMMAR, callsTitle:'Samtal',
     caught:'Du blinkar.\n\nNär du öppnar ögonen står du i hallen igen, med handen på dörrhandtaget. Du minns inte vägen hem.\n\nKlockan slår ett, fast det är för tidigt.',
     intro:{kick:'ÄLVGATAN · 13 DECEMBER', lead:'Varje natt vaknar du i hallen klockan 00.13. Varje natt minns du lite mindre av honom.', small:'I natt är det du som blir kvar.'},

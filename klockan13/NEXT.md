@@ -1,5 +1,9 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
 
+## Nya vägar genom vintern
+
+Se [berättelsen och de sju färderna](STORY.md#next--vägar-genom-vintern). Spela Nattportieren natt 4, 7, 9 och 10 samt Ellen natt 3, 6 och 8. Redan passerade nätter behöver inte göras om. Återställningspunkt före berättelseändringarna är 34d88f4.
+
 ## F · Prestanda och sparning
 
 Se [lanseringsprovet](RELEASE.md) för mätvärden, återställning och mobilkrav. Öppna NEXT eller F8 och välj Prestanda och sparning.

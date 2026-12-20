@@ -41,6 +41,34 @@ Robin Ek är nattportier på Stadshotellet. Klockan 23.58 går Robin ut med kaff
 | 12 | Hallen och spegeln, akten | Spaken |
 | 13 | Gestalten vänder sig om, Värmeverket (alla ventiler, elden tar något), tornet (tolv slag, valet) | Finalen |
 
+## NEXT · Vägar genom vintern
+
+Spelaren ska känna igen en plats på vad som hände där. De två berättelserna använder samma geografi och olika minnen. Följderna nedan kompletterar tabellen ovan. De installerades efter F på testgrenen. Slutvillkoren och de tolv vintrarna är desamma.
+
+| Roll | Natt | Väg och anledning |
+| --- | --- | --- |
+| Ellen | 3 | Biljetten på Järnvägsgatan väcker minnet av en sommar. Från Kungsgatan går sexan till Skutberget. Via campingen och slalombacken minns hon stranden, klipporna och loppet till hopptornet. Handduken finns kvar i drömmen. |
+| Nattportieren | 4 | Tidtabellen från natt 2 och biljetten från natt 3 leder vidare till chauffören från 1979. Kör från Kungsgatan till Sista hållplatsen. Följ barnets röst längs elljusspåret till vindskyddet och Utsikten. Minnet av våt ull återkommer i kryptan. |
+| Ellen | 6 | Från Terrassen via Lillskogen, berg- och dalbanan, Vädersågen och jaktstugan till Skvaltkvarnen. Pappan mindes vägbeskrivningen. Hon minns varför de skrattade. |
+| Nattportieren | 7 | Parkkiosken och paviljongen på Orrholmen leder till Gamla färjeläget. Styr till Inre hamn. Vänd fotot av Hamnkontoret vid Rosteritornet. Följ tyngden från Magasin 1 via Magasin 3 till Pråmkanalen. Samma ljud hörs i tornet natt 9. |
+| Ellen | 8 | Följ knuten från Gamla färjeläget över till Inre hamn. Via Expositionshuset, Skeppet, Glasbruksbron och Bryggudden får hon en anledning att ställa sig bakom bänken. Därefter kör hon sin egen tur för att hitta telefonens rader. |
+| Nattportieren | 9 | Hoppa från Badbryggan till Naturum. Följ knackningarna till Fågeldammen, Holken och Friluftsteatern. Kopian övar på att låta som dem båda. |
+| Nattportieren | 10 | Musiken från Vikenpassagen leder till entrén, Ebbas kiosk, karusellen och Pariserhjulet. Tre toner ger tre ord. Pojkens vädjan hjälper spelaren att läsa lapparna natt 11. |
+
+### Regler för dessa resor
+
+- I NEXT heter sparplatserna k13next:inner:3 och k13next:ellen:2. Inget flyttas från originalet. En ny natt för Ellen börjar 00.13. En inläst sparning behåller sin tid.
+- Målen registreras efter rollvalet i vinter.mjs. De använder beständiga nycklar i S.k. Äldre nätter blir aldrig nya krav i ett pågående spel. Om tiden tar slut försvinner den nattens återstående nya mål. Återkopplingar förutsätter att minnet finns.
+- Varje resa har ett spelbart val och ett berättat alternativ. Båda leder till samma ledtråd. Bussen tar fem minuter, isen sex och färjan fyra. Grundstötning tar fyra extra minuter och leder till stranden. Den som går igenom isen blir kvar vid Badbryggan. Vid missad hållplats eller avåkning på Skutbergsturen återvänder man till Kungsgatan. Ett avbrott ger ingen seger. Vid omladdning mellan färjans bildkort återgår man till avgångskajen.
+- Ett gatusteg tar 15 sekunder. En sammanhängande kartfilm eller flyglänk kostar högst 16 steg. Promenader, försteg till filmen och andra delsträckor räknas för sig. Gå dit hjälper när tiden är knapp. Larm från Värmeverket har företräde.
+- De 39 namngivna platserna i kartans fyra grupper sk, mb, ih och orr ingår i mål eller landstigningar över båda rollerna. Hamnkontoret används som fotografi. Den separata kajprototypen ingår inte i färden.
+
+### Kontroll före lansering
+
+Kör node vinter.test.mjs, node release-smoke.cjs och TRAVEL=1 node release-smoke.cjs. Det sista provet startar buss, färja och is i Chromium. Det förkortar turerna med modulernas provreglage och kontrollerar överlämning, klocka, sparplats och fotografi. Saknade miljöbilder i lokala testmiljöer ersätts av testbilder. Kontrollera de riktiga bilderna på telefon före lansering.
+
+Prova sedan hela nätter utan provreglage. Spela båda rollerna från början, med sparning mitt i varje följd, försenat gaslarm, fel svar, misslyckad resa och en natt där tiden går ut. Kontrollera särskilt att Ellen kan ta sig från Bryggudden till bänken och fortfarande hinna köra sin egen tur. Verifiera alla tre sluten och kopplingen mellan rollerna.
+
 ## Sluten
 - **Ta över hammaren:** pappan går hem, Ellen minns inte Robin.
 - **Tillsammans:** kräver `gl < 3`, hallspegeln skriven och att elden inte tog Ellens röst. Det trettonde slaget kommer aldrig.

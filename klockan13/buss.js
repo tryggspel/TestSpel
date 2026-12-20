@@ -184,7 +184,7 @@ void main(){float asp=uRes.x/uRes.y;vec2 d=uv-uVan;float r2=dot(d,d);vec3 c=vec3
   float gr=fract(sin(dot(gl_FragCoord.xy+uT*61.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.035*(1.-.5*max(c.r,c.g));
   c=mix(c,vec3(1.,.98,.94),clamp(uFlash,0.,1.));c*=1.-clamp(uFade,0.,1.);o=vec4(c,1.);}`;
 
-export async function startBuss(o={}){const EL=o.mode==='ellen';
+export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='linje',stop=640;
   const cv=document.createElement('canvas');
   const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.debug});
   if(!gl){const m=await import('./buss0.js?v=5');return m.startBuss(o);}
@@ -345,7 +345,8 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
   function finish(r,why=''){if(st.over)return;st.over=r;st.why=why;st.endT=r==='klev'?.9:5.4;st.cars.forEach(carSndOff);
     if(scrG)scrG.gain.setTargetAtTime(0,T(),.05);if(droneG)droneG.gain.setTargetAtTime(0,T(),.3);if(absG)absG.gain.setTargetAtTime(0,T(),.05);
     if(r==='klev'){st.fadeT=1;return;}
-    if(r==='framme'){st.fadeT=1;pssh(.5,.8);say('Lyktorna på Järnvägsgatan kommer emot dig ur mörkret. Bussen stannar av sig själv.',5);return;}
+    if(r==='framme'){st.fadeT=1;pssh(.5,.8);say(line?'”Skutberget. Sista hållplatsen.” Du har inte rört mikrofonen.':'Lyktorna på Järnvägsgatan kommer emot dig ur mörkret. Bussen stannar av sig själv.',5);return;}
+    if(line&&r==='slutet'){st.fadeT=1;say('Du passerar hållplatsen. Någon drar i stoppsnöret bakom dig.',4);return;}
     // katastrofen: vitt, sedan svart, sedan bara det som ringer i öronen
     st.dark=9;st.shake=1;st.flash=1;smallLjud();rumble(1,1,700);if(engG){engG.gain.setTargetAtTime(0,T()+.25,.05);clatG.gain.setTargetAtTime(0,T()+.25,.05);tyreG.gain.setTargetAtTime(0,T()+.2,.05);whineG.gain.setTargetAtTime(0,T(),.05);turboG.gain.setTargetAtTime(0,T(),.05);windG.gain.setTargetAtTime(0,T()+.2,.1);ratG.gain.setTargetAtTime(0,T()+.3,.2);}
     setTimeout(()=>{tone(4100,3.6,.12,'sine');tone(4160,3.6,.07,'sine');},350);
@@ -412,6 +413,17 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
     else if(ty==='is'){st.ice=[st.s+st.u*1.6,st.s+st.u*1.6+st.u*2.9+25];st.iceDir=Math.random()<.5?-1:1;e.in=0;hiss(.5,.3,3200,st.iceDir*.7,4);if(!st.said.i){st.said.i=1;say('Is. Styr emot. Rör inte bromsen.',2.6);}}
     else if(ty==='small'){e.dur=1.9;e.dir=Math.random()<.5?-1:1;tone(110,.35,.95,'square',40);hiss(.3,.9,1800,e.dir*.6,1);st.flash=.5;st.shake=1;st.r+=e.dir*.17;st.vy+=e.dir*.9;st.delta+=e.dir*.04;st.splat=[e.dir*.3+(Math.random()-.5)*.3,.42+Math.random()*.2,1,.13+Math.random()*.06];st.splatT=st.t;rumble(1,1,300);setTimeout(()=>andas(-e.dir*.95,.5),350);if(!st.said.s){st.said.s=1;say('Något slog i rutan. Det sitter kvar.',2.8);}}
     else if(ty==='slut'){st.sEnd=st.s+170;e.w=0;}}
+  // Turen till Skutberget går att köra hela vägen. Originalturen har ett annat slut.
+  function stepLine(){
+    if(Math.abs(st.d)>3.75||Math.abs(st.psi)>.85){finish('diket','kant');return;}
+    if(!st.amb&&st.s>30){st.amb=1;spawnCar(300,-LANE,15,0);}
+    const left=stop-st.s;
+    if(st.t>2&&!st.said.a){st.said.a=1;say('Linje 6 mot Skutberget. Håll till höger. Stanna vid de sista lyktorna.',6);}
+    if(left<100&&!st.said.b){st.said.b=1;say('Lyktorna. Släpp gasen och bromsa in.',4);}
+    if(left<35&&!st.said.c){st.said.c=1;say('Håll bromsen tills bussen står still.',5);}
+    if(left<=35&&st.u<.9){finish('framme');return;}
+    if(left < -35)finish('slutet');
+  }
   function stepRobin(dt,I){
     st.fear=clamp(st.evN/ORD.length+(st.ev?.25:0),0,1)*(st.stuck?1:0);
     if(!st.stuck&&(st.s>160||st.t>30)){st.stuck=1;st.next=5.5;say('Gasen sitter fast. Håll i ratten.',3.2);thunk(.6);rumble(.6,.8,200);}
@@ -447,7 +459,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
     let thr=I.thr,brk=I.brk;
     if(!st.over){
       if(!st.go){thr=0;brk=1;}
-      else if(EL){const vt=I.thr>.1?15:10.5;thr=Math.max(thr*(st.u<15?1:0),clamp((vt-st.u)*.35,0,.55));if(brk>.05)thr=0;}
+      else if(EL||line){const vt=I.thr>.1?15:10.5;thr=Math.max(thr*(st.u<15?1:0),clamp((vt-st.u)*.35,0,.55));if(brk>.05)thr=0;}
       else if(st.stuck){const vm=15+6.5*clamp(st.stuckT/60,0,1);thr=clamp((vm-st.u)*.9+.3,0.25,1);}
       else{thr=Math.max(thr,clamp((9.5-st.u)*.3,0,.45));if(brk>.05)thr=0;}
       if(st.brk>.4&&brk<.1&&st.u<6)pssh(.25,.35);}
@@ -458,7 +470,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
     st.look+=(I.lx*.6-st.look)*Math.min(1,dt*6);st.lookY+=(-I.ly*.3-st.lookY)*Math.min(1,dt*6);
     acc+=dt;const h=1/120;let n=0;const g0=st.gear;while(acc>=h&&n<8){phys(h,I);acc-=h;n++;}if(n===8)acc=0;
     if(st.gear!==g0){thunk(.22);st.pitchV-=.012*(st.gear>g0?1:-1);}
-    if(!st.over){if(EL)stepEllen(dt,I);else stepRobin(dt,I);}
+    if(!st.over){if(EL)stepEllen(dt,I);else if(line)stepLine();else stepRobin(dt,I);}
     else{st.endT-=dt;if(st.endT<=0){close();return false;}}
     stepCars(dt);
     // ojämnheter i vägen, skak, bländning
@@ -509,7 +521,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
   const quad=(B,ax,ay,az,bx,by,bz,hgtq,u0,u1,r,g,b,a)=>{if(B.n>=700)return;const A=B.a;let n=B.n*54;const put=(x,y,z,u,v)=>{A[n++]=x;A[n++]=y;A[n++]=z;A[n++]=u;A[n++]=v;A[n++]=r;A[n++]=g;A[n++]=b;A[n++]=a;};
     put(ax,ay,az,u0,1);put(bx,by,bz,u1,1);put(ax,ay+hgtq,az,u0,0);put(bx,by,bz,u1,1);put(bx,by+hgtq,bz,u1,0);put(ax,ay+hgtq,az,u0,0);B.n++;};
   const spr=(x,y,z,r,g,b,size,minpx,retro)=>{if(sN>=260)return;let n=sN*66;for(const [ox,oy] of [[-1,-1],[1,-1],[-1,1],[1,-1],[1,1],[-1,1]]){sArr[n++]=x;sArr[n++]=y;sArr[n++]=z;sArr[n++]=ox;sArr[n++]=oy;sArr[n++]=r;sArr[n++]=g;sArr[n++]=b;sArr[n++]=size;sArr[n++]=minpx;sArr[n++]=retro;}sN++;};
-  const LAMPS=[];for(let i=0;i<7;i++)LAMPS.push(18+i*36);if(EL)for(let i=0;i<8;i++)LAMPS.push(E_END-70+i*36);
+  const LAMPS=[];for(let i=0;i<7;i++)LAMPS.push(18+i*36);if(EL||line)for(let i=0;i<8;i++)LAMPS.push((line?stop:E_END)-70+i*36);
   const uL=new Float32Array(32),uLC=new Float32Array(24),uCarA=new Float32Array(8),uCarDA=new Float32Array(6);let camX=0,camZ=0;
   function objects(cam){for(const B of OB)B.n=0;sN=0;uL.fill(0);uLC.fill(0);uCarA.fill(0);uCarDA.fill(0);const sA=S0+4,sB=Math.min(S0+(NN-2)*DS,st.sEnd);let nl=0;
     const bb=(B,s,x,w,hq,fl,br,as)=>{at(s,x,terr(s,x)-.45,p4);const dx=cam[0]-p4[0],dz=cam[2]-p4[2],il=1/(Math.hypot(dx,dz)||1),rx=-dz*il*w*.5,rz=dx*il*w*.5;

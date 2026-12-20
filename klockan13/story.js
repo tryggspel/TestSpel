@@ -552,7 +552,7 @@ const ACT34_SPOTS = {
   [TORN_U]: [
     {id:'hammaren', x:.58, y:.68, label:'Hammaren', key:true, when:s=>!s.k.hammare,
       act:(s,a)=>{ s.k.hammare=1; a.sfx('crack'); a.note('Urverket: en trettonde hammare, fastkedjad. Ristat i skaftet: 1913. Under det, bortskrapat, 1999');
-        a.say('En rad hammare under urverket. Den sista, längst ut, är lindad i en rostig kedja, varv på varv, som om någon har bundit fast den.\n\nI skaftet är något ristat: <em>1913</em>. Under det har någon skrapat bort ett annat årtal. Du ser ändå vad det var: <em>1999</em>.\n\n<!--ljud:hum-->Kedjan ligger alldeles stilla. Ändå surrar det svagt i metallen, som en ton som aldrig fick klinga ut.'); }},
+        a.say((s.k.vinter_ih_pramkanalen?'Det är samma ljud som under isen i Pråmkanalen. ':'')+'En rad hammare under urverket. Den sista, längst ut, är lindad i en rostig kedja, varv på varv, som om någon har bundit fast den.\n\nI skaftet är något ristat: <em>1913</em>. Under det har någon skrapat bort ett annat årtal. Du ser ändå vad det var: <em>1999</em>.\n\n<!--ljud:hum-->Kedjan ligger alldeles stilla. Ändå surrar det svagt i metallen, som en ton som aldrig fick klinga ut.'); }},
     {id:'kedjan', x:.74, y:.78, label:'Kedjan', key:true, when:s=>s.night>=12&&!s.k.kedjan,
       act:(s,a)=>{ s.k.kedjan=1; a.sfx('whisper'); a.note('Kedjan: någon har hållit hammaren varje natt sedan 1999. Den som håller den blir kvar. Eller så går det sönder');
         a.say('Kedjan är lindad hårdare än den behöver. Under den känner du med fingrarna streck i bjälken, i grupper om fem. Du slutar räkna efter tusen.\n\nNågon har hållit hammaren varje natt i tjugosju år, så att det trettonde slaget aldrig blir helt. Så att ett barn på en bänk fick gå hem.\n\nI natt håller ingen i den. I morgon är det den sista natten.'); }},
@@ -569,7 +569,7 @@ const ACT34_SPOTS = {
   [KRYPTA]: [
     {id:'rocken', x:.78, y:.45, label:'Rocken', key:true, when:s=>!s.k.krypta,
       act:(s,a)=>{ s.k.krypta=1; a.sfx('page'); a.note('Kryptan: en vuxen mans rock från nittiotalet, blöt av snö. I fickan ett foto: jag på bänken 1999');
-        a.say('Rocken är blöt, som om den hängdes upp för en minut sedan. I bröstfickan en namnskylt i mässing: <em>R. Ek · Nattportier</em>. Inte din. Den är äldre.\n\nI innerfickan ett foto. Ett barn på en bänk på Stora Torget, bakifrån, med en pappmugg bredvid sig. Vid kanten en vuxens rockfåll. Det är du, sex år.\n\nPå baksidan, med blyerts: <em>Räkna inte. Jag räknar.</em>\n<span class="help">Fotot finns nu i telefonen, under Bilder.</span>'); }},
+        a.say((s.k.vinter_sk_utsikten?'Du känner igen lukten av våt ull från vindskyddet på Skutberget. ':'')+'Rocken är blöt, som om den hängdes upp för en minut sedan. I bröstfickan en namnskylt i mässing: <em>R. Ek · Nattportier</em>. Inte din. Den är äldre.\n\nI innerfickan ett foto. Ett barn på en bänk på Stora Torget, bakifrån, med en pappmugg bredvid sig. Vid kanten en vuxens rockfåll. Det är du, sex år.\n\nPå baksidan, med blyerts: <em>Räkna inte. Jag räknar.</em>\n<span class="help">Fotot finns nu i telefonen, under Bilder.</span>'); }},
     {id:'ljuset', x:.44, y:.5, label:'Det trettonde ljuset', key:true, when:s=>s.k.krypta&&!s.k.ljuset,
       act:(s,a)=>{ s.k.ljuset=1; s.k.ljus13=1; a.sfx('swell'); a.mirror('krypta_ljus',1400); a.note('Kryptan: ett ljus för var och en av dem. Jag tände det sista. Det brann för honom, inte för mig');
         a.say('Ljusen längs muren brinner utan att fladdra. Lågorna står så stilla att de ser målade ut. Längst in står ett som ingen har tänt. Veken är vit.\n\n<!--rv-->Du tänder det. Det tar direkt.\n\n<!--ljud:breath-->Längst bort, vid trappan upp, hör du någon andas ut. Länge. Som efter tjugosju år.'); }}
@@ -900,7 +900,7 @@ ADD(12,
 
 // meddelanden i telefonen som drar dig mot de nya platserna
 FEED.push(
-  {id:'st_sms', step:'st1', night:2, at:150, from:'Värmlandstrafik', txt:()=>'Linje 6 avgår 00:44 från Järnvägsgatan. Bussen väntar på en resenär. Välkommen ombord.'},
+  {id:'st_sms', step:'st1', night:2, at:150, from:'Värmlandstrafik', txt:()=>'Linje 6 skulle ha avgått 00:44 från Järnvägsgatan. En resenär saknas. Bussen väntar.'},
   {id:'mu_sms', step:'mu1', night:4, at:120, from:'Värmlands museum', txt:()=>'Ny utställning i natt: DE SOM GICK. Fri entré. Vi har sparat en plats åt dig.'},
   {id:'op_sms', step:'op1', night:6, at:140, from:'Värmlandsoperan', txt:()=>'Påminnelse: din föreställning börjar 00.13. Rad 13, plats 13. Insläpp sker inte efter att ridån gått upp.'},
   {id:'sj_sms', step:'sj1', night:8, at:120, from:'Sjukhuset', txt:()=>'Hej. Vi saknar en uppgift i din journal. Kom förbi när du har tid. Vi har öppet hela natten.'},
@@ -979,7 +979,7 @@ const NEW_SPOTS = {
       act:(s,a)=>{ s.k.ma1=1; a.note('Vikenpassagen: ett positiv spelade från Mariebergsskogen. Barnskratt utan barn. En lapp på lyktstolpen, en bokstav');
         a.say('<!--ljud:positiv3-->Från Mariebergsskogen, igenbommad för vintern, spelar ett positiv. Tre toner, om och om igen. Barnskratt, högt uppifrån, som från en karusellhäst. Där borta är inte en lampa tänd.\n\nPå lyktstolpen sitter en lapp, fastknuten med ett snöre. En bokstav i krita och en romersk siffra: <em>VII · K</em>\n\nDet sitter en lapp på varje lyktstolpe runt det öppna torget. Tretton stycken.'); }},
     {id:'lapparna', x:.5, y:.74, label:'Lapparna', key:true, when:s=>s.night>=11&&(s.k.ma1||s.night>10)&&!s.k.ma2,
-      act:(s,a)=>a.ask('I natt är alla lyktor tända. Du går runt det öppna torget och läser lapparna, i den ordning du kommer till dem:\n<em>VII K · II T · XII Ä · IV N · IX A · I S · XI H · V N · XIII R · III A · X R · VI A · VIII V</em>\n\nNågon har skrivit något till dig, en bokstav i taget. Vad står det?',
+      act:(s,a)=>a.ask((s.k.vinter_mb_pariserhjulet?'Du hör pojkens tre ord från Pariserhjulet igen. Ett ord för varje ton. ':'')+'I natt är alla lyktor tända. Du går runt det öppna torget och läser lapparna, i den ordning du kommer till dem:\n<em>VII K · II T · XII Ä · IV N · IX A · I S · XI H · V N · XIII R · III A · X R · VI A · VIII V</em>\n\nNågon har skrivit något till dig, en bokstav i taget. Vad står det?',
         ['stannakvarhär','stannakvarhar','stannakvarhärmedmig'],
         ()=>{ s.k.ma2=1; a.note('Vikenpassagen: lapparna sa STANNA KVAR HÄR. På den sista satt en barnvante. Pojken från 1944');
           a.say('<!--ljud:positiv--><em>STANNA KVAR HÄR.</em> Positivet spelar hela melodin nu. Den är vacker. Du har hört den förut.\n\nPå den sista lyktstolpen, under lappen, sitter en stickad barnvante. På väggen i källaren under biblioteket stod det: <em>1944. Pojke, 8 år.</em>\n\nDu stannar inte kvar. Men du går inte förrän melodin har tagit slut. Det tar mycket lång tid.'); },

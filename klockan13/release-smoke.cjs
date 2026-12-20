@@ -20,6 +20,27 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
     if(path==='walk.js'&&!process.env.BASE_DIR){
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+
+       `
+window.readOffice=async ()=>{
+         const step=STEPS[stage(S)];
+         useSpot(spotsAt(S.node).find(x=>x.id===step.id));
+         showBeat(1);
+         await document.querySelector('#cardText img').decode();
+         showBeat(2);
+         document.querySelector('#choices button').click();
+         return [S.k[step.id],STEPS[stage(S)].node];
+       };
+       window.goTest=async night=>{
+         hideCard();
+         const step=STEPS.find(x=>x.scene?.ride&&x.night===night);
+         for(const x of STEPS){if(x===step)break;x.done=()=>true}
+         S.night=night;S.t=0;S.f={gasOk:1};S.pend=null;
+         await show(step.node);
+         const target=spotsAt(step.node).find(x=>x.id===step.id);
+         useSpot(target);
+         const drive=cardChoices[0][1];hideCard();drive();return step.node;
+       };
+`+
        '\nwindow.inspectRoutes=()=>({first:STEPS[0].id,role:ROLE.id,nodes:W0.nodes,goals:GOAL_NODE,start:START});window.roundTrip=async()=>readCode(await saveCode());'});
     }
     if(fs.existsSync(file))return r.fulfill({path:file,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
@@ -54,7 +75,7 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
   console.log('Berättelse',summary);assert.equal(summary.role,expected);
   assert.equal(summary.start,expected==='ellen'?'hem_hall':'torget');
   assert.equal(summary.first==='e_stovlar',expected==='ellen');
-  assert.ok(summary.goals>0);
+  assert.ok(summary.goals>=(expected==='ellen'?62:103));
   assert.deepEqual(summary.bad,[]);
   assert.deepEqual(summary.missing,[]);
   assert.equal(summary.restored,await p.evaluate(()=>K13.node));
@@ -65,6 +86,40 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
  console.log(info);assert.equal(info.node,'v22_87');assert.equal(info.t,90);
  if(process.env.BASE_DIR)return;
  await audit(p,'portier');
+if(process.env.TRAVEL){
+  // Låt de riktiga modulerna starta. Använd deras provreglage för att korta färden.
+  for(const [kind,night,to,seconds] of [['buss',4,'sk_hallplatsen',300],['farja',7,'ih_lofbergs',240],['is',9,'mb_naturum',360]]){
+    const from=await p.evaluate(async n=>window.goTest(n),night);
+    if(kind==='buss'){
+      await p.waitForFunction(()=>window.BUSS);
+      await p.evaluate(()=>{BUSS.st.s=630;BUSS.st.u=0;BUSS.st.d=1.5;BUSS.st.psi=0;BUSS.K.s=true});
+      await p.waitForFunction(()=>BUSS.st.over==='framme');
+      await p.evaluate(()=>BUSS.st.endT=.01);
+    }
+    if(kind==='is'){
+      await p.waitForFunction(()=>window.ISFLAK);
+      await p.evaluate(()=>ISFLAK.end('klar'));
+    }
+    if(kind==='farja'){
+      for(const node of ['farja_1','farja_3','farja_ih']){
+        if(node==='farja_ih'){
+          await p.waitForFunction(()=>window.STYR);
+          await p.evaluate(()=>STYR.end('framme'));
+        }
+        await p.waitForFunction(n=>K13.node===n&&!document.querySelector('#card').hidden,node);
+        assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).node,key),from);
+        await p.evaluate(()=>document.querySelector('#cardOk').click());
+      }
+    }
+    await p.waitForFunction(n=>K13.node===n&&!K13.busy,to);
+    const state=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+    console.log(kind,state.node,state.t,state.k['vinter_'+from]);
+    assert.equal(state.node,to);assert.equal(state.t,seconds);assert.ok(state.k['vinter_'+from]);
+    if(kind==='farja')assert.deepEqual(await p.evaluate(()=>readOffice()),[1,'ih_magasin1']);
+  }
+  assert.deepEqual(errors,[]);return;
+}
+
  assert.equal(info.mips,1);assert.ok(info.images.some(([file,,,format])=>file.endsWith('_d.jpg')&&format===33321));
  assert.equal(info.metrics.fallbacks,0);
  await p.keyboard.press('F8');await p.waitForSelector('#nextPanel[open]');
