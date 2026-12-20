@@ -50,3 +50,43 @@ test('Stabil kamera bevarar löpning, smyg bromsar och Original återger grundka
   m.select('Original');
   assert.deepEqual(m.camera([1,1,1],[0,0,0]),[1,1,1]);
 });
+
+import {Street,grid,geometry,projectPoint} from './street.mjs';
+
+test('Diagonaler, stopp och gräns för sidsteg',()=>{
+  const s=new Street();
+  s.input('w',{dir:'ahead'});s.input('d',{dir:'right'});
+  const axis=s.axis();
+  assert.ok(Math.abs(Math.hypot(axis[0],axis[1])-1)<1e-6);
+  s.advance(.1,axis,1,5);
+  assert.equal(s.x,s.z);
+  s.input('w',null);
+  for(let i=0;i<120;i++)s.advance(1/60,s.axis(),1,5);
+  assert.equal(s.x,.85);
+  s.stop();
+  assert.equal(s.advance(.1,s.axis(),1,5).moving,false);
+});
+test('En enda övergång vid gränsen, aldrig vid inbromsning utan input',()=>{
+  for(const hz of [30,60,120]){
+    const s=new Street();
+    let exits=0;
+    for(let i=0;i<hz*2;i++)if(s.advance(1/hz,[0,1,1],1,5).exit)exits++;
+    assert.equal(exits,1);
+    s.reset();s.z=1.64;s.vz=1;
+    assert.equal(s.advance(1/hz,[0,0,0],1,5).exit,false);
+  }
+});
+test('Nätet har täta kanter och vänder inga trianglar vid ytterlägen',()=>{
+  const pixels=new Uint8Array(129*73*4).fill(255);
+  pixels.fill(0,4*129*39,4*129*40);
+  const data=geometry(pixels),indices=grid();
+  assert.equal(indices.length,128*72*6);
+  for(const x of [-.0272,.0272])for(const z of [-.033,.129]){
+    const pts=Array.from({length:data.length/3},(_,i)=>projectPoint(data,data[i*3],data[i*3+1],x,z));
+    assert.deepEqual(pts[0],[0,0]);assert.deepEqual(pts.at(-1),[1,1]);
+    for(let i=0;i<indices.length;i+=3){
+      const a=pts[indices[i]],b=pts[indices[i+1]],c=pts[indices[i+2]];
+      assert.ok((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])<0);
+    }
+  }
+});

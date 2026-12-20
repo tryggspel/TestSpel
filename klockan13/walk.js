@@ -12,7 +12,7 @@ import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
 import {Movement} from './movement.mjs';
-import {install} from './controls.mjs';
+import {install} from './controls.mjs?v=2';
 const motion=new Movement();
 let walking=false,remaining=1;
 const $=id=>document.getElementById(id);
@@ -61,10 +61,12 @@ addEventListener('pagehide',()=>{if(W0)save();});document.addEventListener('visi
 // och dimma (X: dimbank, skärpedjup, fokus). Inåkningen är äkta: varje bildpunkt flyttas efter sitt djup i djupkartan (strålgång genom djupet),
 // så att det nära kommer emot dig snabbare än det som ligger långt bort. Dimbanken kommer ur djupet (längst bort först) och lättar åt andra hållet (nära först).
 const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
-const VS=`#version 300 es
-in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+import {Street,createMesh,vertexShader as VS} from './street.mjs';
+const street=new Street(),depthImages=new WeakMap();
+let mesh,streetImage=null,streetWeight=0,localWalk=0;
 const FS=`#version 300 es
 precision highp float;
+in vec2 sourceScreen;uniform bool street;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform float t,mixv,org,glitch,fog,flick,grain,fade,shake;
 uniform vec3 look,mot;uniform float life;
@@ -188,7 +190,7 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   return col;
 }
 void main(){
-  vec2 s=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
+  vec2 s=street?sourceScreen:vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
   // kroppen: gången gungar (höjd, sidled, lutning) och handkameran andas när du står still
   {float ar=res.x/res.y,cr=cos(look.z),sr=sin(look.z);vec2 d=(s-.5)*vec2(ar,1.);d=vec2(cr*d.x-sr*d.y,sr*d.x+cr*d.y);s=.5+d/vec2(ar,1.)+look.xy;}
   s+=vec2(noise(vec2(t*7.,1.))-.5,noise(vec2(2.,t*6.))-.5)*shake*.004;
@@ -217,7 +219,8 @@ function initGL(){
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-  for(const k of ['C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
+  mesh=createMesh(gl,p);
+  for(const k of ['street','offsetXZ','C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -238,6 +241,7 @@ async function tex(src,isDepth){
   const img=await loadImg(src);if(texCache.has(src))return texCache.get(src).tex;if(!isDepth)measureFog(src,img);
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  if(isDepth)depthImages.set(t,img);
   texCache.set(src,{tex:t,t:performance.now()});
   if(texCache.size>TEX_MAX){const keep=new Set([layer.A.img,layer.B.img,...pinned].filter(Boolean).flatMap(n=>[srcOf(n),depthOf(n)]));
     [...texCache.entries()].filter(([k])=>!keep.has(k)).sort((a,b)=>a[1].t-b[1].t).slice(0,texCache.size-TEX_MAX).forEach(([k,e])=>{gl.deleteTexture(e.tex);texCache.delete(k);});}
@@ -439,7 +443,7 @@ function drawOwnShadow(dt,t,k){if(STILL||!INNER||filmOn||!snow||document.body.cl
   const z=W0.nodes[S.node]?.zone;if(INDOOR(z)||!SKUGGA){shade.a=0;return;}
   // ljuset i den bild du står i just nu. Byts bilden tonar den gamla skuggan ut och den nya in.
   const im=layer.A.img,L=SKUGGA[im]||null;
-  const mov=gait.amp>.3&&walkV>0&&!cyc.on;if(mov){if(motion.classic)shade.ph+=dt*gait.rate*(1+.55*gait.run);else shade.ph=gait.ph;shade.still=0;}else shade.still+=dt;
+  const mov=gait.amp>.3&&(walkV>0||localWalk)&&!cyc.on;if(mov){if(motion.classic)shade.ph+=dt*gait.rate*(1+.55*gait.run);else shade.ph=gait.ph;shade.still=0;}else shade.still+=dt;
   if(im!==shade.img){shade.a+=(0-shade.a)*Math.min(1,dt*9);if(shade.a<.04){shade.img=im;shade.L=L;shade.a=0;}}
   else{// under själva förflyttningen (bilden rusar förbi) syns den bara de första ögonblicken, medan du tar klivet
     if(mov)shade.lag=S.night>=4?.5:.12;else shade.lag=Math.max(0,shade.lag-dt);
@@ -476,7 +480,7 @@ const LIFE=/[?&]nolife\b/.test(location.search)?0:1;
 // ?still: kameran står helt stilla (för att leta efter det som rör sig fel i bilderna)
 const STILL=/[?&]still\b/.test(location.search);
 function surface(id){const n=W0&&W0.nodes[id];if(!n)return 'snow';if(INDOOR(n.zone))return 'hard';if(/Vikenpassagen/.test(n.title))return 'echo';if(/bron\b|^Mitt på bron/i.test(n.title))return 'bridge';return 'snow';}
-function body(dt,t){
+function body(dt,t,walkV){
   const on=walkV!==0&&!filmOn;gait.amp+=((on?1:0)-gait.amp)*Math.min(1,dt*(on?9:5));
   const rn=on&&walkV>0&&running()&&(motion.classic||!motion.slow)?1:0;gait.run+=(rn-gait.run)*Math.min(1,dt*4);ranT=clamp(ranT+(rn?dt*1.4:-dt*.3),0,6);
   // tyngden när du stannar: kroppen sjunker ihop ett ögonblick och rätar upp sig (mer efter en språngmarsch)
@@ -502,7 +506,7 @@ function zoomAt(r,u,v,Z){return fitRect([u+(r[0]-u)/Z,v+(r[1]-v)/Z,r[2]/Z,r[3]/Z
 // vilovyn: hela bildens bredd eller höjd (det som räcker för att fylla skärmen), lite inzoomad, och panorerad med pan (−1…1)
 const est={z:1,zT:1,k:.8};
 function homeRect(z=1.05,pan=cam.pan){const sAR=W/H;let w=1,h=1;if(sAR<IMG_AR)w=sAR/IMG_AR;else h=IMG_AR/sAR;w/=z*est.z;h/=z*est.z;const cx=.5+pan*Math.max(0,(1-w)/2);return fitRect([cx,.5+(cam.tilt||0)*Math.max(0,(1-h)/2),w,h]);}
-function toScreen(u,v,r=layer.A.V){return [((u-r[0])/r[2]+.5)*W,((v-r[1])/r[3]+.5)*H];}
+function toScreen(u,v,r=layer.A.V){if(mesh&&r===layer.A.V)[u,v]=mesh.project(u,v);return [((u-r[0])/r[2]+.5)*W,((v-r[1])/r[3]+.5)*H];}
 function resize(){uiScale();DPR=Math.min(devicePixelRatio||1,BIG?2:1.6);W=innerWidth;H=innerHeight;const k=Math.min(1,(DESK&&BIG?3840:2560)/(W*DPR));cv.width=Math.round(W*DPR*k);cv.height=Math.round(H*DPR*k);fx.width=Math.round(W*Math.min(DPR,1.5));fx.height=Math.round(H*Math.min(DPR,1.5));if(gl)gl.viewport(0,0,cv.width,cv.height);if(!busy&&layer.A.tex)layer.A.V=homeRect();}
 
 // ---------- projektion: var i bilden ligger grannplatsen? ----------
@@ -867,11 +871,13 @@ async function travel0(ex){
   if(n.after&&!S.f[n.after.flag]){put(layer.B,await plate(n.after.img));layer.B.V=layer.A.V;}else{layer.B.img=null;layer.B.tex=null;layer.B.dep=null;}
   if(gait.run>.5&&INNER)S.f.ranN=(S.f.ranN||0)+1;
   strayStep(fromId,ex.to);
+  street.x=street.z=street.vx=street.vz=0;street.blocked=false;
+  streetImage=layer.A.img;
   arrive(ex.to);busy=false;walking=false;hideSub();
   if(strayEvent(ex.to)){resetWalk();return;}
   if(roadEvent(ex.to)){resetWalk();return;}
   // ett steg som beställdes medan du gick (tangent eller tryck på gatan) tas direkt, så att man kan gå i ett svep
-  if(!/^v\d/.test(ex.to)||!canWalk())motion.clear();
+  if(!/^v\d/.test(ex.to)||!canWalk()){motion.clear();street.stop()}
   if(!motion.classic && canWalk() && /^v\d/.test(ex.to)){
     const dir=motion.next(performance.now());
     if(dir){goRel(dir);return;}
@@ -1082,7 +1088,7 @@ function declutter(){if(busy)return;
   const hit=(a,b,m=4)=>a&&b&&a.l<b.r+m&&b.l<a.r+m&&a.t<b.b+m&&b.t<a.b+m;
   const shift=(a,dx,dy)=>({l:a.l+dx,r:a.r+dx,t:a.t+dy,b:a.b+dy});
   const x0=SAFE.l+8,x1=W-SAFE.r-8,y0=SAFE.t+8,y1=H-SAFE.b-8,inScr=a=>a.l>=x0&&a.r<=x1&&a.t>=y0&&a.b<=y1;
-  const fixed=[R($('place')),R($('hudBtns')),R($('mapBox')),R($('routeBar'))].filter(Boolean);
+  const fixed=[R($('place')),R($('hudBtns')),R($('mapBox')),R($('nextPad')),R($('nextOpen')),R($('routeBar'))].filter(Boolean);
   const vis=e=>{const s=e&&getComputedStyle(e);return !!s&&s.display!=='none';};
   const spotBox=b=>{const d=b.getBoundingClientRect(),c={l:d.left+8,t:d.top+8,r:d.right-8,b:d.bottom-8};const sp=b.querySelector('span');return {dot:c,lbl:sp&&vis(sp)?R(sp):null};};
   // en punkt under texten uppe till vänster eller under kartan flyttas precis så mycket att den syns
@@ -1166,7 +1172,7 @@ function guideJourney(ex){if(!INNER||S.done||nightEnding||route.length||routeGoa
   // högst ett stopp halvvägs per mål: andra trycket går ända fram, hur lång vägen än är
   let tgt=gid;if(p.length>JOUR_MAX&&jourHalf!==gid){jourHalf=gid;const half=p.slice(0,Math.ceil(p.length/2)+1).filter(id=>/^v\d/.test(id)&&W0.nodes[id].zone==='gata');if(half.length)tgt=half[half.length-1];}
   return startRoute(tgt);}
-function go(ex){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}if(guideJourney(ex))return;travel(skipAhead(ex));}
+function go(ex,shortStep=false){if(ex.needs&&!ex.needs(S)){showCard(ex.locked||'Det går inte. Inte än.');return;}if(shortStep){travel(ex);return;}if(guideJourney(ex))return;travel(skipAhead(ex));}
 let queued=null,route=[],routeGoal=null,pendingPick=null,preSky=null;
 // Bästa vägen till target längs gatorna (Dijkstra). Ett steg kostar 1. Att gå igenom en av berättelsens platser på vägen
 // kostar mycket, så vägen går förbi dem på gatan i stället (de spelas bara upp när du går dit). null om target inte går att nå.
@@ -1280,10 +1286,10 @@ function stopRoute(){preSky=null;if(!routeGoal&&!pendingPick)return false;route=
 function routeBar(){const b=$('routeBar');if(!b)return;if(!routeGoal){b.hidden=true;return;}const G=W0.nodes[routeGoal],n=W0.nodes[S.node],m=Math.round(Math.hypot(G.cam.x-n.cam.x,G.cam.z-n.cam.z)/10)*10;
   b.querySelector('b').textContent=G.title;b.querySelector('em').textContent=m>=10?`${m} m kvar`:'strax framme';b.querySelector('#routeCyc').hidden=INDOOR(n.zone)||S.night<2;b.hidden=false;}
 function loading(on){const l=$('loadDot');if(l)l.hidden=!on;}
-function goRel(rel){if(filmOn)return;if(!$('card').hidden){if(rel==='ahead'&&!(cardAsk&&DLG.i===DLG.beats.length-1))dlgTap();return;}if(routeGoal||pendingPick){stopRoute();return;}if(busy){if(rel==='ahead'&&INNER){
+function goRel(rel,shortStep=false){if(filmOn)return;if(!$('card').hidden){if(rel==='ahead'&&!(cardAsk&&DLG.i===DLG.beats.length-1))dlgTap();return;}if(routeGoal||pendingPick){stopRoute();return;}if(busy){if(rel==='ahead'&&INNER){
     if(motion.classic)queued='ahead';
     else if(walking)motion.pending={dir:rel,until:performance.now()+350};
-  }return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0]);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
+  }return;}if(!$('card').hidden&&cardAsk)return;const off=e=>Math.abs(Math.abs(e.ang)-(rel==='ahead'?0:rel==='back'?180:90))+(e.turn?60:0);const xs=exitsOf(S.node).filter(e=>e.rel===rel).sort((a,b)=>off(a)-off(b));if(xs[0])go(xs[0],shortStep);else{toast(rel==='back'?'Ingen väg tillbaka åt det hållet.':'Ingen väg åt det hållet.');cam.shake=.3;}}
 
 // ---------- karta ----------
 function drawMap(){
@@ -1755,17 +1761,22 @@ let dragging=false,dragged=false,lx=0,ly=0,dsum=0,downAt=0;
 // och igen med ? eller H. ?keys visar den alltid, automatiska tester (webdriver) slipper den.
 const KEYS_SEEN='k13next:keys:1';
 function keysHTML(){const k=x=>'<kbd>'+x+'</kbd>',row=(a,b)=>'<dt>'+a+'</dt><dd>'+b+'</dd>',pad=[...(navigator.getGamepads?.()||[])].some(g=>g&&g.connected);
-  const kb='<h3>Mus och tangentbord</h3><dl>'+row('Gå',k('W')+' '+k('A')+' '+k('S')+' '+k('D')+' eller klicka på gatan')+row('Springa','håll '+k('Skift')+', eller klicka igen medan du går')+row('Se dig om','håll höger musknapp eller '+k('C'))+row('Kisa','mushjulet')+row('Blicken bakåt','håll '+k('Q'))+row('Cykla på en vald väg',k('B'))+row('Vidare i texten',k('Mellanslag'))+row('Karta · telefon · fråga natten',k('M')+' '+k('T')+' '+k('N'))+row('Helskärm · den här rutan',k('F')+' '+k('H'))+'</dl>';
-  const gp='<h3>Handkontroll</h3><dl>'+row('Välj pil eller sak','vänster spak, sedan '+k('A'))+row('Springa','håll höger avtryckare')+row('Se dig om','håll vänster avtryckare, höger spak')+row('Blicken bakåt','håll vänster axelknapp')+row('Tillbaka',k('B'))+row('Karta · fråga natten',k('Y')+' '+k('X'))+row('Telefonen · helskärm',k('Meny')+' '+k('Vy'))+'</dl>';
-  const touch='<h3>Pekskärm</h3><dl>'+row('Gå','tryck på gatan eller på en pil')+row('Springa','tryck igen medan du går')+row('Se dig om','håll ett finger stilla, dra sedan')+row('Vidare i texten','tryck på rutan')+row('Karta','tryck på den lilla kartan')+'</dl>';
-  const tip='<p>Den blå pilen visar alltid vägen. Lämnar du den är du ensam om det.</p>';
+  const kb='<h3>Mus och tangentbord</h3><dl>'+row('Gå',k('W')+' '+k('A')+' '+k('S')+' '+k('D')+' eller klicka på gatan')+row('Välj väg','piltangenter eller klick')+row('Springa / smyga',k('Skift')+' / '+k('Z'))+row('Rörelse',k('F8'))+row('Se dig om','håll höger musknapp eller '+k('C'))+row('Kisa','mushjulet')+row('Blicken bakåt','håll '+k('Q'))+row('Cykla på en vald väg',k('B'))+row('Vidare i texten',k('Mellanslag'))+row('Karta · telefon · fråga natten',k('M')+' '+k('T')+' '+k('N'))+row('Helskärm · den här rutan',k('F')+' '+k('H'))+'</dl>';
+  const gp='<h3>Handkontroll</h3><dl>'+row('Gå','vänster spak')+row('Välj pil eller sak','styrkors, sedan '+k('A'))+row('Springa','håll höger avtryckare')+row('Se dig om','håll vänster avtryckare, höger spak')+row('Blicken bakåt','håll vänster axelknapp')+row('Tillbaka',k('B'))+row('Karta · fråga natten',k('Y')+' '+k('X'))+row('Telefonen · helskärm',k('Meny')+' '+k('Vy'))+'</dl>';
+  const touch='<h3>Pekskärm</h3><dl>'+row('Gå','tryck på gatan eller på en pil')+row('Gå korta steg','dra spaken och släpp för att stanna')+row('Se dig om','håll ett finger stilla, dra sedan')+row('Vidare i texten','tryck på rutan')+row('Karta','tryck på den lilla kartan')+'</dl>';
+  const tip=(motion.near&&!motion.classic?'<p>På innerstadens gator ger WASD eller spaken korta steg. Håll framåt för att byta gata. Välj NEXT för att justera rörelsen.</p>':'')+'<p>Den blå pilen visar alltid vägen. Lämnar du den är du ensam om det.</p>';
   return (DESK?'<div class="cols"><div>'+kb+'</div><div>'+gp+'</div></div>':(pad?gp:'')+touch)+tip;}
 function openKeys(){const b=$('keys');if(!b||!b.hidden)return;gaze.on=0;$('keysBody').innerHTML=keysHTML();b.hidden=false;try{localStorage.setItem(KEYS_SEEN,'1');}catch{}}
 function closeKeys(){const b=$('keys');if(b)b.hidden=true;}
 $('btnKeys')?.addEventListener('click',openKeys);$('keysOk')?.addEventListener('click',closeKeys);$('keys')?.addEventListener('click',e=>{if(e.target.id==='keys')closeKeys();});
 {let seen=false;try{seen=!!localStorage.getItem(KEYS_SEEN);}catch{}const force=/[?&]keys\b/.test(location.search);
   if(force||(!seen&&!navigator.webdriver)){let ok=0;const iv=setInterval(()=>{if(!INNER||!S){return;}ok=inGameNow()&&!$('hud').hidden&&$('phone').hidden?ok+1:0;if(ok>=3){clearInterval(iv);openKeys();}},500);}}
+function streetMode(){
+  return INNER && !motion.classic && motion.near && /^inner\//.test(layer.A.img||'') &&
+    !!depthImages.get(layer.A.dep) && !filmOn && !cyc.on;
+}
 function resetWalk(){
+  street.stop();
   motion.clear();queued=null;shiftDown=false;runUntil=0;
 }
 function canWalk(){
@@ -1775,6 +1786,11 @@ function canWalk(){
     (!$('bigMap')||$('bigMap').hidden) && !$('nextPanel')?.open;
 }
 function steer(source,value){
+  if(!value&&street.inputs.has(source))street.input(source,null);
+  if(streetMode() && !source.startsWith('arrow')){
+    if(value&&canWalk()&&(!busy||street.inputs.has(source)))street.input(source,value);
+    return;
+  }
   if(!value){if(motion.held.has(source))motion.release(source);return;}
   if(!canWalk())return;
   const dir=motion.press(source,value.dir,value.power,busy,performance.now());
@@ -1785,7 +1801,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetWalk()
 let holdT=0;const inGameNow=()=>$('intro').classList.contains('out')&&$('end').hidden&&$('card').hidden&&$('keys').hidden&&!filmOn&&!busy;
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,a'))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.target.closest('#card,#bigMap,#phone,#mapBox,#intro,#end')||!inGameNow())return;gaze.wheel=clamp(gaze.wheel*(e.deltaY<0?1.1:1/1.1),1,1.7);},{passive:true});
-addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase();if(motion.held.has(k))motion.release(k);if(k==='z')motion.slow=false;if(k==='shift')shiftDown=false;if(k==='c'){gaze.on=0;brakeKey=false;}if(k==='q'&&glance)glance.up=true;});
+addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase();street.input(k,null);if(motion.held.has(k))motion.release(k);if(k==='z')motion.slow=false;if(k==='shift')shiftDown=false;if(k==='c'){gaze.on=0;brakeKey=false;}if(k==='q'&&glance)glance.up=true;});
 addEventListener('blur',()=>{resetWalk();shiftDown=false;gaze.on=0;brakeKey=false;if(glance)glance.up=true;});
 addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,input,#mapBox,#bigMap,#phone,#inv,#routeBar,#filmBox,#keys'))return;
   if(e.button===2){brakeKey=true;if(inGameNow())gaze.on=1;return;}
@@ -1988,9 +2004,31 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-T0)/1000;cycTick(dt);
   controls.frame(now);
   if((motion.held.size||motion.pending||motion.slow)&&!canWalk())motion.clear();
+  const nearby=streetMode();
+  if(streetImage!==layer.A.img||!nearby){
+    if(!nearby||!walking)street.reset();
+    else {street.x=street.z=0;street.blocked=false}
+    streetWeight=0;streetImage=layer.A.img;
+  }
+  if(!canWalk())street.stop();
+  const free=nearby&&!busy&&canWalk();
+  const axis=free?street.axis():[0,0,0];
+  const stride=axis[2]?(axis[1]<-.5?-.8:1):0;
+  if(stride)motion.power=axis[2];
   const active=walking&&busy&&!filmOn&&walkV!==0;
-  const pace=motion.tick(dt,filmOn||cyc.on?0:walkV,running(),INNER&&snow&&S&&deepSnow(S.node),
+  const pace=motion.tick(dt,filmOn||cyc.on?0:walkV||stride,running(),INNER&&snow&&S&&deepSnow(S.node),
     cam.lean*.32,walking&&motion.held.size>0&&motion.speed>.1,remaining);
+  localWalk=0;
+  if(free){
+    const step=street.advance(dt,axis,motion.speed,motion.params[3]);
+    if(step.moving){localWalk=stride||(street.vz<0?-.8:1);wake()}
+    if(step.exit){
+      goRel('ahead',true);
+      if(!busy){street.vx=street.vz=0;}
+    }
+  }
+  if(!busy)streetWeight=nearby?1:0;
+  else if(walkV||!walking)streetWeight=Math.max(0,streetWeight-dt*3.5);
   stepAnims(dt*(active&&!motion.classic?pace:skyC&&!skyC.hidden?(brakeKey&&skyCruise?.28:1):busy&&walkV>0&&!filmOn?(cyc.k>.4?1.9:(running()?1.5:1)*(gait.deep>.5?.72:1)):1));lookTick(dt);
   stillTick(now,dt);
   if((innerWidth!==W||innerHeight!==H)&&now-sizeT>250){sizeT=now;readSafe();resize();if(!busy){placeSpots();declutter();}}
@@ -2002,15 +2040,16 @@ function frame(now){
   cam.fade+=(cam.fadeT-cam.fade)*Math.min(1,dt*(cam.fadeT>cam.fade?5:1.6));
   if(now>nextEvent)weirdEvent();
   FX.flash=Math.max(0,FX.flash-dt*1.6);FX.freeze+=(FX.freezeT-FX.freeze)*Math.min(1,dt*4);const bl=ballTick(now);
-  const pose=body(dt,t);
+  const pose=body(dt,t,walkV||localWalk);
   const look=STILL||(STARE&&STARE.andan&&STARE.held)?[0,0,0]:pose;
   if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);gl.uniform3f(U.mot,...cam.mot);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);gl.uniform1f(U.natt,nattFront);
     gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}const A=layer.A,B=layer.B.tex?layer.B:layer.A;upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,layer.B.tex?cam.mix:0);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
-    gl.uniform1f(U.grain,FX.grain);gl.uniform1f(U.fade,cam.fade);gl.uniform1f(U.shake,cam.shake*(STILL?0:motion.params[4]));bind();gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-  drawSnow(dt,t,walkV);if(!busy){placeSpots();redeclutter();}if(!$('card').hidden)placeDlg();
+    gl.uniform1f(U.grain,FX.grain);gl.uniform1f(U.fade,cam.fade);gl.uniform1f(U.shake,cam.shake*(STILL?0:motion.params[4]));bind();
+    mesh.draw(U,nearby?depthImages.get(A.dep):null,street.x*streetWeight,street.z*streetWeight);}
+  drawSnow(dt,t,walkV||localWalk);if(!busy){placeSpots();redeclutter();}if(!$('card').hidden)placeDlg();
   requestAnimationFrame(frame);
 }
 
@@ -2308,7 +2347,7 @@ $('btnStart').addEventListener('click',begin);
     else if(began){$('introKick').textContent='DITT SPEL ÄR SPARAT';$('introLead').textContent='Natt '+S.night+' av '+NIGHTS+', klockan '+clock(S.t)+'. Du står vid '+W0.nodes[S.node].title+'. Nästa mål: '+GOALS[st0].charAt(0).toLowerCase()+GOALS[st0].slice(1)+'.';}}
   catch{$('btnStart').textContent='Kunde inte ladda bilderna';}
 })();
-window.K13={get movement(){return {speed:motion.speed,profile:motion.name,held:motion.held.size,walking}},npc:{get s(){return {vg:S.f.vg,g:vg.g,os:osNode(),n:S.f.vgN||0,route:vg.route};},put:id=>{S.f.vg=id;vg.next=performance.now()+1e9;},go:()=>{vg.next=0;},os:()=>osRun(),ahead:id=>aheadOf(id)},wake,wakeUp:n=>wakeUp(n),get wk(){return {on:wk.on,sky:wk.sky};},gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
+window.K13={get street(){return {enabled:streetMode(),x:street.x,z:street.z,inputs:street.inputs.size}},get movement(){return {speed:motion.speed,profile:motion.name,held:motion.held.size,walking}},npc:{get s(){return {vg:S.f.vg,g:vg.g,os:osNode(),n:S.f.vgN||0,route:vg.route};},put:id=>{S.f.vg=id;vg.next=performance.now()+1e9;},go:()=>{vg.next=0;},os:()=>osRun(),ahead:id=>aheadOf(id)},wake,wakeUp:n=>wakeUp(n),get wk(){return {on:wk.on,sky:wk.sky};},gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),

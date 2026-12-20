@@ -7,8 +7,9 @@ export function install(m,allowed,send,reset){
   panel.innerHTML=`<form method="dialog">
   <button style="float:right">Stäng</button><small>KLOCKAN 13 · NEXT</small>
   <h2>Rörelse</h2><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
+  <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
   <div id="nextSliders"></div>
-  <p>Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
+  <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
   <button type="button" id="nextSave">Spara profil</button>
   <output id="nextStats"></output></form>`;
   const pad=document.createElement('button');
@@ -31,20 +32,38 @@ export function install(m,allowed,send,reset){
   #nextOpen{bottom:max(12px,env(safe-area-inset-bottom));right:14px;padding:9px;letter-spacing:2px;font-size:10px;border-radius:6px}
   #nextPad{left:max(20px,env(safe-area-inset-left));bottom:max(36px,env(safe-area-inset-bottom));width:106px;height:106px;border-radius:50%;touch-action:none;background:#07111955}
   #nextPad i{display:block;position:absolute;inset:33px;border-radius:50%;background:#dfefef70}
+  body:has(#nextPad:not([hidden])) #mapBox{top:auto!important;bottom:calc(158px + env(safe-area-inset-bottom));width:fit-content;height:fit-content}
+  body:has(#nextPad:not([hidden])) #map{width:84px!important;height:84px!important}
+  @media(max-height:440px){
+    body:has(#nextPad:not([hidden])) #mapBox{bottom:calc(124px + env(safe-area-inset-bottom));padding:2px}
+    body:has(#nextPad:not([hidden])) #map{width:58px!important;height:58px!important}
+    body:has(#nextPad:not([hidden])) #mapBox small{display:none}
+    #nextPad{bottom:max(8px,env(safe-area-inset-bottom))}
+  }
   #nextPad[hidden],#nextOpen[hidden],#nextPanel:not([open]){display:none!important}`;
   document.head.append(css);
   document.body.append(open,pad,panel);
   pad.hidden=true;
   const select=panel.querySelector('select'),save=panel.querySelector('#nextSave');
+  const near=panel.querySelector('#nearMode'),help=panel.querySelector('#nextHelp');
+  const standard=help.textContent;
+  m.near=true;
+  function instructions(){
+    near.checked=m.near;
+    near.disabled=m.classic;
+    help.textContent=m.near&&!m.classic?
+      'På innerstadens gator kan du gå med WASD eller spaken. Släpp för att stanna. Håll W till gatubytet eller välj väg direkt med piltangenterna eller bilden. Shift springer och Z smyger.':standard;
+  }
+  near.onchange=()=>{reset();m.near=near.checked;instructions();save.textContent='Spara profil'};
   try{
     const s=JSON.parse(localStorage.getItem(key));
     if(s&&Object.hasOwn(profiles,s.name)){
-      m.select(s.name);
+      m.select(s.name);m.near=s.near!==false;
       if(sliders.every(([,lo,hi],i)=>Number.isFinite(s.p?.[i])&&s.p[i]>=lo&&s.p[i]<=hi))m.params=s.p.slice(0,7);
     }
   }catch{}
   function render(){
-    select.value=m.name;
+    instructions();select.value=m.name;
     const box=panel.querySelector('#nextSliders');
     box.replaceChildren();
     if(m.classic)return;
@@ -65,7 +84,7 @@ export function install(m,allowed,send,reset){
   render();
   select.onchange=()=>{reset();m.select(select.value);render()};
   save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params}));save.textContent='Sparad'}
+    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
   open.onclick=()=>{reset();panel.showModal()};
@@ -79,8 +98,14 @@ export function install(m,allowed,send,reset){
   let pointer=null;
   function release(){
     pointer=null;
-    m.release('touch');
+    send('touch',null);
     pad.firstChild.style.transform='';
+  }
+  function axes(x,y){
+    const v=stick(x,y);
+    if(!v)return null;
+    const k=v.power/Math.hypot(x,y);
+    return {...v,x:x*k,z:-y*k};
   }
   function drag(e){
     if(pointer!==e.pointerId)return;
@@ -88,7 +113,7 @@ export function install(m,allowed,send,reset){
     const b=pad.getBoundingClientRect(),x=(e.clientX-b.left-53)/42,y=(e.clientY-b.top-53)/42;
     const k=32/Math.max(1,Math.hypot(x,y));
     pad.firstChild.style.transform='translate('+x*k+'px,'+y*k+'px)';
-    send('touch',stick(x,y));
+    send('touch',axes(x,y));
   }
   pad.onpointerdown=e=>{
     e.stopPropagation();
@@ -101,12 +126,12 @@ export function install(m,allowed,send,reset){
   };
   let count=0,start=performance.now(),blocked=false;
   window.nextStick=(x,y)=>{
-    const value=stick(x,y);
+    const value=axes(x,y);
     if(!value)blocked=false;
     if(!document.hasFocus())return true;
     if(m.classic||panel.open||!allowed()){
       if(value)blocked=true;
-      if(m.held.has('pad'))m.release('pad');
+      send('pad',null);
       return panel.open;
     }
     if(!blocked)send('pad',value);
