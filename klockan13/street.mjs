@@ -26,7 +26,8 @@ export class Street {
       // Riktningsbyte tar en kort stund även på fast mark. Rakt fram styrs
       // accelerationen av Movement, så två filter bromsar inte samma start.
       const turn=this.vx*x+this.vz*z<.985*Math.hypot(this.vx,this.vz);
-      const tau=(turn ? .058 : 0)+(1-grip)/6;
+      const dot=(this.vx*x+this.vz*z)/Math.max(.001,Math.hypot(this.vx,this.vz));
+      const tau=(turn ? .048+.027*(1-dot)*Math.min(1.5,speed) : 0)+(1-grip)/6;
       const k=tau>0?1-Math.exp(-dt/tau):1;
       this.vx+=(x*speed-this.vx)*k;this.vz+=(z*speed-this.vz)*k;
     }else{
@@ -68,7 +69,9 @@ export function geometry(pixels){
       sum+=pixels[4*(clamp(y+j,0,Y)*(X+1)+clamp(x+i,0,X))];
     // Mindre sidodrag på fasader och vertikala kanter nära horisonten.
     const ground=clamp((v-.52)*4,0,1);
-    const inverseDepth=edge*(.08+.92*sum/(9*255))*(.72+.28*ground);
+    // Förankra fjärran fasader och låt nära snö röra sig mer.
+    const d=sum/(9*255);
+    const inverseDepth=edge*(.035+.965*d*(.67+.33*d))*(.66+.34*ground);
     vertices.set([u,v,inverseDepth],3*(y*(X+1)+x));
   }
   // Begränsa djupsprång mellan grannar. Annars kan en stolpe framför

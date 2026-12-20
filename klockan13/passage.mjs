@@ -1,6 +1,16 @@
 // Positiv riktning går mot nästa fotografi. Bara aktiv styrning får passera en gräns.
 export class Passage {
   k=0;
+  // Bromsa vid motstyrning. Släppt reglage ska alltid pausa direkt.
+  direction=0;
+  drive(dt,axis,speed){
+    if(!axis){this.direction=0;return null}
+    const sign=Math.sign(axis);
+    if(!this.direction)this.direction=sign;
+    const k=1-Math.exp(-dt/.061);
+    this.direction+=(sign-this.direction)*k;
+    return this.step(dt,axis,speed*Math.max(0,this.direction*sign));
+  }
   step(dt,axis,speed){
     if(!axis||speed<=0)return null;
     this.k=Math.max(0,Math.min(1,this.k+axis*speed*dt/1.65));
@@ -11,11 +21,11 @@ export class Passage {
 }
 
 // Jämför ljusmönster kring horisonten. Ignorera jämna och tvetydiga motiv.
-export function offset(a,b){
+function patch(a,b,left){
   let best=0,second=0,x=0,y=0;
   for(let dy=-3;dy<=3;dy++)for(let dx=-5;dx<=5;dx++){
     let u=0,v=0,uu=0,vv=0,uv=0;
-    for(let j=12;j<24;j++)for(let i=20;i<44;i++){
+    for(let j=12;j<24;j++)for(let i=left;i<left+24;i++){
       const p=a[j*64+i],q=b[(j+dy)*64+i+dx];
       u+=p;v+=q;uu+=p*p;vv+=q*q;uv+=p*q;
     }
@@ -25,20 +35,46 @@ export function offset(a,b){
     if(score>best){second=best;best=score;x=dx;y=dy}
     else second=Math.max(second,score);
   }
-  return best>.68&&best-second>.025?[x/64,y/36]:[0,0];
+  return best>.68&&best-second>.025?[x,y]:null;
+}
+// Kräv stöd från minst två delar av gatubilden. Ett enstaka skyltfönster
+// eller en ny ljuskälla får inte styra kameran.
+export function match(a,b){
+  const votes=[6,20,34].map(i=>patch(a,b,i)).filter(Boolean);
+  for(const [x,y] of votes){
+    const same=votes.filter(([u,v])=>Math.abs(u-x)<=1&&Math.abs(v-y)<=1);
+    if(same.length>=2)return {dx:same.reduce((s,v)=>s+v[0],0)/same.length/64,
+      dy:same.reduce((s,v)=>s+v[1],0)/same.length/36,matched:true};
+  }
+  return {dx:0,dy:0,matched:false};
+}
+export function offset(a,b){const {dx,dy}=match(a,b);return [dx,dy]}
+const samples=new WeakMap();
+function sample(img){
+  if(samples.has(img))return samples.get(img);
+  const c=document.createElement('canvas');c.width=64;c.height=36;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0,64,36);
+  const data=ctx.getImageData(0,0,64,36).data;
+  const gray=new Uint8Array(64*36),rgb=[0,0,0];
+  let n=0;
+  for(let i=0;i<gray.length;i++){
+    gray[i]=(data[4*i]+2*data[4*i+1]+data[4*i+2])/4;
+    if(gray[i]<18||gray[i]>212)continue;
+    for(let k=0;k<3;k++)rgb[k]+=data[4*i+k];
+    n++;
+  }
+  const value={gray,rgb:n>256?rgb.map(v=>v/n):null};
+  samples.set(img,value);return value;
+}
+export function balance(a,b){
+  return [0,1,2].map(i=>a&&b?Math.max(-.14,Math.min(.14,(b[i]-a[i])/Math.max(48,(b[i]+a[i])/2))):0);
 }
 export function align(a,b){
   try{
-    const c=document.createElement('canvas');c.width=64;c.height=36;
-    const ctx=c.getContext('2d',{willReadFrequently:true});
-    function sample(img){
-      ctx.drawImage(img,0,0,64,36);
-      const data=ctx.getImageData(0,0,64,36).data;
-      return Uint8Array.from({length:64*36},(_,i)=>
-        (data[4*i]+2*data[4*i+1]+data[4*i+2])/4);
-    }
-    return offset(sample(a),sample(b));
-  }catch{return [0,0]}
+    const first=sample(a),last=sample(b);
+    return {...match(first.gray,last.gray),tone:balance(first.rgb,last.rgb)};
+  }catch{return {matched:false,dx:0,dy:0,tone:[0,0,0]}}
 }
 
 // Endast granskade vypar, i fotograferad riktning.
@@ -65,4 +101,23 @@ export function mixAt(p,previous,direction,dt,matched){
   }
   // Ett återupptaget steg kan aldrig backa över bländningen av sig självt.
   return direction>0?Math.max(previous,target):Math.min(previous,target);
+}
+
+// Horisont och gatans försvinningspunkt i respektive granskad vy.
+// Koordinaterna är avlästa i en kontaktkarta med 400 × 225 per bild.
+const landmarks=new Map([
+  ['v22_25',[[219,124],[219,124],[205,125]]],
+  ['v64_155',[[216,126],[201,125],[197,125]]],
+  ['v142_276',[[218,126],[217,126],[204,126]]]
+]);
+export function referenceShift(from,half,left,right){
+  const pair=landmarks.get(from);
+  if(!pair)return null;
+  const a=pair[half],b=pair[half+1];
+  // Korrigera även för olika utsnitt. En lika stor förskjutning i
+  // skärmrummet fördelas mellan de två bilderna.
+  return [400,225].map((size,i)=>{
+    const l=left[i+2],r=right[i+2];
+    return ((b[i]/size-right[i])/r-(a[i]/size-left[i])/l)/(1/l+1/r);
+  });
 }

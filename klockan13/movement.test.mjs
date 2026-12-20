@@ -318,3 +318,61 @@ test('Byte mellan framåt och bakåt bromsar innan riktningen vänds',()=>{
   for(let i=0;i<40;i++)s.advance(.016,[0,-1,1],1,5);
   assert.equal(s.advance(.016,[0,-1,1],1,5).distance,0);
 });
+
+import {balance,match,referenceShift} from './passage.mjs';
+import {solePosition} from './winter.mjs';
+
+test('En enda lokal ljuspunkt får inte flytta kameran',()=>{
+  const a=new Uint8Array(64*36);
+  for(let y=13;y<22;y++)for(let x=8;x<16;x++)a[y*64+x]=Math.sin(x*y)*100+125;
+  assert.equal(match(a,a).matched,false);
+  for(let i=0;i<a.length;i++)a[i]=Math.sin(i*i)*100+125;
+  assert.deepEqual(match(a,a),{matched:true,dx:0,dy:0});
+});
+test('Riktpunkten hamnar lika i två utsnitt även under zoom',()=>{
+  const left=[.52,.5,.75,.9],right=[.5,.5,.88,.94];
+  const [dx,dy]=referenceShift('v22_25',1,left,right);
+  assert.ok(Math.abs((219/400-left[0]+dx)/left[2]-(205/400-right[0]-dx)/right[2])<1e-8);
+  assert.ok(Math.abs((124/225-left[1]+dy)/left[3]-(125/225-right[1]-dy)/right[3])<1e-8);
+  assert.equal(referenceShift('okänd',0,left,right),null);
+});
+test('Tonpassning är begränsad och uteblir när mätningen är osäker',()=>{
+  assert.deepEqual(balance(null,[60,90,120]),[0,0,0]);
+  assert.deepEqual(balance([20,99,245],[200,99,10]),[.14,0,-.14]);
+});
+test('Byte av håll mitt på gatan bromsar utan att glida in på nästa gata',()=>{
+  const p=new Passage();p.k=.99;p.direction=1;
+  p.drive(.016,-1,1.4);assert.equal(p.k,.99);
+  for(let i=0;i<8;i++)p.drive(.016,-1,1.4);
+  assert.ok(p.k<.95);
+  const k=p.k;p.drive(.05,0,1.4);assert.equal(p.k,k);
+});
+test('Stegets anslag följer sko och fart, snö dämpar bara snöunderlag',()=>{
+  const left=acoustics('snow','gata',0,.6,1,.5,1,-1);
+  const right=acoustics('snow','gata',0,.6,1,.5,1,1);
+  const run=acoustics('hard','gata',0,.6,1,1.6,1,1);
+  assert.ok(left.impact<right.impact&&right.impact<run.impact);
+  assert.equal(left.powder,1);assert.equal(run.powder,0);
+});
+test('Spår följer blick och perspektiv vid backning',()=>{
+  const mark={x:0,z:1},pos={x:0,z:0};
+  const a=solePosition(mark,pos,400,700,[.5,.5,.3,.95]);
+  const b=solePosition(mark,pos,400,700,[.56,.5,.3,.95]);
+  const c=solePosition(mark,{x:0,z:-.4},400,700,[.5,.5,.3,.95]);
+  assert.ok(Math.abs(a.x-b.x-80)<1e-7);
+  assert.ok(c.r<a.r&&c.y<a.y);
+});
+test('Snödrev fyller gamla avtryck även under ett återbesök',()=>{
+  const w=new Winter();w.place('A',0);w.imprint({x:0,z:0},1,0);
+  for(let i=1;i<=600;i++)w.place('B',i/10,1);
+  w.place('A',61);assert.equal(w.tracks.length,0);
+});
+test('Diagonal spak doserar farten en gång i passagen',()=>{
+  const p=new Passage();p.drive(.05,.6,1);
+  assert.ok(Math.abs(p.k-.05*.6/1.65)<1e-8);
+});
+test('Nära snö förflyttas mer än avlägsna ytor för samma sidsteg',()=>{
+  const field=d=>geometry(new Uint8Array(129*73*4).fill(d));
+  const shift=d=>.5-projectPoint(field(d),.5,.75,.03,0)[0];
+  assert.ok(shift(205)>2.5*shift(55));
+});

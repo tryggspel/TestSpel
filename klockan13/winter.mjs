@@ -160,7 +160,11 @@ export class Winter {
     const run=clamp((gait.run-.28)/.72,0,1);
     this.lift=run*run*(3-2*run)*gait.amp;
   }
-  place(node,t){
+  place(node,t,drift=0){
+    // Snödrev fyller gamla avtryck snabbare, även på gator man lämnat.
+    const elapsed=Math.max(0,t-(this.snowTime??t));
+    this.snowTime=t;
+    this.fill=(this.fill||0)+Math.min(.1,elapsed)*Math.min(1,Math.abs(drift))*.7;
     if(node!==this.node){
       this.places??=new Map();
       if(this.node&&this.tracks.length)this.places.set(this.node,this.tracks);
@@ -168,7 +172,7 @@ export class Winter {
       this.node=node;this.tracks=this.places.get(node)||[];this.places.delete(node);
       this.last=null;this.lookingBack=false;
     }
-    while(this.tracks.length&&t-this.tracks[0].t>90)this.tracks.shift();
+    while(this.tracks.length&&t-this.tracks[0].t+this.fill-this.tracks[0].fill>90)this.tracks.shift();
   }
   imprint(pos,side,t){
     const prev=this.last;
@@ -176,7 +180,7 @@ export class Winter {
     if(prev&&Math.hypot(dx,dz)<.29)return;
     // Ett rent sidsteg förblir parallellt med gatan.
     const angle=Math.abs(dx)>2*Math.abs(dz)?0:Math.atan2(dx*(dz<0?-1:1),Math.abs(dz)+.001)*.4;
-    const mark={x:pos.x+side*.093,z:pos.z,t,side,angle:angle+side*.09+.06*Math.sin(t*23)};
+    const mark={x:pos.x+side*.093,z:pos.z,t,fill:this.fill||0,side,angle:angle+side*.09+.06*Math.sin(t*23)};
     // Snön kan bara innehålla en fördjupning på samma ställe.
     if(this.tracks.some(m=>Math.hypot((m.x-mark.x)/.145,(m.z-mark.z)/.31)<1))return;
     this.last={x:pos.x,z:pos.z};this.tracks.push(mark);
@@ -187,25 +191,31 @@ export class Winter {
     if(forward>.001||pos.vz>.001)this.lookingBack=false;
     else if(pos.vz<-.001)this.lookingBack=true;
   }
-  draw(fc,w,h,pos,t){
+  draw(fc,w,h,pos,t,view){
     if(!this.lookingBack||pos.vz>0)return;
-    const scale=Math.min(w,h*1.65),visible=[];
+    const visible=[];
     for(let i=this.tracks.length-1;i>=0;i--){
       const m=this.tracks[i],dz=m.z-pos.z;
       // Fotisättningen sker under kameran. Ingen fast rad vid skärmkanten.
       if(dz<.22)continue;
-      const k=1/(1+.43*dz);
-      const x=w*.5+(m.x-pos.x)*scale*.32*k,y=h*(.51+.53*k);
-      const r=scale*.0105*k;
+      const {x,y,k,r}=solePosition(m,pos,w,h,view);
       if(x< -r||x>w+r||y>h+r)continue;
       if(visible.some(p=>Math.hypot((x-p.x)/(r*2.7),(y-p.y)/(r*3.5))<1))continue;
       visible.push({x,y});
-      const fade=clamp(1-(t-m.t)/90,0,1)**1.5*clamp((dz-.22)*4,0,1);
+      const fade=clamp(1-(t-m.t+this.fill-m.fill)/90,0,1)**1.5*clamp((dz-.22)*4,0,1);
       // Tona mjukt vid periferin så att en sula inte klipps mot skärmens kant.
       const border=clamp(Math.min(x,w-x,h-y)/(4*r),0,1);
       drawSole(fc,x,y,r,r*k*.63,m,fade*border*.82);
     }
   }
+}
+
+// Samma bildutsnitt som gatan, även vid zoom, panorering och stående mobil.
+export function solePosition(m,pos,w,h,view=[.5,.5,1,1]){
+  const [cx,cy,vw,vh]=view,k=1/(1+.43*(m.z-pos.z));
+  const x=w*(.5+(.5-cx)/vw)+(m.x-pos.x)*h*.52*k/vh;
+  const y=h*(.5+(.51+.50*k-cy)/vh);
+  return {x,y,k,r:h*.0165*k/vh};
 }
 
 const stamps=[];

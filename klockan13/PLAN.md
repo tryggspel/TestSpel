@@ -21,6 +21,19 @@ Utgångspunkt d243b8f på klockan13-next. A omfattar bildskärpa i rörelse, st�
 
 Kontrollera skyltar, kantsten, gatlyktor och snö vid start, i båda bildbytena och vid stopp. Jämför på fysisk mobil och dator innan fler mellanbilder beställs. Om en ny vy ger dubbla konturer eller om hus byter form ska den sträckan omarbetas eller använda den vanliga övergången.
 
+## C · rörelse och fotografisk kontinuitet
+
+Återställningspunkt 40e280e på klockan13-next. Se provprotokollet i NEXT.md.
+
+- C1 och C7. Matcha gatans riktning per bildpar och begränsa förändringar i färg och ljus under övertoning. Vid byte av provbilder behöver riktpunkterna i passage.mjs granskas på nytt.
+- C2. Ge närliggande mark större rörelse i förhållande till avlägsna ytor. Behåll gränserna för deformation av triangelnätet.
+- C3 och C4. Håll isär spak och blick. Mjuka upp tvära riktningsbyten och låt släppt spak pausa en passage direkt.
+- C5. Använd uppmätt rörelse, fot, underlag, snödjup och vind för stegljud. Byt underlag halvvägs genom en manuell passage.
+- C6. Prioritera nästa vy och mellanbild. Hämta sedan förväntad fortsättning och sidogator med lägre prioritet i en begränsad kö. Vid databesparing förladdas bara nästa raka vy i gångläget.
+- C8. Låt spåren följa bildutsnittet och fyllas snabbare vid snödrev. Markplanet är uppskattat. Trappor och ojämn mark behöver fortsatt visuell kontroll.
+
+Före lansering behövs test av bildtider, minne och två samtidiga fingrar på riktiga telefoner samt kontroll av varje ny bildserie. Riktpunkterna kan hålla horisonten stabil men kan inte återskapa en fasad som saknas i ett fotografi.
+
 ## 3D-provet
 
 Öppna kaj.html från NEXT. Gå med WASD eller spak. Dra för att ändra blicken. Shift springer. Vid 3–7 meters förflyttning längs mitten av gatan öppnar E eller knappen en närbild av hamnkontoret. Escape eller Backa avbryter. Börja om återställer positionen och återspelningsminnet. Kontorets förändringar finns kvar.

@@ -6,8 +6,8 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
  try{
  for(const [index,[node,to]] of routes.entries()){
   if(process.env.MOBILE_ONLY&&index!==1)continue;
-  const p=await browser.newPage({viewport:index===1?{width:390,height:705}:{width:640,height:360},hasTouch:true});
-  p.setDefaultTimeout(150000);
+  const p=await browser.newPage({viewport:index===1?{width:390,height:705}:{width:640,height:360},hasTouch:true,deviceScaleFactor:process.env.FAST ? .4 : 1});
+  p.setDefaultTimeout(210000);
   const errors=[];
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   p.on('console',m=>{if(/GL_INVALID|INVALID_OPERATION|shader|Grafikfel/i.test(m.text()))errors.push(m.text())});
@@ -49,6 +49,16 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
   console.log('Paus',mid);
   if(process.env.MOBILE_ONLY){assert.deepEqual(errors,[]);await p.close();continue}
   if(!process.env.BASE_DIR){
+    const pairs=await p.evaluate(()=>K13.street.matches);
+    console.log('Bildpassning',pairs);
+    assert.deepEqual(pairs,['reference','reference']);
+    if(index===1){
+      // Prova blicken när gångreglaget är släppt mitt i passagen.
+      await p.mouse.move(260,300);await p.mouse.down();
+      await p.mouse.move(176,300,{steps:4});await p.mouse.up();
+      await p.waitForFunction(()=>K13.street.pan>.08);
+      assert.equal(await p.evaluate(()=>K13.street.passage),mid[2]);
+    }
     assert.equal(mid[3],"mid/"+node);
     await p.keyboard.down('s');await p.waitForFunction(()=>!K13.busy);await p.keyboard.up('s');
     assert.deepEqual(await p.evaluate(()=>[K13.node,K13.clock.t]),[node,time]);

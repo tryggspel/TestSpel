@@ -11,11 +11,13 @@ export function traction(patch,pos,slow){
   const a=limit((1-r)*2.1);
   return 1-.64*a*a*(3-2*a);
 }
-export function acoustics(kind,zone,x,wind,grip,speed){
+export function acoustics(kind,zone,x,wind,grip,speed,depth=0,side=0){
   const open=zone==='park'||zone==='alv'||kind==='bridge';
   const walls=kind==='echo'?.45:kind==='hard'?.63:open?2.4:1;
   const reflection=open?.045:kind==='echo'?.23:.134;
-  return {pan:Math.max(-.15,Math.min(.15,x*.1-wind*.038)),
+  const powder=kind==='snow'?limit(depth+.13*Math.abs(wind)):0;
+  const impact=.85+.25*limit(speed/1.6)+.025*Math.sign(side);
+  return {powder,impact,pan:Math.max(-.15,Math.min(.15,x*.1-wind*.038)),
     speed:limit(speed/1.6),ice:limit((1-grip)/.64),reflection,
     left:walls*(.043+x*.012),right:walls*(.058-x*.012)};
 }

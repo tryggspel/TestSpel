@@ -92,6 +92,8 @@ export function createAudio(){
   }
   function step(o={}){if(!ctx)return;const kind=o.kind||'snow',t=now(),out=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;out.gain.value=o.vol??1;
     const space=o.space;
+    // Snö dämpar de höga frekvenserna. En kort rullning följer hälen.
+    const soft=space?.powder||0,impact=space?.impact??1;
     if(space){
       // Två tidiga reflexer från olika håll. Ingen återkoppling eller extra ljudbuss.
       for(const side of [-1,1]){
@@ -114,10 +116,10 @@ export function createAudio(){
       }
     }
     if(pan){pan.pan.value=(o.side||0)*(space ? .22 : .14)+(space?.pan||0);out.connect(pan);pan.connect(master);}else out.connect(master);
-    if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=crunch();n.playbackRate.value=space ? .87+space.speed*.21+Math.random()*.07 : .85+Math.random()*.3;
-      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:1500+Math.random()*600;bp.Q.value=.8;const g=ctx.createGain();g.gain.value=br?.14:.26*(1-.63*(space?.ice||0));n.connect(bp);bp.connect(g);g.connect(out);n.start(t);
+    if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=crunch();n.playbackRate.value=space ? .87+space.speed*.21+Math.random()*.07-soft*.11 : .85+Math.random()*.3;
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:(1500+Math.random()*600)*(1-.32*soft);bp.Q.value=.8;const g=ctx.createGain();g.gain.value=impact*(br?.14:.26*(1-.63*(space?.ice||0)));n.connect(bp);bp.connect(g);g.connect(out);n.start(t+(space&&!br?.016+.035*soft:0));
       // tyngden i steget: ett mjukt dovt ljud i marken (på bron ett ihåligt dunk i plankor och järn)
-      const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(br?110:80,t);o2.frequency.exponentialRampToValueAtTime(45,t+.12);o2.connect(g2);g2.connect(out);env(g2,t,.004,br?.13:.05,br?.22:.1);o2.start(t);o2.stop(t+.3);
+      const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(br?110:80,t);o2.frequency.exponentialRampToValueAtTime(45,t+.12);o2.connect(g2);g2.connect(out);env(g2,t,.004,impact*(br?.13:.05),br?.22:.1+.055*soft);o2.start(t);o2.stop(t+.3);
       if(br){const r=ctx.createBufferSource();r.buffer=noise();const rb=ctx.createBiquadFilter();rb.type='bandpass';rb.frequency.value=240+Math.random()*40;rb.Q.value=9;const rg=ctx.createGain();r.connect(rb);rb.connect(rg);rg.connect(out);env(rg,t,.003,.2,.16);r.start(t,Math.random()*2);r.stop(t+.25);}}
     else{const n=ctx.createBufferSource();n.buffer=noise();const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2600+Math.random()*900;hp.Q.value=1.2;const g=ctx.createGain();n.connect(hp);hp.connect(g);g.connect(out);env(g,t,.001,.12,.035);n.start(t,Math.random()*2);n.stop(t+.08);
       const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(150,t);o2.frequency.exponentialRampToValueAtTime(70,t+.06);o2.connect(g2);g2.connect(out);env(g2,t,.002,.08,.07);o2.start(t);o2.stop(t+.12);
