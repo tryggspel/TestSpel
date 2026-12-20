@@ -1,0 +1,127 @@
+import {profiles,sliders,stick} from './movement.mjs';
+
+export function install(m,allowed,send,reset){
+  const key='k13next:settings:1';
+  const panel=document.createElement('dialog');
+  panel.id='nextPanel';
+  panel.innerHTML=`<form method="dialog">
+  <button style="float:right">Stäng</button><small>KLOCKAN 13 · NEXT</small>
+  <h2>Rörelse</h2><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
+  <div id="nextSliders"></div>
+  <p>Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
+  <button type="button" id="nextSave">Spara profil</button>
+  <output id="nextStats"></output></form>`;
+  const pad=document.createElement('button');
+  pad.id='nextPad';
+  pad.ariaLabel='Dra för att gå';
+  pad.innerHTML='<i></i>';
+  const open=document.createElement('button');
+  open.id='nextOpen';
+  open.textContent='NEXT';
+  open.title='Rörelse · F8';
+  const css=document.createElement('style');
+  css.textContent=`
+  #nextPanel,#nextOpen,#nextPad{position:fixed;color:#efeada;background:#0b141aeb;border:1px solid #b9d1da66;font:14px system-ui;z-index:500;pointer-events:auto}
+  #nextPanel{margin:auto;inset:0;width:min(340px,88vw);padding:22px;max-height:85dvh;overflow:auto;touch-action:pan-y;border-radius:16px;text-align:left}
+  #nextPanel::backdrop{background:#01071088}
+  #nextPanel button,#nextPanel select{color:#f5ebd7;background:#24353d;border:1px solid #52666e;border-radius:6px;padding:8px;font:inherit}
+  #nextPanel label{display:grid;grid-template-columns:1fr 40% 40px;gap:6px;align-items:center;margin:15px 0}
+  #nextPanel input{width:100%;accent-color:#edd49c} #nextPanel p{color:#bfd2d7;line-height:1.55}
+  #nextStats{display:block;margin-top:12px;font-variant-numeric:tabular-nums}
+  #nextOpen{bottom:max(12px,env(safe-area-inset-bottom));right:14px;padding:9px;letter-spacing:2px;font-size:10px;border-radius:6px}
+  #nextPad{left:max(20px,env(safe-area-inset-left));bottom:max(36px,env(safe-area-inset-bottom));width:106px;height:106px;border-radius:50%;touch-action:none;background:#07111955}
+  #nextPad i{display:block;position:absolute;inset:33px;border-radius:50%;background:#dfefef70}
+  #nextPad[hidden],#nextOpen[hidden],#nextPanel:not([open]){display:none!important}`;
+  document.head.append(css);
+  document.body.append(open,pad,panel);
+  pad.hidden=true;
+  const select=panel.querySelector('select'),save=panel.querySelector('#nextSave');
+  try{
+    const s=JSON.parse(localStorage.getItem(key));
+    if(s&&Object.hasOwn(profiles,s.name)){
+      m.select(s.name);
+      if(sliders.every(([,lo,hi],i)=>Number.isFinite(s.p?.[i])&&s.p[i]>=lo&&s.p[i]<=hi))m.params=s.p.slice(0,7);
+    }
+  }catch{}
+  function render(){
+    select.value=m.name;
+    const box=panel.querySelector('#nextSliders');
+    box.replaceChildren();
+    if(m.classic)return;
+    sliders.forEach(([label,min,max,step],i)=>{
+      const row=document.createElement('label');
+      row.innerHTML=label+'<input type="range"><span></span>';
+      const input=row.querySelector('input');
+      Object.assign(input,{min,max,step,value:m.params[i]});
+      input.oninput=()=>{
+        m.params[i]=+input.value;
+        row.lastChild.textContent=m.params[i].toFixed(2);
+        save.textContent='Spara profil';
+      };
+      input.oninput();
+      box.append(row);
+    });
+  }
+  render();
+  select.onchange=()=>{reset();m.select(select.value);render()};
+  save.onclick=()=>{
+    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params}));save.textContent='Sparad'}
+    catch{save.textContent='Kunde inte spara'}
+  };
+  open.onclick=()=>{reset();panel.showModal()};
+  addEventListener('keydown',e=>{
+    if(e.key==='F8'){
+      e.preventDefault();
+      if(!e.repeat)panel.open?panel.close():open.click();
+      e.stopImmediatePropagation();
+    }else if(panel.open)e.stopImmediatePropagation();
+  },true);
+  let pointer=null;
+  function release(){
+    pointer=null;
+    m.release('touch');
+    pad.firstChild.style.transform='';
+  }
+  function drag(e){
+    if(pointer!==e.pointerId)return;
+    e.stopPropagation();
+    const b=pad.getBoundingClientRect(),x=(e.clientX-b.left-53)/42,y=(e.clientY-b.top-53)/42;
+    const k=32/Math.max(1,Math.hypot(x,y));
+    pad.firstChild.style.transform='translate('+x*k+'px,'+y*k+'px)';
+    send('touch',stick(x,y));
+  }
+  pad.onpointerdown=e=>{
+    e.stopPropagation();
+    if(pointer!==null)return;
+    pointer=e.pointerId;pad.setPointerCapture(pointer);drag(e);
+  };
+  pad.onpointermove=drag;
+  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+    if(e.pointerId===pointer){e.stopPropagation();release()}
+  };
+  let count=0,start=performance.now(),blocked=false;
+  window.nextStick=(x,y)=>{
+    const value=stick(x,y);
+    if(!value)blocked=false;
+    if(m.classic||panel.open||!allowed()){
+      if(value)blocked=true;
+      if(m.held.has('pad'))m.release('pad');
+      return panel.open;
+    }
+    if(!blocked)send('pad',value);
+    return true;
+  };
+  const touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
+  return {panel,frame(now){
+    const show=!panel.open&&allowed();
+    pad.hidden=!touch||!show||m.classic;
+    if(pad.hidden&&pointer!==null)release();
+    open.hidden=panel.open||(!show&&document.getElementById('intro').classList.contains('out'));
+    count++;
+    if(now-start>=500){
+      const ms=(now-start)/count;
+      panel.querySelector('output').textContent=Math.round(1000/ms)+' FPS · '+ms.toFixed(1)+' ms · Fart ×'+m.speed.toFixed(2);
+      count=0;start=now;
+    }
+  }};
+}

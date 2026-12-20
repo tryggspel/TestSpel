@@ -1,0 +1,92 @@
+// Spelets sträckor är filmiskt komprimerade. Fart anges relativt normal gång.
+export const profiles = {
+  Realistisk: [1, 1.5, 3.8, 5, 0.85, 0.8, 1],
+  Filmisk: [0.93, 1.4, 3, 4, 0.45, 0.5, 0.65],
+  Responsiv: [1.1, 1.65, 9, 12, 0.55, 0.5, 0.5],
+  Stabil: [1, 1.5, 4, 6, 0, 0, 0],
+  Skräck: [0.83, 1.35, 3.5, 5, 0.72, 0.7, 1.35],
+  Experimentell: [1.05, 1.7, 5, 7, 1.05, 1.1, 1.1],
+  Original: [1, 1.5, 4, 5, 1, 1, 1]
+};
+export const sliders = [
+  ['Gång', .65, 1.25, .05], ['Löpning', 1.3, 1.9, .05],
+  ['Acceleration', 2, 12, .5], ['Broms', 2, 14, .5],
+  ['Kameragung', 0, 1.4, .05], ['Lutning', 0, 1.4, .05],
+  ['Andning', 0, 1.5, .05]
+];
+const clamp = (x,lo=0,hi=1)=>Math.max(lo,Math.min(x,hi));
+export function stick(x,y,dead=.22){
+  const m=Math.hypot(x,y);
+  if(m<=dead) return null;
+  const dir=Math.abs(x)>Math.abs(y) ? (x>0?'right':'left') : (y>0?'back':'ahead');
+  return {dir,power:clamp((m-dead)/(1-dead))};
+}
+
+export class Movement {
+  constructor(){
+    this.select('Realistisk');
+    this.speed=this.inertia=this.roll=this.velocity=this.depth=0;
+    this.clear();
+  }
+  select(name){
+    this.name=Object.hasOwn(profiles,name)?name:'Realistisk';
+    this.params=[...profiles[this.name]];
+  }
+  get classic(){return this.name==='Original'}
+  clear(){
+    this.held=new Map();
+    this.pending=null;
+    this.slow=false;
+    this.power=1;
+  }
+  press(source,dir,power,busy,now){
+    const changed=this.held.get(source)?.dir!==dir;
+    if(changed) this.held.delete(source);
+    this.held.set(source,{dir,power});
+    if(!changed) return;
+    this.pending=null;
+    if(busy) this.pending={dir,until:now+160};
+    else {this.power=power;return dir}
+  }
+  release(source){
+    this.held.delete(source);
+    // Ett släpp avslutar kontinuerlig gång. Endast avsiktliga klick får leva kvar.
+    this.pending=null;
+  }
+  next(now){
+    const tap=this.pending;
+    this.pending=null;
+    if(tap && now<=tap.until) return tap.dir;
+    const h=[...this.held.values()].at(-1);
+    if(h?.dir==='ahead'){this.power=h.power;return h.dir}
+  }
+  tick(dt,walk,run,deep,turn,continuing){
+    const [normal,sprint,accel,brake]=this.params;
+    const h=[...this.held.values()].at(-1);
+    if(h) this.power=h.power;
+    const power=this.slow?.5:.43+.57*this.power;
+    const target=walk||continuing ? (walk<0?.8:run&&!this.slow?sprint:normal)*power : 0;
+    // Små delsteg håller fjädern stabil även vid låga bildfrekvenser.
+    const n=Math.max(1,Math.ceil(dt*120)), d=dt/n;
+    for(let i=0;i<n;i++){
+      this.depth+=((deep?1:0)-this.depth)*(1-Math.exp(-4*d));
+      const delta=target*(1-.28*this.depth)-this.speed;
+      const dv=clamp(delta,-brake*d,accel*d);
+      this.speed+=dv;
+      this.velocity+=dv*.017-(95*this.inertia+16*this.velocity)*d;
+      this.inertia+=this.velocity*d;
+      this.roll+=(turn-this.roll)*(1-Math.exp(-13*d));
+    }
+    if(!target) this.power=1;
+    return Math.max(.22,this.speed);
+  }
+  camera(raw,air){
+    if(this.classic) return raw;
+    const [,,,,bob,lean,breath]=this.params;
+    return [
+      (raw[0]-air[0])*bob+air[0]*breath,
+      (raw[1]-air[1]+this.inertia)*bob+air[1]*breath,
+      (raw[2]-air[2]+this.roll)*lean+air[2]*breath
+    ];
+  }
+}
