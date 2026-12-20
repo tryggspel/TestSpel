@@ -167,3 +167,32 @@ test('Gator och park har olika reflektioner och position påverkar stereobilden'
   assert.ok(a.pan<0&&b.pan>0&&a.reflection>b.reflection&&a.left<b.left);
   assert.equal(a.ice,1);assert.equal(b.ice,0);
 });
+
+import {handPose} from './winter.mjs';
+test('Vid gång och smyg håller sig båda händerna under synfältet',()=>{
+  const w=new Winter();
+  for(let i=0;i<240;i++){
+    w.update(1/60,i/60,true,{amp:1,ph:i/30,run:0},[0,0],1.4);
+    for(const side of [-1,1])assert.equal(handPose(w,side,1280/590),null);
+  }
+});
+test('Löpsteget visar högst en fri hand. Lampan hålls stadigt.',()=>{
+  const w=new Winter(),seen=new Set();
+  for(let i=0;i<240;i++){
+    w.update(1/60,i/60,true,{amp:1,ph:i/21,run:1},[0,0],1);
+    const show=[-1,1].filter(side=>handPose(w,side,2.17));
+    assert.ok(show.length<=1);
+    for(const side of show){
+      const pose=handPose(w,side,2.17);
+      assert.equal(pose.angle,0);assert.equal(pose.yaw,0);
+      assert.ok(pose.y< -1);seen.add(side);
+    }
+  }
+  assert.equal(seen.size,2);
+  w.on=true;
+  const before=handPose(w,1,2.17);
+  w.swing*=-1;
+  const after=handPose(w,1,2.17);
+  assert.equal(before.angle,after.angle);assert.equal(before.yaw,after.yaw);
+  assert.ok(Math.abs(before.x-after.x)<.027);
+});

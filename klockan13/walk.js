@@ -11,7 +11,7 @@ import {createAudio} from './audio.js?v=next4';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
-import {Winter,gloves} from './winter.mjs?v=4';
+import {Winter,gloves} from './winter.mjs?v=41';
 import {Weather,acoustics} from './weather.mjs';
 const weather=new Weather();
 const gear=new Winter();

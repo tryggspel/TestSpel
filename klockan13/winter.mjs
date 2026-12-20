@@ -29,13 +29,13 @@ export function model(grip){
   function oval(a,b,r,color=leather,flat=.87,mat=0){
     tube(a,b,Array.from({length:15},(_,i)=>[(1-Math.cos(i*Math.PI/14))*.5,r*Math.sin(i*Math.PI/14)]),color,mat,flat);
   }
-  const wrist=[.23,-.19,.08],arm=[1.43,-1.55,.61];
+  const wrist=[.23,-.19,.08],arm=grip?[1.43,-1.55,.61]:[1.13,-1.18,1.51];
   tube(arm,wrist,[[0,.54],[.31,.53],[.44,.48],[.5,.51],[.54,.46],[.63,.43],[.69,.47],[.74,.44],[.77,.4],[.8,.43],[.91,.4],[.93,.36],[.94,.39],[.99,.38],[1,0]],coat,1);
   tube(arm,wrist,[[.75,.41],[.76,.443],[.79,.44],[.8,.415]],[.29,.34,.33],1);
   tube(arm,wrist,[[.88,.41],[.89,.415],[.94,.41],[.95,.36]],[.075,.09,.105],0);
-  tube([.39,-.35,.105],[.05,.01,.03],[[0,.32],[.1,.35],[.25,.33],[.87,.31],[1,.28]],knit,2);
-  oval([.43,-.35,.04],[-.27,.26,-.04],.346,leather,.7);
+  tube([.39,-.35,.24],[.085,-.04,-.085],[[0,.32],[.1,.35],[.25,.33],[.87,.31],[1,.28]],knit,2);
   if(grip){
+    oval([.43,-.35,.04],[-.27,.26,-.04],.346,leather,.7);
     const a=[.29,-.21,.17],b=[-.74,.77,-1.12],metal=[.085,.106,.12];
     tube(a,b,[[0,0],[.001,.164],[.014,.18],[.055,.18],[.06,.165],[.54,.164],[.57,.196],[.62,.2],[.74,.277],[.97,.28],[1,.265],[1,0]],metal,3,1,36);
     function band(t,r,w,color=metal){
@@ -54,17 +54,17 @@ export function model(grip){
     oval([-.064,.174,.165],[-.30,.365,-.025],.118,knit);
     oval([-.075,.047,.224],[-.192,.249,.195],.069,[.077,.084,.093],.48);
   }else{
-    // Baksidan av handsken. Olika långa fingrar med lätt böjda ytterleder.
+    // Lätt sluten löphand. Handryggen utåt, tummen överst, fingrarna inåt.
+    oval([.33,-.28,.15],[-.14,.21,-.65],.30,leather,.87);
     for(let j=0;j<4;j++){
-      const x=-.315+j*.127,y=.018+j*.103,L=[.39,.5,.53,.465][j];
-      const joint=[x-L*.61,y+L*.52,-.115];
-      oval([x+.19,y-.15,.01],joint,.107,knit);
-      oval([joint[0]+.087,joint[1]-.06,-.068],[joint[0]-.048,joint[1]+.045,-.36],.093,leather);
-      oval([x+.08,y-.065,.094],[x-.104,y+.08,.045],.049,leather,.62);
+      const y=.303-j*.126,x=-.061+j*.025,z=-.48+.034*j;
+      const knuckle=[x-.09,y,z-.15];
+      oval([.125,y-.18,-.21],knuckle,.095,knit);
+      oval([x,y-.018,z-.056],[x-.29,y-.04,z-.052],.091,leather);
+      oval([x-.238,y-.03,z-.103],[x-.26,y-.127,z+.135],.074,knit);
     }
-    oval([-.02,-.18,.06],[-.46,-.146,-.134],.124);
-    oval([-.385,-.153,-.086],[-.54,-.068,-.32],.105,knit);
-    oval([.255,-.12,.24],[-.213,.243,.148],.195,[.09,.102,.123],.26);
+    oval([.086,.072,-.017],[-.24,.272,-.347],.13,leather);
+    oval([-.165,.239,-.253],[-.365,.174,-.492],.107,knit);
   }
   return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
 }
@@ -145,18 +145,30 @@ export function gloves(gl,compile,world){
     gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(cover,snowCover);gl.uniform3f(light,gear.power,1-fade,ellen?1:0);
     for(const side of [-1,1]){
-      const lamp=side===1&&gear.on,object=objects[+lamp];
-      if(!lamp&&gear.lift<.008)continue;
-      const scale=Math.min(1,ratio*1.12);
-      const swing=side*gear.swing;
-      const x=side*(.63-.105*swing)+(lamp?(gear.x-.5)*.24:0);
-      const y=lamp?-.747+(1-gear.power)*-.66+(.5-gear.y)*.19+gear.bob:-1.205+gear.lift+.178*swing+gear.bob;
-      gl.uniform4f(pose,x,y,(lamp?(.5-gear.x)*.7+(.5-gear.y)*-.65:0)+swing*.13,.46*scale);
-      gl.uniform3f(view,0,side/ratio,lamp?(gear.x-.5)*.51:swing*.23);
+      const arm=handPose(gear,side,ratio);
+      if(!arm)continue;
+      const object=objects[+arm.lamp];
+      gl.uniform4f(pose,arm.x,arm.y,arm.angle,arm.scale);
+      gl.uniform3f(view,0,side/ratio,arm.yaw);
       gl.bindVertexArray(object.vao);gl.drawElements(gl.TRIANGLES,object.count,gl.UNSIGNED_SHORT,0);
     }
     gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);gl.useProgram(world);
   };
+}
+
+// Med blicken framåt syns fria händer bara högst upp i löpstegets framåtsving.
+// Båda sidor använder samma handledsvinkel genom hela pendlingen.
+export function handPose(gear,side,ratio){
+  const scale=Math.min(1,ratio*1.12);
+  if(side===1&&gear.on){
+    return {lamp:true,x:.63+(gear.x-.5)*.24-.013*gear.swing,
+      y:-.747-(1-gear.power)*.66+(.5-gear.y)*.19+gear.bob,
+      angle:(.5-gear.x)*.7+(.5-gear.y)*-.65,yaw:(gear.x-.5)*.51,scale:.46*scale};
+  }
+  const forward=Math.max(0,side*gear.swing)*gear.lift;
+  if(forward<.12)return null;
+  return {lamp:false,x:side*(.756-.089*forward),y:-1.22+.205*forward,
+    angle:0,yaw:0,scale:(.415-.035*forward)*scale};
 }
 
 export class Winter {
@@ -167,10 +179,12 @@ export class Winter {
   update(dt,t,show,gait,aim,intensity){
     this.show=show;
     const blend=1-Math.exp(-11*dt);
-    const wave=Math.sin(gait.ph*Math.PI)*gait.amp*intensity;
+    const strength=clamp(intensity,0,1);
+    const wave=Math.sin(gait.ph*Math.PI)*gait.amp*strength;
     this.swing+=(wave-this.swing)*blend;
-    this.lift=(.194+.085*gait.run)*gait.amp*intensity;
-    this.bob=intensity*(.009*Math.sin(t*1.52)+.04*Math.abs(wave));
+    const run=clamp((gait.run-.28)/.72,0,1);
+    this.lift=run*run*(3-2*run)*gait.amp;
+    this.bob=strength*(.006*Math.sin(t*1.52)+.016*Math.abs(wave));
     this.x+=(clamp(.5+.43*aim[0]+.018*this.swing,.055,.945)-this.x)*blend;
     this.y+=(clamp(.55+.4*aim[1]-this.bob*.46,.05,.95)-this.y)*blend;
     this.power=show&&this.on?Math.min(1,this.power+dt*6):0;
