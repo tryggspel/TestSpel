@@ -19,17 +19,21 @@ export class Street {
     if(!length)return [0,0,0];
     return [x/length,z/length,Math.min(1,length)];
   }
-  advance(dt,axis,speed,brake){
+  advance(dt,axis,speed,brake,grip=1){
     const [x,z,power]=axis;
     if(power){
-      this.vx=x*speed;this.vz=z*speed;
+      // På is följer sulan den tidigare riktningen en kort stund.
+      const k=grip>=1?1:1-Math.exp(-dt*6/(1-grip));
+      this.vx+=(x*speed-this.vx)*k;this.vz+=(z*speed-this.vz)*k;
     }else{
-      const k=Math.max(0,1-brake*dt/Math.max(.001,Math.hypot(this.vx,this.vz)));
+      const k=Math.max(0,1-brake*grip*dt/Math.max(.001,Math.hypot(this.vx,this.vz)));
       this.vx*=k;this.vz*=k;
     }
     const px=this.x,pz=this.z;
     this.x=clamp(px+dt*this.vx,-.85,.85);
     this.z=clamp(pz+dt*this.vz,-.42,1.65);
+    if(this.x!==px+dt*this.vx)this.vx=0;
+    if(this.z!==pz+dt*this.vz)this.vz=0;
     const exit=this.z>=1.65&&z>.5&&!this.blocked;
     if(exit)this.blocked=true;
     if(this.z<1.6)this.blocked=false;

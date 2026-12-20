@@ -1,6 +1,15 @@
-# Klockan 13 NEXT · Vinterutrustning 3.0
+# Klockan 13 NEXT · Vintern i Karlstad 4.0
 
 Testgren från 00c6c05. Öppna NEXT eller F8 och välj en profil. Realistisk är förvald. Ändringar gäller direkt. Spara profil behåller dem efter omladdning. Original återanvänder den tidigare styrningen och kamerarörelsen med separat lagring och gemensamma felrättningar.
+
+## Prova väder och halka
+
+1. Välj Realistisk i NEXT och aktivera Gång i gatubilden och Halka på gator. Gå framåt på Kungsgatan. Ljusblå partier med smala reflexer markerar is. Med L ser du reflexerna tydligare.
+2. Släpp W och jämför bromssträckan på snö och is. Byt riktning på is. Håll Z för säkert grepp i låg fart. Halka kan stängas av separat och sparas med profilen. Ett glid utan styrsignal utlöser inget gatubyte.
+3. Spring och stanna. Andedräkten kommer tätare under återhämtningen och ångan följer vinden. Titta på handsken när lampan är tänd. Snö fastnar med tiden och avtar när du rör dig snabbt eller kommer in.
+4. Lyssna med hörlurar. Vinden rör sig i stereo. Efterklangen av ett steg skiljer sig på en gata och i en park. När greppet minskar blandas skrapljud med snöknarr.
+
+weather.mjs simulerar vindbyar och snödrev utifrån tid, kamerariktning och exponering. Isfläckarna har lägen som beräknas från gatans koordinater och visas på en förenklad markyta. De är inte manuellt utmärkta i fotografierna. Mekaniken gäller lokal gång i gatuzonen. Kartresor, isflak och andra minispel behåller sina regler. Väder och snö på kläderna är tillfälliga. Ljudet bygger på stereopanorama, fördröjda reflexer och filtrering.
 
 ## Handskar, ljus och spår
 
@@ -29,7 +38,8 @@ Sparningar, säkerhetskopior, meddelanden mellan roller och inställningar anvä
 
 Kör från katalogen klockan13 med Node 24.
 
-- node movement.test.mjs kör tio tester av riktning, spak, bildfrekvens, kamera, gränser, triangelnät, utrustning, ljus och fotspår.
-- node smoke.cjs kräver Playwright och Chromium. Ange CHROME om binären ligger på annan plats än /usr/bin/chromium. Testet laddar lokala filer, använder platshållare för saknade bilder och blockerar extern trafik. Det kontrollerar vintermodellen, lampsymbolen, skuggan, fotspår, sidsteg och stopp på Kungsgatan, oförändrad klocka, gatubyte, pekspakens plats, sparning efter omladdning, profilval, simulerad spak och avbrutet pektryck på isen.
+- node movement.test.mjs kör fjorton tester av riktning, spak, bildfrekvens, kamera, gränser, triangelnät, utrustning, ljus, fotspår, vind, halka och akustik.
+- node audio-smoke.cjs renderar stegljud i OfflineAudioContext i Chromium och jämför kanalernas energi. Samma Playwright-krav gäller som för speltestet.
+- node smoke.cjs kräver Playwright och Chromium. Ange CHROME om binären ligger på annan plats än /usr/bin/chromium. Testet laddar lokala filer, använder platshållare för saknade bilder och blockerar extern trafik. Det kontrollerar väder, grepp med och utan Z, inställning av halka, vintermodellen, lampsymbolen, skuggan, fotspår, sidsteg och stopp på Kungsgatan, oförändrad klocka, gatubyte, pekspakens plats, sparning efter omladdning, profilval, simulerad spak och avbrutet pektryck på isen.
 
-Båda testserierna gick igenom i utvecklingsmiljön. Kontrollera även på fysisk mobil och handkontroll, testa att öppna kartan under gång och spela båda rollernas berättelser före lansering. Bildtider i mjukvarurenderad Chromium är inte representativa för spelhårdvara.
+De tre testserierna gick igenom i utvecklingsmiljön. Kontrollera även på fysisk mobil och handkontroll, testa att öppna kartan under gång och spela båda rollernas berättelser före lansering. Bildtider i mjukvarurenderad Chromium är inte representativa för spelhårdvara.

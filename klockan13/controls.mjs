@@ -1,4 +1,4 @@
-import {profiles,sliders,stick} from './movement.mjs';
+import {profiles,sliders,stick} from './movement.mjs?v=4';
 
 export function install(m,allowed,send,reset){
   const key='k13next:settings:1';
@@ -8,6 +8,7 @@ export function install(m,allowed,send,reset){
   <button style="float:right">Stäng</button><small>KLOCKAN 13 · NEXT</small>
   <h2>Rörelse</h2><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
   <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
+  <label>Halka på gator<input type="checkbox" id="iceMode" checked></label>
   <div id="nextSliders"></div>
   <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
   <button type="button" id="nextSave">Spara profil</button>
@@ -47,18 +48,20 @@ export function install(m,allowed,send,reset){
   const select=panel.querySelector('select'),save=panel.querySelector('#nextSave');
   const near=panel.querySelector('#nearMode'),help=panel.querySelector('#nextHelp');
   const standard=help.textContent;
-  m.near=true;
+  const ice=panel.querySelector('#iceMode');
+  m.near=true;m.ice=true;
+  ice.onchange=()=>{m.ice=ice.checked;save.textContent='Spara profil'};
   function instructions(){
-    near.checked=m.near;
+    ice.checked=m.ice;ice.disabled=m.classic||!m.near;near.checked=m.near;
     near.disabled=m.classic;
     help.textContent=m.near&&!m.classic?
-      'På innerstadens gator kan du gå med WASD eller spaken. Släpp för att stanna. Håll W till gatubytet eller välj väg direkt med piltangenterna eller bilden. Shift springer och Z smyger.':standard;
+      'På innerstadens gator kan du gå med WASD eller spaken. Släpp för att stanna. Håll W till gatubytet eller välj väg direkt med piltangenterna eller bilden. Shift springer. Håll Z för säkert grepp på blåskimrande is.':standard;
   }
   near.onchange=()=>{reset();m.near=near.checked;instructions();save.textContent='Spara profil'};
   try{
     const s=JSON.parse(localStorage.getItem(key));
     if(s&&Object.hasOwn(profiles,s.name)){
-      m.select(s.name);m.near=s.near!==false;
+      m.select(s.name);m.near=s.near!==false;m.ice=s.ice!==false;
       if(sliders.every(([,lo,hi],i)=>Number.isFinite(s.p?.[i])&&s.p[i]>=lo&&s.p[i]<=hi))m.params=s.p.slice(0,7);
     }
   }catch{}
@@ -84,7 +87,7 @@ export function install(m,allowed,send,reset){
   render();
   select.onchange=()=>{reset();m.select(select.value);render()};
   save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near}));save.textContent='Sparad'}
+    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
   open.onclick=()=>{reset();panel.showModal()};

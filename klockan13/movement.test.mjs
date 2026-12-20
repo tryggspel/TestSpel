@@ -126,3 +126,44 @@ test('Lampan följer siktet, släcks i dialog och minns sitt läge',()=>{
   assert.equal(w.power,0);
   assert.equal(w.on,true);
 });
+
+import {Weather,acoustics,traction,icePatch} from './weather.mjs';
+const cam={x:-164.5,z:-47.3,yaw:97.3};
+
+test('Vindbyar, snötäcke och återhämtning vid olika bildfrekvenser',()=>{
+  const results=[30,60,120].map(hz=>{
+    const w=new Weather();
+    for(let i=0;i<hz*15;i++)w.tick(1/hz,true,cam,'gata',true,true,true,{x:0,z:0},false);
+    assert.ok(w.coat>.15&&w.coat<1&&w.effort>.95&&w.wind!==0);
+    const coat=w.coat;
+    for(let i=0;i<hz*12;i++)w.tick(1/hz,false,cam,'mall',false,false,false,{},false);
+    assert.ok(w.coat<coat*.2&&w.effort<.1&&w.patch===null);
+    return coat;
+  });
+  assert.ok(Math.max(...results)-Math.min(...results)<.003);
+});
+test('Smyg återställer grepp. Inget gatubyte av bara glid.',()=>{
+  const p=icePatch(cam);
+  assert.equal(traction(p,p,true),1);
+  assert.equal(traction(null,p,false),1);
+  const distances=[1,traction(p,p,false)].map(grip=>{
+    const s=new Street();s.vz=1;
+    for(let i=0;i<120;i++)s.advance(1/120,[0,0,0],0,5,grip);
+    const distance=s.z;
+    s.z=1.649;s.vz=1;
+    assert.equal(s.advance(.04,[0,0,0],0,5,grip).exit,false);
+    return distance;
+  });
+  assert.ok(distances[1]>2*distances[0]);
+});
+test('Is mjukar upp tvärvändning utan att skapa fart',()=>{
+  const s=new Street();s.vx=1;
+  s.advance(.016,[-1,0,1],1,5,.36);
+  assert.ok(s.vx>0&&s.vx<1);
+  s.stop();assert.equal(s.vx,0);
+});
+test('Gator och park har olika reflektioner och position påverkar stereobilden',()=>{
+  const a=acoustics('snow','gata',-.8,0,.36,1),b=acoustics('snow','park',.8,0,1,1);
+  assert.ok(a.pan<0&&b.pan>0&&a.reflection>b.reflection&&a.left<b.left);
+  assert.equal(a.ice,1);assert.equal(b.ice,0);
+});

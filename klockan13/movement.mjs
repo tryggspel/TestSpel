@@ -63,7 +63,7 @@ export class Movement {
     const h=this.latest;
     if(h?.dir==='ahead'){this.power=h.power;return h.dir}
   }
-  tick(dt,walk,run,deep,turn,continuing,remaining=1){
+  tick(dt,walk,run,deep,turn,continuing,remaining=1,grip=1){
     const [normal,sprint,accel,brake]=this.params;
     const h=this.latest;
     if(h) this.power=h.power;
@@ -75,7 +75,7 @@ export class Movement {
     for(let i=0;i<n;i++){
       this.depth+=((deep?1:0)-this.depth)*(1-Math.exp(-4*d));
       const delta=target*(1-.28*this.depth)-this.speed;
-      const dv=clamp(delta,-brake*d,accel*d);
+      const dv=clamp(delta,-brake*grip*d,accel*d);
       this.speed+=dv;
       this.velocity+=dv*.017-(95*this.inertia+16*this.velocity)*d;
       this.inertia+=this.velocity*d;

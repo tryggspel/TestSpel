@@ -22,7 +22,12 @@ export function createAudio(){
     const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.07;lg.gain.value=60;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
     // vind: bandpassat brus med svepande frekvens
     const ns=ctx.createBufferSource();ns.buffer=noise();ns.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.6;
-    const wg=ctx.createGain();wg.gain.value=.05;ns.connect(bp);bed={dg,wg,bp};bp.connect(wg);wg.connect(amb);ns.start();
+    const wg=ctx.createGain();wg.gain.value=.05;ns.connect(bp);bed={dg,wg,bp};bp.connect(wg);
+    bed.gust=ctx.createGain();wg.connect(bed.gust);
+    if(ctx.createStereoPanner){
+      bed.windPan=ctx.createStereoPanner();bed.gust.connect(bed.windPan);bed.windPan.connect(amb);
+    }else bed.gust.connect(amb);
+    ns.start();
     const wl=ctx.createOscillator(),wlg=ctx.createGain();wl.frequency.value=.045;wlg.gain.value=320;wl.connect(wlg);wlg.connect(bp.frequency);wl.start();bed.wlg=wlg;
     const wl2=ctx.createOscillator(),wlg2=ctx.createGain();wl2.frequency.value=.11;wlg2.gain.value=.03;wl2.connect(wlg2);wlg2.connect(wg.gain);wl2.start();bed.wlg2=wlg2;
     // högt, svagt pip som kommer och går (tinnitus i kylan)
@@ -76,10 +81,41 @@ export function createAudio(){
   function crunch(){if(crunchBufs.length<6){const sr=ctx.sampleRate,len=Math.floor(sr*.26),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);let g=0;
     for(let i=0;i<len;i++){const tt=i/sr,e=Math.min(1,tt/.018)*Math.exp(-tt/.075);if(Math.random()<.012)g=.6+Math.random()*.6;g*=.93;d[i]=(Math.random()*2-1)*(g+.12)*e;}crunchBufs.push(b);return b;}
     return crunchBufs[Math.floor(Math.random()*crunchBufs.length)];}
+  // Separat förstärkning bevarar berättelsens nattvisa dämpning.
+  let previousWind=NaN;
+  function setWind(wind){
+    if(!bed||Math.abs(wind-previousWind)<.02)return;
+    previousWind=wind;
+    const t=now();
+    bed.gust.gain.setTargetAtTime(1+.58*Math.abs(wind),t,.18);
+    bed.windPan?.pan.setTargetAtTime(.42*wind,t,.22);
+  }
   function step(o={}){if(!ctx)return;const kind=o.kind||'snow',t=now(),out=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;out.gain.value=o.vol??1;
-    if(pan){pan.pan.value=(o.side||0)*.14;out.connect(pan);pan.connect(master);}else out.connect(master);
-    if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=crunch();n.playbackRate.value=.85+Math.random()*.3;
-      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:1500+Math.random()*600;bp.Q.value=.8;const g=ctx.createGain();g.gain.value=br?.14:.26;n.connect(bp);bp.connect(g);g.connect(out);n.start(t);
+    const space=o.space;
+    if(space){
+      // Två tidiga reflexer från olika håll. Ingen återkoppling eller extra ljudbuss.
+      for(const side of [-1,1]){
+        const delay=ctx.createDelay(.3),wall=ctx.createBiquadFilter(),gain=ctx.createGain();
+        delay.delayTime.value=side<0?space.left:space.right;
+        wall.type='lowpass';wall.frequency.value=1450+space.ice*1750;
+        gain.gain.value=space.reflection*(1+side*space.pan);
+        out.connect(delay);delay.connect(wall);wall.connect(gain);
+        if(pan){
+          const echo=ctx.createStereoPanner();
+          echo.pan.value=side*.79;gain.connect(echo);echo.connect(master);
+        }else gain.connect(master);
+      }
+      if(space.ice>.05){
+        const scrape=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();
+        scrape.buffer=noise();bp.type='bandpass';bp.frequency.value=3200+space.speed*1200;bp.Q.value=1.8;
+        scrape.connect(bp);bp.connect(g);g.connect(out);
+        env(g,t,.018,.088*space.ice,.09+.13*space.speed);
+        scrape.start(t,Math.random()*2);scrape.stop(t+.32);
+      }
+    }
+    if(pan){pan.pan.value=(o.side||0)*(space ? .22 : .14)+(space?.pan||0);out.connect(pan);pan.connect(master);}else out.connect(master);
+    if(kind==='snow'||kind==='bridge'){const br=kind==='bridge',n=ctx.createBufferSource();n.buffer=crunch();n.playbackRate.value=space ? .87+space.speed*.21+Math.random()*.07 : .85+Math.random()*.3;
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=br?1100:1500+Math.random()*600;bp.Q.value=.8;const g=ctx.createGain();g.gain.value=br?.14:.26*(1-.63*(space?.ice||0));n.connect(bp);bp.connect(g);g.connect(out);n.start(t);
       // tyngden i steget: ett mjukt dovt ljud i marken (på bron ett ihåligt dunk i plankor och järn)
       const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(br?110:80,t);o2.frequency.exponentialRampToValueAtTime(45,t+.12);o2.connect(g2);g2.connect(out);env(g2,t,.004,br?.13:.05,br?.22:.1);o2.start(t);o2.stop(t+.3);
       if(br){const r=ctx.createBufferSource();r.buffer=noise();const rb=ctx.createBiquadFilter();rb.type='bandpass';rb.frequency.value=240+Math.random()*40;rb.Q.value=9;const rg=ctx.createGain();r.connect(rb);rb.connect(rg);rg.connect(out);env(rg,t,.003,.2,.16);r.start(t,Math.random()*2);r.stop(t+.25);}}
@@ -321,5 +357,5 @@ export function createAudio(){
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
-  return {stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

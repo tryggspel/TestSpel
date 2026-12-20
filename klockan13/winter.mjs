@@ -97,6 +97,7 @@ precision highp float;
 in vec3 N,C,P;
 flat in int M;
 uniform vec3 light;
+uniform float cover;
 out vec4 outColor;
 void main(){
   vec3 n=normalize(N);
@@ -112,6 +113,15 @@ void main(){
   col+=light.x*max(0.,dot(n,vec3(-.6,.65,-.42)))*vec3(.18,.131,.071);
   if(M!=3)col+=grain*.034-.017+weave*.011;
   if(M==3 && C.r>.9)col=vec3(1.,.89,.68);
+  // Modellkoordinater gör att varje iskristall följer tyget när armen svänger.
+  if(M!=3 && cover>.001){
+    vec3 cell=floor(P*61.);
+    float crystal=fract(sin(dot(cell,vec3(19.17,71.9,37.3)))*18917.);
+    float top=smoothstep(-.28,.83,N.y+.32*N.z);
+    float dust=cover*top*(.18+grain*.08);
+    float speck=smoothstep(.988,.999,crystal+cover*.077)*top*min(1.,cover*5.);
+    col=mix(col,vec3(.77,.85,.92),min(.9,dust+speck*.78));
+  }
   outColor=vec4(col*light.y,1.);
 }`;
 
@@ -121,7 +131,7 @@ export function gloves(gl,compile,world){
   gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
   const uniform=k=>gl.getUniformLocation(program,k);
-  const pose=uniform('pose'),view=uniform('view'),light=uniform('light');
+  const cover=uniform('cover'),pose=uniform('pose'),view=uniform('view'),light=uniform('light');
   const objects=[false,true].map(grip=>{
     const {vertices,indices}=model(grip),vao=gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -130,10 +140,10 @@ export function gloves(gl,compile,world){
     for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===3?1:3,gl.FLOAT,false,40,i*12)}
     gl.bindVertexArray(null);return {vao,count:indices.length};
   });
-  return (gear,ratio,ellen,fade)=>{
+  return (gear,ratio,ellen,fade,snowCover=0)=>{
     if(!gear.show)return;
     gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.uniform3f(light,gear.power,1-fade,ellen?1:0);
+    gl.uniform1f(cover,snowCover);gl.uniform3f(light,gear.power,1-fade,ellen?1:0);
     for(const side of [-1,1]){
       const lamp=side===1&&gear.on,object=objects[+lamp];
       if(!lamp&&gear.lift<.008)continue;
