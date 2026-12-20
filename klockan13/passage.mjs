@@ -40,3 +40,29 @@ export function align(a,b){
     return offset(sample(a),sample(b));
   }catch{return [0,0]}
 }
+
+// Endast granskade vypar, i fotograferad riktning.
+const bridges=new Map([
+  ['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
+]);
+export function middleView(from,to){
+  return to&&bridges.get(from)===to?'mid/'+from:null;
+}
+
+// En övergång har högst två aktiva lager. Mittbilden är identisk på
+// båda sidor om lagerbytet, även när man går bakåt eller stannar.
+export function segment(k,middle){
+  const half=middle&&k>=.5?1:0;
+  return {half,position:middle?k*2-half:k};
+}
+export function mixAt(p,previous,direction,dt,matched){
+  const width=matched ? .135 : .105;
+  const x=Math.min(1,Math.max(0,(p-.5+width)/(2*width)));
+  const target=x*x*(3-2*x);
+  if(!direction){
+    const nearest=Number(previous>=.5);
+    return nearest+(previous-nearest)*Math.exp(-32*dt);
+  }
+  // Ett återupptaget steg kan aldrig backa över bländningen av sig självt.
+  return direction>0?Math.max(previous,target):Math.min(previous,target);
+}

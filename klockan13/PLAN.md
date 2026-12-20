@@ -15,6 +15,12 @@ Utveckla på klockan13-next. Håll produktion, huvudgren, klockan13-lokal och or
 - Styrbar övergång mellan gator. Inget platsbyte, framflyttad klocka eller berättelsehändelse vid avbruten passage.
 - Egna kängspår ska aldrig dyka upp framför spelaren vid gång framåt. Inga upprepade stämplar när figuren står still. Avtryck ska återfinnas vid backning och gradvis fyllas med snö. Skilj dem från berättelsens främmande spår och detaljer som redan finns i fotografierna.
 
+## A och B · gång i fotografier
+
+Utgångspunkt d243b8f på klockan13-next. A omfattar bildskärpa i rörelse, stående mobilvy, gångfas efter fart, Stadig horisont och spårens placering. B omfattar styrda bildbyten och tre [provsträckor](NEXT.md) med extra fotografiska vyer. Varje mellanbild finns i 2720 × 1530 och 1600 × 900. Djupet i mitten är uppskattat med en gemensam gradient.
+
+Kontrollera skyltar, kantsten, gatlyktor och snö vid start, i båda bildbytena och vid stopp. Jämför på fysisk mobil och dator innan fler mellanbilder beställs. Om en ny vy ger dubbla konturer eller om hus byter form ska den sträckan omarbetas eller använda den vanliga övergången.
+
 ## 3D-provet
 
 Öppna kaj.html från NEXT. Gå med WASD eller spak. Dra för att ändra blicken. Shift springer. Vid 3–7 meters förflyttning längs mitten av gatan öppnar E eller knappen en närbild av hamnkontoret. Escape eller Backa avbryter. Börja om återställer positionen och återspelningsminnet. Kontorets förändringar finns kvar.

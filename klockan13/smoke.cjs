@@ -47,6 +47,7 @@ const map=await p.locator('#mapBox').boundingBox();
 assert.ok(map.y+map.height<=pad.y);
 await p.keyboard.press('F8');
 await p.selectOption('#nextPanel select','Realistisk');
+await p.check('#comfort');
 await p.click('#nextSave');
 await p.keyboard.press('F8');
 const start=await p.evaluate(()=>[K13.node,K13.clock.t,K13.street.enabled]);
@@ -119,6 +120,7 @@ assert.notEqual(state[0],'v22_87');assert.equal(state[1].held,0);assert.equal(st
 await p.reload();
 await p.waitForFunction(()=>window.K13&&K13.node!=='torget'&&!document.querySelector('#btnStart').disabled);
 assert.equal(await p.evaluate(()=>K13.movement.profile),'Realistisk');
+assert.equal(await p.evaluate(()=>K13.movement.comfort),true);
 assert.equal(await p.evaluate(()=>K13.node),state[0]);
 await p.click('#btnStart');
 await p.waitForSelector('#nextPad');

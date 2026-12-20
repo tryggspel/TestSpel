@@ -23,7 +23,11 @@ export class Street {
     const [x,z,power]=axis;
     if(power){
       // På is följer sulan den tidigare riktningen en kort stund.
-      const k=grip>=1?1:1-Math.exp(-dt*6/(1-grip));
+      // Riktningsbyte tar en kort stund även på fast mark. Rakt fram styrs
+      // accelerationen av Movement, så två filter bromsar inte samma start.
+      const turn=this.vx*x+this.vz*z<.985*Math.hypot(this.vx,this.vz);
+      const tau=(turn ? .058 : 0)+(1-grip)/6;
+      const k=tau>0?1-Math.exp(-dt/tau):1;
       this.vx+=(x*speed-this.vx)*k;this.vz+=(z*speed-this.vz)*k;
     }else{
       const k=Math.max(0,1-brake*grip*dt/Math.max(.001,Math.hypot(this.vx,this.vz)));
@@ -37,7 +41,8 @@ export class Street {
     const exit=this.z>=1.65&&z>.5&&!this.blocked;
     if(exit)this.blocked=true;
     if(this.z<1.6)this.blocked=false;
-    return {exit,moving:Math.hypot(px-this.x,pz-this.z)>1e-6};
+    const distance=Math.hypot(px-this.x,pz-this.z);
+    return {exit,distance,moving:distance>1e-6};
   }
 }
 
@@ -61,12 +66,14 @@ export function geometry(pixels){
     let sum=0;
     for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)
       sum+=pixels[4*(clamp(y+j,0,Y)*(X+1)+clamp(x+i,0,X))];
-    const inverseDepth=edge*(.08+.92*sum/(9*255));
+    // Mindre sidodrag på fasader och vertikala kanter nära horisonten.
+    const ground=clamp((v-.52)*4,0,1);
+    const inverseDepth=edge*(.08+.92*sum/(9*255))*(.72+.28*ground);
     vertices.set([u,v,inverseDepth],3*(y*(X+1)+x));
   }
   // Begränsa djupsprång mellan grannar. Annars kan en stolpe framför
   // en avlägsen fasad vika trianglar över varandra vid ett sidsteg.
-  const row=3*(X+1),limit=.038;
+  const row=3*(X+1),limit=.029;
   for(let k=2;k<vertices.length;k+=3){
     if(k>2)vertices[k]=Math.min(vertices[k],vertices[k-3]+limit);
     if(k>=row)vertices[k]=Math.min(vertices[k],vertices[k-row]+limit);

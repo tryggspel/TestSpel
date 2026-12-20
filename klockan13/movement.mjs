@@ -1,6 +1,6 @@
 // Spelets sträckor är filmiskt komprimerade. Fart anges relativt normal gång.
 export const profiles = {
-  Realistisk: [1, 1.5, 3.8, 5, 0.85, 0.8, 1],
+  Realistisk: [1, 1.5, 3.8, 5, 0.67, 0.52, 0.85],
   Filmisk: [0.93, 1.4, 3, 4, 0.45, 0.5, 0.65],
   Responsiv: [1.1, 1.65, 9, 12, 0.55, 0.5, 0.5],
   Stabil: [1, 1.5, 4, 6, 0, 0, 0],
@@ -87,10 +87,11 @@ export class Movement {
   camera(raw,air){
     if(this.classic) return raw;
     const [,,,,bob,lean,breath]=this.params;
+    const comfort=this.comfort ? .25 : 1;
     return [
-      (raw[0]-air[0])*bob+air[0]*breath,
-      (raw[1]-air[1]+this.inertia)*bob+air[1]*breath,
-      (raw[2]-air[2]+this.roll)*lean+air[2]*breath
+      ((raw[0]-air[0])*bob+air[0]*breath)*comfort,
+      ((raw[1]-air[1]+this.inertia)*bob+air[1]*breath)*comfort,
+      this.comfort?0:(raw[2]-air[2]+this.roll)*lean+air[2]*breath
     ];
   }
 }

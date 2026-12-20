@@ -1,4 +1,4 @@
-import {profiles,sliders,stick} from './movement.mjs?v=4';
+import {profiles,sliders,stick} from './movement.mjs?v=53';
 
 export function install(m,allowed,send,reset,onOpen){
   const key='k13next:settings:1';
@@ -8,6 +8,7 @@ export function install(m,allowed,send,reset,onOpen){
   <button style="float:right">Stäng</button><small>KLOCKAN 13 · NEXT</small>
   <h2>Rörelse</h2><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
   <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
+  <label>Stadig horisont<input type="checkbox" id="comfort"></label>
   <label>Halka på gator<input type="checkbox" id="iceMode" checked></label>
   <label>Ögats ljusanpassning<input type="range" min="0" max="1" step=".05" id="eye"></label>
   <label>Adaptiv skräck<input type="checkbox" id="director"></label>
@@ -35,7 +36,7 @@ export function install(m,allowed,send,reset,onOpen){
   #nextPanel label{display:grid;grid-template-columns:1fr 40% 40px;gap:6px;align-items:center;margin:15px 0}
   #nextPanel input{width:100%;accent-color:#edd49c} #nextPanel p{color:#bfd2d7;line-height:1.55}
   #nextStats{display:block;margin-top:12px;font-variant-numeric:tabular-nums}
-  #nextOpen{bottom:max(12px,env(safe-area-inset-bottom));right:14px;padding:9px;letter-spacing:2px;font-size:10px;border-radius:6px}
+  #nextOpen{bottom:max(12px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));min-height:44px;padding:9px;letter-spacing:2px;font-size:10px;border-radius:6px}
   #nextPad{left:max(20px,env(safe-area-inset-left));bottom:max(36px,env(safe-area-inset-bottom));width:106px;height:106px;border-radius:50%;touch-action:none;background:#07111955}
   #nextPad i{display:block;position:absolute;inset:33px;border-radius:50%;background:#dfefef70}
   body:has(#nextPad:not([hidden])) #mapBox{top:auto!important;bottom:calc(158px + env(safe-area-inset-bottom));width:fit-content;height:fit-content}
@@ -45,6 +46,13 @@ export function install(m,allowed,send,reset,onOpen){
     body:has(#nextPad:not([hidden])) #map{width:58px!important;height:58px!important}
     body:has(#nextPad:not([hidden])) #mapBox small{display:none}
     #nextPad{bottom:max(8px,env(safe-area-inset-bottom))}
+  }
+  #nextPanel{box-sizing:border-box;overscroll-behavior:contain}
+  #nextPanel input[type=checkbox]{min-height:21px}
+  @media(max-width:500px){
+    #nextPanel{width:94vw;padding:16px}
+    #nextPanel label{grid-template-columns:1fr 36% 34px;gap:4px}
+    #nextPad{left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom))}
   }
   #nextPad[hidden],#nextOpen[hidden],#nextPanel:not([open]){display:none!important}`;
   document.head.append(css);
@@ -71,17 +79,22 @@ export function install(m,allowed,send,reset,onOpen){
     }
   }catch{}
   const eye=panel.querySelector('#eye'),director=panel.querySelector('#director');
+  const comfort=panel.querySelector('#comfort');
+  m.comfort=matchMedia('(prefers-reduced-motion: reduce)').matches;
   m.exposure=.65;m.director=true;
   try{
     const stored=JSON.parse(localStorage.getItem(key));
     if(stored?.eye>=0&&stored.eye<=1)m.exposure=+stored.eye;
     m.director=stored?.director!==false;
+    if(typeof stored?.comfort==='boolean')m.comfort=stored.comfort;
   }catch{}
+  comfort.checked=m.comfort;
+  comfort.onchange=()=>{m.comfort=comfort.checked;save.textContent='Spara profil'};
   eye.value=m.exposure;director.checked=m.director;
   eye.oninput=()=>{m.exposure=+eye.value;save.textContent='Spara profil'};
   director.onchange=()=>{m.director=director.checked;save.textContent='Spara profil'};
   function render(){
-    instructions();select.value=m.name;
+    instructions();comfort.disabled=m.classic;select.value=m.name;
     const box=panel.querySelector('#nextSliders');
     box.replaceChildren();
     if(m.classic)return;
@@ -102,7 +115,7 @@ export function install(m,allowed,send,reset,onOpen){
   render();
   select.onchange=()=>{reset();m.select(select.value);render()};
   save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director}));save.textContent='Sparad'}
+    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director,comfort:m.comfort}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
   open.onclick=()=>{reset();onOpen();panel.showModal()};

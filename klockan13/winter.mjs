@@ -174,7 +174,8 @@ export class Winter {
     const prev=this.last;
     const dx=pos.x-(prev?.x??pos.x),dz=pos.z-(prev?.z??pos.z);
     if(prev&&Math.hypot(dx,dz)<.29)return;
-    const angle=Math.atan2(dx*(dz<0?-1:1),Math.abs(dz)+.001)*.4;
+    // Ett rent sidsteg förblir parallellt med gatan.
+    const angle=Math.abs(dx)>2*Math.abs(dz)?0:Math.atan2(dx*(dz<0?-1:1),Math.abs(dz)+.001)*.4;
     const mark={x:pos.x+side*.093,z:pos.z,t,side,angle:angle+side*.09+.06*Math.sin(t*23)};
     // Snön kan bara innehålla en fördjupning på samma ställe.
     if(this.tracks.some(m=>Math.hypot((m.x-mark.x)/.145,(m.z-mark.z)/.31)<1))return;
@@ -195,11 +196,14 @@ export class Winter {
       if(dz<.22)continue;
       const k=1/(1+.43*dz);
       const x=w*.5+(m.x-pos.x)*scale*.32*k,y=h*(.51+.53*k);
-      const r=scale*.011*k;
+      const r=scale*.0105*k;
+      if(x< -r||x>w+r||y>h+r)continue;
       if(visible.some(p=>Math.hypot((x-p.x)/(r*2.7),(y-p.y)/(r*3.5))<1))continue;
       visible.push({x,y});
       const fade=clamp(1-(t-m.t)/90,0,1)**1.5*clamp((dz-.22)*4,0,1);
-      drawSole(fc,x,y,r,r*k*.63,m,fade);
+      // Tona mjukt vid periferin så att en sula inte klipps mot skärmens kant.
+      const border=clamp(Math.min(x,w-x,h-y)/(4*r),0,1);
+      drawSole(fc,x,y,r,r*k*.63,m,fade*border*.82);
     }
   }
 }

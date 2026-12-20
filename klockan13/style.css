@@ -541,3 +541,20 @@ body:not(.est) #lids u{opacity:0}
 #rostTala{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;border:2px solid rgba(210,170,96,.7);background:rgba(120,18,12,.75);color:#f2e6d4;font:700 11px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;touch-action:none}
 
 /* Utrustning i gatuläget */
+
+/* Håll hjälpen inom säker yta även med långa gatunamn och textförstoring. */
+@media(max-width:610px){
+  #hud{gap:8px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  #place{min-width:0;flex:1}
+  #place b,#place em{max-width:100%;overflow-wrap:anywhere}
+  #hudBtns{flex:0 0 136px;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+  #hudBtns button{min-width:42px;min-height:42px;letter-spacing:.07em;padding:8px}
+  #hudBtns #btnHint,#hudBtns #btnPhone{flex:0 0 100%}
+}
+@media(max-height:450px) and (max-width:760px){
+  #hudBtns{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:59%}
+  #hudBtns button{padding:7px;min-height:36px;font-size:10px}
+  #hudBtns #btnHint,#hudBtns #btnPhone{flex:0 0 auto}
+  #btnPhone small{display:none}
+  #place{min-width:0;overflow-wrap:anywhere}
+}

@@ -273,3 +273,48 @@ test('Ljud från en förbigången gata utlöses högst en gång per val',()=>{
   for(const id of ['a','b','a','b','a'])r.visit(id,id==='a'?turn:[]);
   assert.ok(r.take()<0);assert.equal(r.take(),null);
 });
+
+import {mixAt,segment,middleView} from './passage.mjs';
+test('Bara de tre granskade färdriktningarna får mellanbilder',()=>{
+  for(const [a,b] of [['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']]){
+    assert.equal(middleView(a,b),'mid/'+a);
+    assert.equal(middleView(b,a),null);
+  }
+  assert.equal(middleView('v22_25','torget'),null);
+});
+test('Båda delarna möts i samma fotografi utan blinkning, även baklänges',()=>{
+  for(const direction of [1,-1]){
+    let mix=direction===1?0:1,half=direction===1?0:1,previous=half+mix;
+    for(let i=0;i<=120;i++){
+      const k=direction>0?i/120:1-i/120;
+      const s=segment(k,true);
+      if(half!==s.half){assert.equal(mix,direction===1?1:0);half=s.half;mix=1-mix}
+      mix=mixAt(s.position,mix,direction,1/60,false);
+      assert.ok(direction*(half+mix-previous)>=-1e-8);
+      previous=half+mix;
+    }
+    assert.equal(previous,direction===1?2:0);
+  }
+});
+test('Paus mitt i övertoningen lämnar en skarp vy och fortsatt rörelse utan återhopp',()=>{
+  for(const m of [.42,.59]){
+    let mix=m;
+    for(let i=0;i<20;i++)mix=mixAt(.5,mix,0,1/60,true);
+    assert.ok(Math.abs(mix-Math.round(m))<.001);
+    for(const dir of [-1,1])assert.ok((mixAt(.5,mix,dir,1/60,true)-mix)*dir>=0);
+  }
+});
+test('Stadig horisont håller kameran vågrät utan att ändra hastighet',()=>{
+  const m=new Movement();m.comfort=true;
+  for(let i=0;i<60;i++)m.tick(1/60,1,true,false,.05,false);
+  assert.equal(m.speed,1.5);
+  assert.equal(m.camera([.01,.01,.03],[0,0,.001])[2],0);
+});
+test('Byte mellan framåt och bakåt bromsar innan riktningen vänds',()=>{
+  const s=new Street();s.advance(.1,[0,1,1],1,5);
+  s.advance(.016,[0,-1,1],1,5);assert.ok(s.vz>0&&s.vz<1);
+  for(let i=0;i<20;i++)s.advance(.016,[0,-1,1],1,5);
+  assert.ok(s.vz<0);
+  for(let i=0;i<40;i++)s.advance(.016,[0,-1,1],1,5);
+  assert.equal(s.advance(.016,[0,-1,1],1,5).distance,0);
+});
