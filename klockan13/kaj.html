@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Klockan 13 · Kungsgatan i 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5efe2;background:#101921;font:14px system-ui;user-select:none;touch-action:none}
+canvas{width:100%;height:100%;position:fixed;inset:0}
+header,footer{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;text-shadow:0 2px 6px #000;pointer-events:none}
+header{top:max(14px,env(safe-area-inset-top))}footer{bottom:max(18px,env(safe-area-inset-bottom))}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+button,a,#stick,output{pointer-events:auto;font:inherit;color:inherit;background:#09121bd9;border:1px solid #dfeeff55;border-radius:22px;padding:10px 14px;text-decoration:none}
+button,a{cursor:pointer}button[aria-pressed=true]{color:#ffdc95;border-color:currentColor}
+b{display:block;font:26px Georgia}small{white-space:nowrap;color:#ffdc95;letter-spacing:2px}
+output{position:fixed;left:50%;bottom:7%;transform:translateX(-50%);text-align:center;pointer-events:none}
+#stick{width:106px;height:106px;border-radius:50%;background:#10203055;display:grid;place-items:center}
+i{border-radius:50%;width:40px;height:40px;background:#fff9}
+@media(max-width:670px){body{font-size:12px}small{letter-spacing:1px}b{font-size:20px}button,a{padding:9px}output{max-width:42%;bottom:3%}}
+@media(pointer:fine){footer{display:none}}
+#events{pointer-events:none}
+#actions{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);width:92%;display:flex;justify-content:center;flex-wrap:wrap;gap:4px;pointer-events:none}
+#actions button{font-size:12px;padding:8px 11px}
+body.inside header,body.inside footer,body.inside output{display:none}
+body.inside #actions{width:24%;left:auto;right:2%;transform:none;flex-direction:column;bottom:12%}
+@media(max-width:600px){body.inside #actions{width:96%;flex-direction:row;bottom:2%}}
+@media(max-height:400px){#actions button{padding:5px}}
+</style>
+<canvas aria-label="Kungsgatan vid kajen"></canvas><canvas id="events"></canvas><div id="actions"></div>
+<header><div><b>Kungsgatan</b><small>3D · <span id="metres">0</span> / 15 M</small></div>
+<nav><button id="phone">Mobil</button><button id="light" aria-pressed="false">Lampa</button><button id="calm" aria-pressed="false">Stabil</button><button id="reset">Börja om</button><a href="./">Till spelet</a></nav></header>
+<footer><div id="stick"><i></i></div><button id="run" aria-pressed="false">Spring</button></footer>
+<output>Laddar kajen …</output>
+<script type="module" src="kaj.mjs"></script>
+</html>

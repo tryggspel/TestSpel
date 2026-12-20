@@ -103,17 +103,25 @@ test('3D-modellerna har giltiga trianglar och enhetsnormaler',()=>{
       assert.ok(Math.abs(Math.hypot(vertices[i],vertices[i+1],vertices[i+2])-1)<1e-5);
   }
 });
-test('Fotspår hålls lokala, tonar bort och försvinner vid gatubyte',()=>{
+test('Ingen stämpling på stället. Spåren återfinns tills de snöat igen.',()=>{
   const w=new Winter();
   w.place('gata',0);
   for(let i=0;i<30;i++)w.imprint({x:.1,z:0},i%2?1:-1,i);
-  assert.equal(w.tracks.length,24);
+  assert.equal(w.tracks.length,1);
+  w.imprint({x:.1,z:.45},1,30);
+  assert.equal(w.tracks.length,2);
   assert.ok(w.tracks[0].x<w.tracks[1].x);
-  w.place('gata',63);
+  w.place('annan',36);
   assert.equal(w.tracks.length,0);
-  w.imprint({x:.1,z:0},1,64);
-  w.place('annan',64);
+  w.place('gata',40);
+  assert.equal(w.tracks.length,2);
+  w.place('gata',121);
   assert.equal(w.tracks.length,0);
+});
+test('Sidsteg kan aldrig skapa en rad sulor i bildens nederkant',()=>{
+  const w=new Winter();w.place('torget',0);
+  for(let i=0;i<16;i++)w.imprint({x:i/10,z:0},i%2?1:-1,i);
+  w.draw({},1280,590,{x:1.5,z:0},17);
 });
 test('Lampan följer siktet, släcks i dialog och minns sitt läge',()=>{
   const w=new Winter(),g={amp:1,ph:.5,run:1};
@@ -227,4 +235,65 @@ test('Bildpassning känner igen förskjutning och avstår i dimma eller vid uppr
   assert.deepEqual(offset(a,b),[0,0]);
   for(let i=0;i<a.length;i++)b[i+2-64]=a[i]=Math.sin(i*i)*100+125;
   assert.deepEqual(offset(a,b),[2/64,-1/36]);
+});
+
+test('Egna sulor syns endast efter backning. W döljer dem även i bakåtglid.',()=>{
+  const w=new Winter();w.place('Tingvallagatan',0);w.imprint({x:0,z:1},1,1);
+  const pos={x:0,z:0,vz:-.7};
+  w.direction(pos,-1);assert.equal(w.lookingBack,true);
+  w.direction(pos,1);assert.equal(w.lookingBack,false);
+  w.draw({},1280,590,pos,2);
+  pos.vz=.2;w.direction(pos,-1);assert.equal(w.lookingBack,false);
+  pos.vz=0;w.direction(pos,0);assert.equal(w.lookingBack,false);
+  w.place('Kungsgatan',5);assert.equal(w.lookingBack,false);
+});
+
+import {Director,Exposure,Thirteen} from './director.mjs';
+import {Walker,posts} from './quay.mjs';
+import {elbow} from './office.mjs';
+test('Tretton sekunder, även med olika bildfrekvens. Varje eko hörs en gång.',()=>{
+  for(const fps of [30,60,120]){
+    const history=new Thirteen(),steps=[];
+    for(let i=1;i<=16*fps;i++){
+      const x=i/fps;
+      const prev=history.push(1/fps,{x,z:x,yaw:0,pitch:0,phase:x*2,step:i===fps?-1:0},side=>steps.push(i));
+      if(x<=13)assert.equal(prev,null);
+      else assert.ok(Math.abs(prev.x-(x-13))<1e-6);
+    }
+    assert.deepEqual(steps,[14*fps]);
+    assert.ok(history.queue.length<=fps*13+1);
+  }
+});
+test('Regissören reagerar på farten och ger spelaren återhämtning',()=>{
+  const d=new Director();
+  for(let i=0;i<1000;i++)d.tick(.02,1.5,false,false);
+  assert.equal(d.choose(),'chain');assert.equal(d.choose(),null);
+});
+test('Exponeringen förändras gradvis, även vid stor ljusskillnad',()=>{
+  const x=new Exposure();assert.ok(x.update(.05,0,1)<1.02);
+  for(let i=0;i<120;i++)x.update(.05,0,1);
+  assert.ok(x.gain>1.18&&x.gain<=1.22);
+  for(let i=0;i<120;i++)x.update(.05,1,0);
+  assert.ok(Math.abs(x.gain-1)<.01);
+});
+test('Fysiskt stopp vid pollare och hamnkontor ger inga fler steg',()=>{
+  for(const x of [posts[0][0],-2.6]){
+    const w=new Walker();w.x=x;let steps=0;
+    for(let i=0;i<100;i++)w.move(.05,0,1,0,true,()=>steps++);
+    const before=steps;
+    for(let i=0;i<30;i++)w.move(.05,0,1,0,true,()=>steps++);
+    assert.equal(before,steps);assert.ok(w.contact);assert.ok(w.z<8);
+  }
+});
+test('Båda armlänkarna når handtaget med bibehållen längd',()=>{
+  const [x,y]=elbow(.07,-.77);
+  assert.ok(Math.abs(Math.hypot(x-.07,y+.77)-1.7)<1e-6);
+  assert.ok(Math.abs(Math.hypot(x-1.42,y-.48)-1.7)<1e-6);
+});
+
+import {Routes} from './director.mjs';
+test('Ljud från en förbigången gata utlöses högst en gång per val',()=>{
+  const r=new Routes(),turn=[{to:'kaj',ang:-70}];
+  for(const id of ['a','b','a','b','a'])r.visit(id,id==='a'?turn:[]);
+  assert.ok(r.take()<0);assert.equal(r.take(),null);
 });

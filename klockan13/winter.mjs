@@ -190,35 +190,66 @@ export class Winter {
     this.power=show&&this.on?Math.min(1,this.power+dt*6):0;
   }
   place(node,t){
-    if(node!==this.node){this.node=node;this.tracks=[]}
-    while(this.tracks.length&&t-this.tracks[0].t>32)this.tracks.shift();
+    if(node!==this.node){
+      this.places??=new Map();
+      if(this.node&&this.tracks.length)this.places.set(this.node,this.tracks);
+      if(this.places.size>32)this.places.delete(this.places.keys().next().value);
+      this.node=node;this.tracks=this.places.get(node)||[];this.places.delete(node);
+      this.last=null;this.lookingBack=false;
+    }
+    while(this.tracks.length&&t-this.tracks[0].t>90)this.tracks.shift();
   }
   imprint(pos,side,t){
-    this.tracks.push({x:pos.x+side*.095,z:pos.z+.11,side,t});
+    const prev=this.last;
+    const dx=pos.x-(prev?.x??pos.x),dz=pos.z-(prev?.z??pos.z);
+    if(prev&&Math.hypot(dx,dz)<.29)return;
+    const angle=Math.atan2(dx*(dz<0?-1:1),Math.abs(dz)+.001)*.4;
+    const mark={x:pos.x+side*.093,z:pos.z,t,side,angle:angle+side*.09+.06*Math.sin(t*23)};
+    // Snön kan bara innehålla en fördjupning på samma ställe.
+    if(this.tracks.some(m=>Math.hypot((m.x-mark.x)/.145,(m.z-mark.z)/.31)<1))return;
+    this.last={x:pos.x,z:pos.z};this.tracks.push(mark);
     if(this.tracks.length>24)this.tracks.shift();
   }
+  direction(pos,forward=0){
+    // Dölj redan vid kommando framåt, även under glid eller riktningsbyte.
+    if(forward>.001||pos.vz>.001)this.lookingBack=false;
+    else if(pos.vz<-.001)this.lookingBack=true;
+  }
   draw(fc,w,h,pos,t){
-    const scale=Math.min(w,h*1.65);
-    for(const mark of this.tracks){
-      const dz=mark.z-pos.z;
-      if(dz<-.26)continue;
+    if(!this.lookingBack||pos.vz>0)return;
+    const scale=Math.min(w,h*1.65),visible=[];
+    for(let i=this.tracks.length-1;i>=0;i--){
+      const m=this.tracks[i],dz=m.z-pos.z;
+      // Fotisättningen sker under kameran. Ingen fast rad vid skärmkanten.
+      if(dz<.22)continue;
       const k=1/(1+.43*dz);
-      const x=w*.5+(mark.x-pos.x)*scale*.32*k;
-      const y=h*(.51+.46*k);
-      const fade=clamp((32-t+mark.t)/10,0,1)*clamp((dz+.26)*6,0,1);
-      const r=scale*.013*k;
-      fc.save();fc.translate(x,y);fc.rotate(mark.side*.12);
-      fc.scale(r*mark.side,r*k*.71);fc.globalAlpha=fade*.67;
-      fc.fillStyle='rgba(200,225,230,.38)';
-      fc.beginPath();fc.ellipse(.08,.14,1.08,2.38,0,0,7);fc.fill();
-      fc.fillStyle='rgba(18,32,41,.63)';
-      fc.beginPath();fc.roundRect(-1,-2.36,2,2.87,[.88,.9,.42,.3]);fc.fill();
-      fc.beginPath();fc.roundRect(-.85,.66,1.68,1.58,.36);fc.fill();
-      fc.strokeStyle='#0c1721';fc.lineWidth=.21;
-      for(const row of [-1.75,-1.18,-.61,-.04,1.09,1.6]){
-        fc.beginPath();fc.moveTo(-.65,row);fc.lineTo(0,row+.29);fc.lineTo(.65,row);fc.stroke();
-      }
-      fc.restore();
+      const x=w*.5+(m.x-pos.x)*scale*.32*k,y=h*(.51+.53*k);
+      const r=scale*.011*k;
+      if(visible.some(p=>Math.hypot((x-p.x)/(r*2.7),(y-p.y)/(r*3.5))<1))continue;
+      visible.push({x,y});
+      const fade=clamp(1-(t-m.t)/90,0,1)**1.5*clamp((dz-.22)*4,0,1);
+      drawSole(fc,x,y,r,r*k*.63,m,fade);
     }
   }
+}
+
+const stamps=[];
+export function drawSole(c,x,y,rx,ry,m,alpha){
+  const n=Math.floor(Math.abs(m.t*17))%4;
+  if(!stamps[n]){
+    const s=document.createElement('canvas');s.width=64;s.height=128;
+    const g=s.getContext('2d');g.translate(32,64);
+    // Mjuk kant av upptryckt snö, välvd tå och smalare häl.
+    const sole=new Path2D('M-16 -5 Q-26 -45 -6 -49 Q19 -54 19 -24 C18 -4 9 2 14 22 Q19 47 0 46 Q-18 46 -14 24 Q-10 12 -16 -5');
+    g.filter='blur(3px)';g.fillStyle='#cee0e6';g.translate(2,4);g.fill(sole);
+    g.translate(-2,-4);g.fillStyle='#152a36';g.fill(sole);
+    g.filter='none';g.clip(sole);g.globalCompositeOperation='destination-out';
+    for(let i=0;i<36;i++){
+      g.globalAlpha=.12+.21*Math.abs(Math.sin(i+n));
+      g.beginPath();g.ellipse(Math.sin(i*12+n)*16,Math.cos(i*1.76+n)*46,2+i%5,1+i%3,.12,0,7);g.fill();
+    }
+    stamps[n]=s;
+  }
+  c.save();c.translate(x,y);c.scale(rx,ry);c.rotate(m.angle);c.scale(m.side,1);
+  c.globalAlpha=clamp(alpha,0,1)*.34;c.drawImage(stamps[n],-1.6,-3.2,3.2,6.4);c.restore();
 }

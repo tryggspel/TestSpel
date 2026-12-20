@@ -9,10 +9,13 @@ export function install(m,allowed,send,reset,onOpen){
   <h2>Rörelse</h2><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
   <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
   <label>Halka på gator<input type="checkbox" id="iceMode" checked></label>
+  <label>Ögats ljusanpassning<input type="range" min="0" max="1" step=".05" id="eye"></label>
+  <label>Adaptiv skräck<input type="checkbox" id="director"></label>
   <div id="nextSliders"></div>
   <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
   <button type="button" id="nextSave">Spara profil</button>
   <button type="button" id="nextPhoto">Fotoläge · P</button>
+  <p><a style="color:#ffdc95" href="kaj.html" target="_blank" rel="noopener">Prova Kungsgatan i 3D ↗</a> · Öppnas separat</p>
   <output id="nextStats"></output></form>`;
   const pad=document.createElement('button');
   pad.id='nextPad';
@@ -67,6 +70,16 @@ export function install(m,allowed,send,reset,onOpen){
       if(sliders.every(([,lo,hi],i)=>Number.isFinite(s.p?.[i])&&s.p[i]>=lo&&s.p[i]<=hi))m.params=s.p.slice(0,7);
     }
   }catch{}
+  const eye=panel.querySelector('#eye'),director=panel.querySelector('#director');
+  m.exposure=.65;m.director=true;
+  try{
+    const stored=JSON.parse(localStorage.getItem(key));
+    if(stored?.eye>=0&&stored.eye<=1)m.exposure=+stored.eye;
+    m.director=stored?.director!==false;
+  }catch{}
+  eye.value=m.exposure;director.checked=m.director;
+  eye.oninput=()=>{m.exposure=+eye.value;save.textContent='Spara profil'};
+  director.onchange=()=>{m.director=director.checked;save.textContent='Spara profil'};
   function render(){
     instructions();select.value=m.name;
     const box=panel.querySelector('#nextSliders');
@@ -89,7 +102,7 @@ export function install(m,allowed,send,reset,onOpen){
   render();
   select.onchange=()=>{reset();m.select(select.value);render()};
   save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice}));save.textContent='Sparad'}
+    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
   open.onclick=()=>{reset();onOpen();panel.showModal()};
