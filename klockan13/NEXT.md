@@ -1,4 +1,28 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
+## 10 och 11 · Fotografisk kontinuitet och gång
+
+[Prova korsningen på Tingvallagatan](./?prov=korsningen) utan sparning. Välj Realistisk med Gång i gatubilden. Jämför framåtpil och spak. Släpp spaken mitt i korsningen och backa. Klocka och plats ska ändras först när du gått hela vägen. [Prova även den tidigare sträckan](./?prov=tingvallagatan) med en granskad mellanbild.
+
+Gång och klick delar analys i walk.js. Varje laddat gatufoto samplas i 64 × 36 en gång per bildobjekt. Ljus, färg, snö, kontrast, struktur och skillnader i tolv bildfält vägs samman med befintliga riktpunkter och jämförelser nära horisonten. Ingen avläsning av bilddata görs per gångsteg. Tillfällig färg- och kontrastkompensation försvinner vid ändlägena. Utomhusscener behåller sin befintliga ögonanpassning.
+
+- A ger längst överlapp när flera delar av fotot pekar på samma förskjutning.
+- B ger kortare överlapp vid måttlig skillnad eller känd riktpunkt.
+- C använder en kort övergång utan automatisk sidoförflyttning.
+- D minskar också inzoomningen. Tre manuellt flaggade direktpar undantas från vanliga klickhopp. Guidade resor och Original behåller sina regler.
+
+Gatufotot behåller sin befintliga förskjutning medan nästa bild tonas in med eget perspektiv. Stegfasen räknas vidare över gatugränsen. Stopp, vändning och paus ska inte lägga till steg. Underlag väljs med zon, platsnamn och vädergrepp. Packad snö, djup snö, is, brygga och inomhusmiljöer använder befintliga platser. Trappa och slask är reserverade för platser som har sådana namn. Inga ytor har tolkats som is enbart utifrån bildfärg. Stadig horisont och Stabil gäller fortfarande.
+
+[Resultat och granskningslista](KONTROLL1011.md). I webbläsaren visar K13.street.profiles aktuella bildpar under en passage. K13.street.phase och K13.street.material visar stegfas och underlag.
+
+Kör från klockan13 med Node och Playwright. Testa med vanliga isolerade testfiler eftersom berättelsetester ändrar globala variabler.
+
+- `node --test *.test.mjs`
+- `CROSSING=1 CLICK=1 node compare.cjs` och `CROSSING=1 node compare.cjs`
+- `node compare.cjs` och `MOBILE_ONLY=1 CLICK=1 NO_MID=1 node compare.cjs`
+- `LONG_WALK=1 node smoke.cjs` och `node audio-smoke.cjs`
+
+Återställningspunkt före båda ändringarna är 852e3fa. Inga nya bilder eller videor behövs.
+
 
 ## Perspektiv och skärpa vid gatubyten
 

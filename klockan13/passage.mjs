@@ -1,3 +1,4 @@
+import {analyse,compare} from './kontinuitet.mjs?v=1011';
 // Positiv riktning går mot nästa fotografi. Bara aktiv styrning får passera en gräns.
 export class Passage {
   k=0;
@@ -62,15 +63,7 @@ function sample(img){
   const ctx=c.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(img,0,0,64,36);
   const data=ctx.getImageData(0,0,64,36).data;
-  const gray=new Uint8Array(64*36),rgb=[0,0,0];
-  let n=0;
-  for(let i=0;i<gray.length;i++){
-    gray[i]=(data[4*i]+2*data[4*i+1]+data[4*i+2])/4;
-    if(gray[i]<18||gray[i]>212)continue;
-    for(let k=0;k<3;k++)rgb[k]+=data[4*i+k];
-    n++;
-  }
-  const value={gray,rgb:n>256?rgb.map(v=>v/n):null};
+  const value=analyse(data);
   samples.set(img,value);return value;
 }
 export function balance(a,b){
@@ -79,7 +72,7 @@ export function balance(a,b){
 export function align(a,b){
   try{
     const first=sample(a),last=sample(b);
-    return {...match(first.gray,last.gray),tone:balance(first.rgb,last.rgb)};
+    return compare(first,last,match(first.gray,last.gray));
   }catch{return {matched:false,dx:0,dy:0,tone:[0,0,0]}}
 }
 
@@ -98,7 +91,7 @@ export function segment(k,middle){
   return {half,position:middle?k*2-half:k};
 }
 export function mixAt(p,previous,direction,dt,matched){
-  const width=matched ? .11 : .075;
+  const width=typeof matched==='number'?matched:matched?.11:.075;
   const x=Math.min(1,Math.max(0,(p-.5+width)/(2*width)));
   const target=x*x*(3-2*x);
   if(!direction){
@@ -177,7 +170,7 @@ export class Dissolve{
       const sign=Math.sign(direction);
       if(this.sign&&sign!==this.sign){this.origin=this.last;this.start=value;}
       this.sign=sign;
-      const width=matched?.11:.075;
+      const width=typeof matched==='number'?matched:matched?.11:.075;
       const t=sign*(p-.5),origin=sign*(this.origin-.5);
       if(this.origin!==undefined&&origin>-width&&origin<width){
         const x=Math.min(1,Math.max(0,(t-origin)/(width-origin)));

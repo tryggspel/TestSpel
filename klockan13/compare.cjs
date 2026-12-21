@@ -1,6 +1,6 @@
 // Återspelbar jämförelse. Ange BASE_DIR för äldre källkod och SHOT_DIR för bilder.
 const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
-const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']];
+const routes=process.env.CROSSING?[['v142_158','v158_157']]:[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
@@ -22,7 +22,7 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
     return r.abort();
   });
   await p.addInitScript(id=>localStorage.setItem('k13next:inner:3',JSON.stringify({v:2,k:{prolog:1},f:{},inv:[],node:id,visited:{[id]:1}})),process.env.BASE_DIR?node:'v22_87');
-  await p.goto('http://localhost/'+(process.env.BASE_DIR?'':'?prov='+['kungsgatan','tingvallagatan','alvgatan'][index]));await p.click('#btnStart');await p.waitForSelector('#nextPad');
+  await p.goto('http://localhost/'+(process.env.BASE_DIR?'':process.env.CROSSING?'?prov=korsningen':'?prov='+['kungsgatan','tingvallagatan','alvgatan'][index]));await p.click('#btnStart');await p.waitForSelector('#nextPad');
   const shot=async n=>{if(process.env.SHOT_DIR){
     fs.mkdirSync(process.env.SHOT_DIR,{recursive:true});
     await p.screenshot({path:process.env.SHOT_DIR+'/'+node+'-'+n+'.png'});
@@ -45,10 +45,14 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
     await p.locator('.exit.ahead').first().click();
     await p.waitForFunction(()=>K13.street.matches?.length);
     const info=await p.evaluate(()=>K13.street);
-    assert.equal(info.bridge,process.env.NO_MID?null:'mid/'+node);
-    assert.equal(info.matches.length,process.env.NO_MID?1:2);
+    if(process.env.CROSSING){
+      assert.equal(info.profiles[0].grade,'D');assert.equal(info.profiles[0].manual,true);
+      assert.deepEqual(info.matches,['none']);
+    }
+    assert.equal(info.bridge,process.env.NO_MID||process.env.CROSSING?null:'mid/'+node);
+    assert.equal(info.matches.length,process.env.NO_MID||process.env.CROSSING?1:2);
     assert.equal(info.passage,null);
-    await p.waitForFunction(()=>!K13.busy);
+    await p.waitForFunction(()=>!K13.busy);await shot('end');
     assert.equal(await p.evaluate(()=>K13.node),to);
     assert.ok(await p.evaluate(t=>K13.clock.t>t,time));
     assert.deepEqual(errors,[]);
@@ -66,7 +70,7 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
   if(!process.env.BASE_DIR){
     const pairs=await p.evaluate(()=>K13.street.matches);
     console.log('Bildpassning',pairs);
-    assert.deepEqual(pairs,['reference','reference']);
+    assert.deepEqual(pairs,process.env.CROSSING?['none']:['reference','reference']);
     if(index===1){
       // Prova blicken när gångreglaget är släppt mitt i passagen.
       await p.mouse.move(260,300);await p.mouse.down();
@@ -74,7 +78,7 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
       await p.waitForFunction(()=>K13.street.pan>.08);
       assert.equal(await p.evaluate(()=>K13.street.passage),mid[2]);
     }
-    assert.equal(mid[3],"mid/"+node);
+    assert.equal(mid[3],process.env.CROSSING?null:"mid/"+node);
     await p.keyboard.down('s');await p.waitForFunction(()=>!K13.busy);await p.keyboard.up('s');
     assert.deepEqual(await p.evaluate(()=>[K13.node,K13.clock.t]),[node,time]);
     await p.keyboard.down('w');await p.waitForFunction(()=>K13.street.passage>.6);

@@ -63,7 +63,7 @@ export class Movement {
     const h=this.latest;
     if(h?.dir==='ahead'){this.power=h.power;return h.dir}
   }
-  tick(dt,walk,run,deep,turn,continuing,remaining=1,grip=1,axis=null){
+  tick(dt,walk,run,deep,turn,continuing,remaining=1,grip=1,axis=null,pace=1){
     const [normal,sprint,accel,brake]=this.params;
     const h=this.latest;
     if(h) this.power=h.power;
@@ -77,6 +77,7 @@ export class Movement {
       const limit=side+(forward>0?front-side:back-side)*forward*forward;
       target=amount*(1.22-.22*amount)*(this.slow?.5:1)*limit;
     }else if(walk&&!h)target=Math.min(target,Math.sqrt(2*brake*remaining));
+    if(!this.classic)target*=pace;
     // Små delsteg håller fjädern stabil även vid låga bildfrekvenser.
     const n=Math.max(1,Math.ceil(dt*120)), d=dt/n;
     this.meanSpeed=0;

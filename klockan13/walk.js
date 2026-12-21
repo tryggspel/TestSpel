@@ -12,7 +12,7 @@ import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=84';
 const INNER=!/[?&](klassisk|steg2)\b/.test(location.search);
 if(INNER)installTrails(STEPS,WHY,ELLEN);
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=next85';
+import {createAudio} from './audio.js?v=next1011';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -24,9 +24,11 @@ const exposure=new Exposure(),meters=new Map();
 const echoDemo=new URLSearchParams(location.search).get('prov')==='eko'&&!ELLEN;
 const weather=new Weather();
 const gear=new Winter();
-import {Movement} from './movement.mjs?v=86';
+import {Movement} from './movement.mjs?v=1011';
+import {profile,correction,Stride,flagged} from './kontinuitet.mjs?v=1011';
+const strideModel=new Stride();
 import {install} from './controls.mjs?v=86';
-import {Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=next87';
+import {Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=next1011';
 let crossing=null,streetView=null,photo=false;
 const motion=new Movement();
 let walking=false,remaining=1;
@@ -54,7 +56,7 @@ const rumble=(s,w,ms)=>window.K13PAD?.rumble?.(s,w,ms);
 // Standard = hela innerstaden (world-inner.json, bilder i img/inner). ?inner ger samma sak (gamla länkar fungerar).
 // ?klassisk = den första versionen (world.json). Egen sparplats per version.
 const STEG2=INNER||/[?&]steg2\b/.test(location.search);
-const trial=INNER&&!ELLEN&&new Map([['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['tingvallagatan','v64_155'],['alvgatan','v142_276']]).get(new URLSearchParams(location.search).get('prov'));
+const trial=INNER&&!ELLEN&&new Map([['korsningen','v142_158'],['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['tingvallagatan','v64_155'],['alvgatan','v142_276']]).get(new URLSearchParams(location.search).get('prov'));
 const SAVE=trial?'k13next:prov:'+trial:INNER?(ELLEN?'k13next:ellen:2':'k13next:inner:3'):STEG2?'k13next:steg2:1':'k13next:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
@@ -121,7 +123,7 @@ precision highp float;
 in vec2 sourceScreen;uniform bool street;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform vec2 adaptation;
-uniform vec3 passageTone;
+uniform vec4 passageTone;
 uniform vec4 roomsA[4],roomsB[4];
 vec3 windowLight(vec3 color,vec2 point,vec4 top,vec4 pane){
   if(pane.z<=0.)return color;
@@ -275,16 +277,17 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   return col;
 }
 void main(){
-  vec2 s=street?sourceScreen:vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
+  vec2 screen=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
+  vec2 s=street?sourceScreen:screen;
   // kroppen: gången gungar (höjd, sidled, lutning) och handkameran andas när du står still
   {float ar=res.x/res.y,cr=cos(look.z),sr=sin(look.z);vec2 d=(s-.5)*vec2(ar,1.);d=vec2(cr*d.x-sr*d.y,sr*d.x+cr*d.y);s=.5+d/vec2(ar,1.)+look.xy;}
   s+=vec2(noise(vec2(t*7.,1.))-.5,noise(vec2(2.,t*6.))-.5)*shake*.004;
   float row=floor(s.y*48.),gg=glitch*step(.62,hash(vec2(row,floor(t*24.))));s.x+=(hash(vec2(row*3.1,floor(t*30.)))-.5)*.06*gg;
   vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0,0);
-  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s,FH1,FI1,FP1,FN1,1);float m=mixv;
+  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s+(street?screen-sourceScreen:vec2(0.)),FH1,FI1,FP1,FN1,1);float m=mixv;
     if(org>.5){float nz=fbm(s*vec2(9.,5.)+vec2(t*.05,0.));m=smoothstep(nz-.18,nz+.18,mixv*1.36-.18);}
     col=mix(col,b,m);}
-  col*=1.+passageTone;
+  col=max(vec3(0.),col*(1.+passageTone.rgb)+(col-.34)*passageTone.a);
   // ljusstrålar (som solen genom ett kyrkfönster): bildens ljus samlas längs linjen mot källan och dras ut i strimmor
   if(ray.z>.001){vec2 sr=(ray.xy-V0.xy)/V0.zw+.5,dl=s-sr;float acc=0.;
     for(int i=0;i<22;i++){float k=float(i)/22.;vec2 sp=s-dl*k;vec3 c=textureLod(C0,clamp(V0.xy+(sp-.5)*V0.zw,.001,.999),3.).rgb;
@@ -663,36 +666,47 @@ const STILL=/[?&]still\b/.test(location.search);
 function surface(id){const n=W0&&W0.nodes[id];if(!n)return 'snow';if(INDOOR(n.zone))return 'hard';if(/Vikenpassagen/.test(n.title))return 'echo';if(/bron\b|^Mitt på bron/i.test(n.title))return 'bridge';return 'snow';}
 function body(dt,t,walkV){
   const on=walkV!==0&&!filmOn&&(travelSpeed==null||travelSpeed>.001);
-  const amplitude=on?(travelSpeed==null?1:Math.min(1,.22+.78*travelSpeed)):0;
+  // Ett laddningsglapp eller det sista delsteget vid en gräns är
+  // ingen inbromsning. Håll vikten, men räkna aldrig fiktiva steg.
+  const carrying=!on&&!motion.classic&&!filmOn&&gait.was&&motion.speed>.05&&
+    (crossing||streetMode())&&street.axis()[1]>.15&&canWalk();
+  const amplitude=on?(travelSpeed==null?1:Math.min(1,.22+.78*travelSpeed)):carrying?gait.amp:0;
   gait.amp+=(amplitude-gait.amp)*(1-Math.exp(-dt*(on?10:7)));
   const rn=on&&walkV>0&&(travelSpeed==null||travelSpeed>motion.params[0]*1.07)&&running()&&(motion.classic||!motion.slow)?1:0;gait.run+=(rn-gait.run)*Math.min(1,dt*4);ranT=clamp(ranT+(rn?dt*1.4:-dt*.3),0,6);
   // tyngden när du stannar: kroppen sjunker ihop ett ögonblick och rätar upp sig (mer efter en språngmarsch)
-  if(gait.was&&!on){settleV=.03*(1+gait.run*1.2);if(ranT>2.5&&snow){AUDIO.play('breath');AUDIO.play('heart',3);}}gait.was=on?1:0;
+  if(gait.was&&!on&&!carrying){settleV=.03*(1+gait.run*1.2);if(ranT>2.5&&snow){AUDIO.play('breath');AUDIO.play('heart',3);}}gait.was=on||carrying?1:0;
   settleV+=(-settle*70-settleV*9)*dt;settle+=settleV*dt;
-  if(gait.amp>.02||travelSpeed>0){gait.ph+=dt*gait.rate*(motion.classic?(gait.jit||1)*(1+.55*gait.run)*(walkV<0?.8:1):Math.min(1.7,(travelSpeed??motion.speed)*(1+.22*motion.depth)));const k=Math.floor(gait.ph);if(k!==gait.n){gait.n=k;gait.jit=1+(Math.random()-.5)*.14;if((travelSpeed==null?gait.amp>.5:travelSpeed>.01)&&cyc.k<.4){
+  if(gait.amp>.02||travelSpeed>0){gait.ph+=dt*gait.rate*(motion.classic?(gait.jit||1)*(1+.55*gait.run)*(walkV<0?.8:1):Math.min(1.7,(travelSpeed??motion.speed)*strideModel.cadence*(1+.22*motion.depth)));const k=Math.floor(gait.ph);if(k!==gait.n){gait.n=k;gait.jit=1+(Math.random()-.5)*.14;if((travelSpeed==null?gait.amp>.5:travelSpeed>.01)&&cyc.k<.4){
       const shoe=k%2?1:-1;
       if(localWalk&&travelSpeed>.09&&gear.show&&snow&&surface(S.node)==='snow'&&!busy)gear.imprint(street,k%2?1:-1,t);
       {const tung=Math.min(1,ranT/4)+(gait.deep||0)*.6,r=Math.random(),nu=performance.now();
         if(motion.classic&&r<.055+.04*tung&&nu-(gait.wobT||0)>7000){gait.wobT=nu;gait.wob=1;gait.wobD=Math.random()<.5?-1:1;settleV+=.018;setTimeout(()=>AUDIO.play('step',{kind:surface(S.node),side:gait.wobD,vol:1.25}),160);}
         else if(r<.05+.09*tung&&nu-(gait.gruT||0)>11000&&INNER&&S.night>=2){gait.gruT=nu;AUDIO.play('grunt',{vol:.7+.6*tung});}}
       const footSpeed=travelSpeed??motion.speed;
-      const footNode=crossing?.k>.5?crossing.destination:S.node;
-      const foot={kind:surface(footNode),side:shoe,
-        space:motion.classic?null:acoustics(surface(footNode),W0.nodes[footNode]?.zone,street.x,weather.wind,weather.grip,footSpeed,gait.deep,shoe),
+      const footNode=streetView?.progress>.5?streetView.destination:S.node;
+      const kind=motion.classic?surface(footNode):
+        strideModel.kind==='wood'?'bridge':strideModel.kind==='stairs'?'hard':surface(footNode);
+      const foot={kind,side:shoe,material:motion.classic?null:strideModel.kind,
+        space:motion.classic?null:acoustics(kind,W0.nodes[footNode]?.zone,street.x,weather.wind,weather.grip,footSpeed,gait.deep,shoe),
         vol:motion.classic?1:clamp(.27+.67*footSpeed,.32,1.18)};
       if(travelSpeed>.015&&motion.director&&!motion.classic&&!routeGoal&&!cyc.on){
         foot.voice={seed:Math.floor(Math.random()*4294967296)};
         echoStep=foot;
       }
       AUDIO.play('step',foot);if(snow&&(gait.deep>.5||gait.run>.6))kick(k%2?1:-1);if(motion.classic&&gait.deep>.5)setTimeout(()=>AUDIO.play('step',{kind:'snow',side:k%2?1:-1,vol:.5}),110);}}}
-  else if(travelSpeed==null){gait.ph=Math.ceil(gait.ph)-.15;gait.n=Math.floor(gait.ph);}
+  else if(motion.classic&&travelSpeed==null){gait.ph=Math.ceil(gait.ph)-.15;gait.n=Math.floor(gait.ph);}
   // höjden går upp och ner en gång per steg, sidled och lutning en gång per två steg (vänster fot, höger fot)
-  const deep=INNER&&S&&snow&&deepSnow(crossing?.k>.5?crossing.destination:S.node)?1:0;gait.deep=(gait.deep||0)+(deep-(gait.deep||0))*Math.min(1,dt*1.5);
+  const deep=INNER&&S&&snow&&deepSnow(streetView?.progress>.5?streetView.destination:S.node)?1:0;gait.deep=(gait.deep||0)+(deep-(gait.deep||0))*Math.min(1,dt*1.5);
   const p=gait.ph*Math.PI,up=motion.classic?Math.abs(Math.sin(p)):.5-.5*Math.cos(p*2),a=gait.amp*(1+.7*gait.run)*(1+.9*gait.deep)*(1-cyc.k);
   // handkameran: långsam, oregelbunden andning (flera vågor som aldrig går i takt)
   const h=motion.classic?1-a:(1-Math.min(1,a))*(1+ranT*.13),hx=(Math.sin(t*.61)+Math.sin(t*.37+2)*.7+Math.sin(t*1.13+4)*.25)*.0011,hy=(Math.sin(t*.47+1)+Math.sin(t*.83+3)*.6)*.0009+Math.sin(t*.25)*.0006,hr=(Math.sin(t*.29+5)+Math.sin(t*.71)*.5)*.0012;
   gait.wob=Math.max(0,(gait.wob||0)-dt*1.7);const wb=Math.sin(Math.PI*(gait.wob||0))*(gait.wobD||1);
   const raw=[a*Math.sin(p)*.0026+h*hx+wb*.006,a*(.5-up)*.0052+h*hy+settle+gait.deep*.006+cyc.k*.003,a*Math.sin(p)*.0042+h*hr+cam.lean+wb*.016];
+  if(!motion.classic){
+    const [side,bob,roll]=strideModel.pose(dt,p,a,gait.run);
+    raw[0]=side+h*hx;raw[1]=bob+h*hy+settle+gait.deep*.003+cyc.k*.003;
+    raw[2]=roll+h*hr+cam.lean;
+  }
   return motion.camera(raw,[h*hx,h*hy,h*hr]);
 }
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -1049,28 +1063,33 @@ async function travel0(ex,manual){
     const images=await Promise.all(frames.map(L=>imgCache.get(srcOf(L.img))));
     const pairs=images.slice(1).map((img,i)=>align(images[i],img));
     const regs=pairs.map((pair,h)=>registration(standard?fromId:null,ex.to,h,!!middle,pair));
+    const plans=pairs.map((pair,h)=>profile(pair,standard?fromId:null,ex.to,regs[h]?.type==='reference'));
+    path.profiles=plans.map((plan,h)=>({grade:plan.grade,error:pairs[h].error,light:pairs[h].light,manual:plan.manual}));
     path.bridge=middle?id:null;
     path.destination=ex.to;
-    path.matches=regs.map(reg=>reg?.type||'none');
+    path.matches=regs.map((reg,i)=>['A','B'].includes(plans[i].grade)?reg?.type||'none':'none');
     const paint=(dt,k,direction)=>{
       const {half,position:p}=segment(k,!!middle);
       if(path.half!==half){path.half=half;path.dissolve=new Dissolve()}
+      const plan=plans[half];
+      // Fortsätt med bibehållen riktning genom båda delarna av en passage.
       const a=sstep(0,middle?.39:.81,k),b=sstep(middle?.63:.26,1,k);
       const home=homeRect(),start=zoomAt(home,home[0],.55,.98);
       // Markören för nästa steg sitter i snön. Låt horisonten ligga kvar
       // medan kameran närmar sig den, även i en smal stående vy.
       const initial=fitRect([R0[0]+(cam.pan-pan)*(1-R0[2])*.5,R0[1],R0[2],R0[3]]);
       const focus=initial[0]+clamp(eu-initial[0],-.07,.07);
-      const zoom=zoomAt(initial,focus,.55,middle?1.13:1.21);
-      streetWeight=initialWeight*(1-sstep(0,middle?.25:.44,k));
+      const zoom=zoomAt(initial,focus,.55,middle?Math.min(1.13,plans[0].zoom):plans[0].zoom);
+      // Behåll stegets perspektiv i ursprungsfotot. Det inkommande fotot har egen projektion.
+      streetWeight=half===0?initialWeight:0;
       A.V=lerpA(initial,zoom,a);A.P=[P0[0]*(1-a),P0[1]*(1-a),P0[2]*(1-a),.085*a];
       B.V=lerpA(start,home,b);B.P=[0,0,.35*b,-.045*(1-b)];
-      if(middle)middle.V=zoomAt(home,home[0],.55,.98+.15*sstep(.12,.88,k));
+      if(middle)middle.V=zoomAt(home,home[0],.55,.98+Math.min(.15,plans[1].zoom-.98)*sstep(.12,.88,k));
       path.a=frames[half];path.b=frames[half+1];
-      registerViews(path.a.V,path.b.V,regs[half],p);
-      cam.mix=path.dissolve.update(p,direction,dt,!!regs[half]);
-      const correction=sstep(.08,.92,p)-cam.mix;
-      path.tone=pairs[half].tone.map(c=>c*correction);
+      if(plan.grade==='A'||plan.grade==='B')registerViews(path.a.V,path.b.V,regs[half],p);
+      cam.mix=path.dissolve.update(p,direction,dt,plan.width);
+      path.tone=correction(pairs[half],p,cam.mix);
+      path.progress=k;
       cam.mot=[0,0,0];
     };
     let completed=true;
@@ -1117,14 +1136,15 @@ async function travel0(ex,manual){
       cam.mix=sstep(.3,.6,k);B.V=lerpA(Rb,R1,eb);B.P=[0,0,0,lerp(.4,0,eb)];B.X[0]=.1*(1-kb);B.X[2]=.5;cam.shake=.05;cam.mot=[-.03*Math.sin(Math.PI*k),0,0];});
     swapLayers();walkV=0;
   }else if(INNER&&(sg||rel==='back')&&!vias.length&&!ex.door&&!ex.enter){
-    // Sväng (som när man vrider på huvudet, filmens snabba panorering): bilden drar iväg åt sidan med rörelseoskärpa och kameran lutar lite in i svängen,
+    // Blicken leder svängen. Bara Original använder rörelseoskärpa här.
     // den nya gatan glider in från samma håll och landar. Vända om är samma rörelse, längre.
     const dir=sg||1,D=await loadDest,B=layer.B,P0=A.P.slice();put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),sw=sg?.36:.55,off=(R,x)=>[R[0]+x*R[2],R[1],R[2],R[3]];
     walkV=.7;sceneTo(ex.to);
-    await anim(sg?.85:1.05,k=>{const ka=sstep(0,.74,k),kb=sstep(.24,1,k),bell=Math.sin(Math.PI*k)**2;
+    await anim(sg?.85:1.05,k=>{const ka=sstep(0,motion.classic?.74:.67,k),kb=sstep(.24,1,k);
+      const bell=Math.sin(Math.PI*(motion.classic?k:sstep(.12,1,k)))**2;
       A.V=off(zoomAt(R0,.5,.5,1+.04*ka),dir*sw*ka);A.P=[P0[0]*(1-ka),P0[1]*(1-ka),0,.06*ka];
       B.V=off(zoomAt(R1,.5,.5,1.05-.05*kb),-dir*sw*(1-kb));B.P=[0,0,0,lerp(-.06,0,kb)];B.X[0]=0;B.X[2]=.5;
-      cam.mix=sstep(.3,.6,k);cam.mot=[0,dir*.038*bell,0];cam.lean=-dir*.005*bell;cam.shake=.015*bell;});
+      cam.mix=sstep(.3,.6,k);cam.mot=motion.classic?[0,dir*.038*bell,0]:[0,0,0];cam.lean=-dir*.005*bell;cam.shake=motion.classic?.015*bell:0;});
     swapLayers();walkV=0;cam.mot=[0,0,0];cam.lean=0;
   }else{
   let shot;
@@ -1504,7 +1524,7 @@ function guideHop(ex){if(!INNER||route.length||routeGoal||ex.rel!=='ahead'||!raw
     if(df(ang(prev,cur),ang(cur,nx))>.45||df(d0,ang(cur,nx))>.7)break;prev=cur;cur=nx;}
   if(cur===ex.to)return null;const e2=exitsOf(S.node).find(x=>x.to===ex.to);return {...(e2||ex),to:cur};}
 function skipAhead(ex){if(!INNER||ex.rel!=='ahead'||!rawFwd(S.node,ex.to))return ex;
-  if(!motion.classic&&middleView(S.node,ex.to))return ex;
+  if(!motion.classic&&(middleView(S.node,ex.to)||flagged(S.node,ex.to)))return ex;
   {const g=guideHop(ex);if(g)return g;}
   // upp till två tomma mellanpunkter i rad, så länge gatan går rakt (ett steg blir högst ungefär 75 meter)
   let prev=S.node,cur=ex.to;const ang=(p,q)=>{const A=W0.nodes[p].cam,B=W0.nodes[q].cam;return Math.atan2(B.z-A.z,B.x-A.x);};const d0=ang(prev,cur);
@@ -2439,9 +2459,10 @@ function frame(now){
     free&&motion.ice&&!deepSnow(S.node),street,motion.slow,climate);
   AUDIO.setWind(outside?weather.wind:0);
   const active=walking&&busy&&!filmOn&&walkV!==0;
-  const ground=crossing?.k>.5?crossing.destination:S.node;
+  const ground=streetView?.progress>.5?streetView.destination:S.node;
+  strideModel.update(dt,W0?.nodes[ground],weather.grip);
   const pace=motion.tick(dt,filmOn||cyc.on?0:crossing?stride:walkV||stride,running(),INNER&&snow&&S&&deepSnow(ground),
-    cam.lean*.32,walking&&motion.held.size>0&&motion.speed>.1,remaining,weather.grip,free||crossing?axis:null);
+    cam.lean*.32,walking&&motion.held.size>0&&motion.speed>.1,remaining,weather.grip,free||crossing?axis:null,walking||free?strideModel.pace:1);
   travelSpeed=crossing?0:null;
   if(crossing?.render){
     const from=crossing.k;
@@ -2553,7 +2574,7 @@ function frame(now){
   echoStep=null;
   const look=STILL||(STARE&&STARE.andan&&STARE.held)?[0,0,0]:pose;
   if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);
-    const blur=motion.classic||filmOn ? 1 : motion.comfort||motion.name==='Stabil' ? 0 : walking ? .22 : 1;
+    const blur=motion.classic||filmOn ? 1 : motion.comfort||motion.name==='Stabil'||walking||glance ? 0 : 1;
     gl.uniform3f(U.mot,cam.mot[0]*blur,cam.mot[1]*blur,cam.mot[2]*blur);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);gl.uniform1f(U.natt,nattFront);
     gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}let A=streetView?.a||layer.A,B=streetView?.b||(layer.B.tex?layer.B:layer.A);
     let mixValue=layer.B.tex?cam.mix:0;
@@ -2564,7 +2585,7 @@ function frame(now){
     gl.uniform1f(U.mixv,mixValue);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
     gl.uniform4fv(U.roomsA,city.uniforms(S,motion.classic||filmOn?null:A.img,roomA));
     gl.uniform4fv(U.roomsB,city.uniforms(S,motion.classic||filmOn?null:B.img,roomB));
-    gl.uniform3fv(U.passageTone,streetView?.tone||[0,0,0]);
+    gl.uniform4fv(U.passageTone,streetView?.tone||[0,0,0,0]);
     const meter=meters.get(srcOf(A.img)),u=clamp(Math.floor((A.V[0]+cam.par[0]*.23)*16),0,15);
     const v=clamp(Math.floor((A.V[1]+cam.par[1]*.22)*9),0,8);
     const phoneLight=Number(!$('phone').hidden&&!motion.classic);
@@ -2576,7 +2597,7 @@ function frame(now){
     const strength=motion.classic||filmOn?0:motion.exposure;
     gl.uniform2f(U.adaptation,exposure.update(dt,luma,strength),phoneLight);
     gl.uniform1f(U.grain,FX.grain);gl.uniform1f(U.fade,cam.fade);gl.uniform1f(U.shake,cam.shake*(STILL||(!motion.classic&&motion.comfort)?0:motion.params[4]));bind(A,B);
-    mesh.draw(U,nearby?depthImages.get(A.dep):null,street.x*streetWeight,street.z*streetWeight);
+    mesh.draw(U,nearby&&A===layer.A?depthImages.get(A.dep):null,street.x*streetWeight,street.z*streetWeight);
   }
   drawSnow(dt,t,walkV||localWalk);if(!busy){placeSpots();redeclutter();}if(!$('card').hidden)placeDlg();
   requestAnimationFrame(frame);
@@ -2922,7 +2943,7 @@ cv.addEventListener('webglcontextlost',event=>{
   readyMs=performance.now();
   if(storageBlocked)$('introSmall').textContent='Sparningen kunde inte läsas. Automatisk sparning är pausad för att skydda tidigare spel. Du kan använda en sparkod.';
 })().catch(()=>recover('Stadskartan kunde inte laddas. Kontrollera anslutningen och försök igen.'));
-window.K13={get performance(){return stats()},get city(){return {level:S.city?.[S.node]||0,fade:city.fade,elapsed:city.elapsed,snow:weather.snowfall}},get direction(){return {played:echoes.played,recorded:echoes.recorded,time:echoes.history.time,cue:director.last,gain:exposure.gain}},get weather(){return {wind:weather.wind,coat:weather.coat,grip:weather.grip,patch:weather.patch,effort:weather.effort}},get winter(){return {visible:gear.show,tracks:gear.tracks.length,back:gear.lookingBack,model:false}},get street(){return {pan:cam.pan,matches:streetView?.matches,passage:crossing?.k??null,bridge:streetView?.bridge??null,enabled:streetMode(),x:street.x,z:street.z,inputs:street.inputs.size}},get movement(){return {speed:motion.speed,profile:motion.name,comfort:motion.comfort,held:motion.held.size,walking}},npc:{get s(){return {vg:S.f.vg,g:vg.g,os:osNode(),n:S.f.vgN||0,route:vg.route};},put:id=>{S.f.vg=id;vg.next=performance.now()+1e9;},go:()=>{vg.next=0;},os:()=>osRun(),ahead:id=>aheadOf(id)},wake,wakeUp:n=>wakeUp(n),get wk(){return {on:wk.on,sky:wk.sky};},gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
+window.K13={get performance(){return stats()},get city(){return {level:S.city?.[S.node]||0,fade:city.fade,elapsed:city.elapsed,snow:weather.snowfall}},get direction(){return {played:echoes.played,recorded:echoes.recorded,time:echoes.history.time,cue:director.last,gain:exposure.gain}},get weather(){return {wind:weather.wind,coat:weather.coat,grip:weather.grip,patch:weather.patch,effort:weather.effort}},get winter(){return {visible:gear.show,tracks:gear.tracks.length,back:gear.lookingBack,model:false}},get street(){return {profiles:streetView?.profiles,phase:gait.ph,material:strideModel.kind,pan:cam.pan,matches:streetView?.matches,passage:crossing?.k??null,bridge:streetView?.bridge??null,enabled:streetMode(),x:street.x,z:street.z,inputs:street.inputs.size}},get movement(){return {speed:motion.speed,profile:motion.name,comfort:motion.comfort,held:motion.held.size,walking}},npc:{get s(){return {vg:S.f.vg,g:vg.g,os:osNode(),n:S.f.vgN||0,route:vg.route};},put:id=>{S.f.vg=id;vg.next=performance.now()+1e9;},go:()=>{vg.next=0;},os:()=>osRun(),ahead:id=>aheadOf(id)},wake,wakeUp:n=>wakeUp(n),get wk(){return {on:wk.on,sky:wk.sky};},gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),
