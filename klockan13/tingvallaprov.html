@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tingvallagatan · Klockan 13</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b141a;color:#fff;font:15px system-ui}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}
+main{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(15px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(#041017aa,transparent 26%,transparent 68%,#041017ba)}
+header{display:flex;align-items:center;justify-content:space-between;width:min(100%,1200px);gap:10px;flex-wrap:wrap}
+small{font:bold 10px system-ui;color:#efc788;letter-spacing:2px}
+h1{font:normal clamp(22px,3vw,34px) Georgia;margin:3px 0}
+fieldset,nav{display:flex;gap:4px;padding:4px;margin:0;background:#09131ceb;border:1px solid #ffffff36;border-radius:26px}
+button{color:white;border:none;background:none;min-height:44px;padding:0 16px;font:600 14px system-ui;border-radius:24px;touch-action:manipulation;cursor:pointer}
+[aria-pressed=true],#go{background:#ffdfaa;color:#181e24}
+button:disabled{opacity:.55}button:active{opacity:.75}
+footer{width:min(100%,470px);text-align:center}
+input{width:100%;margin:0;height:38px;accent-color:#ffdfaa;cursor:pointer}
+nav button{flex:1;padding:0 6px}
+output{font:600 13px system-ui;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000;background:#09131cbb;padding:5px 12px;border-radius:20px}
+@media(max-width:540px){header{justify-content:center;text-align:center;gap:5px}h1{font-size:24px}button{padding:0 12px}}
+@media(max-height:430px){main{padding-block:6px}small{display:none}header{justify-content:space-between}input{height:27px}footer{width:min(75%,420px)}}
+</style>
+<canvas></canvas>
+<main>
+<header><div><small>KLOCKAN 13 · RÖRELSEPROV</small><h1>Tingvallagatan</h1></div>
+<fieldset aria-label="Bildföljd" disabled><button id="two" aria-pressed="false">A · Original</button><button id="four" aria-pressed="true">B · Två mellanbilder</button></fieldset></header>
+<footer>
+<output>Laddar gatan …</output>
+<input disabled type="range" min="0" max="3000" step="1" value="0" aria-label="Position längs gatan">
+<nav><button disabled id="reset">Till start</button><button disabled id="go">Gå</button><button disabled id="arrow">Framåtpil</button></nav>
+</footer></main>
+<script type="module">
+import {Movement} from './movement.mjs';
+import {Passage,Dissolve,registerViews,registration} from './passage.mjs';
+const $=q=>document.querySelector(q), canvas=$('canvas'), ctx=canvas.getContext('2d');
+const slider=$('input'),status=$('output'),go=$('#go'),arrow=$('#arrow');
+const mobile=matchMedia('(max-width: 950px) and (pointer:coarse)').matches||innerWidth<700;
+const width=mobile?1600:2720, suffix=mobile?'_m':'';
+const street=id=>'img/inner/'+id+suffix+'.jpg';
+async function load(url){
+  const img=new Image();img.src=url;await img.decode();return img;
+}
+const path=new Passage();
+let motion, mode='',last=0,raf=0,frames,original,trial,prev=-1,dissolve;
+const anchors=[[196/360,110/201],[351/600,185/338],[304/600,185/338],[187/360,111/201]];
+const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+function resize(){
+  const scale=Math.min(devicePixelRatio,2,width/Math.max(innerWidth,innerHeight));
+  canvas.width=Math.round(innerWidth*scale);canvas.height=Math.round(innerHeight*scale);
+  if(frames)paint();
+}
+function paint(dt=0){
+  const k=path.k,n=frames.length-1,i=Math.min(n-1,Math.floor(k*n)),p=k*n-i;
+  const aspect=canvas.width/canvas.height/(16/9);
+  function view(j){
+    const t=j===0?smooth(k/(n===1?.81:.26)):j===n?smooth((k-(n===1?.26:.75))/(n===1?.74:.25)):smooth((n*k-j+.75)/1.5);
+    const z=j===0?1+(n===1?.21:.12)*t:j===n?1/(1+(1/.98-1)*(1-t)):.98+.14*t;
+    const x=n===1?.5:anchors[j][0];
+    const w=Math.min(1,aspect)/(1.05*z),h=Math.min(1,1/aspect)/(1.05*z);
+    return [Math.max(w/2,Math.min(1-w/2,.5+(x-.5)*(1-1/z))),.55-.05/z,w,h];
+  }
+  const a=view(i),b=view(i+1);
+  const reg=n===1?registration('v142_158','v158_157',0,false,{}):{type:'reference',points:anchors.slice(i,i+2)};
+  registerViews(a,b,reg,p);
+  if(prev!==i||!mode){prev=i;dissolve=new Dissolve()}
+  const mix=dissolve.update(p,1,dt,true);
+  function draw(img,[x,y,w,h],alpha){
+    ctx.globalAlpha=alpha;
+    ctx.drawImage(img,(x-w/2)*img.width,(y-h/2)*img.height,w*img.width,h*img.height,0,0,canvas.width,canvas.height);
+  }
+  draw(frames[i],a,1);if(mix>0)draw(frames[i+1],b,mix);
+  slider.value=Math.round(k*3000);
+  status.textContent=(mode==='arrow'?'Framåtpil':mode?'Gång':k===1?'Framme':k?'Position':'Start')+' · '+Math.round(k*100)+' %';
+}
+function stop(){
+  cancelAnimationFrame(raf); mode='';go.textContent=path.k===1?'Gå igen':'Gå';arrow.disabled=false;
+}
+function tick(t){
+  const dt=Math.max(0,(t-last)/1000);last=t;
+  if(mode==='arrow')path.k=Math.min(1,path.k+dt/1.15);
+  else{
+    motion.tick(dt,1,false,false,false,false,1,1,[0,1,1]);
+    path.drive(dt,1,motion.meanSpeed);
+  }
+  paint(dt);
+  if(path.k===1){stop();paint()}else raf=requestAnimationFrame(tick);
+}
+function play(kind){
+  if(mode){stop();paint();return}
+  if(path.k===1)path.k=0;
+  motion=new Movement();mode=kind;last=performance.now();prev=-1;
+  go.textContent='Pausa';arrow.disabled=true;paint();raf=requestAnimationFrame(tick);
+}
+function choose(next){
+  frames=next;prev=-1;
+  $('#two').setAttribute('aria-pressed',frames===original);
+  $('#four').setAttribute('aria-pressed',frames===trial);
+  paint();
+}
+try{
+  resize();
+  original=await Promise.all([street('v142_158'),street('v158_157')].map(load));
+  const mid=await Promise.all([0,1].map(i=>load('t-'+i+'-'+width+'.webp'))).catch(()=>null);
+  trial=mid?[original[0],...mid,original[1]]:null;
+  choose(trial||original);
+  $('fieldset').disabled=slider.disabled=go.disabled=arrow.disabled=$('#reset').disabled=false;
+  $('#four').disabled=!trial;
+  if(!trial)$('#four').textContent='B · Saknar bilder';
+  $('#two').onclick=()=>choose(original);$('#four').onclick=()=>choose(trial);
+  go.onclick=()=>play('walk');arrow.onclick=()=>play('arrow');
+  slider.oninput=()=>{path.k=slider.value/3000;stop();paint()};
+  $('#reset').onclick=()=>{slider.value=0;slider.oninput()};
+  document.onvisibilitychange=()=>{if(document.hidden){stop();paint()}};
+  addEventListener('resize',resize);
+}catch(e){status.textContent='Kunde inte läsa gatan. Ladda om sidan.';console.error(e)}
+</script>
+</html>
