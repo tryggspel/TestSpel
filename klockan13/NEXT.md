@@ -1,5 +1,16 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
 
+## Fri gång och gatubyten
+
+Välj Realistisk och Gång i gatubilden. Prova [Tingvallagatan](./?prov=tingvallagatan) utan att flytta din sparade position. Håll spaken strax utanför dödzonen. Öka farten, gå snett och vänd sedan tvärt. Jämför samma sväng med och utan halka. Håll Z för att smyga med tangentbordet.
+
+- Spaken styr från nära noll till full fart. I Realistisk ger fullt utslag 78 procent av gångfarten i sidled och 72 procent bakåt. Löpfarten fasas in framåt. Diagonal styrning räknas som en enda riktning.
+- I gatubilden följer stegen den sträcka som faktiskt tillryggalagts. Vid riktningsbyte bromsar kroppen innan den tar fart åt andra hållet. Greppet påverkar kraften vid start, sväng och stopp. Snödjupet följer underlaget i den nya bilden efter halva passagen.
+- Släpp spaken mitt i ett manuellt gatubyte. Förflyttningen stannar genast. Backa tillbaka och kontrollera att plats och klocka är oförändrade. Nästa start ska vara mjuk även om reglaget bara släpptes ett ögonblick.
+- Ingen handske ritas vid gång eller löpning. Gångrytmen, underlaget och spelarens fart styr kamerans rörelse. Välj Stabil för att ta bort gungningen.
+
+Återställningspunkt före ändringen är 8d3e798. Kör även `LONG_WALK=1 node smoke.cjs` för två gatubyten med löpning, fotoläge och spak.
+
 ## Ljud i NEXT · Vem svarar?
 
 Välj Realistisk och Adaptiv skräck i NEXT. Spela helst i stereo på normal volym. Ledtrådarna går fortfarande att läsa med ljudet avstängt. Inga mikrofoner eller nya ljudfiler används.
@@ -83,9 +94,9 @@ weather.mjs simulerar vindbyar och snödrev utifrån tid, kamerariktning och exp
 ## Handskar, ljus och spår
 
 - Ingen ficklampa vid vanlig gång eller på kajen. Isflaken har ett separat ljussikte för hopp.
-- Prova profilen Realistisk på Kungsgatan. Vid gång och smyg är de fria händerna utanför bild. Vid löpning syns en lätt sluten hand åt gången kort i nederkanten. Handleden följer underarmen utan extra vridning. Ellen har vinröd jacka och Nattportieren en blågrön. Stabil tar bort pendlingen.
+- Prova profilen Realistisk på Kungsgatan. Båda rollernas händer ska vara utanför bild även med Shift nedtryckt.
 - Gå på en snöig gata, ta ett sidsteg och backa. Kängavtrycken följer stegen i den lokala vyn. De syns först när du backar och försvinner direkt ur synfältet när du går framåt. De finns kvar vid återbesök i upp till 90 sekunder. Högst 24 avtryck visas. Berättelsens barfotaspår är separata.
-- winter.mjs innehåller procedurgenererade 3D-modeller för förstapersonsvyn. Kroppsskuggan är en projicerad silhuett, anpassad till ljusdata, steg, sidoläge och höjd arm. Den visas där ljusunderlag finns i snöiga utomhusvyer. Fotspåren har en förenklad markprojektion.
+- Handmodellerna i winter.mjs finns kvar som fristående prov. Kroppsskuggan är en projicerad silhuett, anpassad till ljusdata, steg, sidoläge och höjd arm. Den visas där ljusunderlag finns i snöiga utomhusvyer. Fotspåren har en förenklad markprojektion.
 
 ## Kontroller
 
@@ -120,8 +131,8 @@ Sparningar, säkerhetskopior, meddelanden mellan roller och inställningar anvä
 Kör från katalogen klockan13 med Node 24.
 
 - SHOT_DIR=/tmp/gator node compare.cjs testar provlänkarna, gränssnittet på små skärmar, mellanbilder, backning, ankomst och att vanlig sparposition finns kvar. Kräver lokala bilder för provsträckorna samt Playwright och Chromium.
-- node movement.test.mjs kör 39 tester av riktning, spak, bildfrekvens, kamera, gränser, triangelnät, utrustning, ljus, fotspår, vind, halka och akustik.
-- node hands-smoke.cjs kontrollerar handmodellerna i WebGL vid 1280 × 590 och mäter översta synliga pixeln vid maximal pendling.
+- node movement.test.mjs kör 45 tester av riktning, spak, bildfrekvens, kamera, gränser, triangelnät, utrustning, ljus, fotspår, vind, halka och akustik.
+- node hands-smoke.cjs kontrollerar de fristående handmodellerna i WebGL vid 1280 × 590 och mäter översta synliga pixeln vid maximal pendling.
 - node audio-smoke.cjs renderar stegljud i OfflineAudioContext i Chromium och jämför kanalernas energi. Samma Playwright-krav gäller som för speltestet.
 - node smoke.cjs kräver Playwright och Chromium. Ange CHROME om binären ligger på annan plats än /usr/bin/chromium. Testet laddar lokala filer, använder platshållare för saknade bilder och blockerar extern trafik. Det kontrollerar väder, grepp med och utan Z, inställning av halka, vintermodellen, att lampknappen är borttagen, skuggan, fotspår, sidsteg och stopp på Kungsgatan, oförändrad klocka, gatubyte, pekspakens plats, sparning efter omladdning, profilval, simulerad spak och avbrutet pektryck på isen.
 

@@ -1,4 +1,4 @@
-import {profiles,sliders,stick} from './movement.mjs?v=53';
+import {profiles,sliders,stick} from './movement.mjs?v=86';
 
 export function install(m,allowed,send,reset,onOpen){
   const key='k13next:settings:1';

@@ -4,12 +4,18 @@ export class Passage {
   // Bromsa vid motstyrning. Släppt reglage ska alltid pausa direkt.
   direction=0;
   drive(dt,axis,speed){
-    if(!axis){this.direction=0;return null}
+    if(!axis){this.direction=0;this.paused=true;return null}
     const sign=Math.sign(axis);
-    if(!this.direction)this.direction=sign;
-    const k=1-Math.exp(-dt/.061);
-    this.direction+=(sign-this.direction)*k;
-    return this.step(dt,axis,speed*Math.max(0,this.direction*sign));
+    if(!this.direction&&!this.paused)this.direction=sign;
+    this.paused=false;
+    // Integrera bara den del av rörelsen som går åt önskat håll.
+    // Samma stoppsträcka vid hög och låg bildfrekvens, utan glid över gränsen.
+    const tau=.055,loss=1-this.direction*sign;
+    const start=loss>1?Math.min(dt,tau*Math.log(loss)):0;
+    const end=Math.exp(-dt/tau);
+    this.direction=sign*(1-loss*end);
+    const moving=dt-start-tau*loss*(Math.exp(-start/tau)-end);
+    return moving>0?this.step(moving,axis,speed):null;
   }
   step(dt,axis,speed){
     if(!axis||speed<=0)return null;

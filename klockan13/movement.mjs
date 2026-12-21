@@ -25,7 +25,7 @@ export function stick(x,y,dead=.22){
 export class Movement {
   constructor(){
     this.select('Realistisk');
-    this.speed=this.inertia=this.roll=this.velocity=this.depth=0;
+    this.meanSpeed=this.push=this.speed=this.inertia=this.roll=this.velocity=this.depth=0;
     this.clear();
   }
   select(name){
@@ -63,19 +63,32 @@ export class Movement {
     const h=this.latest;
     if(h?.dir==='ahead'){this.power=h.power;return h.dir}
   }
-  tick(dt,walk,run,deep,turn,continuing,remaining=1,grip=1){
+  tick(dt,walk,run,deep,turn,continuing,remaining=1,grip=1,axis=null){
     const [normal,sprint,accel,brake]=this.params;
     const h=this.latest;
     if(h) this.power=h.power;
     const power=this.slow?.5:.43+.57*this.power;
     let target=walk||continuing ? (walk<0?.8:run&&!this.slow?sprint:normal)*power : 0;
-    if(walk&&!h)target=Math.min(target,Math.sqrt(2*brake*remaining));
+    // I fri gång anges riktning och utslag separat. Låt även smyg börja vid noll.
+    if(axis&&!this.classic){
+      const [,forward,amount]=axis;
+      const front=run&&!this.slow?sprint:normal;
+      const side=normal*.78,back=normal*.72;
+      const limit=side+(forward>0?front-side:back-side)*forward*forward;
+      target=amount*(1.22-.22*amount)*(this.slow?.5:1)*limit;
+    }else if(walk&&!h)target=Math.min(target,Math.sqrt(2*brake*remaining));
     // Små delsteg håller fjädern stabil även vid låga bildfrekvenser.
     const n=Math.max(1,Math.ceil(dt*120)), d=dt/n;
+    this.meanSpeed=0;
     for(let i=0;i<n;i++){
       this.depth+=((deep?1:0)-this.depth)*(1-Math.exp(-4*d));
       const delta=target*(1-.28*this.depth)-this.speed;
-      const dv=clamp(delta,-brake*grip*d,accel*d);
+      // Kraft byggs upp under första delen av steget. Bromsen tar direkt.
+      const traction=axis ? (.55+.45*grip)*(1-.24*this.depth) : 1;
+      this.push=delta>0?Math.min(1,this.push+d*13):0;
+      const drive=axis?accel*traction*(.34+.66*this.push):accel;
+      const dv=clamp(delta,-brake*grip*d,drive*d);
+      this.meanSpeed+=(this.speed+.5*dv)/n;
       this.speed+=dv;
       this.velocity+=dv*.017-(95*this.inertia+16*this.velocity)*d;
       this.inertia+=this.velocity*d;

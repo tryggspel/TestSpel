@@ -3,7 +3,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 export class Street {
   constructor(){this.inputs=new Map();this.reset()}
   reset(){this.x=this.z=0;this.blocked=false;this.stop()}
-  stop(){this.inputs.clear();this.vx=this.vz=0}
+  stop(){this.inputs.clear();this.turning=false;this.vx=this.vz=0}
   input(key,value){
     if(value)this.inputs.set(key,value);
     else this.inputs.delete(key);
@@ -21,28 +21,36 @@ export class Street {
   }
   advance(dt,axis,speed,brake,grip=1){
     const [x,z,power]=axis;
-    if(power){
-      // På is följer sulan den tidigare riktningen en kort stund.
-      // Riktningsbyte tar en kort stund även på fast mark. Rakt fram styrs
-      // accelerationen av Movement, så två filter bromsar inte samma start.
-      const turn=this.vx*x+this.vz*z<.985*Math.hypot(this.vx,this.vz);
-      const dot=(this.vx*x+this.vz*z)/Math.max(.001,Math.hypot(this.vx,this.vz));
-      const tau=(turn ? .048+.027*(1-dot)*Math.min(1.5,speed) : 0)+(1-grip)/6;
-      const k=tau>0?1-Math.exp(-dt/tau):1;
-      this.vx+=(x*speed-this.vx)*k;this.vz+=(z*speed-this.vz)*k;
-    }else{
-      const k=Math.max(0,1-brake*grip*dt/Math.max(.001,Math.hypot(this.vx,this.vz)));
-      this.vx*=k;this.vz*=k;
+    // Integrera riktningsändringen i korta delsteg. Begränsa kraften i båda
+    // axlarna tillsammans så att en tvärvändning passerar genom stillastående.
+    const count=Math.max(1,Math.ceil(dt*120)),h=dt/count;
+    let distance=0;
+    for(let i=0;i<count;i++){
+      const vx=this.vx,vz=this.vz,old=Math.hypot(vx,vz);
+      const tx=power?x*speed:0,tz=power?z*speed:0;
+      const change=Math.hypot(tx-vx,tz-vz);
+      // Rak acceleration är redan integrerad i Movement. Släpp bromsar
+      // exakt till noll, även om stoppet infaller mitt i en bildruta.
+      if(power&&old&&vx*x+vz*z<old*.99999)this.turning=true;
+      const direct=power&&!this.turning;
+      const rate=brake*grip*(power?1.9:1);
+      const duration=direct?0:Math.min(h,change/rate);
+      const fraction=direct||change<=rate*h?1:rate*h/change;
+      if(fraction===1)this.turning=false;
+      this.vx=fraction===1?tx:vx+(tx-vx)*fraction;
+      this.vz=fraction===1?tz:vz+(tz-vz)*fraction;
+      const dx=this.vx*h+(vx-this.vx)*duration*.5;
+      const dz=this.vz*h+(vz-this.vz)*duration*.5;
+      const ox=this.x,oz=this.z;
+      this.x=clamp(ox+dx,-.85,.85);
+      this.z=clamp(oz+dz,-.42,1.65);
+      if(this.x!==ox+dx)this.vx=0;
+      if(this.z!==oz+dz)this.vz=0;
+      distance+=Math.hypot(this.x-ox,this.z-oz);
     }
-    const px=this.x,pz=this.z;
-    this.x=clamp(px+dt*this.vx,-.85,.85);
-    this.z=clamp(pz+dt*this.vz,-.42,1.65);
-    if(this.x!==px+dt*this.vx)this.vx=0;
-    if(this.z!==pz+dt*this.vz)this.vz=0;
     const exit=this.z>=1.65&&z>.5&&!this.blocked;
     if(exit)this.blocked=true;
     if(this.z<1.6)this.blocked=false;
-    const distance=Math.hypot(px-this.x,pz-this.z);
     return {exit,distance,moving:distance>1e-6};
   }
 }

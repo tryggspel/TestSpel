@@ -376,3 +376,65 @@ test('Nära snö förflyttas mer än avlägsna ytor för samma sidsteg',()=>{
   const shift=d=>.5-projectPoint(field(d),.5,.75,.03,0)[0];
   assert.ok(shift(205)>2.5*shift(55));
 });
+
+function walkAxis(axis,{hz=60,run=false,deep=false,slow=false,grip=1,time=1}={}){
+  const m=new Movement(),s=new Street(),dt=1/hz;
+  m.slow=slow;
+  for(let i=0;i<Math.round(hz*time);i++){
+    m.tick(dt,axis[1]<0?-1:1,run,deep,0,false,1,grip,axis);
+    s.advance(dt,axis,m.meanSpeed,m.params[3],grip);
+  }
+  return {m,s};
+}
+test('Spaken börjar nära noll och smyg går att dosera',()=>{
+  const speed=(v,slow)=>walkAxis([0,1,v],{slow}).m.speed;
+  assert.ok(speed(.01)<.013);
+  assert.ok(speed(.1,true)<speed(.3,true));
+  assert.equal(speed(1,true),.5);
+  assert.equal(speed(1,false),1);
+});
+test('Löpning kräver rörelse framåt. Diagonalens fart ändras kontinuerligt',()=>{
+  const speed=z=>walkAxis([Math.sqrt(1-z*z),z,1],{run:true}).m.speed;
+  assert.equal(speed(1),1.5);
+  assert.equal(speed(0),.78);
+  assert.equal(speed(-1),.72);
+  for(let i=-99;i<=100;i++)assert.ok(Math.abs(speed(i/100)-speed((i-1)/100))<.016);
+});
+test('Sämre fäste och djup snö förlänger starten',()=>{
+  const start=o=>walkAxis([0,1,1],{time:.2,...o}).s.z;
+  assert.ok(start({grip:.36})<start({}));
+  assert.ok(start({deep:true})<start({}));
+});
+test('Lika lång acceleration, inbromsning och sidledsförflyttning vid 30–120 Hz',()=>{
+  const samples=[30,60,120].map(hz=>{
+    const {s}=walkAxis([0,1,1],{hz,time:.6});
+    const start=s.z;
+    for(let i=0;i<hz/2;i++)s.advance(1/hz,[1,0,1],.78,5);
+    for(let i=0;i<hz;i++)s.advance(1/hz,[0,0,0],0,5);
+    return [start,s.x,s.z];
+  });
+  for(let i=0;i<3;i++)assert.ok(Math.max(...samples.map(v=>v[i]))-Math.min(...samples.map(v=>v[i]))<1e-8);
+});
+test('Ingen fartspik när en tvärvändning passerar noll',()=>{
+  for(const grip of [1,.36]){
+    const s=new Street();s.vz=1;s.z=.5;
+    for(let i=0;i<65;i++){
+      const before=s.vz;
+      s.advance(1/120,[0,-1,1],.72,5,grip);
+      assert.ok(Math.abs(s.vz-before)<=9.5*grip/120+1e-8);
+    }
+    assert.equal(s.vz,-.72);
+  }
+});
+test('Paus, mjuk omstart och vändning i samma passage oavsett bildfrekvens',()=>{
+  const points=[30,60,120].map(hz=>{
+    const p=new Passage();p.k=.47;
+    p.drive(.05,0,1);
+    assert.equal(p.k,.47);
+    for(let i=0;i<hz/5;i++)p.drive(1/hz,1,1);
+    assert.ok(p.k<.47+.2/1.65);
+    for(let i=0;i<hz/5;i++)p.drive(1/hz,-1,1);
+    return p.k;
+  });
+  assert.ok(Math.max(...points)-Math.min(...points)<1e-8);
+});
