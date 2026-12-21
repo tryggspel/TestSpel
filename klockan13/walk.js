@@ -1,12 +1,13 @@
+import {closeNight,wakeNight} from './natter.mjs?v=84';
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=83';
-import {ELLEN} from './ellen.js?v=next83';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=84';
+import {ELLEN} from './ellen.js?v=next84';
 import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
-import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=83';
+import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=84';
 const INNER=!/[?&](klassisk|steg2)\b/.test(location.search);
 if(INNER)installTrails(STEPS,WHY,ELLEN);
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -65,7 +66,7 @@ let S=blank();
 const BAK=SAVE+':bak';
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(o&&o.v===2&&o.f&&typeof o.f==='object'&&Array.isArray(o.inv))return o;}catch{}return null;}
 function fixSave(o){const s=Object.assign(blank(),o);restoreCity(s);for(const k of ['f','seen','visited','posts','pages','calls','k','imma','sms'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!Array.isArray(s.log))s.log=[];if(!Array.isArray(s.notes))s.notes=[];if(!(s.night>=1))s.night=1;if(!(s.t>=0))s.t=0;
-  if(!Object.hasOwn(W0.nodes,s.node))s.node=W0.nodes[START]?START:blankStart;if(s.done&&stage(s)<STEPS.length){s.done=false;s.resume=1;s.node=START;s.t=0;s.f={};}if(stage(s)>=STEPS.length&&!s.done){s.done=true;s.endAt=s.endAt||s.at||Date.now();}return s;}
+  if(!Object.hasOwn(W0.nodes,s.node))s.node=W0.nodes[START]?START:blankStart;if(s.done&&!s.k.slut&&stage(s)<STEPS.length){s.done=false;s.resume=1;s.node=START;s.t=0;s.f={};}if(stage(s)>=STEPS.length&&!s.done){s.done=true;s.endAt=s.endAt||s.at||Date.now();}return s;}
 function load(){
   if(trial)return fixSave({node:trial,k:{prolog:1},visited:{[trial]:1}});
   let pair;
@@ -2697,16 +2698,24 @@ function maybeEndNight(){if(S.done||nightEnding||S.t<NIGHT_LEN)return;if(busy||f
 async function endNight(){nightEnding=true;busy=true;route=[];routeGoal=null;routeBar();clearInterval(ringT);S.pend=null;$('btnPhone').classList.remove('ringing');clearSpots();
   AUDIO.toll(1,2,()=>{cam.glitch=1;cam.shake=.8;FX.flash=.35;});await wait(900);cam.fadeT=1;
   const n=S.night;await wait(1600);busy=false;
-  let endTxt=S.f.caught?(S.f.caughtTxt?'Klockan slår ett.':(ROLE.caught||CAUGHT_END)):NIGHT_END[n]||'Klockan slår ett.';
-  if(!gasOn(S)&&!S.f.caught){const mt=(ELLEN?ROLE.minns:MINNS)?.[n]?.(S);if(mt&&endTxt.split(/\n{2,}/).length<3)endTxt+='\n\n'+mt;}
-  if(gasOn(S)){S.k.gl=(S.k.gl||0)+1;S.k['gl'+n]=1;S.f.gasOk=1;endTxt=GAS_FAIL+'\n\n'+endTxt;save();}
+  const gas=gasOn(S),normal=!gas&&!S.f.caught;
+  const endTxt=gas?GAS_FAIL:S.f.caught?(S.f.caughtTxt?'Klockan slår ett.':(ROLE.caught||CAUGHT_END))
+    :closeNight(S,ELLEN,(ELLEN?ROLE.minns:MINNS)?.[n]?.(S));
+  if(gas){S.k.gl=(S.k.gl||0)+1;S.k['gl'+n]=1;S.f.gasOk=1;save();}
   showCard(endTxt,{after:async()=>{
-    S.night=n+1;S.t=ELLEN?13*60:0;S.f={};S.pend=null;S.node=START;
+    if(n>=13){if(!S.k.slut){S.k.slut='tid';S.k.timeout=1;}save();nightEnding=false;finish();return;}
+    S.night=n+1;S.t=ELLEN?13*60:0;S.pend=null;S.node=START;
     if(n===8)S.k.akt2=1;
-    if(n>=13){S.k.slut=S.k.slut||'tid';save();nightEnding=false;finish();return;}
+    S.f={vakna:1,spar:normal?n:0};
     save();busy=true;await show(START);busy=false;showClock();bedFor(START);if(!ELLEN){S.f.gst=S.night>=10?2:S.night>=6?1:0;}
     if(!ELLEN&&INNER)await wakeUp(S.night);else{cam.fadeT=0;AUDIO.toll(13,.45,i=>{cam.flick=.25;if(i===13){cam.glitch=.8;}});await wait(13*450+600);}
-    nightEnding=false;DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});}});}
+    nightEnding=false;showWake();}});}
+function showWake(){
+  DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';
+  showCard(wakeNight(S,ELLEN,NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken.'),{after:()=>{
+    delete S.f.vakna;delete S.f.spar;delete S.resume;save();hud();setTimeout(checkCall,2500);
+  }});
+}
 // det som spelet har lagt till i världen: hotellets reception (prologen) och köksfönstret hemma på Älvgatan
 function addStoryNodes(){for(const [id,v] of Object.entries(NODE_KIMG))if(W0.nodes[id])W0.nodes[id].kImg=v;const H=W0.nodes[HOME];if(!H)return;
   const yd=(a,b)=>Math.abs(((a.cam.yaw-b.cam.yaw)%360+540)%360-180);
@@ -2797,7 +2806,7 @@ async function begin(){
     const ms=AUDIO.toll(13,1.75,i=>{$('placeTime').textContent=i<13?'00:00':'00:13';cam.flick=.25;if(i===13){cam.glitch=.8;cam.fadeT=0;}});
     await wait(Math.max(ms,800)+400);
     DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard('Du vaknar på en bänk på Stora Torget. Kinden är kall mot träet.\n\nAlla klockor i stan har just slagit, och du räknade. <em>Tretton.</em>\n\nTorget är tomt. Men på bänken bredvid dig ångar en kaffekopp, och någonstans spelar en bilradio. Det låter som om det var fullt av folk för en sekund sedan.\n\nMitt på torget står någon. Helt stilla.\n\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser.</span>');
-  }else if(S.resume){delete S.resume;save();showClock();DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=ROLE.kick||'Bänken';showCard(NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken. Klockan har slagit tretton igen.',{after:()=>{hud();setTimeout(checkCall,2500);}});
+  }else if(S.resume||S.f.vakna){showClock();showWake();
   }else{showClock();setTimeout(()=>{if(S.pend!=null)startRing();else checkCall();if(S.t>=NIGHT_LEN)maybeEndNight();},2500);}
   setTimeout(()=>intro.hidden=true,2300);
 }

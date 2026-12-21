@@ -97,6 +97,28 @@ På samma webbplats i samma webbläsarprofil läser Ellen den senaste giltiga lo
 
 Kör node minnen.test.mjs och node vinter.test.mjs för förgreningarna. Kör node release-smoke.cjs för dialogval, sparning, vägval och tidsmarginal. Granska rytm och läsbarhet i hela genomspelningar före lansering.
 
+## NEXT · Vad följer med till nästa natt?
+
+Robin märker hur någon lär sig hans rörelser. Ellen hör sin egen röst bli använd utan hennes lov. Låt det vardagliga hinna kännas tryggt innan det sviker. Varje rad i tabellen beskriver vad som kan följa med från en spelad scen. Natt 13 avslutar bågarna.
+
+| Natt | Robin | Ellen |
+| --- | --- | --- |
+| 1 | Skorna i hallen är också skorna på hans fötter. | Telefonen går utan honom. |
+| 2 | En biljett gäller för två. | Spegeln håller kvar en rörelse. |
+| 3 | Barnet från Älvgatan varnar honom. | Tråden eller loppet följer med hem. |
+| 4 | En barnhand eller en barnröst svarar vid Utsikten. | Hon svarar högtalaren eller låter den vänta. |
+| 5 | En vuxen hand hjälpte till med teckningen. | Den oavslutade resan väcker frågan om han kom fram. |
+| 6 | Han prövar vem som styr repetitionen på operan. | Kartan eller skrattet hör ihop med radion. |
+| 7 | Rocken väcker ett kroppsligt minne. | Efterlysningen lämnar frågan om vem som följde barnet hem. |
+| 8 | Vem tar över räkningen? | Bänkens värme eller rattens vibrationer leder till tornet. |
+| 9 | Det nya tecknet kan läras in. Tystnaden låter henne andas. | Frågan finns kvar när den som ställde den försvinner. |
+| 10 | En melodi väcker ett minne av att sitta på någons axlar. | Tickandet flyttar in i kroppen. |
+| 11 | För första gången behöver pappa ett svar. | Hon försöker bryta filmens försprång på tretton sekunder. |
+| 12 | Någon tar över namnet i akten eller platsen efter den. | Handen lämnar pannan. Telefonen väntar på sista raden. |
+| 13 | Offret i Värmeverket krävs före tornet. Valet på operan återkommer i sluttexten. | Utropet från natt 4 återkommer innan hon väljer om hon ska tala. |
+
+I `natter.mjs` hämtas avslut och uppvaknande från samma scen. `f.vakna` ligger kvar i sparningen tills kortet stängts. `f.spar` anger föregående natt. Utan rätt upptäckt blir uppvaknandet neutralt. Gas och infångning har egna avslut. Äldre sparningar utan de nya valen tilldelas inget svar. `k.timeout` skiljer tidsbrist från beslutet att vänta. Kör `node natter.test.mjs` för båda rollerna.
+
 ## Sluten
 - **Ta över hammaren:** pappan går hem, Ellen minns inte Robin.
 - **Tillsammans:** kräver `gl < 3`, hallspegeln skriven och att elden inte tog Ellens röst. Det trettonde slaget kommer aldrig.
@@ -104,10 +126,10 @@ Kör node minnen.test.mjs och node vinter.test.mjs för förgreningarna. Kör no
 Epilogen är en film (`EPILOG`, `api.epilog`). Slutskärmen är kort och slutar med kroken till sommaren (`SOMMAR`): midsommardagen klockan tolv, fåglarna tystnar, klockan slår tretton.
 
 ## Ellens sida
-`?ellen` eller knappen på startskärmen. Egen sparplats (`klockan13:ellen:2`). Ellens manus finns i `ellen.js`, `vinter.mjs` och `minnen.mjs`. Ellen är Robins flickvän. Hennes pappa var kopian från 1958, så hon vet hur det ser ut när någon inte blinkar. Natt 7 hittar hon efterlysningen från 1999 i Stadsbibliotekets arkiv. Hennes slut läser Robins sparning (`klockan13:inner:3`): om Robin valde *Tillsammans* och Ellen säger namnet, svarar någon i tornet.
+`?ellen` eller knappen på startskärmen. Egen sparplats (`k13next:ellen:2`). Ellens manus finns i `ellen.js`, `vinter.mjs` och `minnen.mjs`. Ellen är Robins flickvän. Hennes pappa var kopian från 1958, så hon vet hur det ser ut när någon inte blinkar. Natt 7 hittar hon efterlysningen från 1999 i Stadsbibliotekets arkiv. Hennes slut läser Robins sparning (`k13next:inner:3`): om Robin valde *Tillsammans* och Ellen säger namnet, svarar någon i tornet.
 
 ## Sparplatser
-Robin `klockan13:inner:3` (ny ordning från 7 december 2026; den gamla `:2` lämnas orörd). Ellen `klockan13:ellen:2`.
+Robin `k13next:inner:3` (ny ordning från 7 december 2026; den gamla `:2` lämnas orörd). Ellen `k13next:ellen:2`.
 
 ## Filer
 - `story.js`: mål (`STEPS`), platser (`SPOTS`), statyn, VMA (`CALLS`), sms (`FEED`), anledningar (`WHY`), nattkort, slut. Ombyggnaden sist i filen.

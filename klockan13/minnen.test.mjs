@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {installTrails,sceneSpot} from './vinter.mjs?v=83';
-import {retained,bench,mirror,portierEnd,ellenEnd} from './minnen.mjs?v=83';
-import {STEPS,SPOTS,WHY,actEnd,ROLE} from './story.js?v=83';
+import {installTrails,sceneSpot} from './vinter.mjs?v=84';
+import {retained,bench,mirror,portierEnd,ellenEnd} from './minnen.mjs?v=84';
+import {STEPS,SPOTS,WHY,actEnd,ROLE} from './story.js?v=84';
 
 const variant=[
   ['sk_utsikten','handen','tryck','ropa'],['mb_teatern','tecken','dubbel','tyst'],
@@ -51,7 +51,7 @@ test('Nattportierens fyra kombinationer påverkar alla slut utan att ändra pris
   for(const slut of ['over','tillsammans','tid']){
     const endings=new Set();
     for(const handen of ['tryck','ropa'])for(const tecken of ['dubbel','tyst']){
-      const k={handen,tecken,hallord:'här',gl:0},a=dialogue();
+      const k={handen,tecken,f_verk:1,offer:'kaffet',hallord:'här',gl:0},a=dialogue();
       final.act({night:13,k},a);assert.equal(a.options.length,3);
       assert.match(a.text,handen==='tryck'?/hand|tryck/:/letade/);
       for(const block of [{gl:3},{offer:'rosten'},{hallord:''}]){
@@ -81,7 +81,7 @@ test('Akten följer Ellens anmälan även när spelaren öppnar sin kopia',()=>{
 test('Ellen möter följderna från båda platserna och räddar ett minne vid stark glömska',async()=>{
   globalThis.location={search:'?ellen'};
   globalThis.localStorage={getItem:id=>id.endsWith(':bak')?JSON.stringify({v:2,k:{handen:'tryck',tecken:'dubbel',slut:'tillsammans'},f:{},inv:[]}):'{'};
-  await import('./ellen.js?v=next83');
+  await import('./ellen.js?v=next84');
   assert.equal(ROLE.id,'ellen');
   checkPlaces([['e_lada','bibl','lada'],['e_halsduk','dom_port','jackan'],['e_rad','torg_ost','sistaraden'],['e_buss','kung_vast','bussen']]);
   const final=SPOTS.torget.find(x=>x.id==='final');

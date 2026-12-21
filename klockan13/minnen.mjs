@@ -26,6 +26,8 @@ export function decide(step,s,a,complete){
 }
 
 export function father(k){
+  if(k.offer==='handerna')return 'Du ser hans händer om kedjan. Du skulle aldrig ha känt igen dem.';
+
   if(k.handen==='tryck')return 'Du känner två tryck genom kedjan. ”Nu kan du släppa”, säger pappa. ”Vi är över.”';
   if(k.handen==='ropa')return '”Jag är här”, viskar du. ”Det vet jag väl”, säger pappa. ”Det var jag som letade.”';
   return '';
@@ -37,7 +39,13 @@ export function glass(k){
 }
 export function portierEnd(k){
   const words=[];
-  if(k.handen==='tryck')words.push(k.slut==='tillsammans'?'Pappa trycker din hand två gånger. Den här gången går ni över tillsammans.':'När hans hand försvinner ligger de två trycken kvar i din.');
+  if(k.timeout)return '';
+  if(k.scen==='vinka')words.push('På operan sänker en man handen. För en gångs skull väntar han på dig.');
+  if(k.scen==='stilla')words.push('På scenen rinner kaffet ännu över kanten. Ingen har ropat ”bryt”.');
+  if(k.offer==='kaffet')words.push('Du minns natten på bänken. Kaffet ångar, men det doftar ingenting.');
+  if(k.offer==='rosten')words.push('När du försöker minnas Ellens röst hör du bara din egen.');
+  if(k.offer==='handerna')words.push('Du försöker minnas pappas händer. Du ser bara länkarna i kedjan.');
+  else if(k.handen==='tryck')words.push(k.slut==='tillsammans'?'Pappa trycker din hand två gånger. Den här gången går ni över tillsammans.':'När hans hand försvinner ligger de två trycken kvar i din.');
   if(k.handen==='ropa')words.push(k.slut==='over'?'På väg ner genom tornet ropar pappa att han ska leta efter dig. Innan han når gatan har han glömt efter vem.':'”Jag är här”, ropar du. Pappa svarar innan ekot hinner tillbaka.');
   if(k.tecken==='dubbel')words.push(k.slut==='tillsammans'?'Du knackar två gånger. Ellen öppnar efter det första slaget.':k.slut==='over'?'Ellen vaknar med två fingrar mot väggen. Hon vet inte vem hon svarar.':'I hallen knackar han tre gånger. Ellen låter säkerhetskedjan sitta kvar.');
   if(k.tecken==='tyst')words.push(k.slut==='tillsammans'?'Du väntar vid dörren. ”Jag hör dig andas”, säger Ellen och öppnar.':k.slut==='over'?'Ellen lyssnar i pauserna mellan slagen. Hon har glömt varför.':'Någon knackar med din gamla rytm. Ellen håller andan tills det tystnar.');

@@ -1,4 +1,4 @@
-import {decide} from './minnen.mjs?v=83';
+import {decide} from './minnen.mjs?v=84';
 // Nya vägar läggs in först när rollen har valt manus. Inga scenindex i sparfilen.
 const ride=(node,kind,to,label,goal,why,action,alt)=>({node,kind,to,label,goal,why,action,alt});
 const bus=ride('kungsgatan','buss','sk_hallplatsen','Nattbussen','Kör linje 6 från Kungsgatan till Skutberget',

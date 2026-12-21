@@ -21,6 +21,22 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
+window.proveNight=()=>{
+  const before=S;
+  try{
+    const [node,id,night,word]=ELLEN?['mall_atrium','ropet',4,'brevinkastet']:['operan','fonstret',6,'Högerhanden'];
+    S={...blank(),node,night,k:{op1:1}};
+    useSpot(SPOTS[node].find(x=>x.id===id));
+    showBeat(DLG.beats.length-1);
+    document.querySelector('#choices button').click();
+    hideCard();
+    S.night++;S.f={vakna:1,spar:night};
+    S=fixSave(JSON.parse(JSON.stringify(S)));
+    showWake();
+    if(!DLG.beats.some(x=>x.html.includes(word)))throw Error('Fel uppvaknande '+word);
+    hideCard();
+  }finally{S=before;save()}
+};
 window.proveChoices=()=>{
          const click=i=>{
            showBeat(DLG.beats.length-1);
@@ -90,6 +106,7 @@ window.proveChoices=()=>{
   return p;
  }
  async function audit(p,expected){
+  await p.evaluate(()=>window.proveNight());
   for(const pre of [1,2]){
     const report=await p.evaluate(n=>window.nattprov(n),pre);
     console.log(expected,pre,JSON.stringify(report));

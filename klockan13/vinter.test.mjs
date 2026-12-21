@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {sceneSpot,land,installTrails,travelSteps} from './vinter.mjs';
 import {resaSpots,FARJA_RIDE,BUSS_STOPS} from './resa.js';
 import {savedState} from './runtime.mjs';
-import {norm} from './story.js?v=83';
+import {norm} from './story.js?v=84';
 
 const {nodes}=JSON.parse(readFileSync(new URL('./world-inner.json',import.meta.url)));
 const all=new Set();
@@ -69,7 +69,7 @@ test('Kartfilmen tar högst 16 steg. Promenaden behåller avståndet',()=>{
   assert.equal(travelSteps({x:0,z:0},{x:0,z:25},true),1);
 });
 test('Gatumålen får plats före tidshoppen utan att upprepa avklarade mål',async()=>{
-  const {STEPS}=await import('./story.js?v=83');
+  const {STEPS}=await import('./story.js?v=84');
   const steps=[...STEPS];
   installTrails(steps,{},false);
   const order=steps.map(s=>s.id);

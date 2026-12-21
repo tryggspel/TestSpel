@@ -1,4 +1,4 @@
-import {father,glass,portierEnd} from './minnen.mjs?v=83';
+import {father,glass,portierEnd} from './minnen.mjs?v=84';
 // KLOCKAN 13 · berättelsen. Akt I (prolog, natt 1–2), akt II (natt 3–8), akt III Tornet (natt 9–11), akt IV Tretton (natt 12–13).
 // Ton: stadsskräck. Folk som har försvunnit. Ingen förklarar något. Ingen säger sitt namn. Det spelaren förstår är det enda som följer med.
 // Robin Ek, nattportier på Stadshotellet. Ellen, Robins flickvän, väntar hemma på Älvgatan. Klockan slog tretton, och nu står något i hallen.
@@ -952,8 +952,15 @@ const NEW_SPOTS = {
       act:(s,a)=>{ s.k.op1=1; a.sfx('page'); a.note('Operan: affischen för i natt. Klockan 13, en natt i tretton akter. Alla roller spelas av Ingen');
         a.say('En affisch, nyuppsatt. Klistret är fortfarande blött. <em>KLOCKAN 13. En natt i tretton akter. Premiär i natt 00.13.</em>\n\nRollistan: Nattportieren. Ellen. Gestalten. Statyn. Rösten i radion. Mannen från 1999. Vid varje roll, där skådespelarens namn borde stå: <em>Ingen.</em>\n\nLängst ner, med mindre stil: <em>Föreställningen spelas tills publiken har gått. Publiken går inte.</em>'); }},
     {id:'fonstret', x:.506, y:.47, label:'Det tända fönstret', key:true, when:s=>s.night>=6&&s.k.op1&&!s.k.op2,
-      act:(s,a)=>{ s.k.op2=1; a.sfx('swell'); a.note('Operan: genom fönstret såg jag min natt spelas. Stadshotellets reception, 23.58. Den som spelade mig vände ryggen mot salongen hela tiden');
-        a.say('I det tända fönstret står någon, svart mot ljuset. Bakom den syns scenen: Stadshotellets reception. Klockan på väggen visar 23.58.\n\nBakom disken står någon i din jacka och skriver i gästboken. Han vänder hela tiden ryggen mot salongen.\n\n<!--fx:zoom-->Gestalten i fönstret har inte tittat på scenen en enda gång. Den tittar ner. På dig.'); }},
+      act:(s,a)=>{
+        const play=(code,line,note)=>{
+          if(s.k.op2)return;
+          s.k.op2=1;s.k.scen=code;a.sfx('swell');a.note('Operan. Min natt spelas på scenen. '+note);a.say(line);
+        };
+        a.choose('På scenen står receptionen på Stadshotellet. Klockan visar 23.58. Mannen bakom disken har din jacka. Han står med ryggen mot salongen.\n\nI fönstret står en kvinna. Hon tittar ner på dig och höjer långsamt handen.',
+          [['Vinka tillbaka',()=>play('vinka','Du höjer höger hand. Mannen på scenen vinkar med vänster.\n\nDu byter hand. Den här gången hinner han först.','Jag vinkade. Andra gången hann han före.')],
+           ['Stå alldeles still',()=>play('stilla','Mannen stelnar mitt i en rörelse. Kaffet fortsätter rinna över kanten på muggen.\n\n”Han brukar gå nu”, viskar någon bakom ridån.','Jag stod still. De fick avbryta föreställningen.')]]);
+      }},
   ],
   strand: [
     {id:'dorrarna', x:.5, y:.57, label:'Sista akten', key:true, when:s=>s.night>=7&&(s.k.op2||s.night>6)&&!s.k.op3,
@@ -1202,11 +1209,13 @@ ROAD.push(
     act:(s,a)=>a.choose('Nålen står i rött. Om du öppnar alla ventiler på en gång brinner Timmens andedräkt upp. Det tar något med sig.\n\nVad får elden ta?',
       [['Ellens röst',()=>F_VERK(s,a,'rosten')],['Kaffets doft',()=>F_VERK(s,a,'kaffet')],['Pappas händer',()=>F_VERK(s,a,'handerna')]])});
   const F_VERK=(s,a,k)=>{s.k.f_verk=1;s.k.offer=k;a.sfx('swell');a.note('Värmeverket, sista natten: jag lät elden ta '+{rosten:'Ellens röst',kaffet:'kaffets doft',handerna:'pappas händer'}[k]);
-    a.say('<!--fx:strike-->Du vrider alla tre på en gång. Elden slår upp så att hela hallen blir blå.\n\nNär det är över märker du inte vad som försvann. Bara att det fanns något där, och att det är tomt nu.');};
+    a.say('<!--fx:strike-->Du vrider alla tre på en gång. Elden slår upp så att hela hallen blir blå.\n\n'+{rosten:'Du minns vartenda ord Ellen sa i morse. Hur lät hon? Du får bara fram din egen röst.',kaffet:'Du minns första koppen på nattpasset. Värmen mot näsan. Sedan ingenting. Lika gärna hett vatten.',handerna:'Du minns hur pappa lärde dig knyta skorna. Snörena rör sig i luften av sig själva.'}[k]);};
   // tornet: de tolv slagen, och valet vid det trettonde
   const HJALP=[['kiosk','Telefonisten håller luckan till tornet stängd.'],['g3','Pojken från 1944 står i trappan och räknar högt, fel, med flit.'],['tal','Ingenjören håller klockan i rum 313 stilla.'],['st3','Bussen står kvar på Järnvägsgatan med motorn igång, som ett ljus.'],['op3','Skådespelerskan spelar sin sista scen en gång till, för att köpa tid.'],['sj2','Sjuksköterskan räknar tretton sekunder, som 1993.'],['ma2','Positivet spelar i Mariebergsskogen.'],['po1','Någon på Hamngatan stämplar en akt: Avslutad.']];
   const kanTillsammans=s=>(s.k.gl||0)<3&&!!s.k.hallord&&s.k.offer!=='rosten';
-  Object.assign(sp(TORN_U,'final_u'),{act:(s,a)=>{
+  const ready=s=>s.night===13&&!!s.k.f_verk&&!s.k.slut;
+  Object.assign(sp(TORN_U,'final_u'),{when:ready,act:(s,a)=>{
+    if(!ready(s))return;
     const answer=father(s.k);
     const h=HJALP.filter(([k])=>s.k[k]).map(x=>x[1]).slice(0,3).join(' ');
     a.choose('<!--fx:strike-->Klockan börjar slå. Ett. Två. Kedjan sliter i pappas händer.\n\n'+(h||'Ute i staden står de tolv på sina platser. Ingen av dem känner dig.')+'\n\n'+(answer?answer+' ':'')+'Vid det tolfte slaget glider hans händer. Det trettonde kommer.',
@@ -1229,7 +1238,7 @@ export const SOMMAR='<br><br><b>Midsommardagen, klockan tolv.</b><br>Fåglarna t
 const FINAL_END2 = s => ({
   over:'Du håller hammaren. Pappa är hemma efter tjugosju år. Ellen minns inte vem du var.',
   tillsammans:'Ni höll tillsammans, och Ellen sa ditt namn. Det trettonde slaget kom aldrig.',
-  tid:'Du väntade. Det trettonde slaget kom, och kopian i hallen blinkade.'}[s.k.slut]||'Klockan slog tretton.')+portierEnd(s.k)+SOMMAR;
+  tid:(s.k.timeout?'Tiden tog slut.':'Du väntade.')+' Det trettonde slaget kom, och kopian i hallen blinkade.'}[s.k.slut]||'Klockan slog tretton.')+portierEnd(s.k)+SOMMAR;
 // nattkorten följer den nya ordningen, och påstår inget som bilden på torget inte visar
 Object.assign(NIGHT_INTRO,{
   8:'Du vaknar på bänken.\n\nDu hör någon andas bakom bänken. Hon har stått där länge. Du vänder dig inte om.\n<span class="help">Natt 8 av 13.</span>',
