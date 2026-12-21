@@ -1,3 +1,4 @@
+import {createScore,mix,reflect} from './klang.mjs?v=85';
 // Syntetiskt ljud, inga ljudfiler: drönare, vind, kyrkklocka, glitch, steg, port, telefonsignal och viskningar.
 import {renderMuzak,reverse,createMallScene} from './mallmusic.js?v=2';
 import {createOLScene,createKyrkaScene,OL_PLACES,OL_SAY,KYRKA_PLACES,KYRKA_SAY,createOperaScene,OPERA_PLACES,OPERA_SAY,createHotelScene,HOTEL_PLACES,HOTEL_SAY,createResScene,RES_PLACES,RES_SAY,createRiverScene,RIVER_PLACES,RIVER_SAY} from './soundscapes.js?v=3';
@@ -7,6 +8,7 @@ const MALL={mall_ute:[.32,1100,.3],mall_gang:[.6,3200,.45],mall_atrium:[.9,7000,
 const MALL_SAY={tapeStop:'(musiken saktar in, som ett band som tar slut. Sedan tystnad.)',chime:'(ding-dong i högtalarna. Ingen säger något. Någon står vid mikrofonen och väntar.)',forwards:'(låten spelar framlänges nu. Långsamt. Som om den har hittat rätt håll.)'};
 
 export function createAudio(){
+  let environment,score;
   let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null,bed=null,hush=1,crossNext=0,mf=null;
   const bedO={indoor:false,night:1,street:0,cross:0};
   const now=()=>ctx.currentTime;
@@ -15,7 +17,9 @@ export function createAudio(){
     if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
     master=ctx.createGain();master.gain.value=muted?0:.9;
     comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;mf=ctx.createBiquadFilter();mf.type='lowpass';mf.frequency.value=20000;mf.Q.value=.5;master.connect(mf);mf.connect(comp);comp.connect(ctx.destination);
-    amb=ctx.createGain();amb.gain.value=0;amb.connect(master);amb.gain.linearRampToValueAtTime(1,now()+6);
+    environment=ctx.createGain();environment.connect(master);
+    score=createScore(ctx,master,environment,tone,nz);
+    amb=ctx.createGain();amb.gain.value=0;amb.connect(environment);amb.gain.linearRampToValueAtTime(1,now()+6);
     // drönare: två lågt stämda sågtänder genom lågpass, långsamt andande
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;lp.Q.value=.7;const dg=ctx.createGain();dg.gain.value=.06;lp.connect(dg);dg.connect(amb);
     for(const f of [41.2,41.9,61.7]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();}
@@ -339,7 +343,7 @@ export function createAudio(){
   function play(name,arg){try{if(!ctx)return;if(MUS[name])return MUS[name](arg);if(BIG[name])return BIG[name](arg);if(SFX[name])return SFX[name](arg);({glitch,steps,door,lantern,whisper,tick,step,chain,grunt}[name]||(()=>{}))(arg);}catch(e){console.warn('[ljud]',name,e);}}
   // ---------- Mitt i City: gallerians musik, baklänges ----------
   let mall=null,mallP=null,scene=null,mallT=0,onSay=null;
-  function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,master,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}
+  function initMall(){if(mallP)return mallP;mallP=(async()=>{const fwd=await renderMuzak(ctx.sampleRate);mall=createMallScene(ctx,environment,{fwd,rev:reverse(fwd)});return mall;})().catch(e=>{console.warn('[mall]',e);mallP=null;});return mallP;}
   // O'Learys och Domkyrkan: egna ljudmiljöer med egna händelser
   const SC={ol:{places:OL_PLACES,say:OL_SAY,make:createOLScene,pick:id=>id==='ol_bowl'?['pins','silence','pins']:id==='ol_bar'?['goal','silence','goal']:['silence','goal','pins']},
             kyrka:{places:KYRKA_PLACES,say:KYRKA_SAY,make:createKyrkaScene,pick:id=>id==='torg_ost'||/^v/.test(id)?['choir']:['choir','wind','choir','toll']},
@@ -348,7 +352,7 @@ export function createAudio(){
             res:{places:RES_PLACES,say:RES_SAY,make:createResScene,pick:id=>id==='residenset'?['unwind','hum']:[]},
             river:{places:RIVER_PLACES,say:RIVER_SAY,make:createRiverScene,pick:id=>['boom','horn','call']}};
   const scP={},scObj={};let scT=0;
-  function sceneOf(k){if(!scP[k])scP[k]=SC[k].make(ctx,master).then(o=>scObj[k]=o).catch(e=>{console.warn('[scen '+k+']',e);delete scP[k];});return scP[k];}
+  function sceneOf(k){if(!scP[k])scP[k]=SC[k].make(ctx,environment).then(o=>scObj[k]=o).catch(e=>{console.warn('[scen '+k+']',e);delete scP[k];});return scP[k];}
   async function setOther(id){clearTimeout(scT);const act=[];
     for(const k in SC){if(SC[k].places[id]){act.push(k);sceneOf(k).then(o=>{if(o&&scene===id)o.setPlace(id);});}else if(scObj[k])scObj[k].setPlace(null);}
     const evs=act.flatMap(k=>SC[k].pick(id).map(e=>[k,e]));if(!evs.length)return;
@@ -358,7 +362,14 @@ export function createAudio(){
     if(!p){if(mall)mall.setPlace(0,1000,.3);clearTimeout(mallT);return;}
     const m=await initMall();if(!m||scene!==id)return;m.setPlace(p[0],p[1],p[2]);
     clearTimeout(mallT);const next=()=>{mallT=setTimeout(()=>{if(!MALL[scene]||muted){next();return;}const ev='chime';m[ev]();onSay?.(MALL_SAY[ev]);next();},22000+Math.random()*26000);};next();}
-  function setMuted(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:.9,now(),.1);if(fxb)fxb.gain.setTargetAtTime(m?0:1,now(),.1);}
+  function setMuted(m){
+    muted=m;
+    if(m)score?.clear();
+    for(const [node,level] of [[master,.9],[fxb,1]])if(node){
+      node.gain.cancelScheduledValues(now());
+      node.gain.setTargetAtTime(m?0:level,now(),.04);
+    }
+  }
   // skriken: de enda ljudfilerna, ett skrik långt borta som ekar mellan husen
   const sbuf={};async function scream(i){if(!ctx||muted)return;try{const k=i||1+Math.floor(Math.random()*3);if(!sbuf[k])sbuf[k]=await ctx.decodeAudioData(await (await fetch('snd/skrik'+k+'.mp3')).arrayBuffer());
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
@@ -366,20 +377,20 @@ export function createAudio(){
   // Separat signalväg för staden. Låt dialog, steg och telefon behålla sitt stereoläge.
   function street({kind,pan,distance,blocked}){
     if(!ctx||muted)return;
-    const t=now()+distance/343;
+    const room=kind==='mooring'?'water':bedO.room||'street';
+    const sound=mix(room,distance,blocked);
+    const t=now()+sound.delay;
     const source=ctx.createGain(),wall=ctx.createBiquadFilter();
-    wall.type='lowpass';wall.frequency.value=blocked?1050:3100;
+    wall.type='lowpass';wall.frequency.value=Math.min(blocked?1050:3100,sound.cutoff);
     source.gain.value=1/(1+distance*.043);
     source.connect(wall);
     const stereo=ctx.createStereoPanner?.();
     if(stereo){
       stereo.pan.setValueAtTime(pan,t);
       if(kind==='engine')stereo.pan.linearRampToValueAtTime(-pan*.7,t+4);
-      wall.connect(stereo);stereo.connect(master);
-    }else wall.connect(master);
-    const delay=ctx.createDelay(.3),bounce=ctx.createGain();
-    delay.delayTime.value=blocked?.094:.155;bounce.gain.value=blocked?.16:.08;
-    wall.connect(delay);delay.connect(bounce);bounce.connect(master);
+      wall.connect(stereo);stereo.connect(environment);
+    }else wall.connect(environment);
+    reflect(ctx,wall,environment,sound);
     if(kind==='latch'){
       nz(t,.13,910,1.8,.15,source);
       tone(t+.045,206,.17,.036,source);
@@ -402,8 +413,13 @@ export function createAudio(){
   }
   function background(hidden){
     if(!ctx||ctx.state==='closed')return;
+    if(hidden)score?.clear();
     if(hidden)ctx.suspend?.().catch(()=>{});
     else if(ctx.state!=='running')ctx.resume?.().catch(()=>{});
   }
-  return {background,street,setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+  return {
+    motif:cue=>{if(!muted&&score&&cue)score.play(cue);},
+    aim:position=>score?.follow(position),
+    clearMotif:()=>score?.clear(),
+    background,street,setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

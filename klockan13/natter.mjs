@@ -120,3 +120,24 @@ export function wakeNight(s,isEllen,original){
   const fallback=isEllen?'Du vaknar i hallen. 00.13.':'Du vaknar på bänken. Kaffet ångar igen.';
   return [original.match(/^<b>.*?<\/b>/)?.[0],line||fallback,original.match(/<span class="help">.*?<\/span>/)?.[0]].filter(Boolean).join('\n\n');
 }
+
+// Låt repliken styra ljudet. Ingen signal om en upptäckt saknas eller om
+// natten avbröts. En del övergångar får förbli helt utan extra ljud.
+export function nightSound(s,isEllen,waking=false){
+  const n=waking?s.f.spar:s.night,k=s.k;
+  if((waking&&n!==s.night-1)||!pair(n,k,isEllen))return null;
+  const motifs=isEllen?
+    [null,null,'still',k.strand==='tyg'?'still':'breath',k.utrop==='svara'?'relay':'breath',null,
+      k.kvarn==='karta'?'paper':'breath','relay','chain','still',null,'still','breath']:
+    [null,null,'paper','relay',k.handen==='tryck'?'pair':'still',null,
+      k.scen==='vinka'?'pair':'still',null,'breath',k.tecken==='dubbel'?'pair':'breath','tune','still',null];
+  if(!waking)return motifs[n];
+  if(isEllen)return ({1:'still',4:k.utrop==='svara'?'relay':'breath',6:'relay',8:'chain',11:'relay',12:'still'})[n]||null;
+  return ({2:'paper',4:'still',6:'still',9:k.tecken==='dubbel'?'third':'tune',12:'still'})[n]||null;
+}
+
+export function finalSound(k,ellen){
+  if(ellen)return k.utrop==='svara'?'relay':k.utrop==='tiga'?'still':null;
+  if(k.handen==='tryck')return k.offer==='handerna'?'still':'pair';
+  return k.pappa?'chain':null;
+}

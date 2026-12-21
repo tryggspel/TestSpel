@@ -22,7 +22,8 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
 window.proveNight=()=>{
-  const before=S;
+  const before=S,play=AUDIO.motif,heard=[];
+  AUDIO.motif=cue=>{heard.push(cue.kind);play(cue)};
   try{
     const [node,id,night,word]=ELLEN?['mall_atrium','ropet',4,'brevinkastet']:['operan','fonstret',6,'Högerhanden'];
     S={...blank(),node,night,k:{op1:1}};
@@ -32,10 +33,13 @@ window.proveNight=()=>{
     hideCard();
     S.night++;S.f={vakna:1,spar:night};
     S=fixSave(JSON.parse(JSON.stringify(S)));
+    S.node=START;
     showWake();
+    showBeat(0);
+    if(heard.length!==1||heard[0]!== (ELLEN?'relay':'still'))throw Error('Fel ljud vid uppvaknandet '+heard);
     if(!DLG.beats.some(x=>x.html.includes(word)))throw Error('Fel uppvaknande '+word);
     hideCard();
-  }finally{S=before;save()}
+  }finally{AUDIO.motif=play;S=before;save()}
 };
 window.proveChoices=()=>{
          const click=i=>{

@@ -1,5 +1,19 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
 
+## Ljud i NEXT · Vem svarar?
+
+Välj Realistisk och Adaptiv skräck i NEXT. Spela helst i stereo på normal volym. Ledtrådarna går fortfarande att läsa med ljudet avstängt. Inga mikrofoner eller nya ljudfiler används.
+
+- Robin kan känna igen de två trycken från Skutberget i tornet. Om elden tog minnet av händerna sjunker omgivningen undan i stället. Lyssna även efter den tredje knackningen vid uppvaknandet efter natt 9.
+- Ellen kan känna igen högtalarens relä efter sitt svar natt 4. Om hon teg blir det i stället en paus i finalen.
+- Under natt 7–12 kan urverket ersätta ett vanligt stadsljud inom 280 kartmeter från Domkyrkan. Stanna utomhus i centrum utan automatisk vägledning och vrid vyn långsamt när kedjan sträcks. Regissören lämnar plats åt fotstegsekot och pågående händelser. Ljudet är ingen vägbeskrivning och behöver inte höras varje natt.
+
+I `klang.mjs` beräknas riktningen från kartans kameravinkel och en uppskattad blickvinkel. Avstånd påverkar starttid, styrka och diskant. Snö, gata, bostad, stenrum och vatten har olika tidiga reflexer. Det är en förenklad stereomodell. Byggnadernas geometri har inte mätts upp. Endast tornet följer blicken under pågående ljud. Övriga motiv positioneras vid start.
+
+`natter.mjs` väljer motiv efter roll och upptäckter. `audio.js` sänker miljön för sig så att steg, telefon och berättelsens signaler kan höras. Paus, avbrutet kort och tyst läge tonar ut pågående motiv. Tidigare schemalagda volymändringar får inte bryta tyst läge.
+
+Kör `node klang.test.mjs`, `node audio-smoke.cjs` och `node release-smoke.cjs`. Det andra provet mäter ljudvågor i Chromium. Kontrollera även med riktiga hörlurar och telefonhögtalare före lansering. Jämför vänster och höger, växla tyst läge under en paus och hoppa över en replik innan nästa knackning.
+
 ## Nya vägar genom vintern
 
 Se [berättelsen och de sju färderna](STORY.md#next--vägar-genom-vintern). Spela Nattportieren natt 4, 7, 9 och 10 samt Ellen natt 3, 6 och 8. Redan passerade nätter behöver inte göras om. Återställningspunkt före berättelseändringarna är 34d88f4.

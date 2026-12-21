@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {closeNight,wakeNight} from './natter.mjs?v=84';
+import {closeNight,wakeNight} from './natter.mjs?v=85';
 import {NIGHT_INTRO,SPOTS,actEnd,ROLE,MINNS} from './story.js?v=84';
 
 const routes=[
