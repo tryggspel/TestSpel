@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
-const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium'});
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader'],executablePath:process.env.CHROME||'/usr/bin/chromium'});
 try{
 await Promise.all([[1280,720],[390,844],[844,390],[320,568]].map(async([width,height])=>{
 const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
