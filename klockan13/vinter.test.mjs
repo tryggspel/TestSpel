@@ -68,3 +68,18 @@ test('Kartfilmen tar högst 16 steg. Promenaden behåller avståndet',()=>{
   assert.equal(travelSteps({x:0,z:0},{x:0,z:1500},true),16);
   assert.equal(travelSteps({x:0,z:0},{x:0,z:25},true),1);
 });
+test('Gatumålen får plats före tidshoppen utan att upprepa avklarade mål',async()=>{
+  const {STEPS}=await import('./story.js?v=81');
+  const steps=[...STEPS];
+  installTrails(steps,{},false);
+  const order=steps.map(s=>s.id);
+  assert.equal(new Set(order).size,steps.length);
+  for(const [id,before,night] of [
+    ['r_racket','spegling',2],['r_porten','spegling',2],
+    ['r_bodar','kiosk',3],['r_vita','kiosk',3],['r_pyramid','g1',5]
+  ]){
+    const index=order.indexOf(id);
+    assert.ok(index>order.indexOf(night===2?'ett':'ett'+(night-1))&&index<order.indexOf(before),id);
+    assert.ok(steps[index].done({night,k:{[id]:1}}));
+  }
+});

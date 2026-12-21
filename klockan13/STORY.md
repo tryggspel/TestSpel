@@ -86,3 +86,17 @@ Robin `klockan13:inner:3` (ny ordning från 7 december 2026; den gamla `:2` läm
 - `ellen.js`: Ellens sida.
 - `walk.js`: motorn, filmerna, epilogen, glömskan.
 - `lore.js`: telefonerna i snön, efterlysningarna, ekon.
+
+### Tidsmarginal i NEXT
+
+På natt 2 följer spelaren räcket och porttelefonen innan älven visar den riktiga staden 00.45. På natt 3 ryms julmarknaden och de vita lyktorna före kiosksamtalet 00.42. På natt 5 börjar tickandet i stenpyramiden innan spåren visar sig 00.20. Scenerna känns igen på sina sparade id:n. Filmerna väljs efter uppgift, så omflyttningen ändrar inte vilken plats som presenteras.
+
+Kör node release-smoke.cjs. Provet använder nattprov.cjs i den isolerade testfliken. Det räknar på 13 nätter, två roller och ett respektive två inledande steg vid en längre kartresa. Det provar vägval med dörrvillkor, kända tidshopp, gaslarm och planerade resor. Scener antas vara lösta på första försöket. Provet simulerar varken fri utforskning eller alla följder av att misslyckas.
+
+| Natt för Nattportieren | Senaste beräknade sluttid före flytt | Efter flytt |
+| --- | --- | --- |
+| 2 | 00.57.45 | 00.48.45 |
+| 3 | 00.58.15 | 00.51.15 |
+| 5 | 00.55.15 | 00.50.45 |
+
+Tiderna anger spelklockan efter sista målet före nattens avslutning. Det är fortfarande viktigt att prova en missad avgång, omvägar till fots, återstart och spel utan vägledning.

@@ -6,7 +6,7 @@ import {ELLEN} from './ellen.js?v=next81';
 import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
-import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=81';
+import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=82';
 const INNER=!/[?&](klassisk|steg2)\b/.test(location.search);
 if(INNER)installTrails(STEPS,WHY,ELLEN);
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -2582,7 +2582,7 @@ const PROLOG={shots:[
   {img:'kungsgatan',dur:5.4,a:[.46,.5,1.0],b:[.54,.5,1.08],x:[-.012,.012],d:[0,.1],sub:'Du räknar slagen. Du kan inte låta bli.',subAt:.5},
   {img:'torget',dur:7.4,a:[.5,.55,1.18],b:[.5,.5,1.0],d:[.16,0],title:{h:'Klockan 13',p:'Karlstad',at:3.2,len:3.8}}]};
 // När en del av natten är klar: en kort film om vart du ska. Gatan du ska ta dit (med namnet) och sedan platsen, med uppgiften.
-const FILM_STAGES={1:1,3:1,7:1};for(const id of ['kiosk','jakt','g1','nyckel','sangimma','tror'])FILM_STAGES[STEPS.findIndex(x=>x.id===id)]=1;
+const filmSteps=new Set(ELLEN?['e_fonster','e_telefon','e_imma']:['glas','hem','spegling','kiosk','jakt','g1','nyckel','sangimma','tror']);
 function chapterFilm(st){const gid=GOAL_NODE[st],G=gid&&W0.nodes[gid];if(!G||gid===S.node)return null;
   const p=routeTo(gid),shots=[];
   if(p&&p.length>2){const gl=glimpses(p,2),id=gl[Math.floor((gl.length-1)/2)];
@@ -2592,7 +2592,7 @@ function chapterFilm(st){const gid=GOAL_NODE[st],G=gid&&W0.nodes[gid];if(!G||gid
 // en ny del av natten börjar: visa filmen en gång, när inget annat pågår
 function checkFilm(){if(!INNER||!W0)return;const st=stage(S);if(S.fs==null){S.fs=st;save();return;}if(st<=S.fs)return;
   if(filmOn||busy||nightEnding||revealing||!$('card').hidden||S.pend!=null&&$('btnPhone')?.classList.contains('ringing')){setTimeout(checkFilm,1500);return;}
-  S.fs=st;save();const F=FILM_STAGES[st]&&chapterFilm(st);if(F)setTimeout(()=>{if(!busy&&!filmOn&&!nightEnding&&$('card').hidden)playFilm(F);else{S.fs=st-1;save();setTimeout(checkFilm,1500);};},700);}
+  S.fs=st;save();const F=filmSteps.has(STEPS[st]?.id)&&chapterFilm(st);if(F)setTimeout(()=>{if(!busy&&!filmOn&&!nightEnding&&$('card').hidden)playFilm(F);else{S.fs=st-1;save();setTimeout(checkFilm,1500);};},700);}
 if(INNER){const fb=document.createElement('div');fb.id='filmBox';fb.hidden=true;fb.innerHTML='<i class="barT"></i><i class="barB"></i><div id="filmTitle"></div><button type="button" id="filmSkip">Hoppa över</button><div id="countBox" hidden><small>'+(ROLE.countLabel||'Räkna slagen')+'</small><b id="countN">0</b></div>';document.body.append(fb);
   fb.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#filmSkip')){filmSkip=true;return;}if(counting){countTap();return;}if(filmOn)filmSkip=true;});
   const st=document.createElement('style');st.textContent='#filmBox{position:fixed;inset:0;z-index:45;pointer-events:auto}#filmBox[hidden]{display:none}#filmBox i{position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform .7s ease}#filmBox .barT{top:0;transform:translateY(-100%)}#filmBox .barB{bottom:0;transform:translateY(100%)}#filmBox.in .barT,#filmBox.in .barB{transform:none}#filmTitle{position:absolute;left:0;right:0;top:40%;text-align:center;opacity:0;transition:opacity 1.2s;text-shadow:0 2px 20px #000,0 0 4px #000}#filmTitle.in{opacity:1}#filmTitle small{display:block;font:600 10px/1 system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#e8b66a;margin-bottom:12px}#filmTitle b{display:block;font:400 clamp(34px,8vw,64px)/1.05 Georgia,serif;letter-spacing:.02em;color:#f1ece2}#filmTitle em{display:block;margin:12px auto 0;max-width:min(520px,84vw);font:italic 400 clamp(15px,2.2vw,20px)/1.35 Georgia,serif;color:rgba(233,228,216,.85)}#filmSkip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(11vh + 12px);font:600 10px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(233,228,216,.7);background:rgba(0,0,0,.35);border:1px solid rgba(233,228,216,.25);border-radius:999px;padding:9px 13px}body.filming #hud,body.filming #mapBox,body.filming #spots,body.filming #routeBar,body.filming #inv,body.filming #toast{visibility:hidden}body.filming #sub{z-index:46;bottom:calc(11vh + 54px)}';document.head.append(st);}

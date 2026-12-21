@@ -19,7 +19,7 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
     const file=process.env.BASE_DIR&&/\.(js|mjs|css|html)$/.test(path)?process.env.BASE_DIR+'/'+path:path;
     if(path==='walk.js'&&!process.env.BASE_DIR){
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
-      return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+
+      return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
 window.readOffice=async ()=>{
          const step=STEPS[stage(S)];
@@ -65,6 +65,15 @@ window.readOffice=async ()=>{
   return p;
  }
  async function audit(p,expected){
+  for(const pre of [1,2]){
+    const report=await p.evaluate(n=>window.nattprov(n),pre);
+    console.log(expected,pre,JSON.stringify(report));
+    assert.deepEqual(report.errors,[]);
+    assert.equal(report.minutes.length,13);
+    for(const [index,minutes] of report.minutes.entries()){
+      assert.ok(minutes>0&&minutes<60,expected+' natt '+(index+1)+' tog '+minutes+' minuter');
+    }
+  }
   const summary=await p.evaluate(async()=>{
     const {first,role,nodes,goals,start}=inspectRoutes();
     const seen=new Set([start]),bad=[];

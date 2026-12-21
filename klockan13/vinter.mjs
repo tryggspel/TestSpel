@@ -76,6 +76,18 @@ const questions={
  ih_bryggudden:['Vilken del av foten satte du ner på bron?', ['hälen','halen','satte ner hälen','jag satte ner hälen','bara hälen'],'Hälen.']
 };
 export function installTrails(steps,why,ellen){
+  // Lägg utforskningen före klockslagen. Äldre sparningar hittas via samma mål-id.
+  if(!ellen){
+    for(const [anchor,ids] of [['spegling',['r_racket','r_porten']],['kiosk',['r_bodar','r_vita']],['g1',['r_pyramid']]]){
+      if(!steps.some(x=>x.id===anchor))continue;
+      for(const id of ids){
+        const index=steps.findIndex(x=>x.id===id);
+        if(index<0)throw Error('Gatumål saknas '+id);
+        const [scene]=steps.splice(index,1);
+        steps.splice(steps.findIndex(x=>x.id===anchor),0,scene);
+      }
+    }
+  }
   for(const trail of trails){
     if(!!trail.ellen!==ellen)continue;
     const {night}=trail;
