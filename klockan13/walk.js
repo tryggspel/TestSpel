@@ -1,12 +1,12 @@
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=81';
-import {ELLEN} from './ellen.js?v=next81';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_END,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=83';
+import {ELLEN} from './ellen.js?v=next83';
 import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
-import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=82';
+import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=83';
 const INNER=!/[?&](klassisk|steg2)\b/.test(location.search);
 if(INNER)installTrails(STEPS,WHY,ELLEN);
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -1915,6 +1915,13 @@ const api={
   ask:(txt,answers,ok,wrong)=>showCard(txt,{answers:answers==='*'?'*':answers.map(norm),ok,wrong}),
   choose:(txt,choices)=>showCard(txt,{choices}),
   note:t=>note(t),save,
+  ellenReport:()=>{
+    const key='k13next:ellen:2';
+    try{
+      const k=readPair(localStorage,key,key+':bak',parseSave).best?.k;
+      return k?.e_anm?'signed':k?.e_anmalan?'blank':null;
+    }catch{return null}
+  },
   office:finish=>showCard('',{beats:[
     {kind:'nar',html:'Telefonen vibrerar. En bild från Hamnkontoret. Den är tagen i morgon.'},
     {kind:'page',html:'<span class="pg photo"><img src="img/hamnkontoret.webp" style="max-height:48vh;width:auto;max-width:76vw" alt="Hamnkontoret med en röd brevlåda under fönstret"></span>'},

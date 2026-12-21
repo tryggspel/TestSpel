@@ -33,12 +33,12 @@ Robin Ek är nattportier på Stadshotellet. Klockan 23.58 går Robin ut med kaff
 | 4 | Mitt i City, museets glas | Ventilerna |
 | 5 | Pojken 1944, Ellens fråga i älven, museets tre föremål | |
 | 6 | Rum 313, operan | Kabelrummet i mörker (ljuden) |
-| 7 | XIII i imman, operans sista akt, kryptan: pappans rock, namnskylten R. Ek | |
+| 7 | XIII i imman, sista akten vid Älvstranden, kryptan: pappans rock, namnskylten R. Ek | |
 | 8 | Ellen läste, kvinnan 1971, sjukhuset, radiohuset (priset), statyn ("fjorton, om ingen håller") | Stämpelklockan |
-| 9 | Tornet: trappan och hammaren, O'Learys skärmar, porttelefonen | |
+| 9 | Tornet: trappan och hammaren, O'Learys skärmar, BB-samtalet på Västra bron | |
 | 10 | Vikenpassagen, bana 13 | Pannan: rösten i elden |
-| 11 | Urtavlan, lapparna, kartongen, kedjan tillsammans med pappan | |
-| 12 | Hallen och spegeln, akten | Spaken |
+| 11 | Urtavlan, Sandgrundsparken, kartongen, kedjan tillsammans med pappan | |
+| 12 | Hallen och spegeln, akten vid Residenset | Spaken |
 | 13 | Gestalten vänder sig om, Värmeverket (alla ventiler, elden tar något), tornet (tolv slag, valet) | Finalen |
 
 ## NEXT · Vägar genom vintern
@@ -69,6 +69,34 @@ Kör node vinter.test.mjs, node release-smoke.cjs och TRAVEL=1 node release-smok
 
 Prova sedan hela nätter utan provreglage. Spela båda rollerna från början, med sparning mitt i varje följd, försenat gaslarm, fel svar, misslyckad resa och en natt där tiden går ut. Kontrollera särskilt att Ellen kan ta sig från Bryggudden till bänken och fortfarande hinna köra sin egen tur. Verifiera alla tre sluten och kopplingen mellan rollerna.
 
+## NEXT · Vad som blir kvar
+
+Nattportieren och Ellen får olika frågor på samma platser. Låt spelaren märka följden i nästa samtal. Visa aldrig poäng för minnena. Behåll de ursprungliga slutvillkoren.
+
+| Roll och natt | Val | Senare följd |
+| --- | --- | --- |
+| Nattportieren 4 | Håll kvar handen eller ropa vid Utsikten | Pappan svarar i kedjeprovet och i tornet. På Ellens sida märks svaret vid bänken natt 8. |
+| Nattportieren 9 | Byt knackning eller vänta tyst vid Friluftsteatern | Hallspegeln natt 12 ger ett sätt att skilja kopian från den riktiga rösten. Signalen följer med till sluttexten. |
+| Ellen 3 | Rädda den vita tråden eller loppet vid Hopptornet | Detaljen återkommer under sömnen och bakom bänken. |
+| Ellen 6 | Rädda den vikta kartan eller skrattet vid kvarnen | Detaljen återkommer på morgonen och vid hallspegeln. |
+
+Ellens sista rad skrivs i torgets östra hörn innan bänken blir tillgänglig. Om hon har två minnen och glömskan är minst tre får hon välja ett att rädda. Det går att ha kvar en kroppslig förnimmelse fast namnet har gått förlorat. Att rädda ett minne ändrar inte glömskan. Ett tidigare val ligger kvar efter omladdning. Spel utan sparade val får inga påhittade detaljer.
+
+### Nya platser för befintliga scener
+
+| Natt | Nattportieren | Ellen |
+| --- | --- | --- |
+| 5 | | Halsduken tas med till Domkyrkans västportal där hon gav honom den. |
+| 7 | Sista akten hörs vid Älvstranden. | Efterlysningen hittas i Stadsbibliotekets tidningsarkiv. |
+| 9 | Samtalet från BB når fram mitt på Västra bron. | |
+| 11 | Bilderna från Vikenpassagen öppnas i Sandgrundsparken. | Kameran på linje 6 visar västra Kungsgatan tretton sekunder för tidigt. |
+| 12 | Försvinnandeakten öppnas vid Residenset. | |
+| 13 | | Hans telefon läses vid torgets östra hörn före finalen. |
+
+På samma webbplats i samma webbläsarprofil läser Ellen den senaste giltiga lokala kopian av Nattportierens sparning när spelet laddas. Nattportieren kan i sin tur få se spår av Ellens anmälan från natt 11 i akten på natt 12. Det går att spela rollerna separat. Inga uppgifter skickas mellan enheter. Äldre klarade uppdrag behåller sina id:n och behöver inte göras om.
+
+Kör node minnen.test.mjs och node vinter.test.mjs för förgreningarna. Kör node release-smoke.cjs för dialogval, sparning, vägval och tidsmarginal. Granska rytm och läsbarhet i hela genomspelningar före lansering.
+
 ## Sluten
 - **Ta över hammaren:** pappan går hem, Ellen minns inte Robin.
 - **Tillsammans:** kräver `gl < 3`, hallspegeln skriven och att elden inte tog Ellens röst. Det trettonde slaget kommer aldrig.
@@ -76,7 +104,7 @@ Prova sedan hela nätter utan provreglage. Spela båda rollerna från början, m
 Epilogen är en film (`EPILOG`, `api.epilog`). Slutskärmen är kort och slutar med kroken till sommaren (`SOMMAR`): midsommardagen klockan tolv, fåglarna tystnar, klockan slår tretton.
 
 ## Ellens sida
-`?ellen` eller knappen på startskärmen. Egen sparplats (`klockan13:ellen:2`). Allt i `ellen.js`. Ellen är Robins flickvän. Hennes pappa var kopian från 1958, så hon vet hur det ser ut när någon inte blinkar. Natt 7 hittar hon efterlysningen från 1999 i hallbyrån. Hennes slut läser Robins sparning (`klockan13:inner:3`): om Robin valde *Tillsammans* och Ellen säger namnet, svarar någon i tornet.
+`?ellen` eller knappen på startskärmen. Egen sparplats (`klockan13:ellen:2`). Ellens manus finns i `ellen.js`, `vinter.mjs` och `minnen.mjs`. Ellen är Robins flickvän. Hennes pappa var kopian från 1958, så hon vet hur det ser ut när någon inte blinkar. Natt 7 hittar hon efterlysningen från 1999 i Stadsbibliotekets arkiv. Hennes slut läser Robins sparning (`klockan13:inner:3`): om Robin valde *Tillsammans* och Ellen säger namnet, svarar någon i tornet.
 
 ## Sparplatser
 Robin `klockan13:inner:3` (ny ordning från 7 december 2026; den gamla `:2` lämnas orörd). Ellen `klockan13:ellen:2`.

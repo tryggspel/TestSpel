@@ -1,3 +1,4 @@
+import {decide} from './minnen.mjs?v=83';
 // Nya vägar läggs in först när rollen har valt manus. Inga scenindex i sparfilen.
 const ride=(node,kind,to,label,goal,why,action,alt)=>({node,kind,to,label,goal,why,action,alt});
 const bus=ride('kungsgatan','buss','sk_hallplatsen','Nattbussen','Kör linje 6 från Kungsgatan till Skutberget',
@@ -124,14 +125,14 @@ export function sceneSpot(step,transport){
         const go=alternative=>a.resa(ride.kind,ride.to,alternative);
         return a.choose(text,[[ride.action,()=>go(false)],[ride.alt,()=>go(true)],['Stanna kvar',()=>{}]]);
       }
-      const finish=()=>{
+      const finish=(line=text,memo=note)=>{
         s.k[step.id]=1;
         if(step.node==='ih_lofbergs')a.note('Hamnkontoret. På baksidan av bilden stod det ”Du kom tillbaka”.');
-        else if(note)a.note(note);else a.save();
-        a.say(text);
+        else if(memo)a.note(memo);else a.save();
+        a.say(line);
       };
       if(step.node==='ih_lofbergs')return a.office(finish);
-      if(q)return a.ask(q[0],q[1],finish,['Ta ett ögonblick. Minns vägen hit.',q[2]]);
+      if(q)return a.ask(q[0],q[1],()=>decide(step,s,a,finish),['Ta ett ögonblick. Minns vägen hit.',q[2]]);
       finish();
     }};
 }

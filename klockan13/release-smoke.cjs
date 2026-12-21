@@ -21,7 +21,32 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
-window.readOffice=async ()=>{
+window.proveChoices=()=>{
+         const click=i=>{
+           showBeat(DLG.beats.length-1);
+           const buttons=document.querySelectorAll('#choices button');
+           if(!buttons[i])throw Error('Val saknas');
+           buttons[i].click();
+         };
+         for(const [node,answer,choice] of [['sk_bryggan','handduken',1],['mb_skvaltkvarnen','servetten',0]]){
+           hideCard();
+           const step=STEPS.find(x=>x.scene&&x.node===node);
+           S.node=node;S.night=step.night;
+           useSpot(sceneSpot(step));
+           $('answerIn').value=answer;
+           $('answer').requestSubmit();
+           if(!cardChoices||step.done(S))throw Error('Minnet måste väljas först');
+           click(choice);
+           if(!step.done(S))throw Error('Valet saknas');
+         }
+         hideCard();S.node='torget';S.night=13;S.k.gl=3;S.k.e_rad='hem';
+         useSpot(SPOTS.torget.find(x=>x.id==='final'));
+         click(1);
+         const k=JSON.parse(localStorage.getItem(SAVE)).k;
+         click(0);
+         return [k.strand,k.kvarn,k.raddat,actEnd(S)];
+       };
+       window.readOffice=async ()=>{
          const step=STEPS[stage(S)];
          useSpot(spotsAt(S.node).find(x=>x.id===step.id));
          showBeat(1);
@@ -149,6 +174,10 @@ if(process.env.TRAVEL){
  const e=await page('ellen');await e.click('#btnStart');await e.waitForFunction(()=>K13.city.elapsed>.1);
  assert.equal(await e.evaluate(()=>K13.node),'v64_155');
  assert.equal(await e.evaluate(k=>localStorage.getItem(k+':bak'),key),seed('v22_87'));
- await audit(e,'ellen');await e.close();assert.deepEqual(errors,[]);console.log('OK · grafik, reservkopia, nätfel och båda rollerna');
+ await audit(e,'ellen');
+ const [strand,kvarn,kept,ending]=await e.evaluate(()=>proveChoices());
+ assert.deepEqual([strand,kvarn,kept],['lopp','karta','karta']);
+ assert.match(ending,/vika ett papper/);assert.doesNotMatch(ending,/började springa/);
+ await e.close();assert.deepEqual(errors,[]);console.log('OK · grafik, reservkopia, nätfel och båda rollerna');
  }finally{await browser.close()}
 })();
