@@ -98,7 +98,7 @@ export function segment(k,middle){
   return {half,position:middle?k*2-half:k};
 }
 export function mixAt(p,previous,direction,dt,matched){
-  const width=matched ? .135 : .105;
+  const width=matched ? .11 : .075;
   const x=Math.min(1,Math.max(0,(p-.5+width)/(2*width)));
   const target=x*x*(3-2*x);
   if(!direction){
@@ -126,4 +126,65 @@ export function referenceShift(from,half,left,right){
     const l=left[i+2],r=right[i+2];
     return ((b[i]/size-right[i])/r-(a[i]/size-left[i])/l)/(1/l+1/r);
   });
+}
+
+// Direktpar avlästa i 360 × 201. Riktningen hör till just dessa två foton.
+const direct=new Map([
+  ['v142_158:v158_157',[[196,110],[187,111]]],
+  ['v36_292:v292_164',[[181,111],[181,110]]],
+  ['v296_129:v129_128',[[184,111],[166,107]]]
+]);
+const uncertain=new Set(['v1038_1036:v1036_1039','v1000_281:v281_129']);
+export function registration(from,to,half,middle,measured){
+  if(middle&&bridges.get(from)===to)return {type:'reference',from,half};
+  const key=from+':'+to;
+  if(uncertain.has(key))return null;
+  const points=direct.get(key);
+  if(points)return {type:'reference',points:points.map(([x,y])=>[x/360,y/201])};
+  if(!measured.matched)return null;
+  return {type:'auto',points:[[.5,.5],[.5+measured.dx,.5+measured.dy]]};
+}
+
+// Vyerna är redan beskurna och panorerade. En korrigering får aldrig
+// visa en bildkant. Låt det andra fotot ta återstoden om det finns plats.
+export function registerViews(left,right,reg,p){
+  if(!reg)return;
+  const weight=Math.sin(Math.PI*p)**2;
+  const ref=reg.points?null:referenceShift(reg.from,reg.half,left,right);
+  for(let i=0;i<2;i++){
+    const l=left[i+2],r=right[i+2];
+    const gap=ref?ref[i]*(1/l+1/r):
+      (reg.points[1][i]-right[i])/r-(reg.points[0][i]-left[i])/l;
+    const limit=(i?.016:.029)*(reg.type==='auto'?.68:1);
+    const bound=(v,d)=>Math.max(v[i+2]/2-v[i],-limit,Math.min(1-v[i+2]/2-v[i],limit,d));
+    const a=bound(left,-gap/(1/l+1/r));
+    const b=bound(right,r*(gap+a/l));
+    left[i]+=weight*bound(left,l*(b/r-gap));
+    right[i]+=weight*b;
+  }
+}
+
+// Vid paus går bilden till närmaste skarpa foto. Vid omstart utgår vi från
+// det synliga fotot och fördelar återstoden över den kvarvarande sträckan.
+export class Dissolve{
+  update(p,direction,dt,matched){
+    const value=this.value??(direction<0?1:0);
+    if(!direction){
+      this.origin=p;
+      this.start=this.value=mixAt(p,value,0,dt,matched);
+      this.sign=0;
+    }else{
+      const sign=Math.sign(direction);
+      if(this.sign&&sign!==this.sign){this.origin=this.last;this.start=value;}
+      this.sign=sign;
+      const width=matched?.11:.075;
+      const t=sign*(p-.5),origin=sign*(this.origin-.5);
+      if(this.origin!==undefined&&origin>-width&&origin<width){
+        const x=Math.min(1,Math.max(0,(t-origin)/(width-origin)));
+        this.value=this.start+(Number(sign>0)-this.start)*x*x*(3-2*x);
+      }else this.value=mixAt(p,value,direction,dt,matched);
+    }
+    this.last=p;
+    return this.value;
+  }
 }

@@ -438,3 +438,49 @@ test('Paus, mjuk omstart och vändning i samma passage oavsett bildfrekvens',()=
   });
   assert.ok(Math.max(...points)-Math.min(...points)<1e-8);
 });
+
+import {registration,registerViews,Dissolve} from './passage.mjs';
+test('Korrigeringen tar hänsyn till stående utsnitt och panorering',()=>{
+  const reg=registration('v142_158','v158_157',0,false,{matched:false});
+  assert.equal(reg.type,'reference');
+  for(const w of [.29,.92])for(const pan of [-1,0,1]){
+    const a=[.5+pan*(1-w)/2,.5,w,.88],b=[a[0],.5,w,.97];
+    const gap=i=>Math.abs((reg.points[0][i]-a[i])/a[i+2]-(reg.points[1][i]-b[i])/b[i+2]);
+    const before=[gap(0),gap(1)];
+    registerViews(a,b,reg,.5);
+    for(const i of [0,1]){
+      assert.ok(gap(i)<before[i]);
+      for(const v of [a,b])assert.ok(v[i]>=v[i+2]/2-1e-8&&v[i]<=1-v[i+2]/2+1e-8);
+    }
+  }
+});
+test('En gatubild med motsägande geometri får ingen automatisk förskjutning',()=>{
+  const m={matched:true,dx:.04,dy:.01};
+  assert.equal(registration('v1038_1036','v1036_1039',0,false,m),null);
+  assert.equal(registration('v1000_281','v281_129',0,false,m),null);
+  assert.equal(registration('v158_157','v142_158',0,false,m).type,'auto');
+  assert.equal(registration('v22_25','v25_24',0,false,{matched:false}),null);
+});
+test('Båda delarna av en passage behåller sina exakta ändlägen',()=>{
+  for(const half of [0,1])for(const p of [0,1]){
+    const a=[.45,.5,.75,.9],b=[.51,.5,.88,.94];
+    const original=[...a,...b];
+    registerViews(a,b,registration('v22_25','v25_24',half,true,{}),p);
+    assert.deepEqual([...a,...b],original);
+  }
+});
+test('Paus och vändning återupptas utan ett omedelbart hopp i opacitet',()=>{
+  for(const hz of [30,60,120])for(const matched of [false,true])for(const dir of [-1,1]){
+    const blend=new Dissolve(),dt=1/hz;
+    const pos=.5-dir*.012;
+    blend.update(pos,dir,dt,matched);
+    let still;
+    for(let i=0;i<hz/2;i++)still=blend.update(pos,0,dt,matched);
+    assert.ok(Math.abs(still-Number(dir<0))<1e-5);
+    const next=blend.update(pos+dir*.0001,dir,dt,matched);
+    assert.ok(Math.abs(next-still)<.001);
+    const middle=blend.update(.5+dir*.04,dir,dt,matched);
+    assert.ok(Math.abs(blend.update(.5+dir*.0399,-dir,dt,matched)-middle)<.001);
+    assert.equal(blend.update(dir>0?0:1,-dir,dt,matched),Number(dir<0));
+  }
+});

@@ -26,8 +26,8 @@ const weather=new Weather();
 const gear=new Winter();
 import {Movement} from './movement.mjs?v=86';
 import {install} from './controls.mjs?v=86';
-import {Passage,align,referenceShift,segment,mixAt,middleView} from './passage.mjs?v=next86';
-let crossing=null,photo=false;
+import {Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=next87';
+let crossing=null,streetView=null,photo=false;
 const motion=new Movement();
 let walking=false,remaining=1;
 import {Cache,Photos,FrameTimes,MiB,textureBytes,imageRequest,readPair,writePair,savedState} from './runtime.mjs?v=80';
@@ -323,7 +323,7 @@ const imgCache=new Cache(MiB*(BIG?(DESK?192:110):72),TEX_MAX*2);
 const texCache=new Cache(MiB*(BIG?(DESK?192:110):72),TEX_MAX,t=>gl.deleteTexture(t));
 const pinned=new Set();
 function keepImages(extra){
-  return new Set([layer.A.img,layer.B.img,crossing?.bridge,extra,...pinned].filter(Boolean).flatMap(n=>[srcOf(n),depthOf(n)]));
+  return new Set([layer.A.img,layer.B.img,streetView?.bridge,extra,...pinned].filter(Boolean).flatMap(n=>[srcOf(n),depthOf(n)]));
 }
 const photos=new Photos(imgCache,imageRequest,keepImages);
 const loadImg=(src,priority)=>photos.load(src,priority);
@@ -973,7 +973,7 @@ async function travel(ex,manual=false){camReset();
   if(busy)return;
   remaining=1;walking=!ex.jour&&!routeGoal&&!ex.door&&!ex.enter;
   try{await travel0(ex,manual);}
-  catch(err){crossing=null;walking=false;resetWalk();console.error(err);if(jFrom!=null){S.node=jFrom;jFrom=null;drawMap();}busy=false;skyCruise=false;walkV=0;cam.mix=0;cam.shake=0;cam.mot=[0,0,0];cam.lean=0;hideSub();loading(false);
+  catch(err){crossing=streetView=null;walking=false;resetWalk();console.error(err);if(jFrom!=null){S.node=jFrom;jFrom=null;drawMap();}busy=false;skyCruise=false;walkV=0;cam.mix=0;cam.shake=0;cam.mot=[0,0,0];cam.lean=0;hideSub();loading(false);
     if(skyC&&!skyC.hidden){skyC.hidden=true;document.body.classList.remove('sky');cam.fadeT=0;}
     layer.A.P=[0,0,.35,0];layer.A.X=[0,0,.5,0];layer.B.img=null;layer.B.tex=null;layer.B.dep=null;
     route=[];routeGoal=null;routeBar();hud();toast('Bilden kom inte fram. Försök igen.');}
@@ -1022,10 +1022,15 @@ async function travel0(ex,manual){
     swapLayers();walkV=0;hideSub();
     for(const id of J.path){S.visited[id]=1;if(id===landAt)break;}          // gatorna du gick är gångna, också de du inte såg
     ex.to=landAt;
-  }else if(STREET&&manual&&walking&&streetMode()){
-    const path=crossing=new Passage(),B=layer.B,previous={...B};
+  }else if(STREET&&!motion.classic){
+    // Gång och klick använder samma utsnitt. Bara gång får styra tiden själv.
+    const controlled=manual&&walking&&streetMode();
+    const path=streetView=new Passage(),B=layer.B,previous={...B};
+    if(controlled)crossing=path;
+    const initialWeight=streetWeight;
     const P0=A.P.slice(),X0=A.X.slice(),pan=cam.pan,mix=cam.mix;
-    const id=!navigator.connection?.saveData&&A.img===W0.nodes[fromId].img&&nodeImg(ex.to)===to.img?
+    const standard=A.img===W0.nodes[fromId].img&&nodeImg(ex.to)===to.img;
+    const id=!navigator.connection?.saveData&&standard?
       middleView(fromId,ex.to):null;
     const dest=await loadDest;
     put(B,dest);B.V=homeRect();cam.mix=0;
@@ -1043,60 +1048,55 @@ async function travel0(ex,manual){
     const frames=middle?[A,middle,B]:[A,B];
     const images=await Promise.all(frames.map(L=>imgCache.get(srcOf(L.img))));
     const pairs=images.slice(1).map((img,i)=>align(images[i],img));
-    const Rz=zoomAt(R0,eu,ev,middle?1.18:1.28);
+    const regs=pairs.map((pair,h)=>registration(standard?fromId:null,ex.to,h,!!middle,pair));
     path.bridge=middle?id:null;
     path.destination=ex.to;
-    path.matches=pairs.map(pair=>middle?'reference':pair.matched?'auto':'none');
-    const completed=await new Promise(resolve=>{
-      path.render=(dt,z)=>{
-        const result=path.drive(dt,z,motion.meanSpeed),k=path.k;
-        const {half,position:p}=segment(k,!!middle);
-        const a=sstep(0,middle?.39:.81,k),b=sstep(middle?.63:.26,1,k);
-        cam.pan+=(cam.panT-cam.pan)*(1-Math.exp(-dt*7));
-        const home=homeRect(1.05,0),start=zoomAt(home,.5,.5,.98);
-        walkV=z&&path.direction*z>0&&motion.meanSpeed>.001?Math.sign(z):0;
-        if(walkV)wake();
-        streetWeight=1-sstep(0,middle?.25:.44,k);
-        A.V=lerpA(R0,Rz,a);A.P=[P0[0]*(1-a),P0[1]*(1-a),P0[2]*(1-a),.17*a];
-        B.V=lerpA(start,home,b);B.P=[0,0,.35*b,-.08*(1-b)];
-        if(middle){
-          middle.V=zoomAt(home,.5,.50,.96+.18*sstep(.12,.88,k));
-          path.a=half?middle:A;path.b=half?B:middle;
-          if(path.half!==undefined&&path.half!==half)cam.mix=half?0:1;
-          path.half=half;
-        }
-        const {matched:auto,dx,dy,tone}=pairs[half];
-        const left=path.a||A,right=path.b||B;
-        const ref=middle&&referenceShift(fromId,half,left.V,right.V);
-        const matched=!!ref||auto;
-        const [sx,sy]=ref||[dx*.45,dy*.42];
-        // Panorering följer blicken genom båda bilderna. Justera bara nära
-        // bildbytet och återgå mjukt till originalutsnittet på båda sidor.
-        const weight=Math.sin(Math.PI*p)**2;
-        for(const [L,side] of [[left,-1],[right,1]]){
-          const v=L.V;
-          const look=(cam.pan-(L===A?pan*(1-a):0))*(1-home[2])*.5;
-          L.V=fitRect([v[0]+look+side*weight*clamp(sx,-.022,.022),
-            v[1]+side*weight*clamp(sy,-.012,.012),v[2],v[3]]);
-        }
-        cam.mix=mixAt(p,cam.mix,z,dt,matched);
-        const correction=sstep(.08,.92,p)-cam.mix;
-        path.tone=tone.map(c=>c*correction);
-        const mist=(matched?.11:.26)*4*cam.mix*(1-cam.mix);
-        A.X[0]=B.X[0]=mist;
-        if(middle)middle.X[0]=mist;
-        cam.mot=[0,0,0];
-        if(result!==null)resolve(result);
-      };
-    });
-    crossing=null;walkV=0;cam.mot=[0,0,0];
+    path.matches=regs.map(reg=>reg?.type||'none');
+    const paint=(dt,k,direction)=>{
+      const {half,position:p}=segment(k,!!middle);
+      if(path.half!==half){path.half=half;path.dissolve=new Dissolve()}
+      const a=sstep(0,middle?.39:.81,k),b=sstep(middle?.63:.26,1,k);
+      const home=homeRect(),start=zoomAt(home,home[0],.55,.98);
+      // Markören för nästa steg sitter i snön. Låt horisonten ligga kvar
+      // medan kameran närmar sig den, även i en smal stående vy.
+      const initial=fitRect([R0[0]+(cam.pan-pan)*(1-R0[2])*.5,R0[1],R0[2],R0[3]]);
+      const focus=initial[0]+clamp(eu-initial[0],-.07,.07);
+      const zoom=zoomAt(initial,focus,.55,middle?1.13:1.21);
+      streetWeight=initialWeight*(1-sstep(0,middle?.25:.44,k));
+      A.V=lerpA(initial,zoom,a);A.P=[P0[0]*(1-a),P0[1]*(1-a),P0[2]*(1-a),.085*a];
+      B.V=lerpA(start,home,b);B.P=[0,0,.35*b,-.045*(1-b)];
+      if(middle)middle.V=zoomAt(home,home[0],.55,.98+.15*sstep(.12,.88,k));
+      path.a=frames[half];path.b=frames[half+1];
+      registerViews(path.a.V,path.b.V,regs[half],p);
+      cam.mix=path.dissolve.update(p,direction,dt,!!regs[half]);
+      const correction=sstep(.08,.92,p)-cam.mix;
+      path.tone=pairs[half].tone.map(c=>c*correction);
+      cam.mot=[0,0,0];
+    };
+    let completed=true;
+    if(controlled){
+      completed=await new Promise(resolve=>{
+        path.render=(dt,z)=>{
+          const before=path.k,result=path.drive(dt,z,motion.meanSpeed);
+          walkV=Math.sign(path.k-before);
+          if(walkV)wake();
+          cam.pan+=(cam.panT-cam.pan)*(1-Math.exp(-dt*7));
+          paint(dt,path.k,walkV);
+          if(result!==null)resolve(result);
+        };
+      });
+    }else{
+      walkV=1;sceneTo(ex.to);
+      await anim(1.15,k=>{remaining=1.15*(1-k);paint(0,k,1)});
+    }
+    crossing=streetView=null;walkV=0;cam.mot=[0,0,0];
     if(!completed){
       Object.assign(B,previous);A.V=R0;A.P=P0;A.X=X0;
       A.V=homeRect();cam.mix=mix;
       street.z=1.64;street.vx=street.vz=0;street.blocked=street.turning=false;streetWeight=1;
       busy=walking=false;hud();placeSpots();return;
     }
-    swapLayers();sceneTo(ex.to);
+    swapLayers();if(controlled)sceneTo(ex.to);
   }else if(STREET){
     const D=await loadDest,B=layer.B,P0=A.P.slice(),Rz=zoomAt(R0,eu,ev,1.45);put(B,D);cam.pan=cam.panT=0;const R1=homeRect(),Rb=zoomAt(R1,.5,.5,.92);B.V=Rb;
     // snabbt som ett klick i Street View: drygt en sekund, rörelsen sätter fart direkt och nästa bild tar över tidigt
@@ -1504,6 +1504,7 @@ function guideHop(ex){if(!INNER||route.length||routeGoal||ex.rel!=='ahead'||!raw
     if(df(ang(prev,cur),ang(cur,nx))>.45||df(d0,ang(cur,nx))>.7)break;prev=cur;cur=nx;}
   if(cur===ex.to)return null;const e2=exitsOf(S.node).find(x=>x.to===ex.to);return {...(e2||ex),to:cur};}
 function skipAhead(ex){if(!INNER||ex.rel!=='ahead'||!rawFwd(S.node,ex.to))return ex;
+  if(!motion.classic&&middleView(S.node,ex.to))return ex;
   {const g=guideHop(ex);if(g)return g;}
   // upp till två tomma mellanpunkter i rad, så länge gatan går rakt (ett steg blir högst ungefär 75 meter)
   let prev=S.node,cur=ex.to;const ang=(p,q)=>{const A=W0.nodes[p].cam,B=W0.nodes[q].cam;return Math.atan2(B.z-A.z,B.x-A.x);};const d0=ang(prev,cur);
@@ -2458,7 +2459,7 @@ function frame(now){
     }
   }
   if(!busy)streetWeight=nearby?1:0;
-  else if(!crossing&&(walkV||!walking))streetWeight=Math.max(0,streetWeight-dt*3.5);
+  else if(!streetView&&(walkV||!walking))streetWeight=Math.max(0,streetWeight-dt*3.5);
   stepAnims(dt*(crossing?1:active&&!motion.classic?pace:skyC&&!skyC.hidden?(brakeKey&&skyCruise?.28:1):busy&&walkV>0&&!filmOn?(cyc.k>.4?1.9:(running()?1.5:1)*(gait.deep>.5?.72:1)):1));lookTick(dt);
   stillTick(now,dt);
   if((innerWidth!==W||innerHeight!==H)&&now-sizeT>250){sizeT=now;readSafe();resize();if(!busy){placeSpots();declutter();}}
@@ -2554,21 +2555,21 @@ function frame(now){
   if(gl&&layer.A.tex){gl.uniform3f(U.look,...look);
     const blur=motion.classic||filmOn ? 1 : motion.comfort||motion.name==='Stabil' ? 0 : walking ? .22 : 1;
     gl.uniform3f(U.mot,cam.mot[0]*blur,cam.mot[1]*blur,cam.mot[2]*blur);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);gl.uniform1f(U.natt,nattFront);
-    gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}let A=crossing?.a||layer.A,B=crossing?.b||(layer.B.tex?layer.B:layer.A);
+    gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}let A=streetView?.a||layer.A,B=streetView?.b||(layer.B.tex?layer.B:layer.A);
     let mixValue=layer.B.tex?cam.mix:0;
-    if(crossing&&mixValue>.999){A=B;mixValue=0}
+    if(streetView&&mixValue>.999){A=B;mixValue=0}
     upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
     gl.uniform1f(U.mixv,mixValue);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
     gl.uniform4fv(U.roomsA,city.uniforms(S,motion.classic||filmOn?null:A.img,roomA));
     gl.uniform4fv(U.roomsB,city.uniforms(S,motion.classic||filmOn?null:B.img,roomB));
-    gl.uniform3fv(U.passageTone,crossing?.tone||[0,0,0]);
+    gl.uniform3fv(U.passageTone,streetView?.tone||[0,0,0]);
     const meter=meters.get(srcOf(A.img)),u=clamp(Math.floor((A.V[0]+cam.par[0]*.23)*16),0,15);
     const v=clamp(Math.floor((A.V[1]+cam.par[1]*.22)*9),0,8);
     const phoneLight=Number(!$('phone').hidden&&!motion.classic);
     const current=meter?.[u+v*16]??74;
-    const incoming=crossing&&mixValue>0?meters.get(srcOf(B.img)):null;
+    const incoming=streetView&&mixValue>0?meters.get(srcOf(B.img)):null;
     const bx=clamp(Math.floor((B.V[0]+cam.par[0]*.23)*16),0,15);
     const by=clamp(Math.floor((B.V[1]+cam.par[1]*.22)*9),0,8);
     const luma=lerp(current,incoming?.[bx+by*16]??current,mixValue)/255+phoneLight*.38;
@@ -2921,7 +2922,7 @@ cv.addEventListener('webglcontextlost',event=>{
   readyMs=performance.now();
   if(storageBlocked)$('introSmall').textContent='Sparningen kunde inte läsas. Automatisk sparning är pausad för att skydda tidigare spel. Du kan använda en sparkod.';
 })().catch(()=>recover('Stadskartan kunde inte laddas. Kontrollera anslutningen och försök igen.'));
-window.K13={get performance(){return stats()},get city(){return {level:S.city?.[S.node]||0,fade:city.fade,elapsed:city.elapsed,snow:weather.snowfall}},get direction(){return {played:echoes.played,recorded:echoes.recorded,time:echoes.history.time,cue:director.last,gain:exposure.gain}},get weather(){return {wind:weather.wind,coat:weather.coat,grip:weather.grip,patch:weather.patch,effort:weather.effort}},get winter(){return {visible:gear.show,tracks:gear.tracks.length,back:gear.lookingBack,model:false}},get street(){return {pan:cam.pan,matches:crossing?.matches,passage:crossing?.k??null,bridge:crossing?.bridge??null,enabled:streetMode(),x:street.x,z:street.z,inputs:street.inputs.size}},get movement(){return {speed:motion.speed,profile:motion.name,comfort:motion.comfort,held:motion.held.size,walking}},npc:{get s(){return {vg:S.f.vg,g:vg.g,os:osNode(),n:S.f.vgN||0,route:vg.route};},put:id=>{S.f.vg=id;vg.next=performance.now()+1e9;},go:()=>{vg.next=0;},os:()=>osRun(),ahead:id=>aheadOf(id)},wake,wakeUp:n=>wakeUp(n),get wk(){return {on:wk.on,sky:wk.sky};},gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
+window.K13={get performance(){return stats()},get city(){return {level:S.city?.[S.node]||0,fade:city.fade,elapsed:city.elapsed,snow:weather.snowfall}},get direction(){return {played:echoes.played,recorded:echoes.recorded,time:echoes.history.time,cue:director.last,gain:exposure.gain}},get weather(){return {wind:weather.wind,coat:weather.coat,grip:weather.grip,patch:weather.patch,effort:weather.effort}},get winter(){return {visible:gear.show,tracks:gear.tracks.length,back:gear.lookingBack,model:false}},get street(){return {pan:cam.pan,matches:streetView?.matches,passage:crossing?.k??null,bridge:streetView?.bridge??null,enabled:streetMode(),x:street.x,z:street.z,inputs:street.inputs.size}},get movement(){return {speed:motion.speed,profile:motion.name,comfort:motion.comfort,held:motion.held.size,walking}},npc:{get s(){return {vg:S.f.vg,g:vg.g,os:osNode(),n:S.f.vgN||0,route:vg.route};},put:id=>{S.f.vg=id;vg.next=performance.now()+1e9;},go:()=>{vg.next=0;},os:()=>osRun(),ahead:id=>aheadOf(id)},wake,wakeUp:n=>wakeUp(n),get wk(){return {on:wk.on,sky:wk.sky};},gestStep:s=>gestStep(s),get gst(){return {n:S.f.gst||0,creep:gst.creep,on:gestOn()};},get still(){return stilla;},get est(){return est;},get bed(){return AUDIO.bed;},get state(){return S;},get dcam(){return dcam;},keys:()=>spotsAt(S.node).filter(s=>s.key&&(!s.when||s.when(S))).map(s=>s.id),goalNode:()=>goalNode(),stage:()=>stage(S),exitsAt:id=>exitsOf(id).map(e=>e.to),nodes:()=>Object.keys(W0.nodes),wait:t=>waitTo(t),get clock(){return {n:S.night,t:S.t};},saveCode:()=>saveCode(),readCode:c=>readCode(c),get node(){return S.node;},get route(){return route;},get goal(){return routeGoal;},get filming(){return filmOn;},big:k=>big(k),surprise:e=>{lastBig=-1e9;return surprise(e);},fx:FX,ball:ballS,film:n=>n==='prolog'?playHorror():n==='prolog0'?playFilm(PROLOG):playFilm(chapterFilm(+n)),skip:()=>{filmSkip=true;document.querySelector('#cold button')?.click();},routeTo:(id,f)=>routeTo(id,f),ids:()=>Object.keys(W0.nodes),goTo:id=>startRoute(id),lookAt:(x,y)=>{cam.parT=[clamp(x,-1,1),clamp(y,-1,1)];},get stareState(){return STARE?{held:STARE.held,sum:STARE.sum,near:STARE.near,last:STARE.lastL,andan:!!STARE.andan,air:STARE.air,p:STARE.p,ph:STARE.ph,pass:STARE.pass}:null;},get ambState(){return {s:amb.s,u:amb.u,v:amb.v,img:amb.img,kicks:kicks.length};},get shadeState(){return {a:shade.a,L:shade.L,img:shade.img,two:shade.two,deep:gait.deep,cyc:cyc.on,cycK:cyc.k,gestK};},drive:()=>api.drive(),cycle:on=>cycle(on),stare:o=>stare(o),zoneOf:id=>W0.nodes[id]?.zone,titleOf:id=>W0.nodes[id]?.title,spotCount:id=>spotsAt(id).length,get gaitState(){return {wob:gait.wob||0,wobT:gait.wobT||0,gruT:gait.gruT||0,jit:gait.jit||1};},get lookState(){return {...gaze,glance:!!glance,tilt:cam.tilt,ranN:S.f.ranN||0,run:gait.run,ranT,settle,puffs:puffs.length};},step:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)travel(e);return !!e;},
   mapPoint:id=>{const c=$('bigMapC'),T=bigT,m=W0.nodes[id];if(!c||!T||!m)return null;const r=c.getBoundingClientRect(),k=r.width/c.width;return {x:r.left+(T.w/2+(m.cam.x-T.cx)*T.s)*k,y:r.top+(T.h/2+(m.cam.z-T.cz)*T.s)*k};},exits:()=>exitsOf(S.node).map(e=>({to:e.to,rel:e.rel,u:+e.u.toFixed(3),v:+e.v.toFixed(3),ang:Math.round(e.ang)})),
   stareWin:()=>stareEnd(true),stareLose:()=>stareEnd(false),photo:i=>showPhoto(i),
   walk:to=>{const e=exitsOf(S.node).find(x=>x.to===to);if(e)go(e);return !!e;},get busy(){return busy;},get prints(){return prints;},roadFx:k=>runRoadFx(k),mirrorSay:(img,txt)=>{api.mirror(img);api.say(txt);},get mir(){return mirImg;},teleport:id=>show(id),

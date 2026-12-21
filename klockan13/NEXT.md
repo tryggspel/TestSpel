@@ -1,5 +1,14 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
 
+## Perspektiv och skärpa vid gatubyten
+
+På NEXT delar gång och klick nu bildbehandling för raka gatubyten. Original behåller sin tidigare klickövergång. I NEXT används riktpunkter efter beskärning och panorering. Vid stopp återupptas bildbytet från den synliga bilden. Den extra dimpulsen och klickets rörelseoskärpa är borttagna för dessa övergångar.
+
+Se [bildgranskningen och prioriteringen för nya mellanbilder](BILDBYTEN.md). Återställningspunkt före ändringen är 594042e.
+
+- `CLICK=1 node compare.cjs` provar framåtpilen på de tre sträckorna.
+- `CLICK=1 MOBILE_ONLY=1 NO_MID=1 node compare.cjs` blockerar mellanbilden på Tingvallagatan och kontrollerar att spelaren ändå kommer fram.
+
 ## Fri gång och gatubyten
 
 Välj Realistisk och Gång i gatubilden. Prova [Tingvallagatan](./?prov=tingvallagatan) utan att flytta din sparade position. Håll spaken strax utanför dödzonen. Öka farten, gå snett och vänd sedan tvärt. Jämför samma sväng med och utan halka. Håll Z för att smyga med tangentbordet.
@@ -131,7 +140,7 @@ Sparningar, säkerhetskopior, meddelanden mellan roller och inställningar anvä
 Kör från katalogen klockan13 med Node 24.
 
 - SHOT_DIR=/tmp/gator node compare.cjs testar provlänkarna, gränssnittet på små skärmar, mellanbilder, backning, ankomst och att vanlig sparposition finns kvar. Kräver lokala bilder för provsträckorna samt Playwright och Chromium.
-- node movement.test.mjs kör 45 tester av riktning, spak, bildfrekvens, kamera, gränser, triangelnät, utrustning, ljus, fotspår, vind, halka och akustik.
+- node movement.test.mjs kör 49 tester av riktning, spak, bildfrekvens, kamera, gränser, triangelnät, utrustning, ljus, fotspår, vind, halka och akustik.
 - node hands-smoke.cjs kontrollerar de fristående handmodellerna i WebGL vid 1280 × 590 och mäter översta synliga pixeln vid maximal pendling.
 - node audio-smoke.cjs renderar stegljud i OfflineAudioContext i Chromium och jämför kanalernas energi. Samma Playwright-krav gäller som för speltestet.
 - node smoke.cjs kräver Playwright och Chromium. Ange CHROME om binären ligger på annan plats än /usr/bin/chromium. Testet laddar lokala filer, använder platshållare för saknade bilder och blockerar extern trafik. Det kontrollerar väder, grepp med och utan Z, inställning av halka, vintermodellen, att lampknappen är borttagen, skuggan, fotspår, sidsteg och stopp på Kungsgatan, oförändrad klocka, gatubyte, pekspakens plats, sparning efter omladdning, profilval, simulerad spak och avbrutet pektryck på isen.

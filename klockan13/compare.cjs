@@ -15,6 +15,7 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
     const url=new URL(r.request().url()),path=url.pathname.slice(1)||'index.html';
     if(url.host!=='localhost'||path.includes('..'))return r.abort();
     const file=process.env.BASE_DIR&&/\.(js|mjs|css|html)$/.test(path)?process.env.BASE_DIR+'/'+path:path;
+    if(process.env.NO_MID&&path.startsWith('img/mid/'))return r.abort();
     if(fs.existsSync(file))return r.fulfill({path:file,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
     if(path.includes('/mid/')||[node,to].some(id=>path.includes('/'+id+'_')))errors.push('Saknar '+path);
     if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});
@@ -40,6 +41,20 @@ const routes=[['v22_25','v25_24'],['v64_155','v155_156'],['v142_276','v276_277']
     }
   }
   await shot('start');
+  if(process.env.CLICK){
+    await p.locator('.exit.ahead').first().click();
+    await p.waitForFunction(()=>K13.street.matches?.length);
+    const info=await p.evaluate(()=>K13.street);
+    assert.equal(info.bridge,process.env.NO_MID?null:'mid/'+node);
+    assert.equal(info.matches.length,process.env.NO_MID?1:2);
+    assert.equal(info.passage,null);
+    await p.waitForFunction(()=>!K13.busy);
+    assert.equal(await p.evaluate(()=>K13.node),to);
+    assert.ok(await p.evaluate(t=>K13.clock.t>t,time));
+    assert.deepEqual(errors,[]);
+    console.log('Klick',node,to,info.matches);
+    await p.close();continue;
+  }
   await p.keyboard.down('Shift');await p.keyboard.down('w');
   await p.waitForFunction(()=>K13.street.passage>=.47);
   await p.keyboard.up('w');await p.keyboard.up('Shift');
