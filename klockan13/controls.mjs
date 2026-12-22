@@ -16,7 +16,7 @@ export function install(m,allowed,send,reset,onOpen){
   <label>Ögats ljusanpassning<input type="range" min="0" max="1" step=".05" id="eye"></label>
   <label>Adaptiv skräck<input type="checkbox" id="director"></label>
   <div id="nextSliders"></div>
-  <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
+  <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Xbox · vänster spak tar ett gatusteg. Håll upp för att fortsätta.</p>
   <button type="button" id="nextSave">Spara profil</button>
   <button type="button" id="nextPhoto">Fotoläge · P</button>
 
@@ -93,7 +93,7 @@ export function install(m,allowed,send,reset,onOpen){
     ice.checked=m.ice;ice.disabled=m.classic||!m.near;near.checked=m.near;
     near.disabled=m.classic;
     help.textContent=m.near&&!m.classic?
-      'På innerstadens gator kan du gå med WASD eller spaken. Släpp för att stanna. Håll W genom gatubytet. Släpp för att pausa, backa med S eller dra spaken bakåt. P döljer gränssnittet. Tryck på bilden för att återgå. Shift springer. Håll Z för säkert grepp på blåskimrande is.':standard;
+      'På innerstadens gator kan du gå med WASD eller pekspaken. Släpp för att stanna. Håll W genom gatubytet. Släpp för att pausa, backa med S eller dra pekspaken bakåt. Xbox · vänster spak upp går till nästa bild. Håll för att fortsätta. P döljer gränssnittet. Tryck på bilden för att återgå. Shift springer. Håll Z för säkert grepp på blåskimrande is.':standard;
   }
   near.onchange=()=>{reset();m.near=near.checked;instructions();save.textContent='Spara profil'};
   try{
@@ -147,7 +147,7 @@ export function install(m,allowed,send,reset,onOpen){
   };
   open.onclick=()=>{reset();onOpen();panel.showModal()};
   addEventListener('keydown',e=>{
-    if(e.key==='F8'){
+    if(e.key==='F8'&&!window.K13?.activity){
       e.preventDefault();
       if(!e.repeat)panel.open?panel.close():open.click();
       e.stopImmediatePropagation();
@@ -183,16 +183,22 @@ export function install(m,allowed,send,reset,onOpen){
     if(e.pointerId===pointer){e.stopPropagation();release()}
   };
   let count=0,start=performance.now(),blocked=false;
-  window.nextStick=(x,y)=>{
-    const value=axes(x,y);
+  let engaged=false;
+  window.nextStick=(x,y,physical=false)=>{
+    const source=physical?'arrowpad':'pad';
+    let value=axes(x,y);
+    if(physical){
+      engaged=Math.hypot(x,y)>(engaged?.30:.46);
+      if(!engaged)value=null;
+    }
     if(!value)blocked=false;
     if(!document.hasFocus())return true;
-    if(m.classic||panel.open||!allowed()){
+    if((m.classic&&!physical)||panel.open||!allowed()){
       if(value)blocked=true;
-      send('pad',null);
-      return panel.open;
+      send(source,null);
+      return false;
     }
-    if(!blocked)send('pad',value);
+    if(!blocked)send(source,value);
     return true;
   };
   addEventListener('blur',()=>{blocked=true;release()});

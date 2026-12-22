@@ -1,5 +1,8 @@
 # Klockan 13 · Karlstad (prototyp, kapitel 1)
 
+> Läs [aktuell status för NEXT · steg 18](STATUS.md) först. Där finns Xbox-styrning, utförda rättningar, testresultat och kvarstående arbete.
+
+
 Ett kusligt peka-och-utforska-mysterium i ett nattligt Karlstad. Det är byggt på samma sätt som *Sutherland i regn*: stillbildsplattor i hög upplösning som får liv av WebGL.
 
 ## Gångbar natt (steg 1)

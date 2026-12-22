@@ -1,5 +1,8 @@
 # Klockan 13 · Utvecklingsplan och testprotokoll
 
+> Läs [aktuell status för NEXT · steg 18](STATUS.md) först. Där finns Xbox-styrning, utförda rättningar, testresultat och kvarstående arbete.
+
+
 Utveckla på klockan13-next. Håll produktion, huvudgren, klockan13-lokal och originalets sparfiler orörda. Återställningspunkterna är e9ba9c7 för 4.1 och 3847906 för 5.0. Rörelse och känsla prioriteras. Jämför med stora öppna spel för att studera teknik och timing. Använd egna tillgångar.
 
 ## Läs före ändringar

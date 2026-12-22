@@ -1,5 +1,8 @@
 # F · Lanseringsprov för NEXT
 
+> Läs [aktuell status för NEXT · steg 18](STATUS.md) först. Där finns Xbox-styrning, utförda rättningar, testresultat och kvarstående arbete.
+
+
 Testa på klockan13-next. Före F ligger 1100c56. Publicera inte från testgrenen.
 
 ## Mätning

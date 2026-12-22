@@ -187,6 +187,8 @@ void main(){float asp=uRes.x/uRes.y;vec2 d=uv-uVan;float r2=dot(d,d);vec3 c=vec3
 export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='linje',stop=640;
   const cv=document.createElement('canvas');
   const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.debug});
+  // Reservbussen saknar hållplatsen på Skutberget. Låt spelaren välja att åka med.
+  if(!gl&&line)return {result:'saknas'};
   if(!gl){const m=await import('./buss0.js?v=5');return m.startBuss(o);}
   const [iCab,iCabM,iWh,iWhM,iG1,iG2,iTa,iBr]=await Promise.all(['hytt.jpg','hytt_m.jpg','ratt.jpg','ratt_m.jpg','gran1.jpg','gran2.jpg','tall1.jpg','bryn.jpg'].map(f=>load('img/buss/'+f)));
   return new Promise(done=>{

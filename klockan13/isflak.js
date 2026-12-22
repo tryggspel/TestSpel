@@ -151,7 +151,7 @@ export async function startIsflak(o={}){
   const peka=(cx,cy)=>{const nx=cx/innerWidth*2-1,ny=1-cy/innerHeight*2;const x=nx/cam.px,y=ny/cam.py,cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),y2=y*cp-sp,z2=y*sp+cp,cy2=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),wx=x*cy2+z2*sy,wz=-x*sy+z2*cy2;
     if(y2>-.02){S.ax=wx*40;S.az=wz*40;}else{const t=-S.h/y2;S.ax=wx*t;S.az=wz*t;}cap();};
   let pointer=null;
-  const cancelAim=()=>{pointer=null;S.hold=false;nere.clear();kset();};
+  const cancelAim=()=>{padA=false;pointer=null;S.hold=false;nere.clear();kset();};
   const cancelPointer=e=>{if(e.pointerId===pointer)cancelAim();};
   const finishPointer=e=>{if(e.pointerId!==pointer)return;pointer=null;release();};
   const pm=e=>{if(!S.hold||pointer!==e.pointerId)return;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);else{const k=13/Math.min(innerWidth,innerHeight*1.5);S.ax=ax0+(e.clientX-dx0)*k;S.az=az0-(e.clientY-dy0)*k;cap();}};
@@ -221,7 +221,11 @@ export async function startIsflak(o={}){
   addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointerup',finishPointer);addEventListener('pointercancel',cancelPointer);addEventListener('pointermove',pm);addEventListener('blur',cancelAim);box.addEventListener('lostpointercapture',cancelPointer);
   box.addEventListener('pointerdown',e=>{if(e.target===btnUt)return;e.preventDefault();if(pointer!==null||S.hold||!press())return;pointer=e.pointerId;box.setPointerCapture?.(pointer);dx0=e.clientX;dy0=e.clientY;ax0=S.ax;az0=S.az;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);});box.addEventListener('contextmenu',e=>e.preventDefault());
   btnUt.addEventListener('click',()=>{if(S.mode==='stå'&&!S.on&&S.pz<0)end('klev');});
-  const pad=()=>{if(S.done)return;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(p){const a=!!(p.buttons[0]&&p.buttons[0].pressed);if(a&&!padA)press();if(!a&&padA)release();padA=a;const x=p.axes[0]||0,y=p.axes[1]||0;if(nere.size===0){kx=Math.abs(x)>.15?x:0;kz=Math.abs(y)>.15?-y:0;}if(p.buttons[1]&&p.buttons[1].pressed&&S.mode==='stå'&&!S.on&&S.pz<0)end('klev');}setTimeout(pad,30);};pad();
+  const pad=()=>{if(S.done)return;const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);
+    if(!p){
+      if(padA&&pointer===null)S.hold=false;
+      padA=false;kset();
+    }else{const a=!!(p.buttons[0]&&p.buttons[0].pressed);if(a&&!padA)press();if(!a&&padA)release();padA=a;const x=p.axes[0]||0,y=p.axes[1]||0;if(nere.size===0){kx=Math.abs(x)>.15?x:0;kz=Math.abs(y)>.15?-y:0;}if(p.buttons[1]&&p.buttons[1].pressed&&S.mode==='stå'&&!S.on&&S.pz<0)end('klev');}setTimeout(pad,30);};pad();
   if(o.debug)window.ISFLAK={S,floes,press,release,end,WD,flakVid};
   requestAnimationFrame(()=>{box.style.opacity='1';});raf=requestAnimationFrame(tick);
   setTimeout(()=>say('Strandisen tar slut vid dina fötter. Isen kommer drivande ur mörkret.\n\nHåll in för att lysa. Släpp för att hoppa dit ljuset ligger.',7000),900);

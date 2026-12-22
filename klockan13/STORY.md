@@ -1,5 +1,8 @@
 # Klockan 13 · berättelsen
 
+> Läs [aktuell status för NEXT · steg 18](STATUS.md) först. Där finns Xbox-styrning, utförda rättningar, testresultat och kvarstående arbete.
+
+
 Manus och analys finns i två dokument på claude.ai: *Klockan 13 · Manus och berättelseanalys* (december 2026, första versionen) och *Klockan 13 · Manusgenomgång efter vintern* (7 december 2026, gäller nu). Här står det som behövs för att arbeta i koden.
 
 ## Premissen

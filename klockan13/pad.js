@@ -4,15 +4,15 @@
 // B går tillbaka (eller stänger kartan/telefonen), Y kartan, X fråga natten, Meny telefonen, Vy helskärm.
 // Allt annat sköts av tangentbordet i walk.js: kontrollen skickar samma tangenter, så reglerna är desamma.
 const $=id=>document.getElementById(id);
-const vis=el=>{if(!el||el.hidden||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;
-  if(r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;const s=getComputedStyle(el);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05;};
+const vis=el=>{if(!el||el.disabled||el.hidden||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+  if(!el.closest("#lmk,#nextPanel,#phone")&&(r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight))return false;const s=getComputedStyle(el);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05;};
 const key=(k,code,type='keydown')=>document.body.dispatchEvent(new KeyboardEvent(type,{key:k,code,bubbles:true}));
 const open=id=>{const e=$(id);return e&&!e.hidden;};
 
 // det som går att välja just nu, lager för lager (det översta som syns vinner)
 function layer(){
+  if($('nextPanel')?.open)return [...$('nextPanel').querySelectorAll('input,select,button,summary')];
   if(open('keys'))return [$('keysOk')];
-  if(open('cold'))return [...$('cold').querySelectorAll('button')];
   if(open('filmBox'))return null;                                    // filmen: A räknar slagen (mellanslag)
   if(!$('intro').classList.contains('out'))return [...$('intro').querySelectorAll('button,a')];
   if(open('end'))return [...$('end').querySelectorAll('button,a')];
@@ -25,12 +25,35 @@ function layer(){
   return [...document.querySelectorAll('#spots .exit,#spots .spot,#goThere,#routeBar button,#hudBtns button')];
 }
 let cur=null;
-let auto=false;function setFocus(el,a=false){auto=a;if(cur&&cur!==el)cur.classList.remove('padf');cur=el;if(el){el.classList.add('padf');}}
+let auto=false;function setFocus(el,a=false){auto=a;if(cur&&cur!==el)cur.classList.remove('padf');cur=el;if(el){el.classList.add('padf');if(el.closest('#lmk,#phone,#nextPanel'))el.scrollIntoView({block:'nearest'});}}
 // standard: den blå pilen (eller det blå föremålet), annars pilen rakt fram, annars det första
 // en telefon som ringer går före allt annat
 function pick(list){return list.find(e=>e.classList.contains('ringing'))||list.find(e=>e.classList.contains('guide'))||list.find(e=>/^(btnStart|btnRoam|btnAgain)$/.test(e.id))||list.find(e=>e.classList.contains('ahead'))||list.find(e=>!e.closest('#hudBtns'))||list[0]||null;}
-function move(dx,dy){const list=(layer()||[]).filter(vis);if(!list.length)return;
+let cursor=null,lastTime=0;
+function clearCursor(){cursor?.remove();cursor=null}
+function aim(rx,ry,dt){
+  if(!cursor){
+    cursor=document.createElement('i');cursor.id='padCursor';
+    cursor.x=cursor.y=.5;$('bigMap').append(cursor);setFocus(null);
+  }
+  const r=$('bigMapC').getBoundingClientRect();
+  const shift=(v,d)=>Math.min(.999,Math.max(.001,v+d*Math.abs(d)*dt*.64));
+  cursor.x=shift(cursor.x,rx);cursor.y=shift(cursor.y,ry);
+  cursor.style.left=r.left+cursor.x*r.width+'px';
+  cursor.style.top=r.top+cursor.y*r.height+'px';
+}
+function move(dx,dy){
+  clearCursor();
+  const list=(layer()||[]).filter(vis);if(!list.length)return;
   if(!cur||!list.includes(cur)){setFocus(pick(list));return;}auto=false;
+  if(cur.closest('#lmk,#phone,#nextPanel')){
+    if(dx&&cur.closest('#nextPanel')&&(cur.tagName==='SELECT'||cur.type==='range')){
+      if(cur.type==='range'){if(dx>0)cur.stepUp();else cur.stepDown()}
+      else cur.selectedIndex=Math.max(0,Math.min(cur.length-1,cur.selectedIndex+dx));
+      for(const type of ['input','change'])cur.dispatchEvent(new Event(type,{bubbles:true}));
+    }else setFocus(list[(list.indexOf(cur)+(dy||dx)+list.length)%list.length]);
+    return;
+  }
   const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
   for(const e of list){if(e===cur)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2-ax,y=r.top+r.height/2-ay,along=x*dx+y*dy;if(along<=4)continue;
     const side=Math.abs(x*dy-y*dx),s=along+side*2.2;if(s<bs){bs=s;best=e;}}
@@ -39,7 +62,24 @@ function move(dx,dy){const list=(layer()||[]).filter(vis);if(!list.length)return
 const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,backKey=false,raf=0,active=false,tick=0,wasRing=false;
 function press(i,on){
   if(i===1&&!on&&backKey){backKey=false;key('ArrowDown','ArrowDown','keyup');return;}
-  if(on&&$('nextPanel')?.open){if(i===1)$('nextPanel').close();return;}
+  if(on){
+    if(document.body.classList.contains('photo')){if(i===1||i===0)key('Escape','Escape');return}
+    if($('nextPanel')?.open){
+      if(i===1||i===5){$('nextPanel').close();return}
+      if(i!==0&&i<12)return;
+    }else if(open('bigMap')){
+      if(i===0&&cursor){
+        const {left,top}=cursor.style;clearCursor();
+        $('bigMapC').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:parseFloat(left),clientY:parseFloat(top)}));return;
+      }
+      if(i===1||i===3){clearCursor();key('Escape','Escape');return}
+      if(i!==0&&i<12)return;
+    }else if(open('phone')){
+      if(i===1||i===9){key('Escape','Escape');return}
+      if(i!==0&&i<12)return;
+    }else if(i===5&&vis($('nextOpen'))){$('nextOpen').click();setFocus(pick(layer().filter(vis)));return}
+    else if(i===1&&open('routeBar')&&!open('card')&&!open('keys')){$('routeBar').lastElementChild.click();return}
+  }
   if(on&&i===1&&open('filmBox')&&vis($('filmSkip'))){$('filmSkip').click();return;}
   if(on&&(i===12||i===13)&&open('end')){
     const box=$('end'),down=i===13;
@@ -49,7 +89,7 @@ function press(i,on){
   }
   if(i===0){                                                             // A
     if(on){const list=(layer()||[]).filter(vis);
-      if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur.tagName==='INPUT'){cur.focus();}else cur.click();}return;}
+      if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur.tagName==='INPUT'&&cur.type==='text'){cur.focus();}else cur.click();}return;}
       aKey=true;key(' ','Space');}
     else if(aKey){aKey=false;key(' ','Space','keyup');}
     return;}
@@ -60,9 +100,9 @@ function press(i,on){
   if(!on)return;
 
   if(i===1){if(open('keys')||open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card')){backKey=true;key('ArrowDown','ArrowDown');}}   // B
-  else if(i===3)key('m','KeyM');                                         // Y
+  else if(i===3){key('m','KeyM');if(open('bigMap'))setFocus(pick(layer().filter(vis)))}                                         // Y
   else if(i===2)key('n','KeyN');                                         // X
-  else if(i===9)key('t','KeyT');                                         // Meny
+  else if(i===9){key('t','KeyT');if(open('phone'))setFocus(pick(layer().filter(vis)))}                                         // Meny
   else if(i===8)key('f','KeyF');                                         // Vy
   else if(i===12)move(0,-1);else if(i===13)move(0,1);else if(i===14)move(-1,0);else if(i===15)move(1,0);
 }
@@ -74,24 +114,45 @@ function stopPad(){
   cancelAnimationFrame(raf);raf=0;
   for(const i of Object.keys(held))if(held[i]){held[i]=false;press(+i,false);}
   if(rsOn)window.K13?.lookAt?.(0,0);
-  rsOn=active=wasRing=false;stickDir='';stickT=0;
-  window.nextStick?.(0,0);setFocus(null);document.body.classList.remove('pad');
+  privateInput=rsOn=active=wasRing=false;stickDir='';stickT=0;
+  clearCursor();window.nextStick?.(0,0,true);setFocus(null);document.body.classList.remove('pad');
 }
 function startPad(){
   if(raf||document.hidden||!document.hasFocus()||!connected())return;
   document.body.classList.add('pad');raf=requestAnimationFrame(poll);
 }
+let privateInput=false;
 function poll(){
   const gp=connected();
   if(!gp||document.hidden||!document.hasFocus()){stopPad();return;}
   raf=requestAnimationFrame(poll);
+  // Dessa aktiviteter läser kontrollen själva. Låt inga menytryck följa med ut.
+  if(window.K13?.activity){
+    if(!privateInput){
+      privateInput=true;
+      for(const i of Object.keys(held))if(held[i]){held[i]=false;press(+i,false)}
+      if(rsOn)window.K13.lookAt(0,0);
+      clearCursor();window.nextStick?.(0,0,true);setFocus(null);rsOn=active=false;stickDir='';
+    }
+    return;
+  }
+  if(privateInput){
+    if(gp.buttons.some(b=>b.pressed||b.value>.5)||gp.axes.some(v=>Math.abs(v)>.3))return;
+    privateInput=false;
+  }
+  if(!open('bigMap'))clearCursor();
   gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on!==!!held[i]){held[i]=on;if(on){active=true;window.K13?.wake?.();}press(i,on);}});
   if(Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.3||Math.hypot(gp.axes[2]||0,gp.axes[3]||0)>.3)window.K13?.wake?.();
   // styrspaken: ett steg när den förs ut, sedan upprepning medan den hålls
   // höger spak: blickens riktning
-  const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.18||rsOn){rsOn=Math.hypot(rx,ry)>.18;window.K13?.lookAt?.(rsOn?rx:0,rsOn?ry:0);}
+  const rx=gp.axes[2]||0,ry=gp.axes[3]||0,look=Math.hypot(rx,ry)>.2;
   const x=gp.axes[0]||0,y=gp.axes[1]||0,m=Math.hypot(x,y),now=performance.now();
-  const walking=window.nextStick?.(x,y);
+  const dt=Math.min(.08,(now-lastTime)/1000);lastTime=now;
+  const walking=window.nextStick?.(x,y,true);
+  if(!walking&&rsOn){window.K13?.lookAt?.(0,0);rsOn=false}
+  if(open('bigMap')&&look)aim(rx,ry,dt);
+  else if(open('phone')&&look)$('phone').scrollBy(0,ry*dt*510);
+  else if(walking&&(look||rsOn)){rsOn=look;window.K13?.lookAt?.(look?rx:0,look?ry:0)}
   const dir=walking||m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
   if(dir&&(dir!==stickDir||now-stickT>320)){active=true;stickT=now;move(dir==='r'?1:dir==='l'?-1:0,dir==='d'?1:dir==='u'?-1:0);}
   if(!dir)stickT=0;stickDir=dir;
@@ -100,7 +161,7 @@ function poll(){
   if(cur&&!document.contains(cur))cur=null;
   // börjar telefonen ringa hoppar markeringen dit, så att A svarar direkt
   const ring=!!document.querySelector('#btnPhone.ringing');if(ring&&!wasRing&&active){const bp=$('btnPhone'),L=layer();if(L&&L.includes(bp)&&vis(bp))setFocus(bp);}wasRing=ring;
-  if(active&&(++tick%6===0||!cur)){const L=layer(),list=(L||[]).filter(vis);if(!L||!list.length){if(cur)setFocus(null);}else if(!cur||!list.includes(cur)||(auto&&pick(list)!==cur))setFocus(pick(list),true);}
+  if(active&&!cursor&&(++tick%6===0||!cur)){const L=layer(),list=(L||[]).filter(vis);if(!L||!list.length){if(cur)setFocus(null);}else if(!cur||!list.includes(cur)||(auto&&pick(list)!==cur))setFocus(pick(list),true);}
 }
 addEventListener('gamepadconnected',startPad);
 addEventListener('gamepaddisconnected',()=>{stopPad();startPad();});
@@ -110,7 +171,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?stopPad():start
 // En redan ansluten kontroll kan ha skickat sin händelse före modulstart.
 startPad();
 // musen eller fingret tar över: markeringen försvinner tills kontrollen används igen
-addEventListener('pointermove',()=>{active=false;if(cur)setFocus(null);},{passive:true});
+addEventListener('pointermove',()=>{active=false;clearCursor();if(cur)setFocus(null);},{passive:true});
 // skak: de tunga ljuden känns i handen (bara när en kontroll är ansluten och kan skaka)
 function rumble(strong=.5,weak=.3,ms=200){try{const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected),va=gp&&gp.vibrationActuator;if(!va||!va.playEffect)return false;
   va.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:Math.min(1,strong),weakMagnitude:Math.min(1,weak)}).catch(()=>{});return true;}catch{return false;}}

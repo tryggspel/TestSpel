@@ -142,6 +142,11 @@ window.proveChoices=()=>{
  if(process.env.BASE_DIR)return;
  await audit(p,'portier');
 if(process.env.TRAVEL){
+  await p.evaluate(()=>{
+    window.testPad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[testPad]});
+    dispatchEvent(new Event('gamepadconnected'));
+  });
   // Låt de riktiga modulerna starta. Använd deras provreglage för att korta färden.
   for(const [kind,night,to,seconds] of [['buss',4,'sk_hallplatsen',300],['farja',7,'ih_lofbergs',240],['is',9,'mb_naturum',360]]){
     const from=await p.evaluate(async n=>window.goTest(n),night);
@@ -153,13 +158,25 @@ if(process.env.TRAVEL){
     }
     if(kind==='is'){
       await p.waitForFunction(()=>window.ISFLAK);
+      await p.waitForFunction(()=>performance.now()>ISFLAK.S.lockT);
+      await p.evaluate(()=>testPad.buttons[0].pressed=true);
+      await p.waitForFunction(()=>ISFLAK.S.hold);
+      await p.evaluate(()=>testPad.connected=false);
+      await p.waitForFunction(()=>!ISFLAK.S.hold);
+      assert.equal(await p.evaluate(()=>ISFLAK.S.mode),'stå');
       await p.evaluate(()=>ISFLAK.end('klar'));
     }
     if(kind==='farja'){
       for(const node of ['farja_1','farja_3','farja_ih']){
         if(node==='farja_ih'){
           await p.waitForFunction(()=>window.STYR);
-          await p.evaluate(()=>STYR.end('framme'));
+          await p.evaluate(()=>{testPad.axes[0]=.7;testPad.buttons[3].pressed=true});
+          await p.waitForFunction(()=>STYR.axis>.5);
+          await p.keyboard.press('t');await p.keyboard.press('F8');
+          assert.ok(await p.evaluate(()=>K13.activity&&document.querySelector('#phone').hidden&&!document.querySelector('#nextPanel').open&&document.querySelector('#bigMap').hidden));
+          await p.evaluate(()=>testPad.connected=false);
+          await p.waitForFunction(()=>STYR.axis===0);
+          await p.evaluate(()=>{testPad.axes[0]=0;testPad.buttons[3].pressed=false;testPad.connected=true;dispatchEvent(new Event('gamepadconnected'));STYR.end('framme')});
         }
         await p.waitForFunction(n=>K13.node===n&&!document.querySelector('#card').hidden,node);
         assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).node,key),from);

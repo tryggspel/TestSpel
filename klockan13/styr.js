@@ -127,7 +127,7 @@ export async function startStyr(o={}){
   const S={z:0,v:0,fx:0,tx:0,vx:0,small:0,shake:0,roll:0,yaw:0,done:null,dim:0,sk:0,skx:6,skz:-30,slow:0,auto:false,t:0,L,said:{},grund:0,cx0:0,bak:!!(tAn&&tAkt),blk:0};const BAK=64;
   if(S.bak)for(let i=0;i<16;i++){const z=4+rnd()*40,sd=rnd()<.5?-1:1;if(rnd()<.45){const f=floe(sd*(9+rnd()*24),z,false);f.hit=1;floes.push(f);}else brash(sd*(5+rnd()*26),z,1.4+rnd()*2);}
   const say=(t,ms=5200)=>{sub.textContent=t;sub.classList.add('in');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>sub.classList.remove('in'),ms);};
-  const end=r=>{if(S.done)return;S.done=r;if(r==='framme')bell();box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.STYR)delete window.STYR;res({result:r,small:S.small});},1000);};
+  const end=r=>{if(S.done)return;S.done=r;if(r==='framme')bell();box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('blur',neutral);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.STYR)delete window.STYR;res({result:r,small:S.small});},1000);};
   const hit=f=>{f.hit=1;if(o.debug)(S.logg=S.logg||[]).push(Math.round(S.z)+(f.eka?' eka':f.gx!=null?' glid':f.kast?' kast':' flak'));const dir0=f.x>=S.fx?1:-1;if(S.inv>0){f.vx=dir0*4;f.vz=4;f.spin=dir0*.5;skrap();S.shake=Math.max(S.shake,.3);return;}S.inv=1.8;S.small++;S.shake=1;S.slow=1;crunch();const dir=f.x>=S.fx?1:-1;f.vx=dir*(3+Math.random()*2);f.vz=5;f.spin=dir*(.4+Math.random()*.5);
     for(let i=0;i<5;i++)brash(S.fx+dir*(1.5+Math.random()*2.5),S.z+8+Math.random()*4,1.2+Math.random()*1.6,dir*(2+Math.random()*5),3+Math.random()*5,(Math.random()-.5)*3);
     if(S.small>=3){motor(false);S.grund=1;say('Isen trycker in skrovet. Färjan lägger sig på sidan, långsamt, och stannar.\n\nDet är grunt här. Du kan gå i land.',0);setTimeout(()=>end('grund'),4600);return;}
@@ -209,10 +209,12 @@ export async function startStyr(o={}){
   const pm=e=>{if(dragX!=null)S.tx=dragT+(e.clientX-dragX)/innerWidth*(innerWidth<innerHeight?17:25);
     else if(!o.touch&&e.pointerType==='mouse'){const m=(e.clientX/innerWidth-.5)*2;if(mouseX==null)S.cx0=S.fx-m*17;mouseX=m;}};
   const pu=()=>{dragX=null;};
+  const neutral=()=>{dragX=mouseX=null;padX=keyL=keyR=0};
+  addEventListener('blur',neutral);
   addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
   box.addEventListener('pointerdown',e=>{if(ac&&ac.state==='suspended')ac.resume();if(o.touch||e.pointerType!=='mouse'){dragX=e.clientX;dragT=S.tx;e.preventDefault();}});
-  const pad=()=>{if(S.done)return;const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(p){const x=p.axes[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)mouseX=null;}setTimeout(pad,30);};pad();
-  if(o.debug)window.STYR={S,floes,led,gap,end,L,SK0,SK1};
+  const pad=()=>{if(S.done)return;const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);const x=p?.axes?.[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)mouseX=null;setTimeout(pad,30);};pad();
+  if(o.debug)window.STYR={get axis(){return padX},S,floes,led,gap,end,L,SK0,SK1};
   requestAnimationFrame(()=>{box.style.opacity='1';});raf=requestAnimationFrame(tick);
   setTimeout(()=>say(S.bak?'Färjan lägger ut. Kajen glider bort bakom dig, in i dimman.':'Flaken kommer ur dimman. Det finns en ränna genom isen.\n\nHåll färjan i den.',S.bak?5200:5600),900);if(S.bak)keys.style.opacity='0';
   return P;

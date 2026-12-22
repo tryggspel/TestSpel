@@ -1,4 +1,7 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
+
+> Läs [aktuell status för NEXT · steg 18](STATUS.md) först. Där finns Xbox-styrning, utförda rättningar, testresultat och kvarstående arbete.
+
 ## 11.5–13 · Gator, ljud och filmisk vy
 
 - [Bildgranskning](BILDVAL.md) av 51 D-par och 24 C-par på kontaktkartor. Fem profiler justerar övergången beroende på vad som bryter kontinuiteten. Kontrollera särskilt fasader och husknutar i rörelse. Olika byggnader i originalen kräver fortfarande bättre matchade fotografier.

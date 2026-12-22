@@ -1,10 +1,10 @@
-import {readPair} from './runtime.mjs?v=80';
+import {readPair} from './runtime.mjs?v=13';
 import {bench,mirror,lastMemory,ellenEnd,remembered} from './minnen.mjs?v=84';
 // KLOCKAN 13 · Ellens sida. Väljs på startskärmen (?ellen). Egen sparplats.
 // Ellen är Robins flickvän. De bor i Robins barndomslägenhet på Älvgatan. Hon är kvar i den riktiga staden och glömmer honom, natt för natt.
 // Inga namn: hans namn står aldrig i texten. Inga ansikten. Skräcken är det som saknas.
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
-// Början är byggd som Robins: kallstart, sms i köket 23.41, klockslagen i hårda klipp (räkna inte), och hallen 00.13.
+// Sms i köket 23.41, midnatt utan montage (räkna inte) och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
 import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=84';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
@@ -284,22 +284,6 @@ const E_WHISPERS = ['vem väntar du på','det är ingen där','du dukade för tv
 const OPEN = {[HALL]:()=>true, reception:s=>s.night>=2, [RUM]:s=>!!s.k.e_nyckel, [RADIO]:s=>s.night>=7, [KIOSK]:()=>true, [FALL]:s=>s.night>=5, [TORN_T]:s=>s.night>=9, [TORN_U]:()=>true, [KRYPTA]:s=>s.night>=10, verk:s=>s.night>=12, verk_kontroll:s=>s.night>=12};
 const LOCKED = 'Låst. Bakom dörren är det tyst, men det är en tystnad som lyssnar.';
 
-// filmen vid midnatt: tolv slag i hårda klipp. Ellen ska inte räkna. Någon i hallen gör det.
-// [bild, u, v, zoom, undertext, inomhus]
-const E_HORROR = [
-  ['inner/v142_276',.5,.5,1.04,'Det har snöat sedan i eftermiddags.'],
-  ['hem_fonster',.42,.55,1.15],
-  ['domkyrkan',.52,.33,1.7,'Vid midnatt slår alla klockor.'],
-  ['hem_hall',.5,.35,1.1,null,1],
-  ['stadshotellet',.5,.5,1.2,'Han har nattpasset.'],
-  ['reception',.51,.72,1.6,null,1],
-  ['hem_hall',.62,.82,1.7,'Någon i hallen räknar.',1],
-  ['bro_mitt',.5,.5,1.1],
-  ['torget',.3,.69,1.6,'Rösten är hans.'],
-  ['hem_hall',.72,.37,2.0,null,1],
-  ['hem_tror',.47,.45,1.4,'Han räknar fel.'],
-  ['hem_hall',.39,.46,2.4,'Tolv.',1]];
-
 const SMS_TXT = {kommer:'Kommer du hem efter passet? Jag kan inte sova.', huset:'Huset låter konstigt i natt.', lampan:'Jag låter lampan i hallen vara tänd.'};
 const SMS_REPLY = {kommer:'Jag kommer vid ett. Sov nu.', huset:'Vad låter konstigt?', lampan:'Lägg dig. Jag har nyckel.'};
 const ROBIN_REPLY = {ett:'Jag kommer vid ett. Sov nu.', nyckel:'Lägg dig. Jag har nyckel.', konstigt:'Vad låter konstigt?'};
@@ -353,6 +337,23 @@ const BUSS_RADER = ['Hon lagade fickan med grått garn för att det var det enda
   'Kaffet på bänken var till henne. Jag hann inte hem med det.',
   'Om jag glömmer allt annat: hon heter Ellen.'];
 
+function busCount(k){
+  return k.e_kor&&Number.isInteger(k.e_rader)?Math.max(0,Math.min(BUSS_RADER.length,k.e_rader)):0;
+}
+export function busPages(k){
+  if(!k.e_kor)return '';
+  const count=busCount(k);
+  const pages=BUSS_RADER.slice(0,count).map(t=>'<p>'+esc(t)+'</p>').join('');
+  return '<details><summary>Hans telefon · '+count+' av '+BUSS_RADER.length+' rader</summary>'+
+    (pages||'<p>Ingen av raderna gick att läsa.</p>')+'</details>';
+}
+function lastPage(k){
+  const n=busCount(k);
+  if(!n)return 'Bland de tomma raderna blinkar en markör. Den står allra längst ner.';
+  if(n===BUSS_RADER.length)return 'Raderna är hans. Alla utom den sista. Den är tom. Markören blinkar.';
+  return 'Du läser den sista rad du lyckades rädda. <em>'+esc(BUSS_RADER[n-1])+'</em> Längst ner blinkar markören.';
+}
+
 ADD(1, {id:'e_telefon', goal:'Det surrar under snön utanför huset', node:HOME, hint:['Du känner igen signalen.','Gå ut på Älvgatan och rör vid snön framför huset.']});
 ADD(2, {id:'e_kur', goal:'Busskuren på Kungsgatan. Han väntar alltid där', node:'kungsgatan', hint:['Glaset i kuren speglar gatan.','Gå till busskuren på Kungsgatan och rör vid glaset.']});
 ADD(3, {id:'e_cykel', goal:'Hans cykel står kvar vid Stadshotellet', node:'stadshotellet', hint:['Han låser den aldrig.','Gå till Stadshotellet och rör vid gården runt hörnet.']},
@@ -381,7 +382,12 @@ SPOT(BUSSEN, {id:'biljetten', x:.55, y:.55, label:'Bussen', key:true, when:s=>s.
     say(a,'<!--ljud:hum-->Bussen står med motorn igång. Dörrarna är öppna. Ingen sitter vid ratten.\n\nPå förarplatsen ligger en biljett, klippt mitt i ett ord. Det är hans handstil. '+(skrev?'Han skrev <em>hem</em>.':'Det har stått <em>hem</em>.')+' Hålet har tagit bort allt utom det som nu står kvar: <em>Älvgatan</em>.\n\nHan försökte åka hem till dig. Bussen tog biljetten och lät honom stå kvar.'); }},
   {id:'ratten', x:.6, y:.5, label:'Förarplatsen', key:true, when:s=>s.night>=8&&!s.k.e_kor,
   act:(s,a)=>a.say('<!--ljud:hum-->Dörrarna står öppna. Ingen sitter vid ratten. Det luktar våt ull därinne, och hans rakvatten.\n\nNågonstans därute i mörkret lyser hans telefon till i snön, gång på gång. Varje ljus är en rad som saknas i den.\n\nDu sätter dig. Bussen vet vart den ska. Det är du som måste bestämma var den stannar.',
-    ()=>a.drive({mode:'ellen',rader:BUSS_RADER,after:r=>{ s.k.e_kor=1; s.k.e_rader=r.got||0; const n=s.k.e_rader;
+    ()=>a.drive({mode:'ellen',rader:BUSS_RADER,after:r=>{
+      if(r?.result!=='framme'){
+        say(a,'Du kliver av innan turen är slut. Telefonen är tyst. Du kan sätta dig vid ratten igen.');
+        return;
+      }
+      s.k.e_kor=1; s.k.e_rader=r.got||0; const n=s.k.e_rader=busCount(s.k);
       a.note(n?'Nattlinje 6: jag stannade vid '+SIFFRA[n]+' av ljusen i snön. '+(n===1?'En rad':'Så många rader')+' i hans telefon är inte tomma längre':'Nattlinje 6: jag stannade inte vid något. Raderna i hans telefon är fortfarande tomma');
       say(a,'Bussen står på Järnvägsgatan igen, med motorn igång. Du minns inte att du svängde.\n\n'+(n?'<!--ljud:buzz-->Hans telefon surrar i din ficka. '+(n>=6?'Alla rader utom den sista är fyllda.':(n===1?'En av de tomma raderna är inte tom längre.':SIFFRA[n][0].toUpperCase()+SIFFRA[n].slice(1)+' av de tomma raderna är inte tomma längre.'))+'\n\n<em>'+esc(BUSS_RADER[n-1])+'</em>':'<!--ljud:buzz-->Hans telefon surrar i din ficka, en enda gång. Raderna är fortfarande tomma.\n\nDu körde förbi varje ljus. Du vet inte varför du inte bromsade.')); }}))});
 SPOT('mall_atrium', {id:'ropet', x:.5, y:.3, label:'Högtalaren', key:true, when:s=>s.night>=4&&!s.k.e_ropet,
@@ -413,7 +419,7 @@ SPOT('verk', {id:'pannan', x:.65, y:.62, label:'Pannan', key:true, when:s=>s.nig
   act:(s,a)=>{ s.k.e_panna=1; a.sfx('whisper'); a.note('Pannan i Värmeverket var kroppsvarm. Någon där inne sa mitt namn, och: vänta tills klockan slår');
     say(a,'Lågan bakom glaset i pannan är blå och liten. Den fladdrar inte. Den andas.\n\nDu lägger handen mot plåten. Den är inte het. Den är kroppsvarm.\n\n<!--ljud:whisper-->Inifrån, väldigt nära, som genom en tunn vägg: <em>”Ellen. Säg det inte än. Vänta tills klockan slår.”</em>'); }});
 SPOT('torg_ost', {id:'sistaraden', x:.5, y:.57, label:'Hans telefon', key:true, when:s=>s.night>=13&&!s.k.e_rad,
-  act:(s,a)=>a.ask('Du stannar i torgets östra hörn. På andra sidan väntar bänken. Du tar fram hans telefon.\n\nRaderna är hans. Alla utom den sista. Den är tom, och markören blinkar i den, som om telefonen väntade på just dig.\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('k13next:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+s.k.e_rad);
+  act:(s,a)=>a.ask('Du stannar i torgets östra hörn. På andra sidan väntar bänken. Du tar fram hans telefon.\n\n'+lastPage(s.k)+'\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('k13next:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+esc(s.k.e_rad));
     say(a,'Du skriver: <span class="smsb ut">'+esc(s.k.e_rad)+'</span>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <span class="smsk">Läst 00.13</span>\n\nKlockan i telefonen har stannat på minuten då du vaknade. Han har väntat på den raden i tretton nätter.'); })});
 
 // ---------- Gator berättelsen annars aldrig går längs: fyra spår till ----------
@@ -486,20 +492,11 @@ function apply(){
     wake:()=>E_INTRO[2], wakeDefault:'Du vaknar i hallen. 00.13.', actEnd:s=>actEndEllen(s)+ellenEnd(s.k)+((otherEnding(s)==='tillsammans'&&s.k.slut==='namn'&&(s.k.gl||0)<3)?'<br><br>Uppe i tornet säger någon ditt namn tillbaka. Två röster, på samma gång.':'')+SOMMAR, callsTitle:'Samtal',
     caught:'Du blinkar.\n\nNär du öppnar ögonen står du i hallen igen, med handen på dörrhandtaget. Du minns inte vägen hem.\n\nKlockan slår ett, fast det är för tidigt.',
     intro:{kick:'KARLSTAD · 12 DECEMBER', lead:'Du kan hans steg i trappan. I natt hör du dem innan han har slutat jobbet.', small:'Älvgatan · 23.41'},
-    // kallstarten: över bilden av köksfönstret, där hon själv sitter
-    cold:['Älvgatan, Karlstad<br><span>12 december 2026 · 23.41</span>','Han har nattpasset på Stadshotellet. Han brukar vara hemma strax efter ett.','Det är sju år sedan ni flyttade in i lägenheten han växte upp i. Han har aldrig velat byta.','Huset låter konstigt i natt.<br>Som om någon står i hallen och väntar.','<span>Vid midnatt ska du lyssna efter nyckeln.</span>'],
-    coldImg:'img/hem_fonster_m.jpg', windowImg:'hem_fonster_e',
+    windowImg:'hem_fonster_e',
     // hjul: hans cykel från natt 3, elsparkcykeln från natt 5. Valda vägar går på hjul.
     wheels:s=>s.k.e_ryde?'ryde':s.k.e_cykel?'cykel':null,
-    horror:E_HORROR, face:['hem_hall',.72,.33,3.2], horrorEnd:{n:'hem_hall',u:.5,v:.42,z:1.04,title:{k:'Någon i hallen räknade till tretton',h:'Klockan 13',p:'Ellen'}},
-    pro:{place:'Älvgatan, köket', time:'23:41',
-      start:'Köket, 23.41. Du kan inte sova. Teet har kallnat. Du har hans tröja på dig, den du alltid tar när han jobbar natt.\n\nI hallen står lampan tänd. Du ser strimman under köksdörren.\n\nHuset har slutat låta. Kylskåpet, elementen, grannen ovanför. Allt har tystnat på en gång, som när ett rum lyssnar.',
-      smsKick:'Sms · till honom', sms:'Du tar telefonen. Du skriver till honom.',
-      replies:Object.entries(SMS_TXT),
-      reply:k=>'<span class="smsb">'+esc((OTHER&&ROBIN_REPLY[OTHER.k.svar])||SMS_REPLY[k])+'</span>',
-      after:k=>{ const r=(OTHER&&ROBIN_REPLY[OTHER.k.svar])||SMS_REPLY[k]; return 'Du skriver: <span class="smsb ut">'+esc(SMS_TXT[k])+'</span>\n\nFörst 23.58 kommer svaret. <span class="smsb"><small>Från honom</small>'+esc(r)+'</span>\n\nDu ser att han skriver något mer. Tre prickar. De försvinner. De kommer tillbaka. De försvinner.'; },
-      bed:'Du lägger dig. Hans sida av sängen är kall. Lampan i hallen får vara tänd.\n\nKlockan blir tolv. Kyrkklockorna slår, genom fönstret, som alltid. Du räknar inte. Du har aldrig räknat.\n<span class="help">Tryck vidare. Rör sedan inte skärmen medan klockan slår.</span>',
-      wake:n=>'Du står i hallen. Du vet inte hur du kom hit från sängen.\n\n'+(n>=13?'Du räknade ända till tretton. Det sista slaget kom inifrån hallen.':n>0?'Du räknade. Du har aldrig räknat förut. Du kom till '+n+', och någon alldeles innanför dörren räknade vidare åt dig. <em>Tretton.</em>':'Du räknade inte. Någon annan gjorde det, här i hallen, alldeles innanför dörren, med hans röst. <em>Tretton.</em>')+' Telefonen säger <em>00.13</em>. Ytterdörren är låst, nyckeln sitter i på insidan. På mattan står hans blöta vinterstövlar. Han skulle komma vid ett.\n\nDu vet vem han är. Det är bara namnet som inte kommer.\n<span class="help">Gå med pilarna i bilden eller W A S D. Rör vid det som lyser. Klockan går bara när du går.</span>'},
+    pro:{replies:Object.entries(SMS_TXT),
+      reply:k=>'<span class="smsb">'+esc((OTHER&&ROBIN_REPLY[OTHER.k.svar])||SMS_REPLY[k])+'</span>'},
     countLabel:'Räkna inte', firstSms:'räknade du också?', firstSmsFrom:'Sms · kontakt utan namn', firstToast:'Det som står i telefonen är det enda du kan lita på.'});
 }
 if(ELLEN) apply();
