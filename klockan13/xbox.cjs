@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
      buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
    Object.defineProperty(navigator,'getGamepads',{value:()=>[null,gp]});
    window.keysHeld=new Set();
-   addEventListener('keydown',e=>keysHeld.add(e.code));
+   addEventListener('keydown',e=>{if(['ShiftRight','ArrowDown','KeyC','KeyQ','Space'].includes(e.code))keysHeld.add(e.code)});
    addEventListener('keyup',e=>keysHeld.delete(e.code));
  });
  await page.goto('http://localhost/?prov=korsningen');
