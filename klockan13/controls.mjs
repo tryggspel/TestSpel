@@ -1,12 +1,15 @@
-import {profiles,sliders,stick} from './movement.mjs?v=86';
+import {profiles,sliders,stick} from './movement.mjs?v=1011';
 
 export function install(m,allowed,send,reset,onOpen){
   const key='k13next:settings:1';
   const panel=document.createElement('dialog');
   panel.id='nextPanel';
   panel.innerHTML=`<form method="dialog">
-  <button style="float:right">Stäng</button><small>KLOCKAN 13 · NEXT</small>
-  <h2>Rörelse</h2><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
+  <button style="float:right">Stäng</button><small>KLOCKAN 13</small>
+  <h2>Bild och styrning</h2>
+  <label>Filmisk vy<input type="checkbox" id="cinema" checked></label>
+  <p>Visa fler knappar med •••. Kartan tonas ned när du går och kommer tillbaka när du stannar.</p>
+  <h3>Rörelse</h3><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
   <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
   <label>Stadig horisont<input type="checkbox" id="comfort"></label>
   <label>Halka på gator<input type="checkbox" id="iceMode" checked></label>
@@ -16,7 +19,7 @@ export function install(m,allowed,send,reset,onOpen){
   <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Med spaken styr du farten.</p>
   <button type="button" id="nextSave">Spara profil</button>
   <button type="button" id="nextPhoto">Fotoläge · P</button>
-  <p><a style="color:#ffdc95" href="kaj.html" target="_blank" rel="noopener">Prova Kungsgatan i 3D ↗</a> · Öppnas separat</p>
+
   <output id="nextStats"></output>
   <details id="perf"><summary>Prestanda och sparning</summary>
   <p id="perfData" style="white-space:pre-line;font-variant-numeric:tabular-nums"></p>
@@ -27,8 +30,8 @@ export function install(m,allowed,send,reset,onOpen){
   pad.innerHTML='<i></i>';
   const open=document.createElement('button');
   open.id='nextOpen';
-  open.textContent='NEXT';
-  open.title='Rörelse · F8';
+  open.textContent='☰';open.setAttribute('aria-label','Bild och styrning');
+  open.title='Bild och styrning · F8';
   const css=document.createElement('style');
   css.textContent=`
   body.photo > :not(#gl):not(#fx){display:none!important}
@@ -63,6 +66,25 @@ export function install(m,allowed,send,reset,onOpen){
   pad.hidden=true;
   const select=panel.querySelector('select'),save=panel.querySelector('#nextSave');
   const near=panel.querySelector('#nearMode'),help=panel.querySelector('#nextHelp');
+  const cinema=panel.querySelector('#cinema'),more=document.getElementById('hudMore');
+  const body=document.body;
+  function expand(on){
+    body.classList.toggle('moreControls',on);
+    more.setAttribute('aria-expanded',String(on));
+    more.setAttribute('aria-label',on?'Dölj fler kontroller':'Visa fler kontroller');
+    more.textContent=on?'×':'•••';
+  }
+  function display(){
+    body.classList.toggle('cinema',cinema.checked);expand(false);
+  }
+  more.onclick=()=>expand(!body.classList.contains('moreControls'));
+  document.addEventListener('pointerdown',e=>{
+    if(body.classList.contains('moreControls')&&!e.target.closest('#hudBtns'))expand(false);
+  },true);
+  document.getElementById('hudBtns').addEventListener('click',e=>{
+    if(!e.target.closest('#hudMore'))expand(false);
+  });
+  cinema.onchange=()=>{display();save.textContent='Spara profil'};
   const standard=help.textContent;
   const ice=panel.querySelector('#iceMode');
   m.near=true;m.ice=true;
@@ -88,9 +110,11 @@ export function install(m,allowed,send,reset,onOpen){
   try{
     const stored=JSON.parse(localStorage.getItem(key));
     if(stored?.eye>=0&&stored.eye<=1)m.exposure=+stored.eye;
+    cinema.checked=stored?.cinema!==false;
     m.director=stored?.director!==false;
     if(typeof stored?.comfort==='boolean')m.comfort=stored.comfort;
   }catch{}
+  display();
   comfort.checked=m.comfort;
   comfort.onchange=()=>{m.comfort=comfort.checked;save.textContent='Spara profil'};
   eye.value=m.exposure;director.checked=m.director;
@@ -118,7 +142,7 @@ export function install(m,allowed,send,reset,onOpen){
   render();
   select.onchange=()=>{reset();m.select(select.value);render()};
   save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director,comfort:m.comfort}));save.textContent='Sparad'}
+    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director,cinema:cinema.checked,comfort:m.comfort}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
   open.onclick=()=>{reset();onOpen();panel.showModal()};
@@ -175,6 +199,8 @@ export function install(m,allowed,send,reset,onOpen){
   const touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
   return {panel,frame(now){
     const show=!panel.open&&allowed();
+    const moving=show&&cinema.checked&&m.speed>.12;
+    if(moving!==body.classList.contains('travelling'))body.classList.toggle('travelling',moving);
     pad.hidden=!touch||!show||m.classic;
     if(pad.hidden&&pointer!==null)release();
     open.hidden=panel.open||(!show&&document.getElementById('intro').classList.contains('out'));
@@ -182,7 +208,7 @@ export function install(m,allowed,send,reset,onOpen){
     if(now-start>=500){
       const ms=(now-start)/count;
       panel.querySelector('output').textContent=Math.round(1000/ms)+' FPS · '+ms.toFixed(1)+' ms · Fart ×'+m.speed.toFixed(2);
-      open.title='F8 · '+panel.querySelector('output').textContent;
+      open.title='Bild och styrning · F8';
       count=0;start=now;
     }
   }};

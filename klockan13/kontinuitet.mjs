@@ -1,3 +1,4 @@
+import {reviewed} from './bildval.mjs?v=13';
 // Små, lokala bildprov. Mät struktur separat från ljus så att en varm
 // gatlykta inte ensam får ett i övrigt stabilt foto att byta klass.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -51,11 +52,21 @@ export function profile(pair,from,to,reference=false){
   const factor=Number.isFinite(risk)?clamp((32-risk)/180,-.065,.065):0;
   const width={A:.105,B:.071,C:.046,D:.031}[grade]*(1+factor);
   const zoom={A:1.18,B:1.14,C:1.10,D:1.065}[grade]+factor*.16;
-  return {grade,width,zoom,manual};
+  const view=reviewed.get(from+':'+to);
+  if(!view)return {grade,width,zoom,manual};
+  // Behåll riktningen och korta ned dubbla kanter. Undvik att öka
+  // förstoringen när fotografiet redan byter kamerariktning.
+  const type=view.type;
+  const scale={turn:.34,object:.62,open:.55,light:.84,line:1}[type];
+  const duration={turn:.85,object:.82,open:.95,light:1.04,line:1}[type];
+  return {grade:view.grade,manual,type,angle:view.angle,
+    width:Math.max(.024,width*duration),zoom:1+(zoom-1)*scale,scale};
+
 }
 // Begränsa kompensationen vid stora skillnader. Noll på båda ändbilderna.
-export function correction(pair,p,mix){
-  const x=clamp((p-.06)/.88,0,1),k=x*x*(3-2*x)-mix;
+export function correction(pair,p,mix,type){
+  const inset=type==='light'||type==='open'?0:.06;
+  const x=clamp((p-inset)/(1-2*inset),0,1),k=x*x*(3-2*x)-mix;
   return [...pair.tone.map(v=>v*k),k*(pair.contrast||0)];
 }
 

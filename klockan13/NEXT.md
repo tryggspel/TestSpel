@@ -1,4 +1,15 @@
 # Klockan 13 NEXT · Kungsgatan och Den trettonde rörelsen
+## 11.5–13 · Gator, ljud och filmisk vy
+
+- [Bildgranskning](BILDVAL.md) av 51 D-par och 24 C-par på kontaktkartor. Fem profiler justerar övergången beroende på vad som bryter kontinuiteten. Kontrollera särskilt fasader och husknutar i rörelse. Olika byggnader i originalen kräver fortfarande bättre matchade fotografier.
+- [Korsningen](./?prov=korsningen) visar gång och vägval. I Filmisk vy syns telefonen direkt och fler knappar finns under •••. Menyn nere till höger låter dig återställa alla knappar. Inställningen följer profilen.
+- [Ekot](./?prov=eko) återanvänder spelarens steg efter tretton sekunder. Riktning och avstånd utgår från den sparade gatunoden. Sex platser har egna filtreringar av den befintliga vinden. Lyssna med hörlurar och jämför en vändning med rak gång.
+- Nästa foto prioriteras. Förladdning av sidovägar begränsas av anslutning och minne när webbläsaren ger sådana uppgifter. Dolda flikar och stilla scener kan hoppa över bildrutor. Bildstorleken sänks inte av denna ändring.
+
+### Kontroller
+
+Kör varje *.test.mjs separat med Node. 114 tester godkända. presentation.cjs provar fyra fönsterstorlekar i Chromium. release-smoke.cjs kontrollerar bland annat simulerade nätfel, sparning och berättelsens båda roller. Prova även på fysisk telefon före utgivning. Kontrollera skärpa, ljudnivå, svarstid vid riktningsbyte och långvarig batteriförbrukning.
+
 ## 10 och 11 · Fotografisk kontinuitet och gång
 
 [Prova korsningen på Tingvallagatan](./?prov=korsningen) utan sparning. Välj Realistisk med Gång i gatubilden. Jämför framåtpil och spak. Släpp spaken mitt i korsningen och backa. Klocka och plats ska ändras först när du gått hela vägen. [Prova även den tidigare sträckan](./?prov=tingvallagatan) med en granskad mellanbild.

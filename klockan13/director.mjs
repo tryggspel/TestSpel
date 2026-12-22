@@ -89,7 +89,7 @@ export class FootfallEcho{
       }
       if(demo)this.until=t+1.5;
       this.played++;
-      play({...foot,vol:foot.vol*.43},t-original.time);
+      play({...foot,vol:foot.vol*.43},t-original.time,original.node);
     });
   }
 }

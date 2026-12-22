@@ -31,6 +31,11 @@ export function createAudio(){
     if(ctx.createStereoPanner){
       bed.windPan=ctx.createStereoPanner();bed.gust.connect(bed.windPan);bed.windPan.connect(amb);
     }else bed.gust.connect(amb);
+    const local=ctx.createBiquadFilter(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();
+    local.type='bandpass';gain.gain.value=0;
+    ns.connect(local);local.connect(gain);
+    if(pan){gain.connect(pan);pan.connect(amb)}else gain.connect(amb);
+    Object.assign(bed,{local,gain,pan});
     ns.start();
     const wl=ctx.createOscillator(),wlg=ctx.createGain();wl.frequency.value=.045;wlg.gain.value=320;wl.connect(wlg);wlg.connect(bp.frequency);wl.start();bed.wlg=wlg;
     const wl2=ctx.createOscillator(),wlg2=ctx.createGain();wl2.frequency.value=.11;wlg2.gain.value=.03;wl2.connect(wlg2);wlg2.connect(wg.gain);wl2.start();bed.wlg2=wlg2;
@@ -86,13 +91,25 @@ export function createAudio(){
     for(let i=0;i<len;i++){const tt=i/sr,e=Math.min(1,tt/.018)*Math.exp(-tt/.075);if(Math.random()<.012)g=.6+Math.random()*.6;g*=.93;d[i]=(Math.random()*2-1)*(g+.12)*e;}crunchBufs.push(b);return b;}
     return crunchBufs[Math.floor(Math.random()*crunchBufs.length)];}
   // Separat förstärkning bevarar berättelsens nattvisa dämpning.
-  let previousWind=NaN;
+  let previousWind=NaN,quietWind=false;
   function setWind(wind){
     if(!bed||Math.abs(wind-previousWind)<.02)return;
     previousWind=wind;
     const t=now();
-    bed.gust.gain.setTargetAtTime(1+.58*Math.abs(wind),t,.18);
+    bed.gust.gain.setTargetAtTime((quietWind?.26:1)*(1+.58*Math.abs(wind)),t,.18);
     bed.windPan?.pan.setTargetAtTime(.42*wind,t,.22);
+  }
+  function landscape(point,quiet){
+    if(!bed)return;
+    const t=now(),night=Math.max(0,Math.min(12,(bedO.night||1)-1));
+    quietWind=quiet;
+    const level=point&&!bedO.indoor&&!muted?point.gain*.034*WIND[night]*hush:0;
+    bed.gain.gain.setTargetAtTime(level*(quiet?.16:1),t,.38);
+    bed.gust.gain.setTargetAtTime((quiet?.26:1)*(1+.58*Math.abs(previousWind||0)),t,.34);
+    if(!level)return;
+    bed.local.frequency.setTargetAtTime(point.hz,t,.6);
+    bed.local.Q.setTargetAtTime(point.q,t,.48);
+    bed.pan?.pan.setTargetAtTime(point.pan,t,.16);
   }
   function step(o={}){if(!ctx)return;const kind=o.kind||'snow',t=now(),out=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;out.gain.value=o.vol??1;
     // Ett litet frö och samma snöprov bevarar anslaget vid återspelning.
@@ -422,5 +439,5 @@ export function createAudio(){
     motif:cue=>{if(!muted&&score&&cue)score.play(cue);},
     aim:position=>score?.follow(position),
     clearMotif:()=>score?.clear(),
-    background,street,setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
+    background,street,landscape,setWind,stopMusic:stopMus,side:panTo,scream,start,toll,ring,play,duck,setMuted,setScene,setBed,still,muffle,bedLevel,get bed(){return {...bedO,hush};},mallFx:ev=>{if(mall&&mall[ev])mall[ev]();},mallEvent:ev=>{if(mall&&mall[ev]){mall[ev]();onSay?.(MALL_SAY[ev]);return;}for(const k in scObj){const o=scObj[k];if(o.place&&o.ev[ev]){o.ev[ev]();onSay?.(SC[k].say[ev]);return;}}},set onSay(f){onSay=f;},get muted(){return muted;},get ready(){return !!ctx;}};
 }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=next80">
+<link rel="stylesheet" href="style.css?v=next13">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -20,6 +20,7 @@
 <header id="hud" hidden>
   <div id="place"><b id="placeName"></b><span id="placeTime">00:13</span><em id="goal"></em></div>
   <div id="hudBtns">
+    <button id="hudMore" type="button" aria-label="Visa fler kontroller" aria-expanded="false" aria-controls="btnFull btnKeys btnSound btnHint">•••</button>
     <button id="btnFull" type="button" aria-label="Helskärm (F)" title="Helskärm (F)" hidden>⛶</button>
     <button id="btnKeys" type="button" aria-label="Styrning (H)" title="Styrning (H)">?</button>
     <button id="btnSound" type="button" aria-label="Ljud av/på">♪</button>
@@ -59,7 +60,7 @@
 <section id="intro">
   <div class="introIn">
     <p class="kick" id="introKick">KARLSTAD · 13 DECEMBER</p>
-    <h1>Klockan 13</h1>
+    <h1>Klockan <span>13</span></h1>
     <p class="lead" id="introLead">Varje natt slår klockan tretton. Varje natt saknas någon mer.</p>
     <p class="lead small" id="introSmall">I natt är det din tur att räkna.</p>
     <p class="roles" id="roles"><span>Vem är du?</span><a id="roleA" href="./">Nattportieren<small>den som försvinner</small></a><a id="roleB" href="?ellen">Ellen<small>den som blir kvar</small></a></p>
@@ -86,7 +87,7 @@
 </dialog>
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" id="gameModule" src="walk.js?v=next1011"></script>
+<script type="module" id="gameModule" src="walk.js?v=next13"></script>
 <script>
 document.getElementById('gameModule').addEventListener('error',()=>{
   const dialog=document.getElementById('recovery');

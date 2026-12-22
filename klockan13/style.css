@@ -566,3 +566,41 @@ body:not(.est) #lids u{opacity:0}
 #recovery h2{font:600 1.8rem var(--serif)}
 #recovery p{margin:1rem 0}
 #recovery button{padding:12px 16px;margin:6px 6px 0 0;border-radius:24px;border:1px solid #abb8bf;background:#223344;color:#fff;cursor:pointer}
+
+/* NEXT 12.5 · Låt plats, berättelsetext och telefon vara läsbara även i rörelse. */
+#intro h1 span,#nextPanel small{color:var(--amber)}
+#intro h1{letter-spacing:-.025em;text-shadow:0 3px 30px #0009}
+#intro .roles a.on{background:#e2bf7a14;border-color:#e2bf7a99}
+#intro .roles a:focus-visible,#hud button:focus-visible,#nextPanel :focus-visible,
+#nextOpen:focus-visible{outline:2px solid #ffdc95;outline-offset:3px}
+#hudBtns #hudMore{display:none}
+.cinema #hudBtns #hudMore{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;letter-spacing:1px}
+.cinema:not(.moreControls) #hudBtns button:not(#hudMore):not(#btnPhone){display:none}
+.cinema #hudBtns{align-items:flex-start;justify-content:flex-end;flex-wrap:wrap}
+.cinema:not(.moreControls) #hudBtns #btnPhone{flex:0 0 auto;min-height:44px}
+.cinema #mapBox,.cinema #nextPad,.cinema .exit{transition:opacity .42s ease}
+.cinema.travelling #mapBox:not(:hover):not(:focus-within){opacity:.14}
+.cinema.travelling #goal:not(.new){opacity:.65}
+.cinema.travelling .exit:not(:hover):not(:focus-visible){opacity:.35}
+.cinema #nextPad:not(:active):not(:focus-visible){opacity:.52}
+body #nextOpen{width:44px;height:44px;border-radius:50%;font:18px/1 system-ui;letter-spacing:0;background:#08121bd6}
+body #nextPanel{background:linear-gradient(160deg,#172631,#091117 75%);box-shadow:0 24px 70px #000a;width:min(410px,94vw);padding:22px}
+#nextPanel small{letter-spacing:.14em;font-size:10px}
+#nextPanel h2{font:400 32px/1.1 var(--serif);margin:18px 0}
+#nextPanel h3{margin:18px 0 10px;padding-top:16px;border-top:1px solid #b9d1da33}
+#nextPanel #nextSave{background:#f3dfb7;color:#091117}
+body #nextPanel button,body #nextPanel select{min-height:44px}
+#nextPanel summary{cursor:pointer;padding:12px 0}
+#nextPanel #nextStats{color:#bdcdd5;font-size:12px}
+@media(max-width:500px){
+  .cinema:not(.moreControls) #hudBtns{flex:0 0 114px;gap:5px}
+  .cinema:not(.moreControls) #hudBtns #btnPhone{font-size:10px;padding-inline:9px}
+  #intro .roles a{min-width:0;flex:1;padding-inline:6px}
+}
+@media(max-height:440px){
+  #intro .roles a{min-width:125px}
+  body #nextPanel{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cinema #mapBox,.cinema #nextPad,.cinema .exit,.cinema #goal{transition:none}
+}

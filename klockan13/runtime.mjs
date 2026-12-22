@@ -69,7 +69,10 @@ export function imageRequest(src,priority){
       if(success)ok(img);else no(new Error('Bild saknas: '+src));
     }
     img.decoding='async';img.fetchPriority=priority;
-    img.onload=()=>done(true);img.onerror=()=>done(false);img.src=src;
+    img.onload=async()=>{
+      try{await img.decode?.()}catch{if(!img.naturalWidth)return done(false)}
+      done(true);
+    };img.onerror=()=>done(false);img.src=src;
   });
 }
 export class FrameTimes{
@@ -101,4 +104,18 @@ export function readPair(storage,key,backup,parse){
     else if(!best||(value.at||0)>(best.at||0))best=value;
   }
   return {best,damaged:invalid&&!best};
+}
+
+// Budget för sidovägar. Nästa fotografi och aktuell passage har alltid företräde.
+export function aheadBudget(connection,memory,count){
+  if(connection?.saveData||/^(slow-)?2g$/.test(connection?.effectiveType))return 0;
+  if(connection?.effectiveType==='3g'||memory<=2)return 1;
+  return Math.min(memory<=4?2:4,Math.max(0,Math.floor(count/2)-3));
+}
+export function approachQueue(ahead,back,exits,budget){
+  const unique=new Set([ahead,back,...exits].filter(Boolean));
+  return [...unique].slice(0,budget);
+}
+export function idleFrame(ms,still,active,hidden){
+  return hidden||(!active&&still&&ms<32);
 }

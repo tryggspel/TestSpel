@@ -1,4 +1,4 @@
-import {analyse,compare} from './kontinuitet.mjs?v=1011';
+import {analyse,compare} from './kontinuitet.mjs?v=13';
 // Positiv riktning går mot nästa fotografi. Bara aktiv styrning får passera en gräns.
 export class Passage {
   k=0;
