@@ -203,7 +203,12 @@ export async function startStyr(o={}){
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,bak?tAkt:tBg);gl.uniform1i(pBow.u.uT,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bak?tAktM:tMask);gl.uniform1i(pBow.u.uM,1);gl.uniform1f(pBow.u.uDim,dim);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);
   };
   // ---------- styrning ----------
-  const kd=e=>{if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;mouseX=null;};
+  if(o.practice){
+    const leave=document.createElement('button');leave.type='button';leave.textContent='Avsluta övning';
+    leave.style.cssText='position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;padding:12px;border:1px solid #fff4;border-radius:20px;background:#08121bd6;color:white';
+    leave.onpointerdown=e=>e.stopPropagation();leave.onclick=()=>end('klev');box.append(leave);
+  }
+  const kd=e=>{if(e.repeat)return;if(o.practice&&e.key==='Escape'){end('klev');return}if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;mouseX=null;};
   const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=0;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=0;};
   let dragX=null,dragT=0;
   const pm=e=>{if(dragX!=null)S.tx=dragT+(e.clientX-dragX)/innerWidth*(innerWidth<innerHeight?17:25);
@@ -213,7 +218,7 @@ export async function startStyr(o={}){
   addEventListener('blur',neutral);
   addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
   box.addEventListener('pointerdown',e=>{if(ac&&ac.state==='suspended')ac.resume();if(o.touch||e.pointerType!=='mouse'){dragX=e.clientX;dragT=S.tx;e.preventDefault();}});
-  const pad=()=>{if(S.done)return;const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);const x=p?.axes?.[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)mouseX=null;setTimeout(pad,30);};pad();
+  const pad=()=>{if(S.done)return;const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);if(o.practice&&p?.buttons[1]?.pressed){end('klev');return}const x=p?.axes?.[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)mouseX=null;setTimeout(pad,30);};pad();
   if(o.debug)window.STYR={get axis(){return padX},S,floes,led,gap,end,L,SK0,SK1};
   requestAnimationFrame(()=>{box.style.opacity='1';});raf=requestAnimationFrame(tick);
   setTimeout(()=>say(S.bak?'Färjan lägger ut. Kajen glider bort bakom dig, in i dimman.':'Flaken kommer ur dimman. Det finns en ränna genom isen.\n\nHåll färjan i den.',S.bak?5200:5600),900);if(S.bak)keys.style.opacity='0';

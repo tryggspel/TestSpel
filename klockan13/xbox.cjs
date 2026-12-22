@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:false,deviceScaleFactor:.15});
  const errors=[];
@@ -100,6 +100,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await page.waitForFunction(()=>!K13.busy);
  await tap(3);await page.waitForSelector('#bigMap');
  await page.evaluate(()=>gp.axes[1]=1);await frame();await page.evaluate(()=>gp.axes[1]=0);
+ for(let i=0;i<4&&await page.evaluate(()=>!K13PAD.cur.dataset.id);i++)await tap(13);
  const target=await page.evaluate(()=>K13PAD.cur.dataset.id);
  assert.ok(target);
  await tap(0);

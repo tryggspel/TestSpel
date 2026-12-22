@@ -100,6 +100,7 @@ function press(i,on){
   if(!on)return;
 
   if(i===1){if(open('keys')||open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card')){backKey=true;key('ArrowDown','ArrowDown');}}   // B
+  else if(i===10)window.K13?.toggleFollow?.();
   else if(i===3){key('m','KeyM');if(open('bigMap'))setFocus(pick(layer().filter(vis)))}                                         // Y
   else if(i===2)key('n','KeyN');                                         // X
   else if(i===9){key('t','KeyT');if(open('phone'))setFocus(pick(layer().filter(vis)))}                                         // Meny
@@ -153,7 +154,8 @@ function poll(){
   if(open('bigMap')&&look)aim(rx,ry,dt);
   else if(open('phone')&&look)$('phone').scrollBy(0,ry*dt*510);
   else if(walking&&(look||rsOn)){rsOn=look;window.K13?.lookAt?.(look?rx:0,look?ry:0)}
-  const dir=walking||m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
+  const travelling=open('routeBar')&&!open('bigMap')&&!open('phone')&&!open('card')&&!open('keys');
+  const dir=walking||travelling||m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
   if(dir&&(dir!==stickDir||now-stickT>320)){active=true;stickT=now;move(dir==='r'?1:dir==='l'?-1:0,dir==='d'?1:dir==='u'?-1:0);}
   if(!dir)stickT=0;stickDir=dir;
   // markeringen följer med när bilden byts (nya pilar efter ett steg)

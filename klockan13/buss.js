@@ -341,7 +341,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
   function input(){let brk=K.s||K.arrowdown||K[' ']?1:0,thr=K.w||K.arrowup?1:0,sx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),lx=0,ly=0,ana=0;
     const gp=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected);
     if(gp){const ax=dz(gp.axes[0]||0);if(ax){sx=Math.sign(ax)*Math.pow(Math.abs(ax),1.6);ana=1;}thr=Math.max(thr,gp.buttons[7]?.value||0);brk=Math.max(brk,gp.buttons[6]?.value||0,gp.buttons[0]?.pressed?1:0);lx=dz(gp.axes[2]||0,.18);ly=dz(gp.axes[3]||0,.18);
-      const b=i=>gp.buttons[i]?.pressed,edge=i=>{const v=b(i),e=v&&!padPrev[i];padPrev[i]=v;return e;};if(edge(3))st.high=st.high?0:1;if(edge(2))hornMe();if(b(1)&&st.t>1.5)finish('klev');}
+      const b=i=>gp.buttons[i]?.pressed,edge=i=>{const v=b(i),e=v&&!padPrev[i];padPrev[i]=v;return e;};if(edge(3))st.high=st.high?0:1;if(edge(2))hornMe();if(b(1)&&(o.practice||st.t>1.5))finish('klev');}
     if(touchX!=null){sx=clamp((touchX-W/2)/(W*.28),-1,1);ana=1;if(touches>=2)brk=1;}
     return {brk,thr,sx,lx,ly,ana};}
   function finish(r,why=''){if(st.over)return;st.over=r;st.why=why;st.endT=r==='klev'?.9:5.4;st.cars.forEach(carSndOff);

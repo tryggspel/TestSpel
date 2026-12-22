@@ -1,6 +1,36 @@
-# Klockan 13 NEXT · Steg 18
+# Klockan 13 NEXT · 18.3–19 och ljudplan 20
 
 Läs detta före nästa ändring. Gren `klockan13-next`, bas `584a6bf` (17.1). Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
+
+## Genvägar på kartan
+
+Stanna på gatan. Öppna med Y och välj med styrkorset och A. De tre första knapparna är övningar. Tidigare visades direktstarter bara med testflagga och platsknappar ledde till hållplats eller brygga. Vanliga resmål finns kvar längre ned med sina ordinarie villkor. Övningarna går utanför berättelsens belöningar och restid. Avsluta med B, Esc eller knappen i övningen.
+
+| Startknapp | Direktprov från spelets rot | Funktion i prov |
+|---|---|---|
+| Kör nattbussen | ?prov=nattbussen | Linjen mot Skutberget, RT gas, LT broms, Y helljus |
+| Hoppa på isflaken | ?prov=isflaken | Håll A och släpp för att hoppa |
+| Styr färjan | ?prov=farjan | Orrholmen till Inre hamn, vänster spak styr |
+
+Direktproven startar egna osparade sessioner. Öppna spelets vanliga adress för att fortsätta ett sparat spel. WebGL 2 behövs för körproven.
+
+## 18.3 · Mål och fri gång
+
+* Vänster spak följer från natt 2 samma regler som blå pil vid matchande första steg mot berättelsens mål. Andra riktningar, första natten och provgator medger fri gång. Klicka vänster spak (LS) i vila för att växla läge. Alternativet finns under RB, Följ mål med Xbox. Spara profil för att behålla det.
+* Över 14 steg kan blå pil dela rutten i två etapper. Kartval går till valt mål. För varje etapp utomhus gäller normalt 1–2 steg till fots, 3–8 med upp till tre bildglimtar på dator och två med grov pekare, 9–19 med upp till fem respektive fyra. Från 20 steg börjar kartflygning efter två möjliga gatusteg på dator och ett på mobil. Särskilda flyglänkar kan lyfta direkt. RT är fortsatt löpning.
+* B avbryter fortsättningen även före lyft. Hållen spak kräver nytt utslag vid helomvändning. Fotona behåller skärpan vid resa.
+
+## 19 och förberedelse inför 20
+
+Se [fotogranskning med fyra prioriterade bilder](BILD19.md), [896 bildpar](BILDREGISTER19.csv) och [ljudinventering och inspelningsplan](LJUD20.md). Omtagning och fältinspelning återstår. Därefter 21 Robin och Ellen, 22 utmaningar, 23 meny, tillgänglighet och fullständigt kontrollstöd, 24 genomspelning och balansering.
+
+## Verifiering för 18.3–19
+
+130 enhetstester godkända. revision.mjs utan rapporterade fel med komplett bildlista. Chromium med Playwright och simulerad Xbox. Lokala styrprov tillåter ersättningspixel för saknade bakgrunder och bedömer inte bildkvalitet. Grafiken granskas separat.
+
+- node genvagar.cjs provar tre kartstarter på natt 2, faktisk knapp eller styrning i varje övning, B och jämförelse av plats, klocka och lagring. Tre direktprov med Esc.
+- node xbox.cjs provar gång, RT, karta, val, avbrott, återanslutning och menyer. node malresa.cjs sätter kontrollerade mål i testfliken och provar natt 1, fri gång, mål, avvikelse, etapp, försteg, flyg och avbrott.
+- TRAVEL=1 node release-smoke.cjs provar ordinarie berättelseresor med påskyndad målgång. Buss till sk_hallplatsen 300 s, färja till ih_lofbergs 240 s och is till mb_naturum 360 s. node audio-smoke.cjs testar ljudrendering. Fysisk Xbox, lyssningsprov och full genomspelning återstår.
 
 ## 18.2 · Själva fotobytet vid hållen Xbox-spak
 
@@ -40,7 +70,7 @@ Anslut en standardkontroll, öppna spelet i ett aktivt webbläsarfönster och tr
 
 | Reglage | På gatan | I menyer |
 |---|---|---|
-| Vänster spak | Ett utslag beställer närmaste gatubild i vald riktning. Håll upp för flera steg på rak gata. Släpp för att avsluta efter pågående steg. | Bläddra mellan platser, telefonval och inställningar |
+| Vänster spak | Vid fri gång beställer ett utslag närmaste gatubild i vald riktning. Håll upp för flera steg på rak gata. Släpp för att avsluta efter pågående steg. | Bläddra mellan platser, telefonval och inställningar |
 | Höger spak | Se dig om | Flytta kartmarkören eller rulla i telefonen |
 | Styrkors | Markera pil, sak eller knapp | Upp/ned väljer, vänster/höger ändrar profil och reglage |
 | A | Använd markeringen, gå vidare, svara på slag | Välj markerad plats eller gata, växla kryssruta, aktivera knapp |
@@ -51,7 +81,7 @@ Anslut en standardkontroll, öppna spelet i ett aktivt webbläsarfönster och tr
 
 **Felet med luftsteget.** Den fysiska kontrollen skickade samma signal som pekspaken. En kort rörelse hann bara flytta kameran i ett foto. Nu går signalen via samma riktningsval som piltangenterna i `walk.js`. Varje beställt steg går till angränsande vy utan att hoppa över flera foton eller automatiskt starta en lång målresa. Hållen spak fortsätter på gatunoder. Dödzonen startar över 46 % och släpper vid 30 %. Pekspak och WASD har kvar fri gång och avbrytbar passage. Välj blå pil med A för vägledning.
 
-**Kartan.** Välj från listan eller flytta markören med högerspaken och tryck A. Aktuellt mål visas först när det finns på kartan och ligger någon annanstans. Stora torget, Domkyrkan och Stadshotellet finns med. Testgenvägar som flyttar spelaren direkt till sidospel kräver nu `?test`. Kartans rutt följer ordinarie lås. B stoppar fortsättningen efter en redan påbörjad förflyttning.
+**Kartan.** Välj från listan eller flytta markören med högerspaken och tryck A. Efter övningarna visas aktuellt mål först när det finns på kartan och ligger någon annanstans. Stora torget, Domkyrkan och Stadshotellet finns med. Övriga utvecklarprov kräver `?test`. Kartans rutt följer ordinarie lås. B stoppar fortsättningen efter en redan påbörjad förflyttning.
 
 ## Vad som redan finns
 
@@ -91,4 +121,4 @@ node presentation.cjs
 
 1. Kontrollera upprepade korta spakutslag och lång raksträcka på fysisk Xbox-kontroll via PC. Prova Y mitt i ett steg, bläddra till Skutberget, A, B, öppna telefonen, återgå och prova igen efter frånkoppling. Kontrollera också mobilens pekspak. Spela hela nätter med lås och verkliga väntetider, särskilt Robins natt 3 och Ellens natt 8–13.
 2. Kartans råa utgångar från torget når inte 19 riktningsvyer. 11 delar position med en nåbar vy. Kontrollera återstående fyra positioner (åtta vyer) mot fotografier och vägriktning innan nya länkar läggs till. Kör revision.mjs för listan. Ingen av de kontrollerade målplatserna saknas.
-3. Bildanalysen av 1 267 mobilbilder gav 1 233 direktpar och sex delpar. A 47, B 221, C 920, D 51. Alla D och 24 C är tidigare granskade på kontaktkartor. 896 C återstår. Börja i rörelse vid Holken v9104_0 → v9104_4, Östra Torggatan v189_190 → v190_207, Hamngatan v128_127 → v127_126 och Klipporna v9302_0 → v9302_4. Kontrollera fasta huskonturer, snö och ljus på mobil och dator innan fler bilder beställs.
+3. Alla D- och C-par är nu granskade på kontaktkartor. Se BILD19.md för omtagningar och platskontroller.

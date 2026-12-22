@@ -10,6 +10,8 @@ export function install(m,allowed,send,reset,onOpen){
   <label>Filmisk vy<input type="checkbox" id="cinema" checked></label>
   <p>Visa fler knappar med •••. Kartan tonas ned när du går och kommer tillbaka när du stannar.</p>
   <h3>Rörelse</h3><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
+  <label>Följ mål med Xbox<input type="checkbox" id="padFollow" checked></label>
+  <p>Från natt 2 startar blå pil en målresa med spaken. Klicka vänster spak (LS) för fri gång. B avbryter resan.</p>
   <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
   <label>Stadig horisont<input type="checkbox" id="comfort"></label>
   <label>Halka på gator<input type="checkbox" id="iceMode" checked></label>
@@ -104,12 +106,16 @@ export function install(m,allowed,send,reset,onOpen){
     }
   }catch{}
   const eye=panel.querySelector('#eye'),director=panel.querySelector('#director');
+  const follow=panel.querySelector('#padFollow');
+  m.followGoal=true;
+  follow.onchange=()=>{m.followGoal=follow.checked;save.textContent='Spara profil'};
   const comfort=panel.querySelector('#comfort');
   m.comfort=matchMedia('(prefers-reduced-motion: reduce)').matches;
   m.exposure=.65;m.director=true;
   try{
     const stored=JSON.parse(localStorage.getItem(key));
     if(stored?.eye>=0&&stored.eye<=1)m.exposure=+stored.eye;
+    m.followGoal=follow.checked=stored?.followGoal!==false;
     cinema.checked=stored?.cinema!==false;
     m.director=stored?.director!==false;
     if(typeof stored?.comfort==='boolean')m.comfort=stored.comfort;
@@ -142,7 +148,7 @@ export function install(m,allowed,send,reset,onOpen){
   render();
   select.onchange=()=>{reset();m.select(select.value);render()};
   save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director,cinema:cinema.checked,comfort:m.comfort}));save.textContent='Sparad'}
+    try{localStorage.setItem(key,JSON.stringify({followGoal:m.followGoal,name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director,cinema:cinema.checked,comfort:m.comfort}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
   open.onclick=()=>{reset();onOpen();panel.showModal()};
@@ -203,7 +209,7 @@ export function install(m,allowed,send,reset,onOpen){
   };
   addEventListener('blur',()=>{blocked=true;release()});
   const touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
-  return {panel,frame(now){
+  return {panel,follow,frame(now){
     const show=!panel.open&&allowed();
     const moving=show&&cinema.checked&&m.speed>.12;
     if(moving!==body.classList.contains('travelling'))body.classList.toggle('travelling',moving);
