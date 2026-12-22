@@ -122,3 +122,11 @@ node presentation.cjs
 1. Kontrollera upprepade korta spakutslag och lång raksträcka på fysisk Xbox-kontroll via PC. Prova Y mitt i ett steg, bläddra till Skutberget, A, B, öppna telefonen, återgå och prova igen efter frånkoppling. Kontrollera också mobilens pekspak. Spela hela nätter med lås och verkliga väntetider, särskilt Robins natt 3 och Ellens natt 8–13.
 2. Kartans råa utgångar från torget når inte 19 riktningsvyer. 11 delar position med en nåbar vy. Kontrollera återstående fyra positioner (åtta vyer) mot fotografier och vägriktning innan nya länkar läggs till. Kör revision.mjs för listan. Ingen av de kontrollerade målplatserna saknas.
 3. Alla D- och C-par är nu granskade på kontaktkartor. Se BILD19.md för omtagningar och platskontroller.
+
+## Gångfilm på Orrholmsrundan (grenen klockan13-kedja, prov)
+
+Mellan v1068_1069 och v1072_1073 (fyra steg framåt, cirka 90 m) går kameran på riktigt: en förräknad gångfilm per steg ritas som fotolager i `walk.js` (GANG, gangWarm, gangTex och grenen före gatusteget i travel0). Filmer och platsbilder ligger i `img/gang`. Håll spaken framåt för att gå, släpp för att stå still, klick eller blå pil går hela steget. Övriga riktningar och gator går som förut. Start: `?prov=orrholmsrundan`. Fristående jämförelse: `gangprov.html`.
+
+- Prov: Chromium med simulerad standardkontroll går v1067_1068 till v1072_1073, varje film spelas en gång, inga fel. Enhetstesterna och revision.mjs går igenom.
+- Begränsning: provmiljön ritar för långsamt för att bedöma fart, släpp och skarvar. Inte provat på iPhone, PC med fysisk Xbox-kontroll eller med ljud. Filmens väg är påhittad av bildtjänsten och följer inte kartdatan. De två sista filmerna är gulare än de två första.
+- Gatusteget gäller nu även bilder i `img/kedja` och `img/gang`. Tidigare föll Drottninggatans kedjebilder tillbaka till det äldre steget.

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Isflaken, prov</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#ccc;font:16px system-ui}</style><body>
+<script type="module">
+const q=new URLSearchParams(location.search);const {startIsflak}=await import('./isflak.js?'+Date.now());
+window.RES=null;startIsflak({touch:q.has('touch')||matchMedia('(pointer:coarse)').matches,debug:true,muted:q.has('tyst'),seed:+q.get('seed')||0,langd:+q.get('langd')||0}).then(r=>{window.RES=r;document.body.textContent=JSON.stringify(r);});
+</script>
