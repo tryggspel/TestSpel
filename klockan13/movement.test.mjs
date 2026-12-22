@@ -484,3 +484,35 @@ test('Paus och vändning återupptas utan ett omedelbart hopp i opacitet',()=>{
     assert.equal(blend.update(dir>0?0:1,-dir,dt,matched),Number(dir<0));
   }
 });
+
+import {streetCurve,finishStreet,seamRate} from './passage.mjs';
+test('Xbox · bibehållen utsnittshastighet vid gränser med och utan mellanbild',()=>{
+  const delta=1e-6;
+  for(const [end,span] of [[.81,.74],[.39,.37]]){
+    const incoming=k=>1+(1/.96-1)*(1-streetCurve(k,span,1/.96-1,true));
+    const before=(incoming(1-delta)-incoming(1))/delta;
+    assert.ok(Math.abs(before-seamRate)<.00001);
+    for(const z of [1.019,1.065,1.10,1.18]){
+      const range=1-1/z;
+      const outgoing=k=>1-range*streetCurve(k,end,range,false);
+      assert.equal(outgoing(0),incoming(1));
+      assert.ok(Math.abs((1-outgoing(delta))/delta-before)<.00001);
+      for(let j=1;j<=120;j++){
+        assert.ok(outgoing(j/120)<=outgoing((j-1)/120)+1e-12);
+        assert.ok(incoming(j/120)<=incoming((j-1)/120)+1e-12);
+      }
+    }
+  }
+});
+test('Xbox · släpp vid olika tidpunkter utan bakåtrörelse',()=>{
+  for(const release of [0,.15,.54,.87,.98,1,null]){
+    let last=0;
+    for(let i=0;i<=120;i++){
+      const k=i/120,v=finishStreet(k,release);
+      if(release==null||k<=release)assert.equal(v,k);
+      assert.ok(v>=last&&v<=1);
+      last=v;
+    }
+    assert.equal(last,1);
+  }
+});

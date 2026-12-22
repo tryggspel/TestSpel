@@ -32,7 +32,7 @@ import {Movement} from './movement.mjs?v=1011';
 import {profile,correction,Stride,flagged} from './kontinuitet.mjs?v=13';
 const strideModel=new Stride();
 import {install} from './controls.mjs?v=18';
-import {Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=next13';
+import {streetCurve,finishStreet,seamRate,Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=181';
 let crossing=null,streetView=null,photo=false;
 const motion=new Movement();
 let walking=false,remaining=1;
@@ -400,6 +400,33 @@ const preload=(n,priority='auto')=>{
   for(const src of [srcOf(n),depthOf(n)])loadImg(src,priority).catch(()=>{});
 };
 let preloadGeneration=0;
+const padForward=()=>motion.latest?.source==='arrowpad'&&motion.latest.dir==='ahead';
+// Den vanliga kön väntar tills spelaren står still. Ladda i stället en
+// gatubild i förväg under pågående gång. Använd samma cache och minnestak.
+function warmStreet(path,id){
+  if(navigator.connection?.saveData||document.hidden||navigator.onLine===false)return;
+  const next=aheadOf(id);
+  if(!next||!/^v\d/.test(next)||next===S.node)return;
+  const img=nodeImg(next);
+  const mid=middleView(id,next);
+  if(mid)preload(mid,'low');
+  const valid=()=>streetView===path&&padForward()&&canWalk()&&nodeImg(next)===img;
+  const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn):setTimeout(fn,30);
+  Promise.all([loadImg(srcOf(img),'high'),loadImg(depthOf(img),'high')]).then(([color,depth])=>{
+    idle(()=>{
+      if(!valid())return;
+      try{
+        measureFog(srcOf(img),color);
+        tex(srcOf(img),color);
+        texCache.trim(keepImages());
+        idle(()=>{
+          if(!valid())return;
+          try{tex(depthOf(img),depth,true)}catch{}finally{texCache.trim(keepImages())}
+        });
+      }catch{texCache.trim(keepImages())}
+    });
+  }).catch(()=>{}); // Vid fel får den ordinarie hämtningen försöka igen.
+}
 function prepareStreet(id,n){
   const token=++preloadGeneration;
   if(navigator.onLine===false||document.hidden)return;
@@ -695,7 +722,7 @@ function body(dt,t,walkV){
   // Ett laddningsglapp eller det sista delsteget vid en gräns är
   // ingen inbromsning. Håll vikten, men räkna aldrig fiktiva steg.
   const carrying=!on&&!motion.classic&&!filmOn&&gait.was&&motion.speed>.05&&
-    (crossing||streetMode())&&street.axis()[1]>.15&&canWalk();
+    ((crossing||streetMode())&&street.axis()[1]>.15||walking&&padForward())&&canWalk();
   const amplitude=on?(travelSpeed==null?1:Math.min(1,.22+.78*travelSpeed)):carrying?gait.amp:0;
   gait.amp+=(amplitude-gait.amp)*(1-Math.exp(-dt*(on?10:7)));
   const rn=on&&walkV>0&&(travelSpeed==null||travelSpeed>motion.params[0]*1.07)&&running()&&(motion.classic||!motion.slow)?1:0;gait.run+=(rn-gait.run)*Math.min(1,dt*4);ranT=clamp(ranT+(rn?dt*1.4:-dt*.3),0,6);
@@ -907,7 +934,16 @@ const ease={in:t=>t*t,out:t=>1-(1-t)*(1-t),io:t=>t<.5?2*t*t:1-2*(1-t)*(1-t),lin:
 function anim(dur,fn){return new Promise(res=>{anims.push({dur:Math.max(.001,dur),t:0,fn,res});fn(0);});}
 function tween(obj,to,dur,e='io'){const from={};for(const k in to)from[k]=obj[k];return anim(dur,k=>{const q=ease[e](k);for(const p in to)obj[p]=from[p]+(to[p]-from[p])*q;});}
 // fn kan svara true för att avsluta rörelsen i förtid (t.ex. när du trycker Stanna mitt i resan)
-function stepAnims(dt){const done=[];for(const a of anims){a.t=Math.min(1,a.t+dt/a.dur);if(a.fn(a.t)===true)a.t=1;if(a.t>=1)done.push(a);}if(done.length){anims=anims.filter(a=>!done.includes(a));done.forEach(a=>a.res());}}
+function stepAnims(dt){
+  const done=[];
+  for(const a of anims){
+    const next=a.t+dt/a.dur;
+    a.t=Math.min(1,next);
+    if(a.fn(a.t,next-a.t)===true)a.t=1;
+    if(a.t>=1)done.push(a);
+  }
+  if(done.length){anims=anims.filter(a=>!done.includes(a));done.forEach(a=>a.res());}
+}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lerp=(a,b,k)=>a+(b-a)*k,lerpA=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -984,7 +1020,7 @@ async function travel(ex,manual=false){camReset();
     toast(navigator.onLine===false?'Offline. Du är kvar på samma plats.':'Bilden kom inte fram. Försök igen.');}
 }
 async function travel0(ex,manual){
-  busy=true;hideCard();clearSpots();if(!manual)AUDIO.play('tick');
+  busy=true;hideCard();clearSpots();if(!manual&&!(padForward()&&motion.speed>.05))AUDIO.play('tick');
   // på väg till ett ställe du valt på kartan: inga omvägsbilder eller berättelsetexter förrän du är framme
   const passing=!!routeGoal&&ex.to!==routeGoal;
   const learn=INNER&&motion.director&&!motion.classic&&!routeGoal&&!cyc.on&&walking&&!S.done;
@@ -1060,23 +1096,36 @@ async function travel0(ex,manual){
     path.bridge=middle?id:null;
     path.destination=ex.to;
     path.matches=regs.map((reg,i)=>['A','B'].includes(plans[i].grade)?reg?.type||'none':'none');
-    const paint=(dt,k,direction)=>{
+    const padWalk=walking&&!controlled&&padForward();
+    let release=null,prepared=false;
+    const paint=(dt,k,direction,over=0)=>{
+      if(padWalk){
+        if(release===null&&(!padForward()||!canWalk()))release=Math.max(.76,k);
+        if(!prepared&&k>.08&&release===null){prepared=true;warmStreet(path,ex.to)}
+        k=finishStreet(k,release);
+      }
       const {half,position:p}=segment(k,!!middle);
       if(path.half!==half){path.half=half;path.dissolve=new Dissolve()}
       const plan=plans[half];
       // Fortsätt med bibehållen riktning genom båda delarna av en passage.
-      const a=sstep(0,middle?.39:.81,k),b=sstep(middle?.63:.26,1,k);
+      const outEnd=middle?.39:.81,inStart=middle?.63:.26;
+      const outZoom=middle?Math.min(1.13,plans[0].zoom):plans[0].zoom;
+      const a=padWalk?streetCurve(k,outEnd,1-1/outZoom,false):sstep(0,outEnd,k);
+      const b=padWalk?streetCurve(k,1-inStart,1/.96-1,true):sstep(inStart,1,k);
       const scale=plan.scale??1;
-      const home=homeRect(),start=zoomAt(home,home[0],.55,1-.02*scale);
+      const home=homeRect(),start=zoomAt(home,home[0],.55,padWalk?.96:1-.02*scale);
       // Markören för nästa steg sitter i snön. Låt horisonten ligga kvar
       // medan kameran närmar sig den, även i en smal stående vy.
       const initial=fitRect([R0[0]+(cam.pan-pan)*(1-R0[2])*.5,R0[1],R0[2],R0[3]]);
-      const focus=initial[0]+scale*clamp(eu-initial[0],-.07,.07);
-      const zoom=zoomAt(initial,focus,.55,middle?Math.min(1.13,plans[0].zoom):plans[0].zoom);
+      const focus=initial[0]+scale*clamp(eu-initial[0],-.07,.07)*(padWalk?sstep(0,.24,k):1);
+      const zoom=zoomAt(initial,focus,.55,outZoom);
       // Behåll stegets perspektiv i ursprungsfotot. Det inkommande fotot har egen projektion.
       streetWeight=half===0?initialWeight:0;
       A.V=lerpA(initial,zoom,a);A.P=[P0[0]*(1-a),P0[1]*(1-a),P0[2]*(1-a),.085*a*scale];
       B.V=lerpA(start,home,b);B.P=[0,0,.35*b,-.045*(1-b)*scale];
+      // Räkna även den del av sista bildrutan som går över gränsen.
+      // Det nya steget utgår direkt från detta utsnitt.
+      if(over>0&&padWalk&&release===null&&/^v\d/.test(ex.to)&&aheadOf(ex.to)&&(S.done||ex.to!==goalNode()))B.V=zoomAt(home,home[0],.55,1+over*seamRate);
       if(middle)middle.V=zoomAt(home,home[0],.55,.98+Math.min(.15,plans[1].zoom-.98)*sstep(.12,.88,k));
       path.a=frames[half];path.b=frames[half+1];
       if(plan.grade==='A'||plan.grade==='B')registerViews(path.a.V,path.b.V,regs[half],p);
@@ -1100,7 +1149,7 @@ async function travel0(ex,manual){
       });
     }else{
       walkV=1;sceneTo(ex.to);
-      await anim(1.15,k=>{remaining=1.15*(1-k);paint(0,k,1)});
+      await anim(1.15,(k,over)=>{remaining=1.15*(1-k);paint(0,k,1,over)});
     }
     crossing=streetView=null;walkV=0;cam.mot=[0,0,0];
     if(!completed){

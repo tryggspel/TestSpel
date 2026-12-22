@@ -181,3 +181,20 @@ export class Dissolve{
     return this.value;
   }
 }
+
+// Samma relativa ändring av utsnittets bredd på båda sidor om en gatugräns.
+// Hermitekurvorna går från/till ordinarie utsnitt, utan att förväxla
+// förstoring med bildbredd. Begränsa tangenten vid mycket små zoomomfång.
+export const seamRate=.06;
+export function streetCurve(k,span,range,incoming){
+  const t=Math.max(0,Math.min(1,incoming?1-(1-k)/span:k/span));
+  const tangent=Math.min(3,seamRate*span/Math.max(range,1e-6));
+  return t*t*(3-2*t)+tangent*t*(1-t)*(incoming?-t:1-t);
+}
+
+// Släpp under rörelsen. Behåll läge och fart vid släppet, stanna vid målet.
+export function finishStreet(k,release){
+  if(release==null||k<=release||release>=1)return k;
+  const t=(k-release)/(1-release);
+  return k+(1-release)*t*t*(1-t);
+}

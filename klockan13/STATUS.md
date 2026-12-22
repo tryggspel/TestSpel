@@ -2,6 +2,16 @@
 
 Läs detta före nästa ändring. Gren `klockan13-next`, bas `584a6bf` (17.1). Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
 
+## 18.1 · Sammanhängande gång på Xbox
+
+Utgår från `0c52711`. Vid hållen vänsterspak framåt bromsade kamerans inzoomning till noll på varje gatubild. Den ordinarie kön för nästa foto väntade dessutom medan spelaren gick. På Tingvallagatan gav det ett mätbart stopp trots att gånghastigheten var kvar.
+
+- `passage.mjs` och `walk.js` matchar hastigheten på utsnittet före och efter gatubytet. Även den del av en bildruta som passerar gränsen tas med. Vid släpp slutförs det beställda steget med mjuk inbromsning. Kroppen undviker stoppimpulsen vid korta laddningsglapp. Klickljudet upprepas inte för varje nytt steg vid fortsatt gång.
+- Nästa foto och djupkarta hämtas under pågående rörelse. När webbläsaren har ledig tid kan även texturerna förberedas. Befintliga minnesgränser och datasparläge gäller. Nästa steg startar fortfarande först efter ordinarie prövning av färdväg, mål och händelser. Ingen ny rörelseoskärpa eller bildgenerering.
+- Kör `FLOW=1 node xbox.cjs` med bilderna i img/inner. Testet håller spaken från v142_158 längs Tingvallagatan och mäter sex bildrutor kring vardera v158_157 och v157_156. Måttet är minskning av utsnittets relativa bredd per spelsekund delad med gångfarten. Noll innebär att inzoomningen står still. Vid jämförelsen i Chromium var lägsta värdet före ändringen 0,000 och efter ändringen över 0,05. Det är ett mått på kamerans rörelse i spelet, inte en mätning av faktisk bildfrekvens på en bärbar PC.
+- `movement.test.mjs` testar kurvorna med och utan mellanbild samt släpp vid olika tidpunkter. Totalt 129 godkända enhetstester. `node xbox.cjs` täcker även kort utslag, RT, menyer och frånkoppling.
+- Prova även med fysisk kontroll i Realistisk och Stabil. Profilen Original har kvar den äldre kameraåkningen. Långsamt nät, låg bildfrekvens och avvikelser mellan fotografier kan fortfarande ge synliga skarvar. Bedöm dessa separat från återkommande inbromsning.
+
 ## Xbox på PC
 
 Anslut en standardkontroll, öppna spelet i ett aktivt webbläsarfönster och tryck A. Börja gärna med `?prov=korsningen` utan sparning.
@@ -50,7 +60,7 @@ node audio-smoke.cjs
 node presentation.cjs
 ```
 
-- 127 godkända enhetstester i 13 filer. `revision.test.mjs` provar bl.a. avbruten körning och samtliga antal räddade rader.
+- Vid 18.0 fanns 127 godkända enhetstester i 13 filer. `revision.test.mjs` provar bl.a. avbruten körning och samtliga antal räddade rader.
 - `revision.mjs` läser bildträdet eller en fil med en sökväg per rad relativt img. GitHub-inventeringen gav 37 moduler, 1 428 noder, 3 701 utgångar, 1 540 bildnamn med mobil- och djupvarianter. Inga saknade filer i urvalet, brutna målnoder eller noder utan väg tillbaka. Inventeringen kontrollerar namn och länkar, inte motiv eller pixelfel.
 - Ruttprovet hittar alla 103 platsmål för Robin och 62 för Ellen med öppna lås. Två resevarianter per roll över 13 nätter. Störst beräknad tidsåtgång för Robin på natt 3 (51 min 15 s) och Ellen på natt 8 (37 min 30 s). Nätfel och återläsning provade. Detta är inte två manuella genomspelningar.
 - Chromium med simulerad standardkontroll. Kort utslag från v142_158 till v158_157 med klockändring, fortsatt gång med RT via v157_156, karta med båda spakarna, ruttstart och stopp, telefon, profilbyte, blick, fokus och återanslutning. Resorna provas med påskyndad målgång. Bowling, kulvert och rosteri provas vid start och avbrott. Vissa saknade lokala texturer ersätts med testpixel. Öppning, final, ljud och presentation har separata prov. Prestanda på fysisk utrustning är inte mätt.

@@ -8,6 +8,12 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  page.setDefaultTimeout(75000);
  await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname.slice(1)||'index.html';
+   if(path==='walk.js'&&process.env.FLOW){
+     const src=fs.readFileSync('walk.js','utf8').replace('upFlows(A,0);',`
+       if(window.trace)window.trace.push([S.node,A.img,A.V[2],streetView?.progress,dt,motion.speed,performance.now()]);
+       upFlows(A,0);`);
+     return r.fulfill({contentType:'text/javascript',body:src});
+   }
    if(!fs.existsSync(path)&&url.host==='localhost'){if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});}
    if(url.host!=='localhost'||path.includes('..')||!fs.existsSync(path))return r.abort();
    return r.fulfill({path,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
@@ -28,6 +34,28 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await tap(0);
  await page.waitForFunction(()=>document.querySelector('#intro.out')&&!K13.busy&&document.querySelector('#spots .exit'));
  console.log('Start med A',await page.evaluate(()=>K13.node));
+ if(process.env.FLOW){
+   await page.evaluate(()=>{window.trace=[];gp.axes[1]=-1});
+   await page.waitForFunction(()=>K13.node==='v156_155');
+   const trace=await page.evaluate(()=>{gp.axes[1]=0;return window.trace});
+   // Faktor per sekund vid normal gång. De två mittersta proverna
+   // omger bytet av gatunod inom samma fotografi.
+   for(const node of ['v158_157','v157_156']){
+     const i=trace.findIndex(t=>t[0]===node);
+     assert.ok(i>2);
+     const rates=trace.slice(i-3,i+3).map((t,j)=>{
+       const prev=trace[i-4+j];
+       assert.equal(t[1],prev[1]);
+       return Math.round(1000*(1-t[2]/prev[2])/t[4]/t[5])/1000;
+     });
+     console.log(node,rates);
+     assert.ok(rates.every(rate=>rate>.02&&rate<.22),'Stopp eller kamerahopp vid '+node);
+   }
+   await page.waitForFunction(()=>!K13.busy);
+   assert.equal(await page.evaluate(()=>K13.node),'v155_64');
+   assert.deepEqual(errors,[]);
+   return;
+ }
  await tap(3);await page.waitForSelector('#bigMap');
  await page.evaluate(()=>gp.axes[2]=.8);await frame();
  await page.waitForSelector('#padCursor');
