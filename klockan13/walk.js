@@ -32,7 +32,7 @@ import {Movement} from './movement.mjs?v=1011';
 import {profile,correction,Stride,flagged} from './kontinuitet.mjs?v=13';
 const strideModel=new Stride();
 import {install} from './controls.mjs?v=18';
-import {streetCurve,finishStreet,seamRate,Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=181';
+import {photoBlend,streetCurve,finishStreet,seamRate,Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=182';
 let crossing=null,streetView=null,photo=false;
 const motion=new Movement();
 let walking=false,remaining=1;
@@ -61,7 +61,7 @@ const rumble=(s,w,ms)=>window.K13PAD?.rumble?.(s,w,ms);
 // Standard = hela innerstaden (world-inner.json, bilder i img/inner). ?inner ger samma sak (gamla länkar fungerar).
 // ?klassisk = den första versionen (world.json). Egen sparplats per version.
 const STEG2=INNER||/[?&]steg2\b/.test(location.search);
-const trial=INNER&&!ELLEN&&new Map([['korsningen','v142_158'],['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['tingvallagatan','v64_155'],['alvgatan','v142_276']]).get(new URLSearchParams(location.search).get('prov'));
+const trial=INNER&&!ELLEN&&new Map([['hamngatan','v128_127'],['ostra-torggatan','v189_190'],['vastra-kyrkogatan','v34_35'],['holken','v9104_0'],['klipporna','v9302_0'],['korsningen','v142_158'],['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['tingvallagatan','v64_155'],['alvgatan','v142_276']]).get(new URLSearchParams(location.search).get('prov'));
 const SAVE=trial?'k13next:prov:'+trial:INNER?(ELLEN?'k13next:ellen:2':'k13next:inner:3'):STEG2?'k13next:steg2:1':'k13next:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
@@ -129,6 +129,7 @@ in vec2 sourceScreen;uniform bool street;
 uniform sampler2D C0,D0,C1,D1;uniform vec4 V0,P0,X0,F0,V1,P1,X1,F1;uniform vec2 res;
 uniform vec2 adaptation;
 uniform vec4 passageTone;
+uniform float detailShift;
 uniform vec4 roomsA[4],roomsB[4];
 vec3 windowLight(vec3 color,vec2 point,vec4 top,vec4 pane){
   if(pane.z<=0.)return color;
@@ -176,7 +177,7 @@ vec3 march(sampler2D D,vec2 p,vec2 c,vec4 P){
     zp=z;}
   vec2 q0=inv(p,c,0.,P);return vec3(q0,dep(D,q0));
 }
-vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6],mat3 FI[6],vec4 FP[6],int FN,int li){
+vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6],mat3 FI[6],vec4 FP[6],int FN,int li,out vec3 detail){
   vec2 c=V.xy,p=c+(s-.5)*V.zw;vec3 m;
   if(abs(P.w)<1e-5){float d=dep(D,p);vec2 q=p-P.xy*(d-P.z);d=dep(D,q);q=p-P.xy*(d-P.z);m=vec3(q,dep(D,q));}
   else m=march(D,p,c,P);
@@ -224,6 +225,10 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   float lod=max(0.,log2(max(texels.x,texels.y))-.27);lod+=min(4.,X.y*abs(d-X.z)*7.);
   float ca=.0016*glitch;
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
+  // Samma skarpa texel som i stillbilden. Separera bara lokal kontrast
+  // under fotobytet så att kanter inte ligger dubbla under hela ljusbytet.
+  detail=vec3(0.);
+  if(abs(detailShift)>.001)detail=clamp(col-textureLod(C,q,lod+3.4).rgb,-.21,.21);
   vec2 point=q*vec2(800.,450.);
   if(li==0){
     if(roomsA[1].z>0.)col=windowLight(col,point,roomsA[0],roomsA[1]);
@@ -288,10 +293,12 @@ void main(){
   {float ar=res.x/res.y,cr=cos(look.z),sr=sin(look.z);vec2 d=(s-.5)*vec2(ar,1.);d=vec2(cr*d.x-sr*d.y,sr*d.x+cr*d.y);s=.5+d/vec2(ar,1.)+look.xy;}
   s+=vec2(noise(vec2(t*7.,1.))-.5,noise(vec2(2.,t*6.))-.5)*shake*.004;
   float row=floor(s.y*48.),gg=glitch*step(.62,hash(vec2(row,floor(t*24.))));s.x+=(hash(vec2(row*3.1,floor(t*30.)))-.5)*.06*gg;
-  vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0,0);
-  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s+(street?screen-sourceScreen:vec2(0.)),FH1,FI1,FP1,FN1,1);float m=mixv;
+  vec3 da,db;
+  vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0,0,da);
+  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s+(street?screen-sourceScreen:vec2(0.)),FH1,FI1,FP1,FN1,1,db);float m=mixv;
     if(org>.5){float nz=fbm(s*vec2(9.,5.)+vec2(t*.05,0.));m=smoothstep(nz-.18,nz+.18,mixv*1.36-.18);}
-    col=mix(col,b,m);}
+    vec3 blended=mix(col,b,m)+detailShift*(db-da);
+    col=clamp(blended,min(col,b),max(col,b));}
   col=max(vec3(0.),col*(1.+passageTone.rgb)+(col-.34)*passageTone.a);
   // ljusstrålar (som solen genom ett kyrkfönster): bildens ljus samlas längs linjen mot källan och dras ut i strimmor
   if(ray.z>.001){vec2 sr=(ray.xy-V0.xy)/V0.zw+.5,dl=s-sr;float acc=0.;
@@ -316,7 +323,7 @@ function initGL(){
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
   mesh=createMesh(gl,p);
-  for(const k of ['roomsA','roomsB','passageTone','adaptation','street','offsetXZ','C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['roomsA','roomsB','passageTone','detailShift','adaptation','street','offsetXZ','C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -1129,7 +1136,16 @@ async function travel0(ex,manual){
       if(middle)middle.V=zoomAt(home,home[0],.55,.98+Math.min(.15,plans[1].zoom-.98)*sstep(.12,.88,k));
       path.a=frames[half];path.b=frames[half+1];
       if(plan.grade==='A'||plan.grade==='B')registerViews(path.a.V,path.b.V,regs[half],p);
-      cam.mix=path.dissolve.update(p,direction,dt,plan.width);
+      if(padWalk){
+        // Lås tidsfönstret innan överlappningen. RT får aldrig kasta
+        // tillbaka blandningen när farten ändras mitt i ett fotobyte.
+        if(path.blendHalf!==half||p<.1){
+          path.blendHalf=half;
+          path.blendSpeed=Math.max(motion.speed,running()?motion.params[1]:motion.params[0]);
+        }
+        const blend=photoBlend(p,plan,path.blendSpeed,!!middle);
+        cam.mix=blend.mix;path.detail=blend.detail;
+      }else cam.mix=path.dissolve.update(p,direction,dt,plan.width);
       path.tone=correction(pairs[half],p,cam.mix,plan.type);
       path.progress=k;
       cam.mot=[0,0,0];
@@ -2665,6 +2681,7 @@ function frame(now){
     gl.uniform1f(U.mixv,mixValue);gl.uniform1f(U.org,cam.org);gl.uniform1f(U.t,t);gl.uniform1f(U.glitch,cam.glitch);gl.uniform1f(U.fog,cam.fog);gl.uniform1f(U.flick,cam.flick);
     gl.uniform4fv(U.roomsA,city.uniforms(S,motion.classic||filmOn?null:A.img,roomA));
     gl.uniform4fv(U.roomsB,city.uniforms(S,motion.classic||filmOn?null:B.img,roomB));
+    gl.uniform1f(U.detailShift,mixValue>.001?(streetView?.detail||0):0);
     gl.uniform4fv(U.passageTone,streetView?.tone||[0,0,0,0]);
     const meter=meters.get(srcOf(A.img)),u=clamp(Math.floor((A.V[0]+cam.par[0]*.23)*16),0,15);
     const v=clamp(Math.floor((A.V[1]+cam.par[1]*.22)*9),0,8);

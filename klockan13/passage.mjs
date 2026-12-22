@@ -198,3 +198,20 @@ export function finishStreet(k,release){
   const t=(k-release)/(1-release);
   return k+(1-release)*t*t*(1-t);
 }
+
+// Xbox: avsätt tid även åt de svåraste paren och varje halva med mellanbild.
+// Korta mjuka ändar ger jämnare byte vid låg bildfrekvens än vanlig smoothstep.
+function ramp(x){
+  const u=Math.min(1,Math.max(0,x)),edge=.18;
+  if(u<edge)return u*u/(2*edge*(1-edge));
+  if(u>1-edge)return 1-(1-u)**2/(2*edge*(1-edge));
+  return (u-edge/2)/(1-edge);
+}
+export function photoBlend(p,plan,speed,middle){
+  const pace=Math.max(.78,Math.min(1.7,speed));
+  const span=Math.min(.39,Math.max(plan.width,plan.grade==='D'?.113:.10)*pace*(middle?2:1));
+  const x=(p-.5)/(2*span);
+  const mix=ramp(.5+x);
+  const edge=ramp(.5+x/(plan.grade==='A'?.74:plan.grade==='B'?.56:.40));
+  return {mix,detail:edge-mix};
+}

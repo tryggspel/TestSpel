@@ -76,3 +76,24 @@ test('Övergång från packad snö till is sker gradvis',()=>{
   assert.equal(footing({title:'Trappan'}),'stairs');
   assert.equal(footing({title:'Slask'}),'slush');
 });
+
+import {photoBlend} from './passage.mjs';
+test('Xbox · mjuka ljusbyten och kortare överlapp för detaljer, även med mellanbild',()=>{
+  for(const [grade,width] of [['D',.024],['C',.046],['B',.071],['A',.11]]){
+    for(const middle of [true,false])for(const speed of [.5,.83,1,1.5,1.65]){
+      const plan={grade,width};
+      let last=0,edge=0;
+      for(let i=0;i<=100;i++){
+        const p=i/100,b=photoBlend(p,plan,speed,middle);
+        assert.ok(b.mix>=last&&b.mix<=1);
+        assert.ok(b.mix+b.detail>=edge-1e-10&&b.mix+b.detail<=1);
+        if(p<.5)assert.ok(b.detail<=0);
+        if(p>.5)assert.ok(b.detail>=0);
+        last=b.mix;edge=last+b.detail;
+        if(!i||i===100)assert.deepEqual(b,{mix:p,detail:0});
+        const dp=speed*(middle?2:1)/(20*1.15);
+        assert.ok(photoBlend(p+dp,plan,speed,middle).mix-b.mix<.3);
+      }
+    }
+  }
+});

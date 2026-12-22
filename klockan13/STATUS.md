@@ -2,6 +2,28 @@
 
 Läs detta före nästa ändring. Gren `klockan13-next`, bas `584a6bf` (17.1). Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
 
+## 18.2 · Själva fotobytet vid hållen Xbox-spak
+
+Bas `8e40148`. 18.1 tog bort kamerans stopp vid gatugränsen. Det stora återstående rycket inträffade mitt i steget när fotot byttes. De största skillnaderna mellan foton hade tidigare de kortaste överlappningarna. Vid 50 ms per ruta kunde nästan hela växlingen ske i ett enda hopp.
+
+- `photoBlend` i passage.mjs ger ljus och större färgytor en jämnare övergång med hänsyn till fart och mellanbilder. Fönstret låses innan fotona överlappar så att ett tryck på RT under bytet inte vänder blandningen.
+- WebGL i walk.js skiljer ut lokal kontrast ur samma skarpa foton med en befintlig mipnivå. Konturer växlar under en kortare del av tiden. Varje färgkanal begränsas till intervallet mellan de två originalvärdena för att undvika ljusa eller mörka kanter. Oförändrad upplösning, inga nya bilder eller rörelseoskärpa. Vanliga vyer utanför fotobytet har noll detaljförskjutning. Gäller Xbox-steg i fotografiska motorn utom Original. Manuell passage med pekspak/WASD har kvar sin tvåvägsblandning.
+- Kör `node gatuprov.cjs` och `SPRINT=1 node gatuprov.cjs` med lokalt bildarkiv, Chromium och Playwright. Vid separat katalog med mobilfoton kan PHOTOS peka på den. Testet håller spaken i 20 gatusteg fördelade på åtta sträckor. De två med mellanbild har vardera två fotobyten i första steget. Speltiden sätts till 50 ms per bildruta i testfliken. WebGL läses före separat snö och gränssnitt. Detta är ett stresstest med simulerad kontroll och liten rityta på 200 × 113. Det mäter inte den bärbara datorns bildfrekvens.
+- Tabellen visar största förändringen i blandningsvikt mellan två rutor vid gång per sträcka. Sista kolumnen visar största genomsnittliga absoluta skillnad i den gröna kanalen för den renderade bilden, i nivåer av 255, före och efter. Siffrorna varierar något med väder och händelser.
+
+| Startsträcka | Prov utan sparning | 18.1 | 18.2 | Bildskillnad |
+|---|---|---:|---:|---:|
+| Hamngatan | ?prov=hamngatan | 89 % | 27 % | 25,2 → 9,3 |
+| Kungsgatan | ?prov=kungsgatan | 98 % | 27 % | 29,1 → 9,8 |
+| Älvgatan | ?prov=alvgatan | 71 % | 27 % | 13,4 → 7,2 |
+| Östra Torggatan mot Tingvallabron | ?prov=ostra-torggatan | 94 % | 23 % | 33,9 → 11,3 |
+| Västra Kyrkogatan | ?prov=vastra-kyrkogatan | 96 % | 27 % | 24,2 → 12,3 |
+| Holken | ?prov=holken | 55 % | 17 % | 19,2 → 8,5 |
+| Klipporna | ?prov=klipporna | 71 % | 17 % | 20,0 → 9,0 |
+| Tingvallagatan | ?prov=korsningen | 87 % | 27 % | 19,2 → 10,7 |
+
+Vid jämförelsen minskade bildskillnadens topp i alla 20 steg. Även med RT var största förändringen i blandningsvikt under 27 procentenheter. 130 enhetstester godkända. Kontroll av Hamngatan i 1200 × 675 visade att motivskillnader kan ge kvarvarande dubbla konturer mitt i bytet. Varken kontrollen av bildskillnad eller granskningen garanterar att alla gator är sömlösa. Kontrollera särskilt Hamngatans vänsterfasad, Kungsgatans sväng och bussen på Västra Kyrkogatan i rörelse på fysisk PC.
+
 ## 18.1 · Sammanhängande gång på Xbox
 
 Utgår från `0c52711`. Vid hållen vänsterspak framåt bromsade kamerans inzoomning till noll på varje gatubild. Den ordinarie kön för nästa foto väntade dessutom medan spelaren gick. På Tingvallagatan gav det ett mätbart stopp trots att gånghastigheten var kvar.
