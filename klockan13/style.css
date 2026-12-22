@@ -612,3 +612,6 @@ body #nextPanel button,body #nextPanel select{min-height:44px}
 #phoneBody .question b{font-style:normal;color:var(--amber)}
 #phoneBody .arkiv summary{cursor:pointer;padding-block:10px}
 #phoneBody .arkiv em{color:#d7c3a7}
+#countBox small.strike{animation:slag17 .58s ease-out}
+@keyframes slag17{from{color:#fff;text-shadow:0 0 12px #fff9}to{color:var(--amber)}}
+@media(prefers-reduced-motion:reduce){#countBox small.strike{animation:none;color:white}}

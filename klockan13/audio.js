@@ -243,6 +243,7 @@ export function createAudio(){
       return 5.2;},
     boom(v){boomAt(now()+.02,v||1);},
     // trettonde slaget: djupare och starkare än de andra, med smäll
+    midnight(){bell(now()+.01,196,.21);},
     bell13(){const t=now()+.02,d=dst(1,1.2);bellTo(t,130.8,.6,d);boomAt(t,.9,d);},
     // ett sus som stiger i flera sekunder (prologen)
     riser(dur){const t=now(),D=dur||12,d=dst(1,.6),n=ctx.createBufferSource();n.buffer=noise();n.loop=true;const b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=1.4;b.frequency.setValueAtTime(120,t);b.frequency.exponentialRampToValueAtTime(5200,t+D);const g=ctx.createGain();n.connect(b);b.connect(g);g.connect(d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+D);g.gain.setValueAtTime(0,t+D+.01);n.start(t);n.stop(t+D+.1);

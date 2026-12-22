@@ -176,3 +176,9 @@ Fakta i telefonens arkiv öppnas med besökta platser. Kursiverade rader, familj
 12 december 2026 kl 23.41 börjar Ellens scen. Svaret kommer 23.58 under nattpasset. Vid midnatt är det 13 december. Första sms-valet återkommer vid ett aktivt slut. Om tiden går ut finns inget sådant svar. Ellen får en egen bildföljd med kvarvarande minne. Slutet sparas före filmen. Vid omladdning visas resultatet direkt. Den gamla automatiska klockringningen över sluttexten är borttagen så att läsaren själv styr tempot fram till midsommar.
 
 Kör varje *.test.mjs separat, sedan node release-smoke.cjs, node xbox.cjs och node slutprov.cjs. Det sista provet använder bilder i img eller en katalog angiven med PHOTOS. Det sätter upp finalvalet i en isolerad testflik, ser en film, hoppar över den andra och läser om båda sparningarna. Det ersätter inte en mänsklig genomspelning.
+
+### 17.1 · Direkt till valet
+
+Efter rollvalet visas sms:et i receptionen eller vid köksfönstret. Ett svar följs av en interaktiv klocksekvens i startbilden. År 1999 återkommer i Robins minne vid bänken. Den gamla inledningsfilmen, montaget och uppvaknandefilmen spelas inte vid ny start. Från andra natten finns uppvaknandena kvar. Vid omladdning före midnatt behålls ett redan valt svar.
+
+Tolv slag med 780 ms mellanrum, en längre paus före det trettonde. Slag i slag.mjs tillåter högst ett svar per slag, högst tretton totalt, även om man växlar mellan kontroll, tangentbord och skärm. Robin räknar. Ellen försöker låta bli. Hoppa över avbryter och sparar antalet registrerade svar. Kör node slag.test.mjs och node oppningsprov.cjs med bilder i img eller PHOTOS.
