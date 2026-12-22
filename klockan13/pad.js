@@ -40,6 +40,13 @@ const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,backKey=false,raf=0
 function press(i,on){
   if(i===1&&!on&&backKey){backKey=false;key('ArrowDown','ArrowDown','keyup');return;}
   if(on&&$('nextPanel')?.open){if(i===1)$('nextPanel').close();return;}
+  if(on&&i===1&&open('filmBox')&&vis($('filmSkip'))){$('filmSkip').click();return;}
+  if(on&&(i===12||i===13)&&open('end')){
+    const box=$('end'),down=i===13;
+    if(down?box.scrollTop+box.clientHeight<box.scrollHeight-2:box.scrollTop>1){
+      box.scrollBy(0,(down?1:-1)*box.clientHeight*.65);return;
+    }
+  }
   if(i===0){                                                             // A
     if(on){const list=(layer()||[]).filter(vis);
       if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur.tagName==='INPUT'){cur.focus();}else cur.click();}return;}

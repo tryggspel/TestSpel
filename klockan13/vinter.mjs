@@ -5,7 +5,7 @@ const bus=ride('kungsgatan','buss','sk_hallplatsen','Nattbussen','Kör linje 6 f
   'Föraren som försvann 1979 skulle vända vid Skutberget. Kör från Kungsgatan. Stanna vid lyktorna för att höra hans sista utrop.',
   'Kör till Skutberget','Följ med som passagerare');
 const boat=ride('orr_farjelaget','farja','ih_lofbergs','Väntsalen','Styr färjan från Gamla färjeläget till Inre hamn',
-  'Ett rep löper genom ett block. Det hörs ända från Inre hamn. Vid Gamla färjeläget svarar en klocka.',
+  'Förr tog man färjan här på väg från Hammarö. Pappa kallade det att åka landsväg på sjön.\n\nEtt rep löper genom ett block. Det hörs ända från Inre hamn. Vid Gamla färjeläget svarar en klocka.',
   'Styr mot Inre hamn','Vänta på nästa överfart');
 const ice=ride('orr_badbrygga','is','mb_naturum','Isflaken','Ta dig från Badbryggan på Orrholmen till Naturum över isflaken',
   'Någon knackar under Badbryggan. Tre slag, en paus, tre till. Ljudet rör sig mot Naturum.',
@@ -22,7 +22,7 @@ export const trails=[
  ['orr_kiosken','Växeln','Följ ljudet av småpengar till Parkkiosken på Orrholmen','Du hör hur någon räknar växel bakom dig.\n\n”En vuxen. Barn går gratis.” Från paviljongen hörs samma röst.'],
  ['orr_paviljong','Biljetten','Lyssna vid Parkens paviljong','”Ska han med över?”\n\nDet dröjer länge innan mannen svarar. ”Nej. Han ska hem.” Ute vid färjeläget ringer det till.'],boat,
  ['ih_lofbergs','Fotot i telefonen','Öppna fotografiet vid Rosteritornet','På baksidan har någon skrivit tre ord med blyerts. ”Du kom tillbaka.”\n\n<!--ljud:chain-->Det gnisslar från ett block vid Magasin 1.'],
- ['ih_magasin1','Repet','Följ gnisslet från Rosteritornet till Magasin 1','Någon firar ner en tyngd. Varje gång repet stannar hörs en pojkröst från Magasin 3.'],
+ ['ih_magasin1','Repet','Följ gnisslet från Rosteritornet till Magasin 1','”Kanalen först, hamnen sedan.” Du hör skolfrökens ramsa. Artonhundratrettioåtta, artonhundrasextioett.\n\nNågon firar ner en tyngd. Varje gång repet stannar hörs en pojkröst från Magasin 3.'],
  ['ih_magasin3','Tystnaden','Lyssna färdigt vid Magasin 3','Pojken räknar till tolv. Sedan håller han andan.\n\nDu gör det också. Först när isen sjunger i Pråmkanalen vågar du andas igen.'],
  ['ih_pramkanalen','Motvikten','Lyssna under isen i Pråmkanalen','I ljudet från isen hör du hur mannen drar efter andan. Tyngden är kvar. Han håller den fortfarande.','Det tystnade för att någon höll emot.']]},
  {night:9,steps:[ice,
@@ -38,13 +38,13 @@ export const trails=[
 
  {ellen:true,night:3,steps:[
  {...bus,goal:'Följ biljettens väg från Kungsgatan till Skutberget',why:'Jag hittade ett gammalt kvitto från campingen i hans jacka. Sexan går från Kungsgatan. Jag vill veta om jag minns vår första sommar. Jag måste stanna vid lyktorna.',action:'Kör sista turen',alt:'Sitt längst bak'},
- ['sk_campingen','Sommaren','Leta efter er första sommar på Campingen','Du minns stugnumret. Du minns att ni fick gå upp till slalombacken för att få täckning.\n\nDu minns inte vem som ringde.'],
+ ['sk_campingen','Sommaren','Leta efter er första sommar på Campingen','1955. Året då Skutbergsgården invigdes. Du brukade slå det som kod när han bad dig gissa. Du minns stugnumret. Du minns att ni fick gå upp till slalombacken för att få täckning.\n\nDu minns inte vem som ringde.'],
  ['sk_slalom','Telefonsamtalet','Försök minnas samtalet i Slalombacken','”Vi stannar en natt till”, sa du. Du hade fortfarande sand mellan tårna.\n\nHan hade ritat något på stranden.'],
  ['sk_stranden','Linjen','Följ minnet ner till Skutbergets strand','Han drog ett streck i sanden med hälen. Från klipporna till hopptornet.\n\n”Så långt tänker jag simma.”'],
  ['sk_klipporna','Starten','Ställ dig där han började vid Klipporna','Han hoppade i. Du sprang hela vägen längs stranden, med hans handduk i famnen.'],
  ['sk_bryggan','Målet','Vänta vid Hopptornet','Du står där tills armarna värker. Du minns handduken. Blå med vita ränder.\n\nDu minns inte längre om han kom upp.','Hans handduk var blå med vita ränder. Jag sprang bredvid honom hela vägen.']]},
  {ellen:true,night:6,steps:[
- ['mb_terrassen','Doften','Försök minnas kaffet på Terrassen i Mariebergsskogen','Det luktar som den dagen ni gick vilse. Du ritade vägen på en servett. Först bort till Lillskogen.'],
+ ['mb_terrassen','Doften','Försök minnas kaffet på Terrassen i Mariebergsskogen','”För all framtid.” Så länge hade staden lovat att ta hand om parken. Han tyckte att ni kunde få låna de orden.\n\nDet luktar som den dagen ni gick vilse. Du ritade vägen på en servett. Först bort till Lillskogen.'],
  ['mb_lillskogen','Grinden','Minns vägen genom Lillskogen','Han ville se djuren. Du ville visa honom var berg- och dalbanan låg när din pappa var liten.'],
  ['mb_bergochdal','Höjden','Stanna vid Berg- och dalbanan','Din pappa sa alltid att han åkt här när han var liten.\n\nDu frågade honom en gång hur det kändes i magen. Han svarade med vägen till Vädersågen.'],
  ['mb_vadersagen','Vägen','Gå till Vädersågen som din pappa beskrev','”Sedan tar du vänster vid jaktstugan.” Han kunde varenda sväng. Han behövde aldrig tänka efter.'],
@@ -126,6 +126,15 @@ export function sceneSpot(step,transport){
         return a.choose(text,[[ride.action,()=>go(false)],[ride.alt,()=>go(true)],['Stanna kvar',()=>{}]]);
       }
       const finish=(line=text,memo=note)=>{
+        const ferry=s.k['vinter_'+(step.night===8?'e_':'')+'orr_farjelaget'];
+        if(step.node==='ih_expo'||step.node==='ih_magasin1'){
+          const detail=ferry==='grund'?'Samma skrap som när ni gick på grund.':ferry==='alternativ'?'Den första färjan borde ha varit här före dig.':'';
+          if(detail)line=detail+' '+line;
+        }
+        if(step.node==='mb_lillskogen'){
+          if(s.k.strand==='tyg')line+='\n\nDu lindar tråden från handduken om fingret. Så gjorde du när du skulle komma ihåg något åt honom.';
+          if(s.k.strand==='lopp')line+='\n\nHan brukade ge dig försprång här. På Skutberget hade han inte en chans.';
+        }
         s.k[step.id]=1;
         if(step.node==='ih_lofbergs')a.note('Hamnkontoret. På baksidan av bilden stod det ”Du kom tillbaka”.');
         else if(memo)a.note(memo);else a.save();

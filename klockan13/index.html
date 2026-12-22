@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=next13">
+<link rel="stylesheet" href="style.css?v=next17">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -59,14 +59,14 @@
 
 <section id="intro">
   <div class="introIn">
-    <p class="kick" id="introKick">KARLSTAD · 13 DECEMBER</p>
+    <p class="kick" id="introKick">KARLSTAD · 12 DECEMBER</p>
     <h1>Klockan <span>13</span></h1>
-    <p class="lead" id="introLead">Varje natt slår klockan tretton. Varje natt saknas någon mer.</p>
-    <p class="lead small" id="introSmall">I natt är det din tur att räkna.</p>
+    <p class="lead" id="introLead">Två minuter till midnatt. Någon har skrivit i gästboken med din handstil.</p>
+    <p class="lead small" id="introSmall">Stadshotellet · 23.58</p>
     <p class="roles" id="roles"><span>Vem är du?</span><a id="roleA" href="./">Nattportieren<small>den som försvinner</small></a><a id="roleB" href="?ellen">Ellen<small>den som blir kvar</small></a></p>
     <button id="btnStart" type="button" disabled>Laddar natten …</button>
     <button id="btnCode" disabled class="linkBtn" type="button">Har du en sparkod?</button>
-    <p class="fine">Bäst med hörlurar. Gå med pilarna i bilden eller W A S D. Dra för att se dig omkring.</p>
+    <p class="fine">Bäst med hörlurar. Gå med vänster spak, pilarna i bilden eller W A S D.</p>
   </div>
 </section>
 
@@ -87,7 +87,7 @@
 </dialog>
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" id="gameModule" src="walk.js?v=next13"></script>
+<script type="module" id="gameModule" src="walk.js?v=next17"></script>
 <script>
 document.getElementById('gameModule').addEventListener('error',()=>{
   const dialog=document.getElementById('recovery');
@@ -97,6 +97,6 @@ document.getElementById('gameModule').addEventListener('error',()=>{
   dialog.showModal();
 });
 </script>
-<script type="module" src="pad.js?v=xbox13"></script>
+<script type="module" src="pad.js?v=xbox17"></script>
 </body>
 </html>

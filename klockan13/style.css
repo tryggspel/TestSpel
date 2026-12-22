@@ -604,3 +604,11 @@ body #nextPanel button,body #nextPanel select{min-height:44px}
 @media(prefers-reduced-motion:reduce){
   .cinema #mapBox,.cinema #nextPad,.cinema .exit,.cinema #goal{transition:none}
 }
+
+/* Avslutningen får läsas i egen takt, även på låg skärm. */
+#end .lastLetter{display:block;max-width:36ch;margin:1.55em auto;padding-top:1.15em;border-top:1px solid #efcc893b;color:#f1d7ac;font-style:italic;text-wrap:pretty}
+#endText,#introLead{text-wrap:balance}
+#phoneBody .question{border-left:2px solid #c29760;padding-left:13px;font-style:italic}
+#phoneBody .question b{font-style:normal;color:var(--amber)}
+#phoneBody .arkiv summary{cursor:pointer;padding-block:10px}
+#phoneBody .arkiv em{color:#d7c3a7}

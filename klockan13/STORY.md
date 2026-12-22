@@ -150,3 +150,29 @@ Kör node release-smoke.cjs. Provet använder nattprov.cjs i den isolerade testf
 | 5 | 00.55.15 | 00.50.45 |
 
 Tiderna anger spelklockan efter sista målet före nattens avslutning. Det är fortfarande viktigt att prova en missad avgång, omvägar till fots, återstart och spel utan vägledning.
+
+## NEXT 14–17 · Vintern på två sidor av dörren
+
+### 14 · Dramaturgi
+
+Tretton kapitel per roll i vinter17.mjs. Natt 1–3 gäller vem som har kommit hem. Natt 4–6 gäller vad som kan härmas. Natt 7–9 gäller kostnaden för att känna igen varandra. Natt 10–12 övar spelaren på att ingripa eller låta bli. Natt 13 får frågan ett svar. Kapitelrubriken följer uppvaknandet och telefonen visar nattens fråga bredvid målet. Vid ett får bara spelade scener en återblick. Befintliga särskilda repliker har företräde. Gasmisslyckande och avbrutna nätter har kvar sina egna följder.
+
+### 15 · Följder
+
+Lång vila, flykt, reträtt och upprepade bakåtblickar kan ge ett personligt ljud. En vald detalj ur minnet påverkar vilket ljud som väljs. S.f.heard17 begränsar den nya händelsen till en per natt. S.k.trace17 sparar bara en gatunod, natt och ljudtyp. När spelaren återvänder en senare natt och dröjer kvar kan två slag bli tre. En förbrukad signal tas bort. Inga nya signaler av denna typ på finalnatten. Stäng av Adaptiv skräck för att avstå. Färjans utfall och strandminnet påverkar senare dialog även utan ljud.
+
+### 16 · Platsminnen
+
+Fakta i telefonens arkiv öppnas med besökta platser. Kursiverade rader, familjehistorien och Timmen är fiktion. Kommunens underlag finns här.
+
+- [Stadsplanen efter branden 1865](https://karlstad.se/uppleva-och-gora/kultur/arkiv-och-kulturhistoria/kulturhistoria/branden-i-karlstad-1865/det-nya-karlstad-vaxer-fram)
+- [Pråmkanalen och Inre hamn](https://karlstad.se/uppleva-och-gora/kultur/arkiv-och-kulturhistoria/kulturhistoria/branden-i-karlstad-1865/karlstad-fore-branden)
+- [Orrholmens färjeförbindelse](https://karlstad.se/kommun-och-politik/sa-arbetar-vi-med/kulturmiljo/omradesbeskrivningar/orrholmen)
+- [Mariebergsskogen och löftet 1896](https://karlstad.se/mariebergsskogen/om-oss)
+- [Skutbergsgården 1955](https://karlstad.se/kommun-och-politik/sa-arbetar-vi-med/kulturmiljo/omradesbeskrivningar/vastra-stadsdelsomradet/bergvik-eriksberg-och-skutberget)
+
+### 17 · Öppning och slut
+
+12 december 2026 kl 23.41 börjar Ellens scen. Svaret kommer 23.58 under nattpasset. Vid midnatt är det 13 december. Första sms-valet återkommer vid ett aktivt slut. Om tiden går ut finns inget sådant svar. Ellen får en egen bildföljd med kvarvarande minne. Slutet sparas före filmen. Vid omladdning visas resultatet direkt. Den gamla automatiska klockringningen över sluttexten är borttagen så att läsaren själv styr tempot fram till midsommar.
+
+Kör varje *.test.mjs separat, sedan node release-smoke.cjs, node xbox.cjs och node slutprov.cjs. Det sista provet använder bilder i img eller en katalog angiven med PHOTOS. Det sätter upp finalvalet i en isolerad testflik, ser en film, hoppar över den andra och läser om båda sparningarna. Det ersätter inte en mänsklig genomspelning.
