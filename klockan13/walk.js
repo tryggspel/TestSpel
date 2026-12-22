@@ -67,7 +67,10 @@ const exercises=new Map([
   ['farjan',['Styr färjan','orr_farjelaget']]
 ]);
 const practiceName=INNER&&!ELLEN&&new URLSearchParams(location.search).get('prov');
-const trial=INNER&&!ELLEN&&(exercises.get(practiceName)?.[1]||new Map([['hamngatan','v128_127'],['ostra-torggatan','v189_190'],['vastra-kyrkogatan','v34_35'],['holken','v9104_0'],['klipporna','v9302_0'],['korsningen','v142_158'],['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['tingvallagatan','v64_155'],['alvgatan','v142_276']]).get(practiceName));
+const trial=INNER&&!ELLEN&&(exercises.get(practiceName)?.[1]||new Map([['hamngatan','v128_127'],['ostra-torggatan','v189_190'],['vastra-kyrkogatan','v34_35'],['holken','v9104_0'],['klipporna','v9302_0'],['korsningen','v142_158'],['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['tingvallagatan','v64_155'],['alvgatan','v142_276'],['drottninggatan','v191_172'],['drottninggatan-ny','v191_172']]).get(practiceName));
+// Pilot: Drottninggatan i gångriktningen med bilder gjorda i kedja (img/kedja). Varje bild utgår från kartvyn och föregående bild,
+// så att hus, mark och ljus hänger ihop. ?prov=drottninggatan visar originalen, ?prov=drottninggatan-ny eller ?kedja de nya.
+const KEDJA=INNER&&(practiceName==='drottninggatan-ny'||/[?&]kedja\b/.test(location.search))?'v172_173 v173_174 v174_175 v175_176 v176_177 v177_178 v178_179 v179_53 v53_54 v54_55 v55_56 v56_57 v57_58 v58_226 v226_227 v227_228 v228_229 v229_181 v181_230 v230_231 v231_232 v232_233 v233_234 v234_235'.split(' '):[];
 const SAVE=trial?'k13next:prov:'+trial:INNER?(ELLEN?'k13next:ellen:2':'k13next:inner:3'):STEG2?'k13next:steg2:1':'k13next:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
@@ -3088,6 +3091,7 @@ cv.addEventListener('webglcontextlost',event=>{
     W0=await response.json();
   }finally{clearTimeout(timeout)}
   if(STEG2){const st=W0.start;blankStart=st;}
+  for(const id of KEDJA)if(W0.nodes[id])W0.nodes[id].img='kedja/'+id;
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   addStoryNodes();addResaNodes();S=load();loaded=true;$('btnCode').disabled=!!trial;if(/^farja_/.test(S.node||''))S.node='orr_farjelaget';
   try{const entry=INNER&&!S.k.prolog&&!S.done?(ELLEN?WINDOW:'reception'):S.node;await Promise.all([loadImg(srcOf(nodeImg(entry))),loadImg(depthOf(nodeImg(entry)))]);$('btnStart').disabled=false;
