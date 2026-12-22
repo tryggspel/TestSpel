@@ -36,9 +36,10 @@ function move(dx,dy){const list=(layer()||[]).filter(vis);if(!list.length)return
     const side=Math.abs(x*dy-y*dx),s=along+side*2.2;if(s<bs){bs=s;best=e;}}
   if(best)setFocus(best);}
 
-const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,pads=0,raf=0,active=false,tick=0,wasRing=false;
+const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,backKey=false,raf=0,active=false,tick=0,wasRing=false;
 function press(i,on){
-  if(document.getElementById('nextPanel')?.open)return;
+  if(i===1&&!on&&backKey){backKey=false;key('ArrowDown','ArrowDown','keyup');return;}
+  if(on&&$('nextPanel')?.open){if(i===1)$('nextPanel').close();return;}
   if(i===0){                                                             // A
     if(on){const list=(layer()||[]).filter(vis);
       if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur.tagName==='INPUT'){cur.focus();}else cur.click();}return;}
@@ -51,14 +52,32 @@ function press(i,on){
   if(i===7){key('Shift','ShiftRight',on?'keydown':'keyup');return;}
   if(!on)return;
 
-  if(i===1){if(open('keys')||open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card'))key('ArrowDown','ArrowDown');}   // B
+  if(i===1){if(open('keys')||open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card')){backKey=true;key('ArrowDown','ArrowDown');}}   // B
   else if(i===3)key('m','KeyM');                                         // Y
   else if(i===2)key('n','KeyN');                                         // X
   else if(i===9)key('t','KeyT');                                         // Meny
   else if(i===8)key('f','KeyF');                                         // Vy
   else if(i===12)move(0,-1);else if(i===13)move(0,1);else if(i===14)move(-1,0);else if(i===15)move(1,0);
 }
-function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamepads?.()||[])].find(g=>g&&g.connected);if(!gp){window.nextStick?.(0,0);return;}
+function connected(){
+  try{return [...(navigator.getGamepads?.()||[])].find(g=>g?.connected);}
+  catch{return null;}
+}
+function stopPad(){
+  cancelAnimationFrame(raf);raf=0;
+  for(const i of Object.keys(held))if(held[i]){held[i]=false;press(+i,false);}
+  if(rsOn)window.K13?.lookAt?.(0,0);
+  rsOn=active=wasRing=false;stickDir='';stickT=0;
+  window.nextStick?.(0,0);setFocus(null);document.body.classList.remove('pad');
+}
+function startPad(){
+  if(raf||document.hidden||!document.hasFocus()||!connected())return;
+  document.body.classList.add('pad');raf=requestAnimationFrame(poll);
+}
+function poll(){
+  const gp=connected();
+  if(!gp||document.hidden||!document.hasFocus()){stopPad();return;}
+  raf=requestAnimationFrame(poll);
   gp.buttons.forEach((b,i)=>{const on=b.pressed||b.value>.5;if(on!==!!held[i]){held[i]=on;if(on){active=true;window.K13?.wake?.();}press(i,on);}});
   if(Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.3||Math.hypot(gp.axes[2]||0,gp.axes[3]||0)>.3)window.K13?.wake?.();
   // styrspaken: ett steg när den förs ut, sedan upprepning medan den hålls
@@ -76,8 +95,13 @@ function poll(){raf=requestAnimationFrame(poll);const gp=[...(navigator.getGamep
   const ring=!!document.querySelector('#btnPhone.ringing');if(ring&&!wasRing&&active){const bp=$('btnPhone'),L=layer();if(L&&L.includes(bp)&&vis(bp))setFocus(bp);}wasRing=ring;
   if(active&&(++tick%6===0||!cur)){const L=layer(),list=(L||[]).filter(vis);if(!L||!list.length){if(cur)setFocus(null);}else if(!cur||!list.includes(cur)||(auto&&pick(list)!==cur))setFocus(pick(list),true);}
 }
-addEventListener('gamepadconnected',()=>{pads++;document.body.classList.add('pad');if(!raf)poll();});
-addEventListener('gamepaddisconnected',()=>{window.nextStick?.(0,0);key('Shift','ShiftRight','keyup');pads=Math.max(0,pads-1);if(!pads){cancelAnimationFrame(raf);raf=0;setFocus(null);document.body.classList.remove('pad');}});
+addEventListener('gamepadconnected',startPad);
+addEventListener('gamepaddisconnected',()=>{stopPad();startPad();});
+addEventListener('blur',stopPad);
+addEventListener('focus',startPad);
+document.addEventListener('visibilitychange',()=>document.hidden?stopPad():startPad());
+// En redan ansluten kontroll kan ha skickat sin händelse före modulstart.
+startPad();
 // musen eller fingret tar över: markeringen försvinner tills kontrollen används igen
 addEventListener('pointermove',()=>{active=false;if(cur)setFocus(null);},{passive:true});
 // skak: de tunga ljuden känns i handen (bara när en kontroll är ansluten och kan skaka)
