@@ -37,3 +37,9 @@ export class RestFocus {
     return {mix:pose.blend+(this.endpoint-pose.blend)*weight,detail:pose.detail*(1-weight)};
   }
 }
+
+// Behåll samma dödzon och precision vid små utslag. Ändra bara
+// framåtfarten med ensam pekspak i den fullständiga iPhone-passagen.
+export function kingPace(iphone,inputs,z,count){
+  return iphone&&count===kingFrames.length&&z>0&&inputs.size===1&&inputs.has('touch')?1.2:1;
+}

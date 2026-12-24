@@ -1,4 +1,4 @@
-import {RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=192';
+import {kingPace,RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=1921';
 import {chapter,archive,lastLine,epilogue,response,record} from './vinter17.mjs?v=17';
 import {listener,localSound,echoSpace,Quiet} from './narvaro.mjs?v=13';
 const hushWindow=new Quiet();
@@ -477,6 +477,7 @@ function warmStreet(path,id){
   }).catch(()=>{}); // Vid fel får den ordinarie hämtningen försöka igen.
 }
 const kingDemo=practiceName==='kungsgatan';
+const kingPhone=/iPhone/i.test(navigator.userAgent);
 const kingRelease=new Set();
 const kingAllowed=()=>INNER&&!motion.classic&&!cyc.on&&!navigator.connection?.saveData&&
   S.node===kingSource&&nodeImg(kingSource)==='inner/'+kingSource&&nodeImg(kingEnd)==='inner/'+kingEnd;
@@ -1161,7 +1162,8 @@ async function travel0(ex,manual){
         completed=await new Promise(resolve=>{
           path.render=(dt,z)=>{
             const before=path.k;
-            const result=path.drive(dt,z,motion.meanSpeed*1.65/path.seconds);
+            const speed=motion.meanSpeed*kingPace(kingPhone,street.inputs,z,path.count);
+            const result=path.drive(dt,z,speed*1.65/path.seconds);
             walkV=Math.sign(path.k-before);
             if(walkV)wake();
             cam.pan+=(cam.panT-cam.pan)*(1-Math.exp(-dt*7));

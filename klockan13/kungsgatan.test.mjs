@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {kingFrames,kingPose,kingSeconds,RestFocus} from './kungsgatan.mjs';
+import {kingPace,kingFrames,kingPose,kingSeconds,RestFocus} from './kungsgatan.mjs';
 
 test('Kungsgatan · bara granskade vyer, samma motiv vid skarven',()=>{
   let last=kingPose(0);
@@ -29,5 +29,19 @@ test('Stopp ger ett skarpt foto även mitt i en övergång',()=>{
     assert.ok([0,1].includes(r.mix));
     for(let i=0;i<fps*.2;i++)r=f.apply(p,true,1/fps);
     assert.equal(r.mix,p.blend);
+  }
+});
+
+test('Bara iPhone med pekspak framåt på Kungsgatan får högre fart',()=>{
+  const touch=new Map([['touch',{}]]);
+  assert.equal(kingPace(true,touch,1,6),1.2);
+  assert.equal(kingPace(false,touch,1,6),1);
+  assert.equal(kingPace(true,touch,1,2),1);
+  for(const z of [-1,0])assert.equal(kingPace(true,touch,z,6),1);
+  for(const key of ['w','arrowup','arrowpad','pad']){
+    const keys=new Map([[key,{}]]);
+    assert.equal(kingPace(true,keys,1,6),1);
+    keys.set('touch',{});
+    assert.equal(kingPace(true,keys,1,6),1);
   }
 });

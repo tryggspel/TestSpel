@@ -2,6 +2,10 @@
 
 Läs detta före nästa ändring. Separat provgren `klockan13-kungsgatan-192`, bas `1d19c19`. Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
 
+## 19.2.1 · iPhone
+
+Pekspaken på iPhone ger 20 procent högre framåtfart på Kungsgatans sexbildssträcka. Backning, fysisk kontroll, tangentbord, övriga gator och reservläget är oförändrade. Test med node iphone.cjs i Chromium, emulerad iPhone 13 i liggande läge med pekhändelser och 50 ms simulerat tidssteg. Vid fullt utslag med ett stopp och återstart sjönk simulerad rörelsetid från 10,35 till 8,65 sekunder. Pausen räknas inte in. Inget prov på fysisk iPhone.
+
 ## 19.2 · [Kungsgatans gångprov](KUNGSGATAN.md)
 
 Öppna `?prov=kungsgatan`. Nu används sex fotografier, tre nya och tre gamla, för de första 35,9 kartmetrarna. Släpp för att stå still. Backa mot start med styrspaken eller S. Se urval, kostnad, kontroller och kvarvarande motivskillnader i dokumentet. Provet har egen gren. Tidigare testresultat nedan avser 19.1 och äldre.
