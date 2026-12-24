@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klockan 13 · Bild och ljud</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1450px;padding:3vw;background:#09121b;color:#e5e9ec;font:16px/1.45 system-ui}h1,h2{font:normal clamp(27px,4vw,48px) Georgia;margin:.4em 0}h2{font-size:26px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}small,a,output,strong{color:#ecc78f}small{letter-spacing:.18em}button,select,input{font:inherit;color:inherit;max-width:100%;accent-color:#edc489}button,select,input[type=file]{padding:10px 14px;background:#162733;border:1px solid #415361;border-radius:6px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#e2c293;color:#0c1a25}button:disabled{opacity:.48;cursor:default}#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}figure{margin:0}img{width:100%;aspect-ratio:1600/893;display:block;object-fit:contain;background:#03070a}figure a{display:block;padding:7px 0}#pair.single{grid-template-columns:1fr}section{border-top:1px solid #45515b;margin-top:22px;padding-top:10px}p,label{color:#bbcbd6}label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#report{margin-right:auto}textarea{font:inherit;display:block;width:100%;background:#101f2a;color:inherit;padding:12px;border:1px solid #415361}#hint{min-height:1.6em}@media(max-width:680px){#pair{grid-template-columns:1fr}button,select{font-size:14px}}
+</style>
+<header><small>KLOCKAN 13 · KARLSTAD</small><a href="./">Till spelet</a></header>
+<h1>Bild och ljud längs vägen</h1>
+<div class="row"><select id="priority" aria-label="Urval"><option value="short">Första omtagningarna</option><option value="all">Alla bildpar</option></select><select id="street" aria-label="Gata"><option value="">Alla gator</option></select>
+<button id="prev">← Föregående</button><button id="next">Nästa →</button><output id="count"></output></div>
+<h2 id="title">Läser bildregistret …</h2><p id="hint" role="status"></p>
+<div id="pair"></div>
+<div class="row"><span id="report"></span><button id="flip" disabled>Växla bilder</button><button id="both">Sida vid sida</button></div>
+<p>Klicka på ett bildnummer för att öppna originalet. Växlingen visar rena bildbyten utan spelets övergångar.</p>
+<div class="row"><label>Bedömning <select id="decision"><option>Ej bedömd</option><option>Behåll</option><option>Kontrollera plats</option><option>Ta om första</option><option>Ta om andra</option><option>Ta om båda</option></select></label><button id="export">Hämta anteckningar</button><output id="saved"></output></div>
+<textarea id="notes" rows="2" placeholder="Vad förändras? Anteckningar sparas lokalt i den här webbläsaren." aria-label="Anteckningar"></textarea>
+<section><small>20 · LYSSNINGSPROV</small><h2>Jämför platsljud</h2>
+<p>Starta på låg volym. A spelar spelets ljudmiljö. Välj en lokal inspelning på 2–60 sekunder för B. Den spelas i slinga tillsammans med stegen och ersätter det syntetiska platsljudet. Filen stannar på datorn.</p>
+<div class="row"><button id="start">Starta ljud</button><button id="synth" aria-pressed="true" disabled>A · Spelet</button><button id="field" aria-pressed="false" disabled>B · Inspelning</button><button id="steps" aria-pressed="false" disabled>Snösteg</button></div>
+<p class="row"><input type="file" id="file" aria-label="Välj lokal ljudfil" accept="audio/*"><label>Inspelning <input type="range" min="-36" max="-6" value="-18" id="gain"><output id="db">−18 dB</output></label></p>
+<output id="status"></output></section>
+<script type="module" src="provrum.mjs"></script>
+</html>

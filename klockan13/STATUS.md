@@ -1,6 +1,16 @@
-# Klockan 13 NEXT · 18.3–19 och ljudplan 20
+# Klockan 13 NEXT · 19.1 och ljudprov 20
 
 Läs detta före nästa ändring. Gren `klockan13-next`, bas `584a6bf` (17.1). Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
+
+## 19.1 · Rörelse efter gångreferens och provrum för 20
+
+Håll vänster spak framåt i fri gång eller håll uppåtpilen på en vanlig gatupassage. Prova `?prov=korsningen`, `?prov=alvgatan` och `?prov=kungsgatan`. Målrutter, föregående gränser för flyg och sprint, profil Original, W och pekspakens manuella förflyttning behåller sina regler. Separata filmexperiment i klockan13-kedja påverkas inte.
+
+* Referens IMG_2495, 9,61 s, 1920 × 1080. Båda filerna var identiska. I de första sex sekunderna före kamerans sväng spårades punkter med Lucas–Kanade. Efter avdrag för rörelse i bildcentrum var medianen för radiell förflyttning omkring 0,07 per sekund långt bort och 0,27 i nedre bildfältet. Sväng och förbipasserande föremål påverkar skattningen. Videon har inte lagts i spelet eller på GitHub.
+* walkPose i passage.mjs ger samma relativa hastighet i båda fotona under hela bytet, också när det finns en mellanbild. walk.js använder en mjuk markprojektion och djup för föremål vid sidorna. Närbildens rörelse avtar mot bildgränsen i inkommande foto för att undvika att ta prov utanför fotografiet. Ingen ny oskärpa, nya händer eller ritad skugga. Gångrytmen var redan nära referensen.
+* Nuvarande foto börjar röra sig under hämtningen. Mellanbilden får ansluta under första 12 procenten av passagen. Vid längre fördröjning utgår den. Upp till en fjärdedel av steget kan visas utan nästa huvudbild. Därefter måste kameran invänta bilden. Inga påhittade noder, steg eller framflyttningar vid nätfel. Fotobyten med ändrad geometri är fortsatt synliga.
+* Chromium, simulerad Xbox. PHOTOS med bildkatalog och node gatuprov.cjs körde 20 byten på åtta sträckor med riktiga foton och djupkartor i reducerad testupplösning. FLOW=1 node xbox.cjs loggade relativ hastighet 0,068 per sekund över två nodgränser på Tingvallagatan. FLOW=1 BUFFER=1 node xbox.cjs gav samma resultat när bearbetning av varje mål fördröjdes fem animeringsrutor. Värdena avser kamerans utsnitt, inte uppmätt bildfrekvens på en spelares dator.
+* Öppna provrum.html för bildpar, lokala beslut och export. Där går det också att jämföra spelets befintliga bakgrund med egen inspelning. Testa med node provrum.cjs. Det är en fristående arbetsvy. Ordinarie spel innehåller inga nya ljudfiler.
 
 ## Genvägar på kartan
 

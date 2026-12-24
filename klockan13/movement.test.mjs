@@ -485,24 +485,19 @@ test('Paus och vändning återupptas utan ett omedelbart hopp i opacitet',()=>{
   }
 });
 
-import {streetCurve,finishStreet,seamRate} from './passage.mjs';
-test('Xbox · bibehållen utsnittshastighet vid gränser med och utan mellanbild',()=>{
-  const delta=1e-6;
-  for(const [end,span] of [[.81,.74],[.39,.37]]){
-    const incoming=k=>1+(1/.96-1)*(1-streetCurve(k,span,1/.96-1,true));
-    const before=(incoming(1-delta)-incoming(1))/delta;
-    assert.ok(Math.abs(before-seamRate)<.00001);
-    for(const z of [1.019,1.065,1.10,1.18]){
-      const range=1-1/z;
-      const outgoing=k=>1-range*streetCurve(k,end,range,false);
-      assert.equal(outgoing(0),incoming(1));
-      assert.ok(Math.abs((1-outgoing(delta))/delta-before)<.00001);
-      for(let j=1;j<=120;j++){
-        assert.ok(outgoing(j/120)<=outgoing((j-1)/120)+1e-12);
-        assert.ok(incoming(j/120)<=incoming((j-1)/120)+1e-12);
-      }
+import {walkPose,finishStreet} from './passage.mjs';
+test('Xbox · samma fart i alla lager även över skarven',()=>{
+  for(const fps of [20,30,60,120]){
+    const dt=1/fps/1.15;
+    for(const offset of [0,.5,1])for(let n=0;n<fps;n++){
+      const k=n*dt-offset,a=walkPose(k),b=walkPose(k+dt);
+      const far=Math.log(b.zoom/a.zoom)*fps;
+      const near=far+(b.depth-a.depth)*fps;
+      assert.ok(Math.abs(far-.068)<.001);
+      assert.ok(near>.25&&near<.26);
     }
   }
+  assert.deepEqual(walkPose(0),{zoom:1,depth:0});
 });
 test('Xbox · släpp vid olika tidpunkter utan bakåtrörelse',()=>{
   for(const release of [0,.15,.54,.87,.98,1,null]){

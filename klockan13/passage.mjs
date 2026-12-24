@@ -182,16 +182,6 @@ export class Dissolve{
   }
 }
 
-// Samma relativa ändring av utsnittets bredd på båda sidor om en gatugräns.
-// Hermitekurvorna går från/till ordinarie utsnitt, utan att förväxla
-// förstoring med bildbredd. Begränsa tangenten vid mycket små zoomomfång.
-export const seamRate=.06;
-export function streetCurve(k,span,range,incoming){
-  const t=Math.max(0,Math.min(1,incoming?1-(1-k)/span:k/span));
-  const tangent=Math.min(3,seamRate*span/Math.max(range,1e-6));
-  return t*t*(3-2*t)+tangent*t*(1-t)*(incoming?-t:1-t);
-}
-
 // Släpp under rörelsen. Behåll läge och fart vid släppet, stanna vid målet.
 export function finishStreet(k,release){
   if(release==null||k<=release||release>=1)return k;
@@ -214,4 +204,10 @@ export function photoBlend(p,plan,speed,middle){
   const mix=ramp(.5+x);
   const edge=ramp(.5+x/(plan.grade==='A'?.74:plan.grade==='B'?.56:.40));
   return {mix,detail:edge-mix};
+}
+
+// Referensfilmens raka del, normal gång. Fas 0 är fotots viloläge.
+// Zoom och markprojektion har samma tidsbas på alla aktiva lager.
+export function walkPose(phase){
+  return {zoom:Math.exp(.078*phase),depth:.212*phase};
 }

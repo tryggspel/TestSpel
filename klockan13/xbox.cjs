@@ -12,7 +12,16 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
      const src=fs.readFileSync('walk.js','utf8').replace('upFlows(A,0);',`
        if(window.trace)window.trace.push([S.node,A.img,A.V[2],streetView?.progress,dt,motion.speed,performance.now()]);
        upFlows(A,0);`);
-     return r.fulfill({contentType:'text/javascript',body:src});
+     // Fördröj destinationsbilden i testfliken. Den första bilden ska
+     // fortsätta röra sig innan den andra är tillgänglig.
+     const code=process.env.BUFFER?src.replace('const dest=await loadDest;',`
+       await new Promise(resolve=>{
+         let n=0;
+         function tick(){if(++n===5)resolve();else requestAnimationFrame(tick)}
+         requestAnimationFrame(tick);
+       });
+       const dest=await loadDest;`):src;
+     return r.fulfill({contentType:'text/javascript',body:code});
    }
    if(!fs.existsSync(path)&&url.host==='localhost'){if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});}
    if(url.host!=='localhost'||path.includes('..')||!fs.existsSync(path))return r.abort();

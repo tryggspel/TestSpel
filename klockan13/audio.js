@@ -13,7 +13,7 @@ export function createAudio(){
   const bedO={indoor:false,night:1,street:0,cross:0};
   const now=()=>ctx.currentTime;
   function noise(){if(noiseBuf)return noiseBuf;const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf=b;}
-  function start(){
+  function start(onReady){
     if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
     master=ctx.createGain();master.gain.value=muted?0:.9;
     comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;mf=ctx.createBiquadFilter();mf.type='lowpass';mf.frequency.value=20000;mf.Q.value=.5;master.connect(mf);mf.connect(comp);comp.connect(ctx.destination);
@@ -47,6 +47,7 @@ export function createAudio(){
     for(const [f,a] of [[100,1],[200,.42],[300,.2],[500,.07],[700,.03]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.detune.value=(Math.random()-.5)*6;g.gain.value=a;o.connect(g);g.connect(slp);o.start();}
     const sl=ctx.createOscillator(),slg=ctx.createGain();sl.frequency.value=.31;slg.gain.value=.0025;sl.connect(slg);slg.connect(sg.gain);sl.start();bed.sg=sg;
     setInterval(crossTick,300);setBed();
+    if(typeof onReady==="function")onReady({context:ctx,bed:amb,master});
   }
   // Grunden följer platsen och natten. Inomhus hörs vinden bara genom väggarna. Natt för natt tystnar staden, ett lager i taget:
   // övergångsstället slutar ticka (natt 4), lyktorna slutar surra (natt 7), vinden lägger sig (natt 10). Kvar blir drönaren och pipet i öronen.

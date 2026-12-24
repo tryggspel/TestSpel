@@ -38,3 +38,9 @@ Spela in 48 kHz 24-bitars WAV, stereo för rum och mono för punktljud. Lämna t
    `ffmpeg -i K01-loop.wav -c:a libmp3lame -b:a 160k K01-loop.mp3`.
 2. Budgetera cirka 0,6 MB överföring och 11,5 MB avkodat för 30 s stereo vid 48 kHz. Ladda endast aktuell och nästa miljö, lossa föregående buffert. Behåll syntesen vid nätfel. Kontrollera MP3-skarven efter avkodning.
 3. Jämför samma rutt med och utan inspelningar på PC-högtalare, hörlurar och telefon. Lyssna genom tre varv. Kontrollera begriplig räkning, riktningsljud vid vändning, inga dubbla fotsteg eller klick vid B och fungerande ljud av/på. Kör även `node audio-smoke.cjs`. Mät slutmixen separat för överstyrning.
+
+## 20.1 · Lokalt lyssningsprov
+
+Öppna [provrummet](provrum.html). Välj bildpar, starta ljudet och lyssna på A. Välj ett eget klipp på 2–60 sekunder, högst 24 MB, mono eller stereo. B ersätter bakgrundslagret i ljudmotorn och använder samma huvudvolym och kompressor. Slå till snösteg för att pröva om de hörs i båda lägen. Nivån kan justeras från −36 till −6 dB. Övergången är mjuk och slingans ändar överlappar i 180 ms. Testa särskilt loopskarv och omgivningens nivå från samma sittposition.
+
+Ljudfilen avkodas lokalt och skickas aldrig till servern. Webbläsaren kan ändra samplingsfrekvens vid avkodning. Ljudet pausas om fliken döljs. Sparade bildanteckningar är bundna till testadressen. Exportera dem innan länken byts. Ljudfilen ingår inte i exporten. Testet provrum.cjs använder spelets befintliga räkning för att verifiera import, växling, steg, paus och felhantering. Det ersätter inte lyssning på platsinspelningar.
