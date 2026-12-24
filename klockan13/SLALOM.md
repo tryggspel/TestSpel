@@ -23,3 +23,7 @@ Kör alla *.test.mjs med Node. 140 kontroller godkända. Playwright med Chromium
 - HILL=1 node kungsgatan.cjs testar Xbox, backning, två signaler och val. SKIP=1 testar missade signaler och återgång. WHOLE=1 startar vid stranden.
 - HILL=1 node iphone.cjs testar pekspak, stopp och båda signalerna. Simulerad gångtid 11,55 s. BEACH=1 testar stranden, 7,25 s.
 - gatuprov.cjs mäter 20 byten på åtta andra sträckor med lokala fotografier. Vid jämförelse på stranden över 170 rutor mättes största ändring i bildens medelvärde för en enskild RGB-kanal. 19.3 gav 2,15 på en skala till 255. Två prov under utvecklingen gav 1,01 respektive 1,64. Väder och effekter varierar. Måttet fångar inte lokala perspektivfel.
+
+### 19.4.1
+
+Granskning vid första signalen visade att stugans vägg böjdes av samma rörelse som snön. Ansatsen och uppförsbacken använder nu en gemensam skalning för byggnader och stolpar. Extra perspektiv begränsas till snön i mitten. Marginalerna i nästa foto anpassas per axel.

@@ -220,7 +220,20 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
     float wall=mix(P.x,P.y,smoothstep(-.04,.04,r.x))*abs(r.x)*1.95;
     float floorP=P.w*max(0.,r.y)*2.22;
     float f=mix(wall,floorP,smoothstep(.0,.11,r.y-.21*abs(r.x)));
+    if(P.z< -4.){
+      // Stugan och liftstolparna ska följa ett och samma styva utsnitt.
+      // Låt bara öppen snö nära kameran få extra perspektiv.
+      float lane=1.-smoothstep(.15,.31,abs(r.x));
+      float plane=smoothstep(.16,.53,r.y)*lane;
+      f=mix(.53*P.w,floorP,plane);
+    }
     vec2 q=h+r/(1.+f);
+    if(P.z< -4.&&f<0.){
+      // Komprimera den inkommande bildens marginaler i respektive axel.
+      // Ingen vertikal förskjutning av stolparnas olika delar i sidled.
+      vec2 margin=min(p,1.-p);
+      q=p+(q-p)*smoothstep(vec2(.0),vec2(.21),margin);
+    }
     if(li==1){
       vec2 margin=min(q,1.-q);
       corridorCoverage=smoothstep(.0,.018,min(margin.x,margin.y));
