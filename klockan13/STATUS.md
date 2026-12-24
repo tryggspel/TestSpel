@@ -130,3 +130,11 @@ Mellan v1068_1069 och v1072_1073 (fyra steg framåt, cirka 90 m) går kameran p�
 - Prov: Chromium med simulerad standardkontroll går v1067_1068 till v1072_1073, varje film spelas en gång, inga fel. Enhetstesterna och revision.mjs går igenom.
 - Begränsning: provmiljön ritar för långsamt för att bedöma fart, släpp och skarvar. Inte provat på iPhone, PC med fysisk Xbox-kontroll eller med ljud. Filmens väg är påhittad av bildtjänsten och följer inte kartdatan. De två sista filmerna är gulare än de två första.
 - Gatusteget gäller nu även bilder i `img/kedja` och `img/gang`. Tidigare föll Drottninggatans kedjebilder tillbaka till det äldre steget.
+
+### Steg 2: film mellan spelets egna bilder (version next19h)
+
+Sex steg framåt, v1067_1068 till v1073_1074 (cirka 150 m). Varje film börjar i startplatsens ordinarie bild och slutar i nästa plats ordinarie bild, så platsbilderna i `img/inner` är orörda och sträckan hänger ihop med resten av rundan. De ersättningsbilder som första omgången lade i `img/gang` är borttagna. `GANG` är nu en mängd av startplatser; nästa plats läses ur kartdatan.
+
+- Prov: simulerad standardkontroll går v1067_1068 till v1073_1074 och vidare, alla sex filmer spelas en gång i ordning, inga sidfel. Enhetstesterna och revision.mjs går igenom.
+- Kontroll per film: största rutskillnad (ffmpeg scene) under 0,05 och ögongranskning av bildark. Underkända filmer: övertoning mitt i steget när gången beskrevs som långsam, och ett hårt klipp i en film.
+- Begränsning: bara framåt. Miljön mellan två platsbilder är påhittad och rör sig fortare än verklig gång eftersom platsbilderna inte visar samma värld. Fart, släpp och skarvar är inte bedömda i riktig webbläsare, på iPhone eller med fysisk Xbox-kontroll.

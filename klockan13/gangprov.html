@@ -14,9 +14,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script>
 // Gångprov: sammanhängande gångfilmer. Håll = gå, släpp = stanna. Vid varje films slut finns en skarp stillbild.
 const TEST=/[?&]webm/.test(location.search);
-const N=4, liten=Math.min(screen.width,screen.height)*devicePixelRatio<1000, scen=document.getElementById('scen');
-const ID=['v1068_1069','v1069_1070','v1070_1071','v1071_1072','v1072_1073'],V=[],S=[];
-for(let i=0;i<=N;i++){const im=new Image();im.src=`img/${i?'gang':'inner'}/${ID[i]}${liten?'_m':''}.jpg`;S.push(im);scen.appendChild(im)}
+const N=6, liten=Math.min(screen.width,screen.height)*devicePixelRatio<1000, scen=document.getElementById('scen');
+const ID=['v1067_1068','v1068_1069','v1069_1070','v1070_1071','v1071_1072','v1072_1073','v1073_1074'],V=[],S=[];
+for(let i=0;i<=N;i++){const im=new Image();im.src=`img/inner/${ID[i]}.jpg`;S.push(im);scen.appendChild(im)}
 for(let i=1;i<=N;i++){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=`img/gang/${ID[i-1]}${liten||TEST?'_m':''}.${TEST?'webm':'mp4'}`;V.push(v);scen.appendChild(v)}
 document.getElementById('tips').textContent=liten?'Håll fingret på skärmen för att gå':'Håll W, pil upp, musknappen, vänster spak framåt eller RT för att gå';
 let i=0,hold=false,rate=0,vila=0,klar=false,last=performance.now();

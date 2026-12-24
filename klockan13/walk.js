@@ -72,7 +72,7 @@ const trial=INNER&&!ELLEN&&(exercises.get(practiceName)?.[1]||new Map([['hamngat
 // så att hus, mark och ljus hänger ihop. ?prov=drottninggatan visar originalen, ?prov=drottninggatan-ny eller ?kedja de nya.
 const KEDJA=INNER&&(practiceName==='drottninggatan-ny'||/[?&]kedja\b/.test(location.search))?'v172_173 v173_174 v174_175 v175_176 v176_177 v177_178 v178_179 v179_53 v53_54 v54_55 v55_56 v56_57 v57_58 v58_226 v226_227 v227_228 v228_229 v229_181 v181_230 v230_231 v231_232 v232_233 v233_234 v234_235'.split(' '):[];
 // Gångfilm: mellan dessa platser i följd är rörelsen framåt förräknad. Filmen ligger i img/gang under startplatsens namn.
-const GANG=INNER?['v1068_1069','v1069_1070','v1070_1071','v1071_1072','v1072_1073']:[];
+const GANG=new Set(INNER?['v1067_1068','v1068_1069','v1069_1070','v1070_1071','v1071_1072','v1072_1073']:[]);
 const SAVE=trial?'k13next:prov:'+trial:INNER?(ELLEN?'k13next:ellen:2':'k13next:inner:3'):STEG2?'k13next:steg2:1':'k13next:walk:1';
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
@@ -985,7 +985,7 @@ function put(L,P){
 
 // Gångfilm. Filmen laddas när man kommer till platsen och ritas som ett vanligt fotolager, en ruta i taget.
 const gangFilm=new Map();
-const gangNext=id=>{const i=GANG.indexOf(id);return i>=0&&i<GANG.length-1?GANG[i+1]:null};
+const gangNext=id=>GANG.has(id)&&W0.nodes[id]?.exits?.find(e=>!e.rel)?.to||null;
 function gangWarm(id){
   if(!gangNext(id))return null;
   if(gangFilm.has(id))return gangFilm.get(id);
@@ -3150,7 +3150,6 @@ cv.addEventListener('webglcontextlost',event=>{
   }finally{clearTimeout(timeout)}
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const id of KEDJA)if(W0.nodes[id])W0.nodes[id].img='kedja/'+id;
-  for(const id of GANG.slice(1))if(W0.nodes[id])W0.nodes[id].img='gang/'+id;
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   addStoryNodes();addResaNodes();S=load();loaded=true;$('btnCode').disabled=!!trial;if(/^farja_/.test(S.node||''))S.node='orr_farjelaget';
   try{const entry=INNER&&!S.k.prolog&&!S.done?(ELLEN?WINDOW:'reception'):S.node;await Promise.all([loadImg(srcOf(nodeImg(entry))),loadImg(depthOf(nodeImg(entry)))]);$('btnStart').disabled=false;
