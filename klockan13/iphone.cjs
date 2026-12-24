@@ -1,4 +1,4 @@
-const beach=process.env.BEACH==='1',from=beach?'v9301_0':'v22_25',to=beach?'v9301_4':'v25_24';
+const hill=process.env.HILL==='1',beach=process.env.BEACH==='1',from=hill?'sk_slalom':beach?'v9301_0':'v22_25',to=hill?'sk_kronet':beach?'v9301_4':'v25_24';
 const {chromium,devices}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
@@ -19,7 +19,7 @@ const {chromium,devices}=require('playwright'),fs=require('node:fs'),assert=requ
    return r.fulfill({path,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
  });
  const cdp=await page.context().newCDPSession(page);
- await page.goto('http://localhost/?prov='+(beach?'skutberget':'kungsgatan'));
+ await page.goto('http://localhost/?prov='+(hill?'slalom':beach?'skutberget':'kungsgatan'));
  assert.match(await page.evaluate(()=>navigator.userAgent),/iPhone/);
  await page.tap('#btnStart:enabled');
  await page.waitForSelector('#nextPad');
@@ -35,14 +35,20 @@ const {chromium,devices}=require('playwright'),fs=require('node:fs'),assert=requ
  const pos=await page.evaluate(()=>readStreet()[1]);
  await page.waitForTimeout(450);
  assert.equal(await page.evaluate(()=>readStreet()[1]),pos);
- assert.equal(await page.evaluate(()=>readStreet()[2]),6);
+ assert.equal(await page.evaluate(()=>readStreet()[2]),hill?4:6);
+ if(hill){
+   await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('andas'));
+   await forward();
+   await page.waitForFunction(()=>readStreet()[1]>.71);await drag('touchEnd');
+   await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('handduken'));
+ }
  await forward();
  await page.waitForFunction(n=>K13.node===n,to);
- if(beach)await page.waitForFunction(()=>document.querySelector("#goal").textContent==="Framme · 25 meter");
+ if(beach)await page.waitForFunction(()=>document.querySelector("#goal").textContent==="Fortsätt mot Slalombacken.");
  await drag('touchEnd');
  const time=await page.evaluate(()=>steps*.05);
  console.log('iPhone · simulerad tid i rörelse',time.toFixed(2));
- assert.ok(beach?time>6.6&&time<7.9:time>8&&time<9.5);
+ assert.ok(hill?time>10&&time<13:beach?time>6.6&&time<7.9:time>8&&time<9.5);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

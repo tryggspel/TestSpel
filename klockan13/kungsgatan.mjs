@@ -20,7 +20,7 @@ export function kingPose(progress,count=kingFrames.length){
   while(i<sections.length-1&&t>=sections[i][0])t-=sections[i++][0];
   const [duration,left,right,ground]=sections[i],x=k===1?1:t/duration;
   const view=p=>[left*p,right*p,-2,ground*p];
-  const blend=ramp(.5+(x-.5)*duration/Math.min(.9*duration,.94));
+  const blend=ramp(.5+(x-.5)*duration/Math.min(.96*duration,1.22));
   const detail=ramp(.5+(x-.5)*duration/.38)-blend;
   return {i,from:view(x),to:view(x-1),blend,detail};
 }

@@ -1,4 +1,8 @@
-# Klockan 13 · 19.3
+# Klockan 13 · 19.4
+
+[Den sista bygeln](SLALOM.md) på separat gren klockan13-slalom-194. Prova /?prov=slalom eller börja vid stranden. Nytt sidospår, tonkurva och fotografisk markrörelse.
+
+## 19.3
 
 [Skutbergets strand](SKUTBERGET.md) på separat gren klockan13-skutberget-193. Prov via /?prov=skutberget. Bildurval, rörelse, tester och kvarvarande osäkerheter finns i protokollet.
 

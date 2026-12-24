@@ -1,4 +1,4 @@
-const beach=process.env.BEACH==='1',from=beach?'v9301_0':'v22_25',to=beach?'v9301_4':'v25_24';
+const hill=process.env.HILL==='1',beach=process.env.BEACH==='1',from=hill?'sk_slalom':beach?'v9301_0':'v22_25',to=hill?'sk_kronet':beach?'v9301_4':'v25_24';
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    addEventListener('keydown',e=>{if(['ShiftRight','ArrowDown','KeyC','KeyQ','Space'].includes(e.code))keysHeld.add(e.code)});
    addEventListener('keyup',e=>keysHeld.delete(e.code));
  });
- await page.goto('http://localhost/?prov='+(beach?'skutberget':'kungsgatan'));
+ await page.goto('http://localhost/?prov='+(process.env.WHOLE?'skutberget':hill?'slalom':beach?'skutberget':'kungsgatan'));
  const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(true))));
  const button=async(i,on)=>{await page.evaluate(([i,on])=>gp.buttons[i].pressed=on,[i,on]);await frame();};
  const tap=async i=>{await button(i,true);await button(i,false)};
@@ -47,9 +47,18 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    console.log('Stilla',a);
    return a[1];
  };
+ if(process.env.WHOLE){
+   for(const node of ['v9301_4','v9303_3','sk_slalom']){
+     await axis(-1);
+     await page.waitForFunction(id=>K13.node===id,node);
+     await axis(0);for(let n=0;n<4;n++)await frame();
+     console.log('Framme vid',node);
+     await page.waitForFunction(()=>!K13.busy||readStreet()[0]);
+   }
+ }
  assert.equal(await page.evaluate(()=>K13.node),from);
- await axis(-1);await pos(.13);
- assert.equal((await read())[2],process.env.MISSING?2:6);
+ await axis(-1);await pos(hill?.20:.13);
+ assert.equal((await read())[2],process.env.MISSING?2:hill?4:6);
  const k=await pause();
  await axis(1);await page.waitForFunction(k=>readStreet()[1]<k-.045,k);
  await page.waitForFunction(()=>!K13.busy);
@@ -57,12 +66,27 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  assert.equal(await page.evaluate(()=>K13.node),from);
  console.log('Tillbaka vid start');
  await axis(-1);
- if(!process.env.MISSING){
+ if(hill&&!process.env.SKIP){
+   for(const [k,line] of [[.22,'andas'],[.71,'handduken']]){
+     await pos(k);await pause();
+     await page.waitForFunction(t=>document.querySelector('#goal').textContent.includes(t),line);
+     console.log(await page.textContent('#goal'));await axis(-1);
+   }
+ }else if(!process.env.MISSING&&!hill){
    await pos(.39);await pause();await axis(-1);
    await pos(.64);await pause();await axis(-1);
  }
  await page.waitForFunction(n=>K13.node===n,to);
  await axis(0);await frame();
+ if(hill){
+    await page.waitForSelector('#choices button:visible');
+    const choices=await page.locator('#choices button').allTextContents();
+    console.log(choices);
+    assert.ok(choices.includes(process.env.SKIP?'Till liftstugan':'Håll upp handduken'));
+    await page.locator('#choices button').first().click();
+    if(process.env.SKIP)await page.waitForFunction(()=>K13.node==='sk_slalom');
+    else await page.waitForFunction(()=>document.querySelector('#cardText').textContent.includes('handduken'));
+ }
  assert.deepEqual(errors,[]);
  console.log('Framme',await read());
  }finally{await browser.close()}
