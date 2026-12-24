@@ -1,6 +1,7 @@
-import {approach,climb,addHill,Signals,countHints,ridgeText} from './slalom.mjs?v=194';
+import {Planes,readPhoto} from './perspektiv.mjs?v=197';
+import {approach,climb,addHill,Signals,countHints,ridgeText} from './slalom.mjs?v=197';
 import {balance,neutral} from './tonkurva.mjs?v=194';
-import {shore} from './skutberget.mjs?v=194';
+import {shore} from './skutberget.mjs?v=197';
 import {kingPace,RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=194';
 import {chapter,archive,lastLine,epilogue,response,record} from './vinter17.mjs?v=17';
 import {listener,localSound,echoSpace,Quiet} from './narvaro.mjs?v=13';
@@ -191,6 +192,92 @@ vec3 march(sampler2D D,vec2 p,vec2 c,vec4 P){
     zp=z;}
   vec2 q0=inv(p,c,0.,P);return vec3(q0,dep(D,q0));
 }
+// Bildlager ur originalfotot. Ankaret sitter vid objektets fot.
+// En mjuk stödzon fördelar förflyttningen över den närmaste bakgrunden.
+uniform vec4 sourceA[4],sourceB[4],landmarks[4];
+uniform int landmarkCount;
+// Stugan blir mer än tre gånger så stor på ansatsen. En lokal
+// förskjutning kan då visa både den gamla och nya stugan. Fördela
+// utrymmet monotont mellan bildkanten, taket och nästa lyktstolpe.
+float spanMap(float x,float a,float b,float l,float r){
+  return mix(l,r,clamp((x-a)/max(b-a,.01),0.,1.));
+}
+vec4 approachLayer(vec2 screen,inout vec2 q,int li){
+  vec4 hut=li==0?sourceA[0]:sourceB[0],target=landmarks[0];
+  vec4 tower=li==0?sourceA[1]:sourceB[1],lift=landmarks[1];
+  vec4 light=li==0?sourceA[2]:sourceB[2],lamp=landmarks[2];
+  float r=hut.w*.5,h=r*target.z/hut.z;
+  float x=screen.x,y=screen.y;
+  float left=target.x-h,right=target.x+h;
+  float top=target.y-target.z,cap=lift.y-lift.z;
+  float sx=x<left?spanMap(x,0.,left,0.,hut.x-r):
+    x<right?spanMap(x,left,right,hut.x-r,hut.x+r):
+    x<lamp.x?spanMap(x,right,lamp.x,hut.x+r,light.x):
+    spanMap(x,lamp.x,480.,light.x,480.);
+  float sy=y<cap?spanMap(y,0.,cap,0.,tower.y-tower.z):
+    y<top?spanMap(y,cap,top,tower.y-tower.z,hut.y-hut.z):
+    y<target.y?spanMap(y,top,target.y,hut.y-hut.z,hut.y):
+    spanMap(y,target.y,270.,hut.y,270.);
+  float weightY=1.-smoothstep(right+5.,lamp.x+15.,x);
+  q=vec2(sx/480.,mix(q.y,sy/270.,weightY));
+  vec2 outside=vec2(abs(x-target.x)-h,max(y-target.y,top-y));
+  return vec4(q,1.-smoothstep(0.,2.,max(outside.x,outside.y)),hut.z/target.z);
+}
+vec4 foreground(vec2 p,inout vec2 q,int li){
+  const vec2 frame=vec2(480.,270.);
+  vec2 screen=p*frame,base=q*frame,shift=vec2(0.);
+  if(landmarkCount==3&&landmarks[0].w==4.&&sourceA[0].z<20.)return approachLayer(screen,q,li);
+  float weights=0.,maxWeight=0.;
+  vec4 cut=vec4(0.);
+  for(int j=0;j<4;j++){
+    if(j>=landmarkCount)break;
+    vec4 src=li==0?sourceA[j]:sourceB[j],dst=landmarks[j];
+    if(src.w<=0.)continue;
+    float inv=src.z/dst.z;
+    vec2 d=(screen-dst.xy)*inv;
+    vec2 uv=src.xy+d;
+    float halfW=.5*src.w;
+    float height=src.z;
+    if(abs(d.x)>halfW+126.||d.y>126.||d.y< -height-126.)continue;
+    // Masker för lampans armatur och skaft, sten, liftbygel,
+    // stugans takfall respektive stam. Mått i referensbilden.
+    float t=clamp(-d.y/height,0.,1.);
+    float flank=halfW;
+    if(dst.w<1.5)flank*=mix(.26,1.35,smoothstep(.86,.95,t));
+    else if(dst.w<2.5)flank*=sqrt(max(.02,1.-(t-.38)*(t-.38)*2.4964));
+    else if(dst.w<3.5)flank*=mix(.25,1.03,smoothstep(.74,.82,t));
+    else if(dst.w<4.5)flank*=1.-.86*smoothstep(.73,1.,t);
+    vec2 outside=vec2(abs(d.x)-flank,max(d.y,-d.y-height));
+    float edge=max(outside.x,outside.y);
+    // Om stugans vänstra del redan ligger utanför fotot, förankra
+    // den synliga väggen i kanten. Extrapolera aldrig utanför texturen.
+    if(src.x<halfW&&dst.w==4.&&li==1){
+      float right=dst.x+halfW/inv;
+      if(screen.x<right)uv.x=screen.x*(src.x+halfW)/right;
+    }
+    vec2 margin=min(uv,frame-uv);
+    float valid=smoothstep(.0,4.,min(margin.x,margin.y));
+    // Mjukt avtagande rörelse i bildkanten när material saknas.
+    vec2 outward=max(abs(uv-base),vec2(1.));
+    vec2 room=mix(base,frame-base,step(base,uv));
+    vec2 edgeRate=smoothstep(vec2(.0),1.7*outward,room);
+    vec2 back=mix(base,uv,edgeRate);
+    float alpha=(1.-smoothstep(-.8,1.6,edge))*valid;
+    if(alpha>cut.z)cut=vec4(uv/frame,alpha,inv);
+    vec2 delta=uv-base;
+    float reach=min(126.,28.+length(delta)*1.55+halfW*.30);
+    vec2 bound=vec2(abs(d.x)-halfW,outside.y);
+    float w=1.-smoothstep(0.,reach,length(max(bound,vec2(0.))));
+    w*=1.-smoothstep(0.,32.,max(0.,-min(margin.x,margin.y)));
+    float weight=w*w/(1.02-w);
+    shift+=weight*(back-base);
+    weights+=weight;
+    maxWeight=max(maxWeight,w);
+  }
+  q+=maxWeight*shift/(max(.0001,weights)*frame);
+  return cut;
+}
+float objectCore=0.;
 float corridorCoverage=1.;
 vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6],mat3 FI[6],vec4 FP[6],int FN,int li,out vec3 detail){
   vec2 c=V.xy,p=c+(s-.5)*V.zw;vec3 m;
@@ -254,6 +341,15 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   }else if(abs(P.w)<1e-5){float d=dep(D,p);vec2 q=p-P.xy*(d-P.z);d=dep(D,q);q=p-P.xy*(d-P.z);m=vec3(q,dep(D,q));}
   else m=march(D,p,c,P);
   vec2 q=m.xy;float d=m.z;
+  vec4 cut=vec4(0.);
+  if(landmarkCount>0){
+    cut=foreground(p,q,li);
+    objectCore=max(objectCore,cut.z);
+    if(li==1){
+      vec2 margin=min(q,1.-q);
+      corridorCoverage=smoothstep(.0,.015,min(margin.x,margin.y));
+    }
+  }
   // rörliga ytor (flows.js): punkten räknas om till ytans egna koordinater (perspektivriktigt), flyttas där och räknas tillbaka.
   // steg: exakt ett steg per varv, så att varvet aldrig syns. vatten: strömmande brus som vrider bildpunkterna lite.
   // snödrev: ljusa slöjor av snö som blåser över ytan (läggs ovanpå bilden). Vatten och drev kan begränsas till det som ligger
@@ -297,6 +393,10 @@ vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6]
   float lod=max(0.,log2(max(texels.x,texels.y))-.27);lod+=min(4.,X.y*abs(d-X.z)*7.);
   float ca=.0016*glitch;
   vec3 col=ca>.0002?vec3(textureLod(C,q+vec2(ca,0),lod).r,textureLod(C,q,lod).g,textureLod(C,q-vec2(ca,0),lod).b):textureLod(C,q,lod).rgb;
+  if(cut.z>0.){
+    vec3 plate=textureLod(C,cut.xy,max(0.,lod+log2(cut.w))).rgb;
+    col=mix(col,plate,cut.z);
+  }
   // Samma skarpa texel som i stillbilden. Separera bara lokal kontrast
   // under fotobytet så att kanter inte ligger dubbla under hela ljusbytet.
   // Fast tonkurva per foto, även när spelaren stannar eller backar.
@@ -384,6 +484,9 @@ void main(){
       float pivot=.40+.23*smoothstep(.02,.48,span);
       m=balanced>.5?mix(m,smoothstep(pivot-.42,pivot+.42,m),.42):smoothstep(pivot-.30,pivot+.30,m);
     }
+    // Byt motiv snabbare inne i silhuetten än i den omgivande snön.
+    // Samma vikt i båda riktningarna, också när spaken släpps.
+    m=mix(m,smoothstep(.30,.70,m),objectCore*.86);
     m*=corridorCoverage;
     vec3 blended=mix(col,b,m)+detailShift*corridorCoverage*(P0.z< -1.5?4.*m*(1.-m):1.)*(db-da);
     col=clamp(blended,min(col,b),max(col,b));}
@@ -430,7 +533,7 @@ function initGL(){
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
   mesh=createMesh(gl,p);
-  for(const k of ['tread','snowPhoto','gradeA','gradeB','balanced','roomsA','roomsB','passageTone','detailShift','adaptation','street','offsetXZ','C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
+  for(const k of ['landmarkCount','sourceA','sourceB','landmarks','tread','snowPhoto','gradeA','gradeB','balanced','roomsA','roomsB','passageTone','detailShift','adaptation','street','offsetXZ','C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
   gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);gl.uniform1i(U.snowPhoto,4);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
@@ -1223,6 +1326,10 @@ async function travel0(ex,manual){
         toast('En vy saknas. Fortsätter med gatans två ändbilder.');
       }
       path.count=layers.length;path.bridge=layers[1].img;
+      if(data[1]&&(trail===shore||trail===climb||trail===approach)){
+        const images=new Map(data[1].map(photo=>[photo.img,readPhoto(photo.img,photo.color)]));
+        path.planes=new Planes(layers.map(l=>l.img),images);
+      }
       const focus=new RestFocus();
       const colors=balance(layers.map(l=>l.img));
       if(layers.length>2){
@@ -1238,6 +1345,7 @@ async function travel0(ex,manual){
         const rect=homeRect();
         a.V=lerpA(R0,rect,sstep(0,.14,k));b.V=rect;
         a.P=pose.from;b.P=pose.to;
+        path.planes?.update(pose.i,pose.x);
         path.gradeA=colors[pose.i];path.gradeB=colors[pose.i+1];
         if(signals){
           const line=signals.step(k,!!walkV,dt);
@@ -3009,6 +3117,12 @@ function frame(now){
     let mixValue=layer.B.tex?cam.mix:0;
     if(streetView&&mixValue>.999&&!streetView.trail){A=B;mixValue=0}
     upFlows(A,0);upFlows(B,1);
+    const planes=streetView?.planes;
+    gl.uniform1i(U.landmarkCount,planes?.count||0);
+    if(planes?.count){
+      gl.uniform4fv(U.sourceA,planes.a);gl.uniform4fv(U.sourceB,planes.b);
+      gl.uniform4fv(U.landmarks,planes.dest);
+    }
     const grading=streetView?.trail&&streetView.count>2;
     gl.uniform1f(U.balanced,grading?1:0);
     if(grading&&streetView.track){

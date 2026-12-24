@@ -23,6 +23,6 @@ function pose(progress,count=frames.length){
   const view=p=>[pan*p,trees*p,-3-center,snow*p];
   const blend=ramp(.5+(x-.5)*duration/.95);
   const detail=ramp(.5+(x-.5)*duration/.27)-blend;
-  return {i,from:view(x),to:view(x-1),blend,detail};
+  return {i,x,from:view(x),to:view(x-1),blend,detail};
 }
 export const shore={source,end,frames,pose,seconds,pace:kingPace,label:'Skutberget · 25 m'};

@@ -1,4 +1,8 @@
-# Klockan 13 · 19.4
+# Klockan 13 · 19.7
+
+[Perspektiv på Skutberget](PERSPEKTIV.md) på separat gren klockan13-perspektiv-197. Starta vid /?prov=skutberget eller /?prov=slalom.
+
+## 19.4
 
 [Den sista bygeln](SLALOM.md) på separat gren klockan13-slalom-194. Prova /?prov=slalom eller börja vid stranden. Nytt sidospår, tonkurva och fotografisk markrörelse.
 

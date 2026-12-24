@@ -12,7 +12,7 @@ function pose(k,count=frames.length){
   ][i];
   const view=p=>[left*p,right*p,-4-center,snow*p];
   const blend=smooth((x-.21)/.58);
-  return {i,from:view(x),to:view(x-1),blend,detail:smooth((x-.41)/.18)-blend};
+  return {i,x,from:view(x),to:view(x-1),blend,detail:smooth((x-.41)/.18)-blend};
 }
 export const climb={source,end,frames,pose,seconds:9.6,label:'Slalombacken',
   pace:(phone,inputs,z,count)=>phone&&count===frames.length&&inputs.size===1&&inputs.has('touch')&&z>0?1.2:1};
@@ -54,5 +54,5 @@ export const approach={source:'v9303_3',end:source,frames:['inner/v9303_3',sourc
   label:'Liftstugan',seconds:3.2,pace:()=>1,pose(k){
     const view=p=>[.42*p,.29*p,-4.54,.48*p];
     const blend=smooth((k-.19)/.62);
-    return {i:0,from:view(k),to:view(k-1),blend,detail:smooth((k-.40)/.20)-blend};
+    return {i:0,x:k,from:view(k),to:view(k-1),blend,detail:smooth((k-.40)/.20)-blend};
   }};
