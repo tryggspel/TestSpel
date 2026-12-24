@@ -39,7 +39,7 @@ function file(path){
    Object.defineProperty(navigator,'getGamepads',{value:()=>[gp]});
    window.sampleFrame=(gl,v,id,mix)=>{
      if(!v?.progress)return;
-     if(!v.king&&v.destination===lastNode&&v.progress>.65)gp.axes[1]=0;
+     if(!v.trail&&v.destination===lastNode&&v.progress>.65)gp.axes[1]=0;
      const key=id+'>'+v.destination;
      const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,data=new Uint8Array(w*h*4);
      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);

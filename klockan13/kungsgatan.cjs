@@ -1,3 +1,4 @@
+const beach=process.env.BEACH==='1',from=beach?'v9301_0':'v22_25',to=beach?'v9301_4':'v25_24';
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
@@ -10,10 +11,10 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    const url=new URL(r.request().url()),path=url.pathname.slice(1)||'index.html';
    if(path==='walk.js'){
      const src=fs.readFileSync(path,'utf8').replace('const dt=Math.min(.05,cityDt)','const dt=.05')+
-       '\nwindow.readStreet=()=>[streetView?.king,streetView?.progress,streetView?.count,streetView?.a?.img,streetView?.b?.img,cam.mix,gl.getError()]';
+       '\nwindow.readStreet=()=>[streetView?.trail,streetView?.progress,streetView?.count,streetView?.a?.img,streetView?.b?.img,cam.mix,gl.getError()]';
      return r.fulfill({contentType:'text/javascript',body:src});
    }
-   if(process.env.MISSING&&path.startsWith('img/kung/15'))return r.abort();
+   if(process.env.MISSING&&path.startsWith(beach?'img/strand/2':'img/kung/15'))return r.abort();
    if(!fs.existsSync(path)&&url.host==='localhost'){if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});}
    if(url.host!=='localhost'||path.includes('..')||!fs.existsSync(path))return r.abort();
    return r.fulfill({path,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
@@ -26,7 +27,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    addEventListener('keydown',e=>{if(['ShiftRight','ArrowDown','KeyC','KeyQ','Space'].includes(e.code))keysHeld.add(e.code)});
    addEventListener('keyup',e=>keysHeld.delete(e.code));
  });
- await page.goto('http://localhost/?prov=kungsgatan');
+ await page.goto('http://localhost/?prov='+(beach?'skutberget':'kungsgatan'));
  const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(true))));
  const button=async(i,on)=>{await page.evaluate(([i,on])=>gp.buttons[i].pressed=on,[i,on]);await frame();};
  const tap=async i=>{await button(i,true);await button(i,false)};
@@ -46,21 +47,21 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    console.log('Stilla',a);
    return a[1];
  };
- assert.equal(await page.evaluate(()=>K13.node),'v22_25');
+ assert.equal(await page.evaluate(()=>K13.node),from);
  await axis(-1);await pos(.13);
  assert.equal((await read())[2],process.env.MISSING?2:6);
  const k=await pause();
  await axis(1);await page.waitForFunction(k=>readStreet()[1]<k-.045,k);
  await page.waitForFunction(()=>!K13.busy);
  await axis(0);await frame();
- assert.equal(await page.evaluate(()=>K13.node),'v22_25');
+ assert.equal(await page.evaluate(()=>K13.node),from);
  console.log('Tillbaka vid start');
  await axis(-1);
  if(!process.env.MISSING){
    await pos(.39);await pause();await axis(-1);
    await pos(.64);await pause();await axis(-1);
  }
- await page.waitForFunction(()=>K13.node==='v25_24');
+ await page.waitForFunction(n=>K13.node===n,to);
  await axis(0);await frame();
  assert.deepEqual(errors,[]);
  console.log('Framme',await read());

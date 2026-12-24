@@ -1,4 +1,8 @@
-# Klockan 13 Kungsgatan · 19.2
+# Klockan 13 · 19.3
+
+[Skutbergets strand](SKUTBERGET.md) på separat gren klockan13-skutberget-193. Prov via /?prov=skutberget. Bildurval, rörelse, tester och kvarvarande osäkerheter finns i protokollet.
+
+## Kungsgatan · 19.2
 
 Läs detta före nästa ändring. Separat provgren `klockan13-kungsgatan-192`, bas `1d19c19`. Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
 
