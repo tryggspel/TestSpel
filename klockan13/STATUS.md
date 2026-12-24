@@ -1,6 +1,10 @@
-# Klockan 13 NEXT · 19.1 och ljudprov 20
+# Klockan 13 Kungsgatan · 19.2
 
-Läs detta före nästa ändring. Gren `klockan13-next`, bas `584a6bf` (17.1). Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
+Läs detta före nästa ändring. Separat provgren `klockan13-kungsgatan-192`, bas `1d19c19`. Huvudspel i `index.html`. Bevara originalgrenarna, sparformaten och den fotografiska motorn. Lägg till verifierade resultat här med fil, prov, begränsning och versionsnummer. Äldre provprotokoll i [NEXT](NEXT.md) avser pekspaken när de beskriver fri gång med spak.
+
+## 19.2 · [Kungsgatans gångprov](KUNGSGATAN.md)
+
+Öppna `?prov=kungsgatan`. Nu används sex fotografier, tre nya och tre gamla, för de första 35,9 kartmetrarna. Släpp för att stå still. Backa mot start med styrspaken eller S. Se urval, kostnad, kontroller och kvarvarande motivskillnader i dokumentet. Provet har egen gren. Tidigare testresultat nedan avser 19.1 och äldre.
 
 ## 19.1 · Rörelse efter gångreferens och provrum för 20
 

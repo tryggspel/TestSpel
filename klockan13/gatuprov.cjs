@@ -39,7 +39,7 @@ function file(path){
    Object.defineProperty(navigator,'getGamepads',{value:()=>[gp]});
    window.sampleFrame=(gl,v,id,mix)=>{
      if(!v?.progress)return;
-     if(v.destination===lastNode&&v.progress>.65)gp.axes[1]=0;
+     if(!v.king&&v.destination===lastNode&&v.progress>.65)gp.axes[1]=0;
      const key=id+'>'+v.destination;
      const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,data=new Uint8Array(w*h*4);
      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
@@ -48,9 +48,9 @@ function file(path){
        let diff=0;
        for(let i=1;i<data.length;i+=4)diff+=Math.abs(data[i]-prev.data[i]);
        entry.peak=Math.max(entry.peak,diff/(w*h));
-       entry.delta=Math.max(entry.delta,mix+v.half-prev.weight);
+       entry.delta=Math.max(entry.delta,mix+(v.half||0)-prev.weight);
      }
-     entry.frames++;window.prev={key,data,weight:mix+v.half};
+     entry.frames++;window.prev={key,data,weight:mix+(v.half||0)};
    };
  });
  await p.goto('http://localhost/?prov=korsningen');
@@ -59,8 +59,12 @@ function file(path){
  await p.waitForFunction(()=>document.querySelector('#intro.out')&&!K13.busy&&document.querySelector('#spots .exit'));
  for(const [name,...ids] of routes){
    for(const id of ids)for(const kind of ['m','d'])assert.ok(fs.existsSync(file('img/inner/'+id+'_'+kind+'.jpg')),id);
-   await p.evaluate(async ({ids,sprint})=>{
-     await K13.teleport(ids[0]);window.report={};window.prev=null;window.lastNode=ids.at(-1);window.runTest=true;gp.buttons[7].pressed=sprint;gp.axes[1]=-1;
+   // Mät renderingen när de beställda fotona hunnit avkodas.
+   // En testklocka på 50 ms per ruta kan annars köras snabbare än nätet.
+   await p.evaluate(id=>K13.teleport(id),ids[0]);
+   await p.waitForFunction(()=>K13.performance.pending===0);
+   await p.evaluate(({ids,sprint})=>{
+     window.report={};window.prev=null;window.lastNode=ids.at(-1);window.runTest=true;gp.buttons[7].pressed=sprint;gp.axes[1]=-1;
    },{ids,sprint:!!process.env.SPRINT});
    await p.waitForFunction(()=>K13.node===lastNode&&!K13.busy);
    const report=await p.evaluate(()=>{window.runTest=false;return report});

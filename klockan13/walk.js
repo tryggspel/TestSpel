@@ -1,3 +1,4 @@
+import {RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=192';
 import {chapter,archive,lastLine,epilogue,response,record} from './vinter17.mjs?v=17';
 import {listener,localSound,echoSpace,Quiet} from './narvaro.mjs?v=13';
 const hushWindow=new Quiet();
@@ -183,11 +184,25 @@ vec3 march(sampler2D D,vec2 p,vec2 c,vec4 P){
     zp=z;}
   vec2 q0=inv(p,c,0.,P);return vec3(q0,dep(D,q0));
 }
+float corridorCoverage=1.;
 vec3 shade(sampler2D C,sampler2D D,vec4 V,vec4 P,vec4 X,vec4 F,vec2 s,mat3 FH[6],mat3 FI[6],vec4 FP[6],int FN,int li,out vec3 detail){
   vec2 c=V.xy,p=c+(s-.5)*V.zw;vec3 m;
   // Gångfoto. Mjuk markprojektion runt horisonten. Djupkartan
   // påverkar nära föremål vid sidorna, inte himmel eller fjärrfasader.
-  if(P.z<0.){
+  if(P.z< -1.5){
+    // Lokal perspektivförflyttning i bildens vänstra och högra fasad
+    // och i markplanet. Samma flyktpunkt i båda fotona.
+    vec2 h=vec2(.535,.547),r=p-h;
+    float wall=mix(P.x,P.y,smoothstep(-.04,.04,r.x))*abs(r.x)*1.95;
+    float floorP=P.w*max(0.,r.y)*2.22;
+    float f=mix(wall,floorP,smoothstep(.0,.11,r.y-.21*abs(r.x)));
+    vec2 q=h+r/(1.+f);
+    if(li==1){
+      vec2 margin=min(q,1.-q);
+      corridorCoverage=smoothstep(.0,.018,min(margin.x,margin.y));
+    }
+    m=vec3(q,dep(D,q));
+  }else if(P.z<0.){
     vec2 h=vec2(c.x,.46);
     float ground=smoothstep(.47,.91,p.y);
     float side=smoothstep(.18,.48,abs(p.x-c.x));
@@ -317,7 +332,14 @@ void main(){
   vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0,0,da);
   if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s+(street?screen-sourceScreen:vec2(0.)),FH1,FI1,FP1,FN1,1,db);float m=mixv;
     if(org>.5){float nz=fbm(s*vec2(9.,5.)+vec2(t*.05,0.));m=smoothstep(nz-.18,nz+.18,mixv*1.36-.18);}
-    vec3 blended=mix(col,b,m)+detailShift*(db-da);
+    if(P0.z< -1.5){
+      // Låt fond, fasader och närmaste mark byta vid något olika tid.
+      float span=max(abs(s.x-.535),max(0.,s.y-.55));
+      float pivot=.40+.23*smoothstep(.02,.48,span);
+      m=smoothstep(pivot-.30,pivot+.30,m);
+    }
+    m*=corridorCoverage;
+    vec3 blended=mix(col,b,m)+detailShift*corridorCoverage*(P0.z< -1.5?4.*m*(1.-m):1.)*(db-da);
     col=clamp(blended,min(col,b),max(col,b));}
   col=max(vec3(0.),col*(1.+passageTone.rgb)+(col-.34)*passageTone.a);
   // ljusstrålar (som solen genom ett kyrkfönster): bildens ljus samlas längs linjen mot källan och dras ut i strimmor
@@ -362,7 +384,7 @@ function keepImages(extra){
 }
 const photos=new Photos(imgCache,imageRequest,keepImages);
 const loadImg=(src,priority)=>photos.load(src,priority);
-const srcOf=n=>`img/${n}${BIG?'':'_m'}.jpg`, depthOf=n=>n.startsWith('p_')||n.startsWith('mid/')?'img/p_grad_d.jpg':`img/${n.replace(/_b$/,'')}_d.jpg`;
+const srcOf=n=>`img/${n}${BIG?'':'_m'}.jpg`, depthOf=n=>n.startsWith('p_')||n.startsWith('mid/')||n.startsWith('kung/')?'img/p_grad_d.jpg':`img/${n.replace(/_b$/,'')}_d.jpg`;
 // dimmans färg för varje bild: bildens egen medelton, ljusad, så att dimbanken smälter in i natten
 const fogOf=new Map();
 function measureFog(src,img){if(fogOf.has(src))return;try{const c=document.createElement('canvas');c.width=16;c.height=9;const g=c.getContext('2d');g.drawImage(img,0,0,16,9);const d=g.getImageData(0,0,16,9).data;let r=0,gg=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2];}const n=d.length/4;
@@ -454,7 +476,13 @@ function warmStreet(path,id){
     });
   }).catch(()=>{}); // Vid fel får den ordinarie hämtningen försöka igen.
 }
+const kingDemo=practiceName==='kungsgatan';
+const kingRelease=new Set();
+const kingAllowed=()=>INNER&&!motion.classic&&!cyc.on&&!navigator.connection?.saveData&&
+  S.node===kingSource&&nodeImg(kingSource)==='inner/'+kingSource&&nodeImg(kingEnd)==='inner/'+kingEnd;
+const kingLoad=()=>Promise.all(kingFrames.slice(1).map(plate));
 function prepareStreet(id,n){
+  if(kingAllowed())kingLoad().catch(()=>{});
   const token=++preloadGeneration;
   if(navigator.onLine===false||document.hidden)return;
   const first=aheadOf(id);
@@ -1026,7 +1054,7 @@ function arrive(id){
   const n=W0.nodes[id];FX.nudge=0;clearTimeout(cartT);if(FLOWS[nodeImg(id)]?.some(f=>f.mode==='nudge'))cartT=setTimeout(()=>{if(S.node===id&&!busy)cartRoll();},6500+Math.random()*4000);sceneTo(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
   hud();bedFor(id);
   checks=0;roadChecked=false;
-  if(streetMode())prepareStreet(id,n);
+  if(streetMode()||kingAllowed())prepareStreet(id,n);
   else for(const e of n.exits){preload(nodeImg(e.to));if(!S.visited[e.to])viasOf(e).forEach(v=>preload(v));}
   nextEvent=performance.now()+rand(9000,16000);
   if(id==='torget'&&gestOn()){gst.creep=0;gst.away=0;if(S.f.gstSett){if((S.f.gst||0)<3)S.f.gst=(S.f.gst||0)+1;}else S.f.gstSett=1;gst.cool=performance.now()+18000;}
@@ -1092,6 +1120,74 @@ async function travel0(ex,manual){
     swapLayers();walkV=0;hideSub();
     for(const id of J.path){S.visited[id]=1;if(id===landAt)break;}          // gatorna du gick är gångna, också de du inte såg
     ex.to=landAt;
+  }else if(STREET&&walking&&kingAllowed()&&ex.to===kingEnd&&
+    (forwardHeld()||manual||kingDemo)){
+    // Samma destinationsnod och spelklocka som ett vanligt gatusteg.
+    const path=streetView=new Passage(),B=layer.B,previous={...B};
+    const held=forwardHeld()?motion.latest:null;
+    const driven=!!held||manual;
+    path.king=true;path.destination=kingEnd;path.seconds=kingSeconds;
+    if(driven){
+      crossing=path;
+      if(held){street.input(held.source,held);motion.release(held.source)}
+    }
+    const names=kingFrames.slice(1,-1);
+    names.forEach(n=>pinned.add(n));
+    let completed=true;
+    try{
+      const data=await Promise.all([loadDest,kingLoad().catch(()=>null)]);
+      put(B,data[0]);B.V=homeRect();
+      let layers=[A,B];
+      if(data[1]){
+        layers=[A,...data[1].slice(0,-1).map(photo=>{const layer={};put(layer,photo);return layer}),B];
+      }else{
+        path.seconds=1.65;
+        toast('En vy saknas. Fortsätter med gatans två ändbilder.');
+      }
+      path.count=layers.length;path.bridge=layers[1].img;
+      const focus=new RestFocus();
+      const paint=(k,dt=0)=>{
+        const pose=kingPose(k,layers.length);
+        const a=path.a=layers[pose.i],b=path.b=layers[pose.i+1];
+        const rect=homeRect();
+        a.V=lerpA(R0,rect,sstep(0,.14,k));b.V=rect;
+        a.P=pose.from;b.P=pose.to;
+        const exposure=focus.apply(pose,!driven||!!walkV,dt);
+        cam.mix=exposure.mix;path.detail=exposure.detail;path.progress=k;
+        streetWeight=0;cam.mot=[0,0,0];
+      };
+      paint(0);
+      if(driven){
+        completed=await new Promise(resolve=>{
+          path.render=(dt,z)=>{
+            const before=path.k;
+            const result=path.drive(dt,z,motion.meanSpeed*1.65/path.seconds);
+            walkV=Math.sign(path.k-before);
+            if(walkV)wake();
+            cam.pan+=(cam.panT-cam.pan)*(1-Math.exp(-dt*7));
+            paint(path.k,dt);
+            if(result!==null)resolve(result);
+          };
+        });
+      }else{
+        walkV=1;await anim(path.seconds,k=>paint(k));
+      }
+    }finally{
+      names.forEach(n=>pinned.delete(n));
+      // Återgång till start får inte också välja korsningens bakåtpil.
+      if(driven&&(!completed||kingDemo)){
+        for(const [key,input] of street.inputs)
+          if(input.dir===(completed?'ahead':'back'))kingRelease.add(key);
+      }
+      crossing=streetView=null;walkV=0;streetWeight=0;cam.mix=0;
+      A.P=[0,0,.35,0];A.V=R0;
+    }
+    if(!completed){
+      Object.assign(B,previous);street.reset();busy=walking=false;hud();placeSpots();return;
+    }
+    B.V=homeRect();swapLayers();sceneTo(ex.to);
+    if(driven){street.reset();motion.clear()}
+    if(driven&&kingDemo)toast('Kungsgatan · 36 m · släpp spaken för att fortsätta');
   }else if(STREET&&!motion.classic){
     // Gång och klick använder samma utsnitt. Bara gång får styra tiden själv.
     const controlled=manual&&walking&&streetMode();
@@ -2348,7 +2444,7 @@ function streetMode(){
     !!depthImages.get(layer.A.dep) && !filmOn && !cyc.on;
 }
 function resetWalk(){
-  street.stop();
+  kingRelease.clear();street.stop();
   motion.clear();queued=null;shiftDown=false;runUntil=0;
 }
 function canWalk(){
@@ -2358,7 +2454,14 @@ function canWalk(){
     (!$('bigMap')||$('bigMap').hidden) && !$('nextPanel')?.open;
 }
 function steer(source,value){
+  if(kingRelease.has(source)){
+    if(value)return;
+    kingRelease.delete(source);
+  }
   if(!value&&street.inputs.has(source))street.input(source,null);
+  if(!crossing&&!busy&&value?.dir==='ahead'&&(source==='w'||source==='pad'||source==='touch')&&canWalk()&&kingAllowed()){
+    street.input(source,value);goRel('ahead',true);return;
+  }
   if(crossing || (streetMode() && !source.startsWith('arrow'))){
     if(value&&canWalk()&&(!busy||crossing||street.inputs.has(source)))street.input(source,value);
     return;
@@ -2402,7 +2505,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetWalk()
 let holdT=0;const inGameNow=()=>$('intro').classList.contains('out')&&$('end').hidden&&$('card').hidden&&$('keys').hidden&&!filmOn&&!busy;
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,a'))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.target.closest('#card,#bigMap,#phone,#mapBox,#intro,#end')||!inGameNow())return;gaze.wheel=clamp(gaze.wheel*(e.deltaY<0?1.1:1/1.1),1,1.7);},{passive:true});
-addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase();street.input(k,null);if(motion.held.has(k))motion.release(k);if(k==='z')motion.slow=false;if(k==='shift')shiftDown=false;if(k==='c'){gaze.on=0;brakeKey=false;}if(k==='q'&&glance)glance.up=true;});
+addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase();kingRelease.delete(k);street.input(k,null);if(motion.held.has(k))motion.release(k);if(k==='z')motion.slow=false;if(k==='shift')shiftDown=false;if(k==='c'){gaze.on=0;brakeKey=false;}if(k==='q'&&glance)glance.up=true;});
 addEventListener('blur',()=>{dragging=false;clearTimeout(holdT);resetWalk();shiftDown=false;gaze.on=0;brakeKey=false;if(glance)glance.up=true;});
 addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,input,#mapBox,#bigMap,#phone,#inv,#routeBar,#filmBox,#keys'))return;
   if(e.button===2){brakeKey=true;if(inGameNow())gaze.on=1;return;}
@@ -2621,7 +2724,7 @@ function frame(now){
   if((motion.held.size||motion.pending||motion.slow)&&!canWalk())motion.clear();
   const nearby=streetMode();
   if(streetImage!==layer.A.img||!nearby){
-    if(!nearby||!walking)street.reset();
+    if((!nearby||!walking)&&!crossing?.king)street.reset();
     else {street.x=street.z=0;street.blocked=false}
     streetWeight=0;streetImage=layer.A.img;
   }
@@ -2648,7 +2751,7 @@ function frame(now){
   if(crossing?.render){
     const from=crossing.k;
     crossing.render(dt,axis[1]);
-    travelSpeed=1.65*Math.abs(crossing.k-from)/Math.max(.0001,dt);
+    travelSpeed=(crossing.seconds||1.65)*Math.abs(crossing.k-from)/Math.max(.0001,dt);
   }
   localWalk=0;
   if(free){
@@ -2782,7 +2885,7 @@ function frame(now){
     gl.uniform3f(U.mot,cam.mot[0]*blur,cam.mot[1]*blur,cam.mot[2]*blur);gl.uniform1f(U.life,LIFE*(1+FX.boost));if(FX.rs>.01||amb.s<.003){gl.uniform4f(U.ray,FX.ray[0],FX.ray[1],FX.rs,FX.rf);gl.uniform3f(U.rayc,...FX.rc);}else{gl.uniform4f(U.ray,amb.u,amb.v,amb.s*(1+.12*Math.sin(now*.0007)),4.6);gl.uniform3f(U.rayc,...amb.c);}gl.uniform1f(U.flash,FX.flash);gl.uniform1f(U.nudge,FX.nudge);gl.uniform1f(U.natt,nattFront);
     gl.uniform1i(U.BLI,bl?bl.L:-1);if(bl){gl.uniform4fv(U.BL,bl.BL);gl.uniform4fv(U.BS,bl.BS);gl.uniform4fv(U.BD,bl.BD);}let A=streetView?.a||layer.A,B=streetView?.b||(layer.B.tex?layer.B:layer.A);
     let mixValue=layer.B.tex?cam.mix:0;
-    if(streetView&&mixValue>.999){A=B;mixValue=0}
+    if(streetView&&mixValue>.999&&!streetView.king){A=B;mixValue=0}
     upFlows(A,0);upFlows(B,1);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform4fv(U.V0,A.V);gl.uniform4fv(U.P0,A.P);gl.uniform4fv(U.X0,A.X);gl.uniform4f(U.F0,...A.F,0);
     gl.uniform4fv(U.V1,B.V);gl.uniform4fv(U.P1,B.P);gl.uniform4fv(U.X1,B.X);gl.uniform4f(U.F1,...B.F,0);
@@ -3138,7 +3241,16 @@ cv.addEventListener('webglcontextlost',event=>{
   if(STEG2){const st=W0.start;blankStart=st;}
   for(const [id,n] of Object.entries(W0.nodes))for(const e of n.exits){const pt=PATH_TEXT[id+'>'+e.to];if(pt)e.text=pt;}
   addStoryNodes();addResaNodes();S=load();loaded=true;$('btnCode').disabled=!!trial;if(/^farja_/.test(S.node||''))S.node='orr_farjelaget';
-  try{const entry=INNER&&!S.k.prolog&&!S.done?(ELLEN?WINDOW:'reception'):S.node;await Promise.all([loadImg(srcOf(nodeImg(entry))),loadImg(depthOf(nodeImg(entry)))]);$('btnStart').disabled=false;
+  try{if(kingDemo&&kingAllowed()){
+      try{
+        const photos=await kingLoad();
+        for(const p of photos){
+          tex(srcOf(p.img),p.color);tex(depthOf(p.img),p.depth,true);
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
+      }catch{ /* Vanlig laddning och reservläge finns i travel0. */ }
+    }
+    const entry=INNER&&!S.k.prolog&&!S.done?(ELLEN?WINDOW:'reception'):S.node;await Promise.all([loadImg(srcOf(nodeImg(entry))),loadImg(depthOf(nodeImg(entry)))]);$('btnStart').disabled=false;
     const st0=stage(S),began=Object.keys(S.visited).length&&(!INNER||S.k.prolog);
     $('btnStart').textContent=S.done?'Se hur natten slutade':began?'Fortsätt · natt '+S.night+' av '+NIGHTS+', '+clock(S.t):'Gå ut i natten';
     if(ROLE.intro){$('introKick').textContent=ROLE.intro.kick;$('introLead').textContent=ROLE.intro.lead;$('introSmall').textContent=ROLE.intro.small;}
@@ -3151,6 +3263,12 @@ cv.addEventListener('webglcontextlost',event=>{
       $('introKick').textContent='ÖVNING · '+W0.nodes[S.node].title;
       $('introLead').textContent='Öva utan att ändra berättelsen. B eller Esc avslutar. Öppna kartan för att prova igen.';
       $('btnStart').textContent=exercises.get(practiceName)[0];
+    }
+    else if(kingDemo){
+      $('introKick').textContent='KUNGSGATAN · 36 METER';
+      $('introLead').textContent='Håll vänster spak framåt eller håll W. Släpp för att stanna. Dra bakåt eller håll S för att backa.';
+      $('introSmall').textContent='Gångprov · Utan sparning';
+      $('btnStart').textContent='Gå ut på Kungsgatan';
     }
     else if(trial){$('introKick').textContent='PROVSTRÄCKA · '+W0.nodes[S.node].title;$('introLead').textContent='Gå rakt fram med spaken eller W. Släpp för att stanna. Din position sparas inte.';$('btnStart').textContent='Prova gång';}
     else if(S.done){$('introSmall').textContent='';$('introKick').textContent=ACT.kick;$('introLead').textContent='Du har redan gått igenom natten. Ditt spel är sparat.';}
