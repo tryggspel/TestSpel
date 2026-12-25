@@ -1,8 +1,9 @@
-import {Planes,readPhoto} from './perspektiv.mjs?v=197';
-import {approach,climb,addHill,Signals,countHints,ridgeText} from './slalom.mjs?v=197';
+import {Rail,atlas,stabilize} from './flode.mjs?v=1910';
+import {Planes,readPhoto} from './perspektiv.mjs?v=1910';
+import {approach,climb,addHill,Signals,countHints,ridgeText} from './slalom.mjs?v=1910';
 import {balance,neutral} from './tonkurva.mjs?v=194';
-import {shore} from './skutberget.mjs?v=197';
-import {kingPace,RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=194';
+import {shore} from './skutberget.mjs?v=1910';
+import {kingSpans,kingPace,RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=1910';
 import {chapter,archive,lastLine,epilogue,response,record} from './vinter17.mjs?v=17';
 import {listener,localSound,echoSpace,Quiet} from './narvaro.mjs?v=13';
 const hushWindow=new Quiet();
@@ -142,6 +143,8 @@ uniform vec2 adaptation;
 uniform mat3 gradeA,gradeB;
 uniform float balanced;
 uniform sampler2D snowPhoto;
+uniform sampler2D optical;
+uniform vec2 field;
 uniform vec4 tread;
 uniform vec4 passageTone;
 uniform float detailShift;
@@ -475,8 +478,25 @@ void main(){
   s+=vec2(noise(vec2(t*7.,1.))-.5,noise(vec2(2.,t*6.))-.5)*shake*.004;
   float row=floor(s.y*48.),gg=glitch*step(.62,hash(vec2(row,floor(t*24.))));s.x+=(hash(vec2(row*3.1,floor(t*30.)))-.5)*.06*gg;
   vec3 da,db;
-  vec3 col=shade(C0,D0,V0,P0,X0,F0,s,FH0,FI0,FP0,FN0,0,da);
-  if(mixv>.001){vec3 b=shade(C1,D1,V1,P1,X1,F1,s+(street?screen-sourceScreen:vec2(0.)),FH1,FI1,FP1,FN1,1,db);float m=mixv;
+  vec2 come=s,leave=s;
+  if(field.x>=0.){
+    vec2 uv=V0.xy+(s-.5)*V0.zw;
+    vec2 cell=clamp(uv*vec2(48.,27.),vec2(.5),vec2(47.5,26.5));
+    cell.y+=27.*field.x;
+    vec2 f=(textureLod(optical,cell/vec2(textureSize(optical,0)),0.).rg*255.-128.)/(16.*vec2(480.,270.));
+    // Fas följer avstånd, aldrig klocka eller exponering vid stopp.
+    float weight=4.*field.y*(1.-field.y);
+    leave-=f*weight*field.y/V0.zw;
+    come+=f*weight*(1.-field.y)/V1.zw;
+  }
+  // Den nya exponeringen först. Behåll den gamla bara där den
+  // fortfarande bidrar, även om den behövs längs bildkanten.
+  vec3 b=vec3(0.);
+  if(mixv>.001)b=shade(C1,D1,V1,P1,X1,F1,come+(street?screen-sourceScreen:vec2(0.)),FH1,FI1,FP1,FN1,1,db);
+  bool covered=mixv==1.&&P0.z< -1.5&&corridorCoverage==1.&&detailShift==0.;
+  vec3 col=b;
+  if(!covered)col=shade(C0,D0,V0,P0,X0,F0,leave,FH0,FI0,FP0,FN0,0,da);
+  if(!covered&&mixv>.001){float m=mixv;
     if(org>.5){float nz=fbm(s*vec2(9.,5.)+vec2(t*.05,0.));m=smoothstep(nz-.18,nz+.18,mixv*1.36-.18);}
     if(P0.z< -1.5){
       // Låt fond, fasader och närmaste mark byta vid något olika tid.
@@ -526,15 +546,15 @@ void main(){
   col*=1.-fade;outC=vec4(max(col,0.),1.);
 }`;
 function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
-const U={};let prog;
+const U={};let prog,flowAtlas;
 function initGL(){
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const p=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
   mesh=createMesh(gl,p);
-  for(const k of ['landmarkCount','sourceA','sourceB','landmarks','tread','snowPhoto','gradeA','gradeB','balanced','roomsA','roomsB','passageTone','detailShift','adaptation','street','offsetXZ','C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
-  gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);gl.uniform1i(U.snowPhoto,4);
+  for(const k of ['optical','field','landmarkCount','sourceA','sourceB','landmarks','tread','snowPhoto','gradeA','gradeB','balanced','roomsA','roomsB','passageTone','detailShift','adaptation','street','offsetXZ','C0','D0','C1','D1','V0','P0','X0','F0','V1','P1','X1','F1','res','t','mixv','org','glitch','fog','flick','grain','fade','shake','look','mot','life','FH0','FI0','FP0','FN0','ray','rayc','flash','nudge','natt','BL','BS','BD','BLI','FH1','FI1','FP1','FN1'])U[k]=gl.getUniformLocation(prog,k);
+  gl.uniform1i(U.C0,0);gl.uniform1i(U.D0,1);gl.uniform1i(U.C1,2);gl.uniform1i(U.D1,3);gl.uniform1i(U.snowPhoto,4);gl.uniform1i(U.optical,5);flowAtlas=atlas(gl);
 }
 const maxTex=gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0;
 // Datorläge: mus och stor skärm. Gränssnittet skalas upp (--ui) och bilden får full upplösning upp till 4K.
@@ -644,7 +664,7 @@ function warmStreet(path,id){
     });
   }).catch(()=>{}); // Vid fel får den ordinarie hämtningen försöka igen.
 }
-const cityWalk={source:kingSource,end:kingEnd,frames:kingFrames,pose:kingPose,
+const cityWalk={spans:kingSpans,source:kingSource,end:kingEnd,frames:kingFrames,pose:kingPose,
   seconds:kingSeconds,pace:kingPace,label:'Kungsgatan · 36 m'};
 const trailDemo=practiceName==='kungsgatan'?cityWalk:practiceName==='skutberget'?shore:practiceName==='slalom'?climb:null;
 const phoneTouch=/iPhone/i.test(navigator.userAgent);
@@ -989,7 +1009,9 @@ function body(dt,t,walkV){
   gait.wob=Math.max(0,(gait.wob||0)-dt*1.7);const wb=Math.sin(Math.PI*(gait.wob||0))*(gait.wobD||1);
   const raw=[a*Math.sin(p)*.0026+h*hx+wb*.006,a*(.5-up)*.0052+h*hy+settle+gait.deep*.006+cyc.k*.003,a*Math.sin(p)*.0042+h*hr+cam.lean+wb*.016];
   if(!motion.classic){
-    const [side,bob,roll]=strideModel.pose(dt,p,a,gait.run);
+    const stride=strideModel.pose(dt,p,a,gait.run);
+    if(streetView?.trail)stabilize(stride,gait.deep,streetView.uphill,sstep(0,.08,streetView.progress)*(1-sstep(.92,1,streetView.progress)));
+    const [side,bob,roll]=stride;
     raw[0]=side+h*hx;raw[1]=bob+h*hy+settle+gait.deep*.003+cyc.k*.003;
     raw[2]=roll+h*hr+cam.lean;
   }
@@ -1185,6 +1207,7 @@ let busy=false,walkV=0,jFrom=null;
 // Lagret B blir det nya A (efter en övertoning).
 function swapLayers(){const a=layer.A;layer.A=layer.B;layer.B=a;cam.mix=0;cam.org=0;}
 function bind(a,b){
+  gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,flowAtlas);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,streetView?.snowTex||a.tex);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.tex);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,a.dep);
@@ -1326,6 +1349,8 @@ async function travel0(ex,manual){
         toast('En vy saknas. Fortsätter med gatans två ändbilder.');
       }
       path.count=layers.length;path.bridge=layers[1].img;
+      const rail=data[1]?new Rail(trail):null;
+      path.uphill=trail===climb;
       if(data[1]&&(trail===shore||trail===climb||trail===approach)){
         const images=new Map(data[1].map(photo=>[photo.img,readPhoto(photo.img,photo.color)]));
         path.planes=new Planes(layers.map(l=>l.img),images);
@@ -1341,6 +1366,13 @@ async function travel0(ex,manual){
       if(signals){$('goal').classList.remove('new');$('goal').style.opacity='1';}
       const paint=(k,dt=0)=>{
         const pose=trail.pose(k,layers.length);
+        path.field=rail?rail.apply(pose):-1;
+        // Fördela ljusbytet över fler rutor utan att förlänga gångtiden.
+        const m=pose.blend;
+        // Ytterparen vid stranden får jämnast ljus med den ursprungliga kurvan.
+        if(trail!==shore || (pose.i>0 && pose.i<layers.length-2))pose.blend=m+.54*m*(1-m)*(1-2*m);
+        path.phase=pose.blend;
+        path.light=pose.x===undefined?pose.blend:sstep(.04,.96,pose.x);
         const a=path.a=layers[pose.i],b=path.b=layers[pose.i+1];
         const rect=homeRect();
         a.V=lerpA(R0,rect,sstep(0,.14,k));b.V=rect;
@@ -3117,6 +3149,7 @@ function frame(now){
     let mixValue=layer.B.tex?cam.mix:0;
     if(streetView&&mixValue>.999&&!streetView.trail){A=B;mixValue=0}
     upFlows(A,0);upFlows(B,1);
+    gl.uniform2f(U.field,streetView?.field??-1,streetView?.phase??0);
     const planes=streetView?.planes;
     gl.uniform1i(U.landmarkCount,planes?.count||0);
     if(planes?.count){
@@ -3144,12 +3177,12 @@ function frame(now){
     const v=clamp(Math.floor((A.V[1]+cam.par[1]*.22)*9),0,8);
     const phoneLight=Number(!$('phone').hidden&&!motion.classic);
     const current=meter?.[u+v*16]??74;
-    const incoming=streetView&&mixValue>0?meters.get(srcOf(B.img)):null;
+    const incoming=streetView&&(mixValue>0||streetView.trail)?meters.get(srcOf(B.img)):null;
     const bx=clamp(Math.floor((B.V[0]+cam.par[0]*.23)*16),0,15);
     const by=clamp(Math.floor((B.V[1]+cam.par[1]*.22)*9),0,8);
     // Låt inte varje passerande lykta ändra hela bildens exponering.
     // Samma mätning vid samma position, även vid stopp och backning.
-    const measured=lerp(current,incoming?.[bx+by*16]??current,mixValue)/255;
+    const measured=lerp(current,incoming?.[bx+by*16]??current,streetView?.light??mixValue)/255;
     const k=grading?streetView.progress:0;
     const luma=lerp(measured,.29,.88*sstep(0,.14,k)*(1-sstep(.86,1,k)))+phoneLight*.38;
     const strength=motion.classic||filmOn?0:motion.exposure;

@@ -11,6 +11,7 @@ const sections=[
   [2.75,.43,.115,.36],
   [2.85,.44,.145,.38]
 ];
+export const kingSpans=sections.map(p=>p[0]);
 export const kingSeconds=sections.reduce((s,p)=>s+p[0],0);
 const ramp=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 export function kingPose(progress,count=kingFrames.length){
@@ -22,7 +23,7 @@ export function kingPose(progress,count=kingFrames.length){
   const view=p=>[left*p,right*p,-2,ground*p];
   const blend=ramp(.5+(x-.5)*duration/Math.min(.96*duration,1.22));
   const detail=ramp(.5+(x-.5)*duration/.38)-blend;
-  return {i,from:view(x),to:view(x-1),blend,detail};
+  return {i,x,from:view(x),to:view(x-1),blend,detail};
 }
 
 // När spaken släpps ska spelaren inte bli stående med dubbla konturer.

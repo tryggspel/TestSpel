@@ -62,24 +62,32 @@ export function tracks(from,to,images){
 }
 // Rörelse längs en rät linje i djupled. Det relativa bildmåttet
 // är omvänt proportionellt mot avståndet till kameran.
-export function project(a,b,x){
+export function project(a,b,x,out=[],n=0){
   const t=Math.max(0,Math.min(1,x));
   const size=1/((1-t)/a[3]+t/b[3]),k=t*size/b[3];
-  return [a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,size];
+  out[n]=a[1]+(b[1]-a[1])*k;out[n+1]=a[2]+(b[2]-a[2])*k;out[n+2]=size;
+  if(out instanceof Float32Array)out[n+3]=a[0];
+  return out;
 }
 export class Planes{
   constructor(names,images){
-    this.list=names.slice(1).map((name,i)=>tracks(names[i],name,images));
-    this.a=new Float32Array(16);this.b=new Float32Array(16);
+    this.list=names.slice(1).map((name,i)=>{
+      const pairs=tracks(names[i],name,images);
+      const left=new Float32Array(16),right=new Float32Array(16);
+      pairs.forEach(([a,b],j)=>{
+        left.set(a.slice(1),4*j);right.set(b.slice(1),4*j);
+        if(b[1]<0||b[1]>480)right[4*j+3]=0;
+      });
+      return {pairs,left,right};
+    });
     this.dest=new Float32Array(16);
   }
   update(i,t){
-    const pairs=this.list[i];this.count=pairs.length;
+    const {pairs,left,right}=this.list[i];
+    this.a=left;this.b=right;this.count=pairs.length;
     for(let j=0;j<this.count;j++){
-      const [a,b]=pairs[j],v=project(a,b,t);
-      for(let n=0;n<4;n++){this.a[j*4+n]=a[n+1];this.b[j*4+n]=b[n+1]}
-      if(b[1]<0||b[1]>480)this.b[j*4+3]=0;
-      this.dest.set([...v,a[0]],4*j);
+      const [a,b]=pairs[j];
+      project(a,b,t,this.dest,j*4);
     }
   }
 }

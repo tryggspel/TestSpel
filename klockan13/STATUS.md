@@ -1,4 +1,8 @@
-# Klockan 13 · 19.7
+# Klockan 13 · 19.10
+
+[Fotografisk gång och kontroll av bildbyten](FLODE.md) på separat gren klockan13-optiskt-flode-1910.
+
+## 19.7
 
 [Perspektiv på Skutberget](PERSPEKTIV.md) på separat gren klockan13-perspektiv-197. Starta vid /?prov=skutberget eller /?prov=slalom.
 

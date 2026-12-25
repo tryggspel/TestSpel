@@ -58,5 +58,5 @@ test('Ansatsens tre lager behåller rätt ordning i övergången',()=>{
   plan.update(0,.5);
   assert.deepEqual([plan.dest[3],plan.dest[7],plan.dest[11]],[4,3,1]);
   assert.ok(plan.dest[0]<plan.dest[4]&&plan.dest[4]<plan.dest[8]);
-  assert.equal(new Planes([shore.source,shore.end]).list[0].length,0);
+  assert.equal(new Planes([shore.source,shore.end]).list[0].pairs.length,0);
 });

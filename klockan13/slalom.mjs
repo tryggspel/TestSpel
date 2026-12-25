@@ -1,5 +1,5 @@
 // Frivillig avstickare för Robin. Ellens ordinarie minneskedja är orörd.
-import {kingPose} from './kungsgatan.mjs?v=194';
+import {kingPose} from './kungsgatan.mjs?v=1910';
 const source='sk_slalom',end='sk_kronet';
 const frames=[source,'backe/1','backe/3','backe/4'];
 const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
@@ -14,7 +14,7 @@ function pose(k,count=frames.length){
   const blend=smooth((x-.21)/.58);
   return {i,x,from:view(x),to:view(x-1),blend,detail:smooth((x-.41)/.18)-blend};
 }
-export const climb={source,end,frames,pose,seconds:9.6,label:'Slalombacken',
+export const climb={spans:[3.2,3.2,3.2],source,end,frames,pose,seconds:9.6,label:'Slalombacken',
   pace:(phone,inputs,z,count)=>phone&&count===frames.length&&inputs.size===1&&inputs.has('touch')&&z>0?1.2:1};
 export function addHill(nodes){
   const n=nodes[source];
@@ -50,7 +50,7 @@ export function ridgeText(answer){
 }
 
 // Sista ansatsen från skogsbrynet till stugan. Två befintliga foton.
-export const approach={source:'v9303_3',end:source,frames:['inner/v9303_3',source],
+export const approach={spans:[3.2],source:'v9303_3',end:source,frames:['inner/v9303_3',source],
   label:'Liftstugan',seconds:3.2,pace:()=>1,pose(k){
     const view=p=>[.42*p,.29*p,-4.54,.48*p];
     const blend=smooth((k-.19)/.62);

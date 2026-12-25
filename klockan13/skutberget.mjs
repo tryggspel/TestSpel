@@ -1,4 +1,4 @@
-import {kingPace,kingPose} from './kungsgatan.mjs?v=194';
+import {kingPace,kingPose} from './kungsgatan.mjs?v=1910';
 const source='v9301_0',end='v9301_4';
 const frames=['inner/'+source,'strand/1','strand/2','strand/3','strand/4','inner/'+end];
 // Flyktpunkt längs strandkanten. Tider, skogsbryn och snö styrs
@@ -25,4 +25,4 @@ function pose(progress,count=frames.length){
   const detail=ramp(.5+(x-.5)*duration/.27)-blend;
   return {i,x,from:view(x),to:view(x-1),blend,detail};
 }
-export const shore={source,end,frames,pose,seconds,pace:kingPace,label:'Skutberget · 25 m'};
+export const shore={spans:sections.map(p=>p[0]),source,end,frames,pose,seconds,pace:kingPace,label:'Skutberget · 25 m'};
