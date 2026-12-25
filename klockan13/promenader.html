@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klockan 13 · Fem promenader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff8ed;background:#0b141a;font:16px/1.48 system-ui}
+body:before{content:'';position:fixed;inset:0;background:linear-gradient(90deg,#091118f5,#091118a8 50%,#09111814),url('img/strand/2.jpg') center/cover;z-index:-1}
+main{width:min(38rem,100%);padding:clamp(20px,6vh,60px) max(env(safe-area-inset-left),6vw,22px) 25px;margin:auto 0}
+small{letter-spacing:.22em;color:#e5c28e}
+h1{font:normal clamp(32px,5vw,55px)/1.1 Georgia,serif;margin:.35em 0}
+nav{display:grid;gap:6px;margin:20px auto}
+a{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;background:#0d1822bd;border:1px solid #fff3;border-radius:6px;padding:12px 14px;color:inherit}
+span{font-size:.83em;color:#d5dde1;text-align:right}
+a:hover,a:focus{background:#283840;outline:2px solid #f3cb8b}
+p{font-size:14px;color:#e4e6ea;text-shadow:0 1px 3px black}
+@media(max-height:500px) and (min-width:660px){main{width:100%;padding-block:12px}nav{grid-template-columns:1fr 1fr;margin:8px 0}a{padding:9px}p{margin:5px 0}}
+</style>
+<main><small>KLOCKAN 13 · 19.17</small>
+<h1>Fem promenader</h1>
+<p>Välj med styrkorset och A, piltangenter och Enter eller tryck på en plats.</p>
+<nav aria-label="Promenader">
+<a href="./?prov=orrholmsrundan">Orrholmsrundan<span>Sex gångfilmer</span></a>
+<a href="./?prov=drottninggatan">Drottninggatan<span>24 fotografier</span></a>
+<a href="./?prov=kungsgatan">Kungsgatan<span>Genom staden</span></a>
+<a href="./?prov=skutberget">Skutberget<span>Längs stranden</span></a>
+<a href="./?prov=slalom">Slalombacken<span>Den sista bygeln</span></a>
+</nav>
+<p>Håll vänster spak framåt eller håll W. Släpp för att stanna. Använd webbläsarens bakåtknapp för att byta promenad. Ditt sparade spel påverkas inte.</p>
+</main>
+<script>
+const links=[...document.links];
+let i=0,held=true;
+function move(n){
+ i=(links.indexOf(document.activeElement)+n+links.length)%links.length;
+ links[i].focus();
+}
+links[0].focus();
+document.onkeydown=e=>{
+ if(e.key.startsWith('Arrow')){e.preventDefault();move(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)}
+};
+function tick(){
+ const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected);
+ if(pad){
+  const down=b=>pad.buttons[b]?.pressed;
+  const dir=down(13)||down(15)||pad.axes[1]>.55?1:down(12)||down(14)||pad.axes[1]<-.55?-1:0;
+  if(!held){if(dir)move(dir);else if(down(0))links[i].click()}
+  held=!!(dir||down(0));
+ }
+ requestAnimationFrame(tick);
+}
+tick();
+</script></html>

@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 cv.setNumThreads(1)
-root=Path(sys.argv[1])
+root=Path(sys.argv[1]) if __name__=="__main__" else None
 w,h=480,270
 y,x=np.indices((h,w),np.float32)
 xy=np.stack((x,y),axis=2)
@@ -49,14 +49,15 @@ def field(a,b):
     if after.mean()>=before.mean()*.998:
         packed[:]=0;after=before
     return (packed+128).astype(np.uint8),[round(float(z.mean()),4) for z in [before,after]]
-data=[];rows=[]
-for route,n in [('skutberget',5),('slalom',3),('kungsgatan',5),('stugan',1)]:
-    for i in range(n):
-        frames=[cv.imread(str(root/f'{route}-{i}-{j}.png'),0) for j in (1,2)]
-        if any(f is None or f.shape!=(h,w) for f in frames):raise ValueError((route,i))
-        grid,scores=field(*frames)
-        rows.append([route,i,*scores])
-        data.append(grid)
-        print(route,i,*scores)
-payload=base64.b64encode(np.concatenate(data).tobytes()).decode()
-Path('flodesdata.mjs').write_text('// Genererad med flodesanalys.py. Två kanaler, 1/16 bildpunkt.\nexport const checks='+json.dumps(rows)+';\nexport const vectors="'+payload+'";\n')
+if __name__=="__main__":
+    data=[];rows=[]
+    for route,n in [('skutberget',5),('slalom',3),('kungsgatan',5),('stugan',1)]:
+        for i in range(n):
+            frames=[cv.imread(str(root/f'{route}-{i}-{j}.png'),0) for j in (1,2)]
+            if any(f is None or f.shape!=(h,w) for f in frames):raise ValueError((route,i))
+            grid,scores=field(*frames)
+            rows.append([route,i,*scores])
+            data.append(grid)
+            print(route,i,*scores)
+    payload=base64.b64encode(np.concatenate(data).tobytes()).decode()
+    Path('flodesdata.mjs').write_text('// Genererad med flodesanalys.py. Två kanaler, 1/16 bildpunkt.\nexport const checks='+json.dumps(rows)+';\nexport const vectors="'+payload+'";\n')
