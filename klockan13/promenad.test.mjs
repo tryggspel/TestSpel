@@ -43,3 +43,22 @@ test('Stopp fryser filmen, utebliven rörelse bryter och samma ruta laddas bara 
  assert.throws(()=>{for(let i=0;i<30;i++)clip.advance(.05,1,1,p)},/stannade/);
  clip.stop();
 });
+test('Bakåtrörelse samlas under avkodningen utan att avbryta pågående sökning',async()=>{
+ const reels=new Reels(),id=shoreIds[0],p={k:.5};
+ const v={currentTime:0,duration:10,readyState:4,pause(){},seekable:{length:1,end:()=>10}};
+ reels.clips.set(id,{v});
+ const gl=new Proxy({createTexture:()=>({})},{get:(o,k)=>o[k]||(()=>{})});
+ const clip=await reels.open(id,gl);
+ v.currentTime=5;
+ for(let i=0;i<3;i++)clip.advance(.025,-1,1,p);
+ const first=v.currentTime;
+ assert.ok(first<5);
+ v.seeking=true;
+ for(let i=0;i<8;i++)clip.advance(.025,-1,1,p);
+ assert.equal(v.currentTime,first);
+ v.seeking=false;
+ clip.advance(.025,-1,1,p);
+ assert.ok(v.currentTime<first-.1&&v.currentTime>=4.8);
+ assert.equal(p.k,first/10);
+ clip.stop();
+});

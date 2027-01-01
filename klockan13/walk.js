@@ -1,6 +1,6 @@
 import {walkable,pacePose,cityDuration,roadIntent} from './fotgang.mjs?v=1918';
 import {Rail,atlas,stabilize,chainField} from './flode.mjs?v=1917';
-import {segment as chainPart,streetIds,shoreIds,Reels} from './promenad.mjs?v=1918';
+import {segment as chainPart,streetIds,shoreIds,Reels} from './promenad.mjs?v=19181';
 const reels=new Reels();
 addEventListener('visibilitychange',()=>{if(document.hidden)for(const {v} of reels.clips.values())v.pause()});
 import {Planes,readPhoto} from './perspektiv.mjs?v=1910';

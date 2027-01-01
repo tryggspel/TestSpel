@@ -30,6 +30,10 @@ PROV=drottninggatan node promenad.cjs
 HILL=1 WHOLE=1 node kungsgatan.cjs
 ```
 
-161 enskilda Node-tester. I 20 gatupassager på åtta sträckor med simulerad Xbox sjönk medelvärdet av den största skillnaden mellan två bildrutor från 8,57 i 19.10 till 6,26 i 19.18. Beräkningen använder medelvärdet av absolut differens i grön kanal. Gatuprovet läser den renderade bilden i låg upplösning med 50 ms tidssteg. Älvgatan och Tingvallagatan mättes på nytt efter rättning av valet vid entréer. Antalet rutor per passage ökade i snitt från 35,15 till 47,4. Lugnare tempo bidrar till resultatet. Det mäter inte fysisk bildfrekvens, skärpa eller spelarnas upplevelse.
+162 enskilda Node-tester. I 20 gatupassager på åtta sträckor med simulerad Xbox sjönk medelvärdet av den största skillnaden mellan två bildrutor från 8,57 i 19.10 till 6,26 i 19.18. Beräkningen använder medelvärdet av absolut differens i grön kanal. Gatuprovet läser den renderade bilden i låg upplösning med 50 ms tidssteg. Älvgatan och Tingvallagatan mättes på nytt efter rättning av valet vid entréer. Antalet rutor per passage ökade i snitt från 35,15 till 47,4. Lugnare tempo bidrar till resultatet. Det mäter inte fysisk bildfrekvens, skärpa eller spelarnas upplevelse.
 
 Verklig iPhone och fysisk handkontroll återstår att kontrollera. Motiven kan skifta mellan två foton, särskilt vid förflyttningar över stora avstånd. Bakåtsökning i film beror på avkodaren.
+
+## 19.18.1 · Bakåt i film
+
+Vid test i en simulerad iPhone kunde bakåtsökning på Orrholmen utlösa reservbilder. MP4 och WebM läses nu till sökbara lokala blobbar med högst två förladdade klipp. Avståndet räknas ihop under avkodningen och en enskild sökning begränsas till 0,20 sekunder. På långsammare nät kan en film som ännu inte hunnit laddas övergå till fotoläget.

@@ -34,10 +34,9 @@ export class Reels {
       const src='img/gang/'+key+(mp4?(big?'':'_m')+'.mp4':'_m.webm');
       const f={v,abort:new AbortController()};
       this.clips.set(key,f);
-      // WebM är ca 2–3 MB. Lokal blob gör det möjligt att backa även
+      // Lokal blob för både MP4 och WebM ger sökbar tid även
       // när webbläsaren inte får stöd för HTTP Range från servern.
-      if(mp4){v.src=src;v.load()}
-      else fetch(src,{signal:f.abort.signal}).then(r=>{
+      fetch(src,{signal:f.abort.signal}).then(r=>{
         if(!r.ok)throw Error('Ingen film');
         return r.blob();
       }).then(blob=>{
@@ -63,12 +62,18 @@ export class Reels {
     if(!tex){this.failed++;return null}
     gl.bindTexture(gl.TEXTURE_2D,tex);
     for(const [p,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,value);
-    let frame=-1,stalled=0,rejected=false,starting=false,seen=-1;
+    let frame=-1,stalled=0,rejected=false,starting=false,seen=-1,reverse=null;
     const stop=()=>{v.pause();gl.deleteTexture(tex)};
     this.shown++;
     return {tex,stop,pause:()=>v.pause(),advance:(dt,z,speed,path)=>{
       const previous=path.k;
       if(rejected||v.error)throw Error('Film saknas');
+      // Avkodaren kan behöva flera bildrutor per sökning. Ackumulera
+      // rörelsen medan den arbetar och sök högst en gång per färdig ruta.
+      if(z<0){
+        const origin=previous*v.duration;
+        reverse=Math.max(0,origin-.20,(reverse??origin)-dt*speed*.70*Math.abs(z));
+      }else reverse=null;
       if(z<=0){
         v.pause();
       }else if(!v.seeking&&!v.ended){
@@ -94,9 +99,9 @@ export class Reels {
       if(z&&seen>=0)path.k=z>0?Math.max(previous,seen):Math.min(previous,seen);
       if(z>0&&(v.ended||path.k>=1-.035/v.duration)){path.k=1;return true}
       if(z<0&&path.k<=0&&!v.seeking)return false;
-      if(z<0&&!v.seeking&&v.readyState>=2){
+      if(z<0&&!v.seeking&&v.readyState>=2&&(v.currentTime-reverse>=1/24||reverse===0)){
         if(!v.seekable.length||v.seekable.end(0)<v.currentTime-.05)throw Error('Sökning saknas');
-        v.currentTime=Math.max(0,v.currentTime-dt*speed*.70*Math.abs(z));
+        v.currentTime=reverse;
       }
       stalled=z&&previous===path.k?stalled+dt:0;
       if(stalled>1.3)throw Error('Film stannade');
