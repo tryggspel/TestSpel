@@ -1,3 +1,7 @@
+# Version 20 och 21 · Platsljud och berättelsens svar
+
+[Spelregler, provrum och tester](LJUD21.md). Separat gren klockan13-ljud-samspel-21. Första ljudändringen inför 22 omfattar nattbussen, isflaken och färjan.
+
 # 19.19 · Separat kvalitetsgren och första platsmix för 20
 
 [Resultat, prioriterade bildbyten, öppna frågor och testkommandon](KVALITET1919.md). 168 tester i 22 filer. Produktion ligger kvar på 19.18.2.

@@ -1,3 +1,4 @@
+import {followVisibility} from './reseljud.mjs?v=22';
 // Nattlinje 6. Du sitter på förarplatsen i den övergivna bussen och kör den ut ur staden, in i mörkret.
 // Det här är en körsimulator i liten skala, byggd för stor skärm och handkontroll:
 //   Vägen      en riktig väg i tre dimensioner med kurvor, backar, plogvallar, kantstolpar med reflex och skog. Allt du ser
@@ -189,7 +190,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
   const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.debug});
   // Reservbussen saknar hållplatsen på Skutberget. Låt spelaren välja att åka med.
   if(!gl&&line)return {result:'saknas'};
-  if(!gl){const m=await import('./buss0.js?v=5');return m.startBuss(o);}
+  if(!gl){const m=await import('./buss0.js?v=22');return m.startBuss(o);}
   const [iCab,iCabM,iWh,iWhM,iG1,iG2,iTa,iBr]=await Promise.all(['hytt.jpg','hytt_m.jpg','ratt.jpg','ratt_m.jpg','gran1.jpg','gran2.jpg','tall1.jpg','bryn.jpg'].map(f=>load('img/buss/'+f)));
   return new Promise(done=>{
   const box=document.createElement('div');box.id='buss';box.innerHTML='<p id="bussSub"></p><p id="bussKeys"></p><button id="bussOff" type="button">Kliv av</button>';box.prepend(cv);document.body.append(box);
@@ -301,6 +302,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
     droneG=ac.createGain();droneG.gain.value=0;for(const f of [41,43.5,61.7]){const os=ac.createOscillator();os.type='sine';os.frequency.value=f;os.connect(droneG);os.start();}droneG.connect(mast);
     absG=ac.createGain();absG.gain.value=0;{const os=ac.createOscillator();os.type='square';os.frequency.value=11;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const car=ac.createOscillator();car.type='sawtooth';car.frequency.value=64;const am=ac.createGain();am.gain.value=0;os.connect(am.gain);car.connect(am);am.connect(f);f.connect(absG);absG.connect(cab);os.start();car.start();}
   }catch{}
+  const detachSound=followVisibility(ac);
   const T=()=>ac.currentTime;
   const out=(pan,dst)=>{const d=dst||mast;if(!pan||!ac.createStereoPanner)return d;const p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1);p.connect(d);return p;};
   const tone=(f,d,v=.2,type='sine',f2,pan=0,dst)=>{if(!ac)return;const t=T(),os=ac.createOscillator(),q=ac.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(f2)os.frequency.linearRampToValueAtTime(f2,t+d);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,t+d);os.connect(q);q.connect(out(pan,dst));os.start(t);os.stop(t+d+.05);};
@@ -353,7 +355,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
     st.dark=9;st.shake=1;st.flash=1;smallLjud();rumble(1,1,700);if(engG){engG.gain.setTargetAtTime(0,T()+.25,.05);clatG.gain.setTargetAtTime(0,T()+.25,.05);tyreG.gain.setTargetAtTime(0,T()+.2,.05);whineG.gain.setTargetAtTime(0,T(),.05);turboG.gain.setTargetAtTime(0,T(),.05);windG.gain.setTargetAtTime(0,T()+.2,.1);ratG.gain.setTargetAtTime(0,T()+.3,.2);}
     setTimeout(()=>{tone(4100,3.6,.12,'sine');tone(4160,3.6,.07,'sine');},350);
     setTimeout(()=>say(r==='slutet'?'Vägen tar slut. Det finns ingen skylt. Det finns ingenting.':why==='mote'?'Lyktorna fyller hela rutan. Du hinner tänka att ingen sitter bakom dem.':why==='skugga'?'Det stod kvar. Du körde rakt in i det, och det var inte luft.':why==='is'?'Hjulen släpper. Bussen glider, långsamt och tyst, ut i det svarta.':'Kanten ger efter under hjulen. Sedan finns ingen väg.',4.4),900);}
-  function close(){cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);removeEventListener('gamepadconnected',hint);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}
+  function close(){detachSound();cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);removeEventListener('gamepadconnected',hint);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}
     try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();done({result:st.over,why:st.why,got:st.got,dist:Math.round(st.s)});}
 
   // ---------- körmodellen ----------

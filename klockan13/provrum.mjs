@@ -1,4 +1,4 @@
-import {createAudio} from './audio.js?v=20';
+import {createAudio} from './audio.js?v=21';
 import {localSound} from './narvaro.mjs';
 const $=id=>document.getElementById(id);
 const hints={

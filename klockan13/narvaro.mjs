@@ -39,3 +39,8 @@ export class Quiet{
     this.last=kind;this.until=t+8;this.next=t+64;return true;
   }
 }
+// Provrummet placerar lyssnaren en meter söder om källan.
+export function audition(name,angle){
+  const [,x,z]=points.find(p=>p[0]===name);
+  return localSound({x,z:z+1,yaw:-angle},0);
+}

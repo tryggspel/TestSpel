@@ -39,6 +39,36 @@ window.walkSurvey=()=>{
   return {rows,unreachable:Object.keys(W0.nodes).filter(id=>!seen.has(id)),noReturn:[...seen].filter(id=>!back.has(id))};
  }finally{S.node=saved}
 };
+window.proveLink=()=>{
+ const before=S,key=storageKey(ELLEN?'inner:3':'ellen:2');
+ const old=localStorage.getItem(key),bak=localStorage.getItem(key+':bak');
+ const complete=()=>{showBeat(DLG.beats.length-1);$('cardOk').click()};
+ try{
+   S={...blank(),node:START,night:12,f:{vakna:1,spar:11},k:ELLEN?{strand:'tyg'}:{tecken:'dubbel'}};
+   const other={...blank(),at:42,k:ELLEN?{tecken:'dubbel',slinga:'tyg',slingval:1}:{strand:'tyg',slinga:'dubbel',slingval:1}};
+   localStorage.setItem(key,'{');
+   localStorage.setItem(key+':bak',JSON.stringify(other));
+   showWake();complete();
+   if(cardChoices?.length!==2)throw Error('Saknar svar natt 12');
+   S=fixSave(JSON.parse(localStorage.getItem(SAVE)));
+   hideCard();showWake();complete();
+   showBeat(DLG.beats.length-1);$('choices').querySelectorAll('button')[1].click();
+   if(S.k.slingval!==2||S.f.vakna)throw Error('Valet sparades inte');
+   S.night=13;S.f={vakna:1,spar:12};showWake();complete();
+   localStorage.removeItem(key+':bak');
+   S=fixSave(JSON.parse(localStorage.getItem(SAVE)));
+   S.k.slut=ELLEN?'namn':'tillsammans';
+   if(!endHTML().includes(ELLEN?'En liten knut':'Två små märken'))throw Error('Svaret saknas efter omladdning');
+   if(ELLEN){
+     S.k.kvarn='skratt';S.k.raddat='skratt';
+     if(endHTML().includes('En liten knut'))throw Error('Ett förlorat minne kom tillbaka');
+   }
+   return S.k.slinga;
+ }finally{
+   hideCard();S=before;save();
+   for(const [name,value] of [[key,old],[key+':bak',bak]])if(value===null)localStorage.removeItem(name);else localStorage.setItem(name,value);
+ }
+};
 window.proveNight=()=>{
   const before=S,play=AUDIO.motif,heard=[];
   AUDIO.motif=cue=>{heard.push(cue.kind);play(cue)};
@@ -134,6 +164,8 @@ window.proveChoices=()=>{
   assert.ok(survey.rows.length>500);
   assert.deepEqual(survey.rows.filter(e=>e.dist<.5||Math.abs(e.angle)>=90),[]);
   assert.deepEqual(survey.noReturn,[]);
+  assert.equal(await p.evaluate(()=>window.proveLink()),expected==='ellen'?'dubbel':'tyg');
+  console.log('Samspel OK',expected);
   await p.evaluate(()=>window.proveNight());
   for(const pre of [1,2]){
     const report=await p.evaluate(n=>window.nattprov(n),pre);

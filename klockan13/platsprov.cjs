@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.goto('http://localhost/');
   const levels=await p.evaluate(async()=>{
     const {createAudio}=await import('./audio.js'),results=[];
-    for(const kind of ['awning','ice','branch','jetty','mooring','reeds','mute']){
+    for(const kind of ['awning','ice','branch','jetty','mooring','reeds','answer','mute']){
       const ctx=new OfflineAudioContext(2,3*44100,44100);
       window.AudioContext=function(){return ctx};
       const sound=createAudio();
@@ -26,6 +26,29 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         left+=l[i]**2;right+=r[i]**2;peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
       }
       results.push({kind,peak,left,right});
+    }
+    const {SoundField}=await import('./vinterljud.mjs?v=21');
+    for(const name of ['Orrholmen','Mariebergsskogen','Skutberget','Stora torget','Älvgatan','Inre hamn']){
+      const ctx=new OfflineAudioContext(2,44100*4,44100);
+      const f=new SoundField(ctx,ctx.destination),point={name,pan:.74,gain:1};
+      f.update(point,1,false,1);
+      const first=f.active.src;
+      const change=ctx.suspend(1.5).then(()=>{
+        f.update({...point,pan:-.74},1,false,1);
+        if(first!==f.active.src)throw Error('Källan startade om vid blickbyte');
+        return ctx.resume();
+      });
+      const stop=ctx.suspend(3).then(()=>{f.update(point,13,false,1);return ctx.resume()});
+      const [b]=await Promise.all([ctx.startRendering(),change,stop]);
+      const l=b.getChannelData(0),r=b.getChannelData(1);
+      let left=0,right=0,peak=0;
+      for(let i=0;i<r.length;i++){
+        if(i>44100&&i<64000){left+=l[i]**2;right+=r[i]**2}
+        if(i>110250&&i<130000&&Math.abs(l[i])<Math.abs(r[i]))throw Error('Vände inte '+name);
+        if(i>160000&&(l[i]||r[i]))throw Error('Läckage '+name);
+        peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
+      }
+      results.push({kind:name,peak,left,right});
     }
     return results;
   });

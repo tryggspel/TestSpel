@@ -1,3 +1,4 @@
+import {followVisibility} from './reseljud.mjs?v=22';
 // Nattlinje 6. Du sitter på förarplatsen i den övergivna bussen. Gasen har fastnat. Det är kolsvart.
 // Det enda du ser är en smal strimma packad snö i lyktorna (ett fotografi ur spelets egna bilder) och snön som far mot rutan.
 // Resan är kort och går fort. Det kommer en rad saker emot dig ur mörkret, tätare och tätare, och varje sak kräver en undanmanöver:
@@ -51,6 +52,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
     {windG=ac.createGain();windG.gain.value=0;const wn=ac.createBufferSource();wn.buffer=buf;wn.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=420;wn.connect(wf);wf.connect(windG);windG.connect(mast);wn.start();
       droneG=ac.createGain();droneG.gain.value=0;for(const f of [41,43.5,61.7]){const os=ac.createOscillator();os.type='sine';os.frequency.value=f;os.connect(droneG);os.start();}droneG.connect(mast);}
   }catch{}
+  const detachSound=followVisibility(ac);
   const T=()=>ac.currentTime;
   const out=pan=>{if(!pan||!ac.createStereoPanner)return mast;const p=ac.createStereoPanner();p.pan.value=pan;p.connect(mast);return p;};
   const tone=(f,d,v=.2,type='sine',f2,pan=0)=>{if(!ac)return;const t=T(),os=ac.createOscillator(),q=ac.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(f2)os.frequency.linearRampToValueAtTime(f2,t+d);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,t+d);os.connect(q);q.connect(out(pan));os.start(t);os.stop(t+d+.05);};
@@ -97,7 +99,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
     st.dark=9;st.shake=1;st.flash=1;smallLjud();if(engG)engG.gain.setTargetAtTime(0,T()+.25,.05);
     setTimeout(()=>{tone(4100,3.6,.12,'sine');tone(4160,3.6,.07,'sine');},350);
     setTimeout(()=>say(r==='slutet'?'Vägen tar slut. Det finns ingen skylt. Det finns ingenting.':why==='mote'?'Lyktorna fyller hela rutan. Du hinner tänka att ingen sitter bakom dem.':why==='skugga'?'Det stod kvar. Du körde rakt in i det, och det var inte luft.':why==='is'?'Hjulen släpper. Bussen glider, långsamt och tyst, ut i det svarta.':'Kanten ger efter under hjulen. Sedan finns ingen väg.',4.4),900);}
-  function close(){cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}box.remove();done({result:st.over,why:st.why,got:st.got,dist:Math.round(st.z)});}
+  function close(){detachSound();cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}box.remove();done({result:st.over,why:st.why,got:st.got,dist:Math.round(st.z)});}
 
   // ---------- Ellens färd ----------
   function stepEllen(dt,I){

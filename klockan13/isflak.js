@@ -1,3 +1,4 @@
+import {followVisibility} from './reseljud.mjs?v=22';
 // Isflaken. Till fots över Klarälven från Orrholmen till Mariebergsskogen, i mörker, med en ficklampa.
 //   Lampan    håll in: lampan tänds och ljuskäglan ligger där du siktar. Släpp: du hoppar dit ljuset ligger.
 //             Sikta fritt åt alla håll. Lägger du ljuset på ditt eget flak och släpper står du kvar.
@@ -88,6 +89,7 @@ export async function startIsflak(o={}){
     const w=ac.createBufferSource();w.buffer=noiseBuf();w.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=380;bedG=ac.createGain();bedG.gain.value=.10;w.connect(wf);wf.connect(bedG);bedG.connect(lp);w.start();
     // det under ytan: en låg ton som växer när det närmar sig
     const os=ac.createOscillator();os.type='sine';os.frequency.value=41;const o2=ac.createOscillator();o2.type='sine';o2.frequency.value=43.5;hjG=ac.createGain();hjG.gain.value=0;os.connect(hjG);o2.connect(hjG);hjG.connect(lp);os.start();o2.start();}}catch(e){ac=null;}
+  const detachSound=followVisibility(ac);
   const burst=(dur,f0,f1,type,vol,q=.8)=>{if(!ac)return;const s=ac.createBufferSource();s.buffer=noiseBuf();const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;const gg=ac.createGain(),t=ac.currentTime;
     f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);gg.gain.setValueAtTime(vol,t);gg.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(gg);gg.connect(lp);s.start(t);s.stop(t+dur+.05);};
   const thump=(f=55,vol=.6,d=.5)=>{if(!ac)return;const os=ac.createOscillator(),gg=ac.createGain(),t=ac.currentTime;os.frequency.setValueAtTime(f*1.8,t);os.frequency.exponentialRampToValueAtTime(f,t+.12);gg.gain.setValueAtTime(vol,t);gg.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(gg);gg.connect(lp);os.start(t);os.stop(t+d+.05);};
@@ -119,7 +121,7 @@ export async function startIsflak(o={}){
     d:{x:0,z:0,mode:'borta',t:0,ljus:0,a:0},WD};
   const say=(t,ms=4800)=>{sub.textContent=t;sub.classList.add('in');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>sub.classList.remove('in'),ms);};
   const once=(k,t,ms)=>{if(S.said[k])return;S.said[k]=1;say(t,ms);};
-  const end=r=>{if(S.done)return;S.done=r;box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',finishPointer);removeEventListener('pointercancel',cancelPointer);removeEventListener('pointermove',pm);removeEventListener('blur',cancelAim);try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.ISFLAK)delete window.ISFLAK;res({result:r,fall:S.fall});},1000);};
+  const end=r=>{if(S.done)return;S.done=r;box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',finishPointer);removeEventListener('pointercancel',cancelPointer);removeEventListener('pointermove',pm);removeEventListener('blur',cancelAim);detachSound();try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.ISFLAK)delete window.ISFLAK;res({result:r,fall:S.fall});},1000);};
   const flakVid=(x,z,dt=0)=>{let b=null;for(const f of floes){if(!f.rx||f.wet>.9)continue;const ex=(x-f.x-f.vx*dt)/(f.rx*.95),ez=(z-f.z)/(f.rz*.95);if(ex*ex+ez*ez<1&&(!b||f.fast))b=f;}return b;};
   const bar=f=>Math.max(1.1,f.bar-S.fall*.5);
   const sta=(f,x,z)=>{S.mode='stå';S.on=f;S.stand=0;S.cr=0;S.hold=false;S.ax=-.4;S.az=4.6;if(f&&!f.fast){S.ox=x-f.x;S.oz=z-f.z;f.dip=1;S.bobV=-1.6*(2.6/f.rx);}else{S.on=null;S.px=x;S.pz=z;}};

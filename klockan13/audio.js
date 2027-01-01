@@ -1,3 +1,4 @@
+import {SoundField} from './vinterljud.mjs?v=21';
 import {texture} from './platsljud.mjs?v=2019';
 import {createScore,mix,reflect} from './klang.mjs?v=85';
 // Syntetiskt ljud, inga ljudfiler: drönare, vind, kyrkklocka, glitch, steg, port, telefonsignal och viskningar.
@@ -9,7 +10,7 @@ const MALL={mall_ute:[.32,1100,.3],mall_gang:[.6,3200,.45],mall_atrium:[.9,7000,
 const MALL_SAY={tapeStop:'(musiken saktar in, som ett band som tar slut. Sedan tystnad.)',chime:'(ding-dong i högtalarna. Ingen säger något. Någon står vid mikrofonen och väntar.)',forwards:'(låten spelar framlänges nu. Långsamt. Som om den har hittat rätt håll.)'};
 
 export function createAudio(){
-  let environment,score;
+  let environment,score,field;
   let ctx=null,master=null,amb=null,muted=false,noiseBuf=null,comp=null,bed=null,hush=1,crossNext=0,mf=null;
   const bedO={indoor:false,night:1,street:0,cross:0};
   const now=()=>ctx.currentTime;
@@ -20,7 +21,7 @@ export function createAudio(){
     comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;mf=ctx.createBiquadFilter();mf.type='lowpass';mf.frequency.value=20000;mf.Q.value=.5;master.connect(mf);mf.connect(comp);comp.connect(ctx.destination);
     environment=ctx.createGain();environment.connect(master);
     score=createScore(ctx,master,environment,tone,nz);
-    amb=ctx.createGain();amb.gain.value=0;amb.connect(environment);amb.gain.linearRampToValueAtTime(1,now()+6);
+    amb=ctx.createGain();amb.gain.value=0;amb.connect(environment);field=new SoundField(ctx,amb);amb.gain.linearRampToValueAtTime(1,now()+6);
     // drönare: två lågt stämda sågtänder genom lågpass, långsamt andande
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=170;lp.Q.value=.7;const dg=ctx.createGain();dg.gain.value=.06;lp.connect(dg);dg.connect(amb);
     for(const f of [41.2,41.9,61.7]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();}
@@ -105,6 +106,7 @@ export function createAudio(){
     if(!bed)return;
     const t=now(),night=Math.max(0,Math.min(12,(bedO.night||1)-1));
     quietWind=quiet;
+    field.update(bedO.indoor||muted?null:point,night+1,quiet,WIND[night]*hush);
     const level=point&&!bedO.indoor&&!muted?point.gain*.034*WIND[night]*hush:0;
     bed.gain.gain.setTargetAtTime(level*(quiet?.16:1),t,.38);
     bed.gust.gain.setTargetAtTime((quiet?.26:1)*(1+.58*Math.abs(previousWind||0)),t,.34);
@@ -385,7 +387,7 @@ export function createAudio(){
     clearTimeout(mallT);const next=()=>{mallT=setTimeout(()=>{if(!MALL[scene]||muted){next();return;}const ev='chime';m[ev]();onSay?.(MALL_SAY[ev]);next();},22000+Math.random()*26000);};next();}
   function setMuted(m){
     muted=m;
-    if(m)score?.clear();
+    if(m){score?.clear();field?.stop()}
     for(const [node,level] of [[master,.9],[fxb,1]])if(node){
       node.gain.cancelScheduledValues(now());
       node.gain.setTargetAtTime(m?0:level,now(),.04);
@@ -412,6 +414,13 @@ export function createAudio(){
       wall.connect(stereo);stereo.connect(environment);
     }else wall.connect(environment);
     reflect(ctx,wall,environment,sound);
+    if(kind==='answer'){
+      for(const dt of [0,.23]){
+        nz(t+dt,.074,1260,2,.14,source);
+        tone(t+dt,342,.105,.034,source);
+      }
+      return;
+    }
     if(texture(kind,t,source,nz,tone))return;
     if(kind==='latch'){
       nz(t,.13,910,1.8,.15,source);
@@ -435,7 +444,7 @@ export function createAudio(){
   }
   function background(hidden){
     if(!ctx||ctx.state==='closed')return;
-    if(hidden)score?.clear();
+    if(hidden){score?.clear();field?.stop()}
     if(hidden)ctx.suspend?.().catch(()=>{});
     else if(ctx.state!=='running')ctx.resume?.().catch(()=>{});
   }
