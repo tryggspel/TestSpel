@@ -20,3 +20,12 @@ export function roadIntent(dx,dy,previous='ahead'){
   if(dy< -55||previous==='run'&&dy< -39)return 'run';
   return 'ahead';
 }
+
+// Manuellt verifierade bakåtkliv i råbilderna. Låt marken passera
+// i vanlig takt men minska den extra skillnaden i bildskala vid bytet.
+const receding=new Set(['v7_6:v6_5','v140_108:v108_240','v99_269:v269_270']);
+export function streetPose(phase,from,to){
+  const pose=pacePose(phase);
+  if(receding.has(from+':'+to))pose.zoom=Math.exp(.012*phase);
+  return pose;
+}

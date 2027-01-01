@@ -1,7 +1,7 @@
 import {storageKey} from './sparplats.mjs?v=19182';
-import {walkable,pacePose,cityDuration,roadIntent} from './fotgang.mjs?v=1918';
+import {walkable,streetPose,cityDuration,roadIntent} from './fotgang.mjs?v=1919';
 import {Rail,atlas,stabilize,chainField} from './flode.mjs?v=1917';
-import {segment as chainPart,streetIds,shoreIds,Reels} from './promenad.mjs?v=19181';
+import {segment as chainPart,streetIds,shoreIds,Reels,photoSeconds} from './promenad.mjs?v=1919';
 const reels=new Reels();
 addEventListener('visibilitychange',()=>{if(document.hidden)for(const {v} of reels.clips.values())v.pause()});
 import {Planes,readPhoto} from './perspektiv.mjs?v=1910';
@@ -10,7 +10,8 @@ import {balance,neutral} from './tonkurva.mjs?v=194';
 import {shore} from './skutberget.mjs?v=1910';
 import {kingSpans,kingPace,RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=1910';
 import {chapter,archive,lastLine,epilogue,response,record} from './vinter17.mjs?v=17';
-import {listener,localSound,echoSpace,Quiet} from './narvaro.mjs?v=13';
+import {placeCue} from './platsljud.mjs?v=2019';
+import {listener,localSound,echoSpace,Quiet} from './narvaro.mjs?v=2019';
 const hushWindow=new Quiet();
 let localPoint=null,nextAcoustic=0,echoQuietUntil=0;
 import {closeNight,wakeNight,nightSound,finalSound} from './natter.mjs?v=85';
@@ -19,7 +20,7 @@ import {bearing,roomAt} from './klang.mjs?v=85';
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=84';
-import {ELLEN,busPages} from './ellen.js?v=19182';
+import {ELLEN,busPages} from './ellen.js?v=1919';
 import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
@@ -27,7 +28,7 @@ import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=17';
 const INNER=!/[?&](klassisk|steg2)\b/.test(location.search);
 if(INNER)installTrails(STEPS,WHY,ELLEN);
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
-import {createAudio} from './audio.js?v=20';
+import {createAudio} from './audio.js?v=2019';
 import {STREET_TEXT} from './gator.js?v=1';
 import {FLOWS,BALLS} from './flows.js?v=10';
 
@@ -47,7 +48,7 @@ import {photoBlend,walkPose,finishStreet,Passage,align,registration,registerView
 let crossing=null,streetView=null,photo=false;
 const motion=new Movement();
 let walking=false,remaining=1;
-import {aheadBudget,approachQueue,idleFrame,Cache,Photos,FrameTimes,MiB,textureBytes,imageRequest,readPair,writePair,savedState} from './runtime.mjs?v=13';
+import {aheadBudget,approachQueue,idleFrame,Cache,Photos,FrameTimes,MiB,textureBytes,imageRequest,readPair,writePair,savedState} from './runtime.mjs?v=1919';
 const $=id=>document.getElementById(id);
 let stopped=false,loaded=false,started=false,storageBlocked=false,savedCopies=null,readyMs=0;
 const frameTimes=new FrameTimes(),loads=new FrameTimes();
@@ -127,7 +128,18 @@ async function readCode(code){code=String(code||'').replace(/\s+/g,'');const m=/
   try{let u=u8of(m[2]);if(m[1]==='Z')u=await pipeThru(u,new DecompressionStream('deflate-raw'));return parseSave(new TextDecoder().decode(u));}catch{return null;}}
 addEventListener('pagehide',()=>{if(started)save()});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&started)save();
+  if(document.hidden&&started){
+    save();
+    // Frigör buffertar på telefonen. Låt aktiva passager och filmtexturer vara.
+    if(phoneTouch&&!busy&&!crossing&&!streetView&&!filmOn){
+      const keep=keepImages();
+      imgCache.trim(keep,true);
+      texCache.trim(keep,true);
+      if(reels.clips.size)reels.warm(shoreIds.includes(S.node)?S.node:null,BIG,true);
+    }
+  }else if(!document.hidden&&started&&phoneTouch&&!busy&&trailAt()?.film){
+    reels.warm(S.node,BIG,limitedVideo());
+  }
   last=performance.now();
   AUDIO.background(document.hidden||stopped);
 });
@@ -652,7 +664,7 @@ function warmStreet(path,id){
   const img=nodeImg(next);
   const mid=middleView(id,next);
   if(mid)preload(mid,'low');
-  const valid=()=>streetView===path&&(forwardHeld()||street.axis()[1]>.15)&&canWalk()&&nodeImg(next)===img;
+  const valid=()=>!document.hidden&&streetView===path&&(forwardHeld()||street.axis()[1]>.15)&&canWalk()&&nodeImg(next)===img;
   const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn):setTimeout(fn,30);
   Promise.all([loadImg(srcOf(img),'high'),loadImg(depthOf(img),'high')]).then(([color,depth])=>{
     idle(()=>{
@@ -672,6 +684,7 @@ function warmStreet(path,id){
 const cityWalk={spans:kingSpans,source:kingSource,end:kingEnd,frames:kingFrames,pose:kingPose,
   seconds:kingSeconds,pace:kingPace,label:'Kungsgatan · 36 m'};
 const trailDemo=practiceName==='kungsgatan'?cityWalk:practiceName==='skutberget'?shore:practiceName==='slalom'?climb:null;
+const limitedVideo=()=>navigator.deviceMemory<=2||/^(slow-)?2g$/.test(navigator.connection?.effectiveType);
 const phoneTouch=/iPhone/i.test(navigator.userAgent);
 const trailRelease=new Set();
 // Styrning genom en skarv kräver att samma reglage fortfarande hålls.
@@ -1287,7 +1300,7 @@ function arrive(id){
   const n=W0.nodes[id];FX.nudge=0;clearTimeout(cartT);if(FLOWS[nodeImg(id)]?.some(f=>f.mode==='nudge'))cartT=setTimeout(()=>{if(S.node===id&&!busy)cartRoll();},6500+Math.random()*4000);sceneTo(id);$('placeName').textContent=n.title;setSnow(n.snow==='up'?SNOW.up:SNOW[n.zone]||null);
   hud();bedFor(id);
   checks=0;roadChecked=false;
-  if(reels.clips.size||shoreIds.includes(id))reels.warm(trailAt()?.film?id:null,BIG);
+  if(reels.clips.size||shoreIds.includes(id))reels.warm(trailAt()?.film?id:null,BIG,limitedVideo());
   if(streetMode()||trailAt())prepareStreet(id,n);
   else for(const e of n.exits){preload(nodeImg(e.to));if(!S.visited[e.to])viasOf(e).forEach(v=>preload(v));}
   nextEvent=performance.now()+rand(9000,16000);
@@ -1366,7 +1379,7 @@ async function travel0(ex,manual){
     let clip=null;
     path.chain=trail.chain;
     path.streetPair=trail.chain&&!trail.film;
-    path.trail=true;path.destination=trail.end;path.seconds=trail.seconds;
+    path.trail=true;path.destination=trail.end;path.seconds=trail.film?photoSeconds:trail.seconds;
     if(driven){
       crossing=path;
       if(held){street.input(held.source,held);motion.release(held.source)}
@@ -1379,7 +1392,8 @@ async function travel0(ex,manual){
       const data=await Promise.all([loadDest,loadTrail(trail).catch(()=>null)]);
       if(trail.film&&driven){
         clip=await reels.open(fromId,gl).catch(()=>null);
-        if(!clip)toast('Filmen är inte klar. Fortsätter med fotografier.');
+        if(clip)path.seconds=trail.seconds;
+        else toast('Filmen är inte klar. Fortsätter med fotografier.');
       }
       put(B,data[0]);B.V=homeRect();
       let layers=[A,B];
@@ -1447,7 +1461,7 @@ async function travel0(ex,manual){
             if(clip){
               try{result=clip.advance(dt,z,speed,path)}
               catch{
-                reels.failed++;clip.stop();clip=null;path.video=false;
+                reels.failed++;clip.stop();clip=null;path.video=false;path.seconds=photoSeconds;
                 toast('Filmen stannade. Fortsätter med fotografier.');
               }
             }
@@ -1498,8 +1512,9 @@ async function travel0(ex,manual){
     let lead=0,skipMid;
     const early=id&&flowWalk?new Promise(resolve=>{skipMid=()=>resolve(null)}):null;
     const middleReady=id?Promise.all([loadImg(srcOf(id),'high'),loadImg(depthOf(id),'high')]).catch(()=>null):null;
+    const poseAt=direct?k=>streetPose(k,standard&&!id?fromId:null,ex.to):walkPose;
     const stridePhoto=k=>{
-      const pose=direct?pacePose(k):walkPose(k);
+      const pose=poseAt(k);
       A.V=zoomAt(R0,R0[0],.46,pose.zoom);
       A.P=[P0[0]*(1-k),P0[1]*(1-k),-1,pose.depth];
     };
@@ -1583,7 +1598,7 @@ async function travel0(ex,manual){
         stridePhoto(k);
         const spill=release===null&&/^v\d/.test(ex.to)&&aheadOf(ex.to)&&(S.done||ex.to!==goalNode())?over:0;
         const place=(layer,phase)=>{
-          const pose=direct?pacePose(phase):walkPose(phase);
+          const pose=poseAt(phase);
           layer.V=zoomAt(home,home[0],.46,pose.zoom);
           layer.P=[0,0,-1,pose.depth];
         };
@@ -3229,8 +3244,12 @@ function frame(now){
         AUDIO.motif({...tower,kind:'chain',tower:true,room:roomAt(S.node,place.zone)});
         towerAt=S.night;towerUntil=now+4100;hushCity();
       }else{
-        const cue=streetSound(place,cam.pan);
-        if(hushWindow.allow(cue.kind,t))AUDIO.street(cue);
+        const cue=placeCue(localPoint)??streetSound(place,cam.pan);
+        if(listen&&!AUDIO.muted&&!towerUntil&&now>=echoQuietUntil&&S.night!==13&&
+           !talkQ.length&&!gasOn(S)&&!$('sub').classList.contains('in')&&hushWindow.allow(cue.kind,t)){
+          AUDIO.street(cue);
+          director.wait=Math.max(director.wait,4);
+        }
       }
       ambientDelay=32+Math.random()*26;
       nextEvent=Math.max(nextEvent,now+4500);
@@ -3675,7 +3694,7 @@ cv.addEventListener('webglcontextlost',event=>{
     if(W0.nodes[id]?.img==='inner/'+id)streetPhotos.add(id);
   }
   addStoryNodes();addResaNodes();if(INNER&&!ELLEN)addHill(W0.nodes);S=load();loaded=true;$('btnCode').disabled=!!trial;if(/^farja_/.test(S.node||''))S.node='orr_farjelaget';
-  if(trailAt()?.film)reels.warm(S.node,BIG);
+  if(trailAt()?.film)reels.warm(S.node,BIG,limitedVideo());
   try{if(trailDemo&&trailAt()===trailDemo){
       try{
         const photos=await loadTrail(trailDemo);

@@ -13,6 +13,8 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
      const src=fs.readFileSync(path,'utf8').replace('const trial=','let trial=')
        .replace('const goalNode=()=>{','const goalNode=()=>{if(window.target)return target;')
        .replace('async function travel(ex,manual=false){','async function travel(ex,manual=false){legs.push([ex.to,ex.jour?.sky?"flyg":ex.jour?"glimtar":"steg",preSky?.n]);')
+       // Håll spaken genom passagen. Släpp exakt vid nodgränsen innan nästa steg börjar.
+       .replace('S.node=ex.to;S.visited','S.node=ex.to;if(manual?.foot){gp.axes[1]=0;steer("arrowpad",null)}S.visited')
        .replace('const dt=Math.min(.05,cityDt)','const dt=.05')+
        `\nwindow.legs=[];window.prepare=async (id,night=2)=>{
           trial=null;S.night=night;S.t=30;S.done=false;jourHalf=null;
@@ -50,7 +52,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    const path=await page.evaluate(n=>prepare('v156_155',n),night);
    assert.equal(path.length,3);
    if(free)await tap(10);
-   await ahead();await neutral();await finish();
+   await ahead();await page.waitForFunction(()=>legs.length>0);if((await log())[0]!=='steg')await neutral();await finish();await neutral();
    const guided=night===2&&!free;
    assert.deepEqual(await log(),[guided?'glimtar':'steg']);
    assert.equal(await page.evaluate(()=>K13.node),guided?'v156_155':'v158_157');
@@ -58,10 +60,10 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    console.log(night,free,await log());
  }
  await page.evaluate(()=>prepare('v87_200'));
- await ahead();await neutral();await finish();
+ await ahead();await page.waitForFunction(()=>legs.length>0);if((await log())[0]!=='steg')await neutral();await finish();await neutral();
  assert.deepEqual(await log(),['steg']);
  await page.evaluate(()=>prepare('v14_13'));
- await ahead();await neutral();await finish();
+ await ahead();await page.waitForFunction(()=>legs.length>0);if((await log())[0]!=='steg')await neutral();await finish();await neutral();
  assert.deepEqual(await log(),['glimtar']);
  assert.notEqual(await page.evaluate(()=>K13.node),'v14_13');
  console.log('Frivillig avvikelse och etappstopp OK');

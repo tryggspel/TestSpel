@@ -21,7 +21,7 @@ export function localSound(cam,look){
     const source=bearing(cam,{x,z},look);
     if(!source||source.distance>=radius)continue;
     const gain=(1-source.distance/radius)**2*(source.behind?.6:1);
-    if(!best||gain>best.gain)best={name,hz,q,gain,pan:source.pan};
+    if(!best||gain>best.gain)best={name,hz,q,gain,pan:source.pan,behind:source.behind};
   }
   return best;
 }

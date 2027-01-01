@@ -1,11 +1,12 @@
 export const streetIds='v172_173 v173_174 v174_175 v175_176 v176_177 v177_178 v178_179 v179_53 v53_54 v54_55 v55_56 v56_57 v57_58 v58_226 v226_227 v227_228 v228_229 v229_181 v181_230 v230_231 v231_232 v232_233 v233_234 v234_235'.split(' ');
 export const shoreIds=Array.from({length:7},(_,i)=>'v'+(1067+i)+'_'+(1068+i));
 const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+export const photoSeconds=3.6;
 export function segment(id,film){
   const list=film?shoreIds:streetIds,index=list.indexOf(id);
   if(index<0||index>=list.length-1)return null;
   const end=list[index+1],dir=film?'inner/':'kedja/';
-  return {source:id,end,index,film,chain:true,frames:[dir+id,dir+end],seconds:film?14.35:3.6,
+  return {source:id,end,index,film,chain:true,frames:[dir+id,dir+end],seconds:film?14.35:photoSeconds,
     pace:(iphone,inputs)=>iphone&&inputs.has('touch')?1.12:1,
     pose(x){
       const view=k=>[.115*k,.115*k,-2,.19*k];
@@ -19,9 +20,9 @@ export class Reels {
   clips=new Map();
   failed=0;
   shown=0;
-  warm(id,big){
+  warm(id,big,limited=false){
     const i=shoreIds.indexOf(id);
-    const wanted=i<0?[]:shoreIds.slice(i,Math.min(i+2,shoreIds.length-1));
+    const wanted=i<0?[]:shoreIds.slice(i,Math.min(i+(limited?1:2),shoreIds.length-1));
     for(const [key,f] of this.clips)if(!wanted.includes(key)){
       f.abort.abort();f.v.pause();f.v.removeAttribute('src');f.v.load();
       if(f.url)URL.revokeObjectURL(f.url);
@@ -52,7 +53,7 @@ export class Reels {
     if(v.currentTime>0)v.currentTime=0;
     if(!v.error&&(v.readyState<2||v.seeking))await new Promise(resolve=>{
       const done=()=>{clearTimeout(timer);for(const e of events)v.removeEventListener(e,done);resolve()};
-      const events=['loadeddata','seeked','error'],timer=setTimeout(done,800);
+      const events=['loadeddata','seeked','error'],timer=setTimeout(done,250);
       for(const e of events)v.addEventListener(e,done);
     });
     if(v.error||v.readyState<2||v.seeking||!Number.isFinite(v.duration)||v.duration<=0){

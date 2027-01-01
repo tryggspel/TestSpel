@@ -21,6 +21,24 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
+window.walkSurvey=()=>{
+ const saved=S.node, rows=[], reverse=new Map(), seen=new Set([START]), back=new Set([START]);
+ try{
+  for(const id of seen){
+   for(const e of W0.nodes[id].exits){
+    seen.add(e.to);
+    if(!reverse.has(e.to))reverse.set(e.to,[]);
+    reverse.get(e.to).push(id);
+   }
+   if(!/^v[0-9]/.test(id))continue;
+   S.node=id;
+   const e=footExit();
+   if(e)rows.push({id,to:e.to,angle:e.ang,dist:e.dist,fromImg:nodeImg(id),toImg:nodeImg(e.to),title:W0.nodes[id].title});
+  }
+  for(const id of back)for(const from of reverse.get(id)||[])back.add(from);
+  return {rows,unreachable:Object.keys(W0.nodes).filter(id=>!seen.has(id)),noReturn:[...seen].filter(id=>!back.has(id))};
+ }finally{S.node=saved}
+};
 window.proveNight=()=>{
   const before=S,play=AUDIO.motif,heard=[];
   AUDIO.motif=cue=>{heard.push(cue.kind);play(cue)};
@@ -110,6 +128,12 @@ window.proveChoices=()=>{
   return p;
  }
  async function audit(p,expected){
+  const survey=await p.evaluate(()=>walkSurvey());
+  if(process.env.SURVEY)fs.writeFileSync(process.env.SURVEY+'-'+expected+'.json',JSON.stringify(survey));
+  console.log('Gång',expected,survey.rows.length,'utanför ruttnät',survey.unreachable.length,'utan retur',survey.noReturn);
+  assert.ok(survey.rows.length>500);
+  assert.deepEqual(survey.rows.filter(e=>e.dist<.5||Math.abs(e.angle)>=90),[]);
+  assert.deepEqual(survey.noReturn,[]);
   await p.evaluate(()=>window.proveNight());
   for(const pre of [1,2]){
     const report=await p.evaluate(n=>window.nattprov(n),pre);

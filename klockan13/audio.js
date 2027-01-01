@@ -1,3 +1,4 @@
+import {texture} from './platsljud.mjs?v=2019';
 import {createScore,mix,reflect} from './klang.mjs?v=85';
 // Syntetiskt ljud, inga ljudfiler: drönare, vind, kyrkklocka, glitch, steg, port, telefonsignal och viskningar.
 import {renderMuzak,reverse,createMallScene} from './mallmusic.js?v=2';
@@ -395,9 +396,9 @@ export function createAudio(){
     const s=ctx.createBufferSource();s.buffer=sbuf[k];const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400+Math.random()*1200;const g=ctx.createGain();g.gain.value=.55;s.connect(lp);lp.connect(g);
     if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=(Math.random()<.5?-1:1)*(.35+Math.random()*.5);g.connect(p);p.connect(master);}else g.connect(master);s.start();}catch(e){}}
   // Separat signalväg för staden. Låt dialog, steg och telefon behålla sitt stereoläge.
-  function street({kind,pan,distance,blocked}){
+  function street({kind,pan,distance,blocked,room:localRoom}){
     if(!ctx||muted)return;
-    const room=kind==='mooring'?'water':bedO.room||'street';
+    const room=localRoom||(kind==='mooring'?'water':bedO.room||'street');
     const sound=mix(room,distance,blocked);
     const t=now()+sound.delay;
     const source=ctx.createGain(),wall=ctx.createBiquadFilter();
@@ -411,6 +412,7 @@ export function createAudio(){
       wall.connect(stereo);stereo.connect(environment);
     }else wall.connect(environment);
     reflect(ctx,wall,environment,sound);
+    if(texture(kind,t,source,nz,tone))return;
     if(kind==='latch'){
       nz(t,.13,910,1.8,.15,source);
       tone(t+.045,206,.17,.036,source);

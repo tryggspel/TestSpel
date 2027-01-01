@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    const url=new URL(r.request().url()),path=url.pathname.slice(1)||'index.html';
    if(path==='walk.js'){
      const src=fs.readFileSync(path,'utf8').replace('const dt=Math.min(.05,cityDt)','const dt=.05')+
-       '\nwindow.readStreet=()=>[streetView?.trail,streetView?.progress,streetView?.count,streetView?.a?.img,streetView?.b?.img,cam.mix,gl.getError()]';
+       '\nwindow.readStreet=()=>[streetView?.trail,streetView?.progress,streetView?.count,streetView?.a?.img,streetView?.b?.img,cam.mix,gl.getError(),streetView?.seconds]';
      return r.fulfill({contentType:'text/javascript',body:src});
    }
    if(process.env.MISSING&&path.includes('img/gang'))return r.abort();
@@ -55,6 +55,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  for(let i=0;i<4;i++)await frame();
  assert.deepEqual(await state(),a);assert.equal(a[2],0);
  assert.equal(a[1].video,film&&!process.env.MISSING);
+ if(film&&process.env.MISSING)assert.equal((await read())[7],3.6);
  await axis(1);await page.waitForFunction(k=>K13.promenade.position<k-.015,a[1].position);console.log("back",await state());
  await axis(-1);
  const ids=(await import('./promenad.mjs'))[film?'shoreIds':'streetIds'];

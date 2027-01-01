@@ -1,5 +1,5 @@
 import {storageKey} from './sparplats.mjs?v=19182';
-import {readPair} from './runtime.mjs?v=13';
+import {readPair} from './runtime.mjs?v=1919';
 import {bench,mirror,lastMemory,ellenEnd,remembered} from './minnen.mjs?v=84';
 // KLOCKAN 13 · Ellens sida. Väljs på startskärmen (?ellen). Egen sparplats.
 // Ellen är Robins flickvän. De bor i Robins barndomslägenhet på Älvgatan. Hon är kvar i den riktiga staden och glömmer honom, natt för natt.

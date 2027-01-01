@@ -1,3 +1,7 @@
+# 19.19 · Separat kvalitetsgren och första platsmix för 20
+
+[Resultat, prioriterade bildbyten, öppna frågor och testkommandon](KVALITET1919.md). 168 tester i 22 filer. Produktion ligger kvar på 19.18.2.
+
 # Klockan 13 · 19.18.2
 
 Ordinarie spel på karlstad-klockan13.vercel.app. Gångmotorn från 19.18.1 ingår i berättelsen. Pekspaken visas bara om spelaren valt den, även i återvändsgränder. Speladressen använder samma lokala nycklar för Robin, Ellen, deras gemensamma meddelande och ljud som den föregående produktionsversionen. Provadresser använder fortsatt separata nycklar.

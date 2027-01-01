@@ -2,6 +2,9 @@
 // Endast i testfliken låser vi simulerad tid och läser den färdiga WebGL-bilden.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 const routes=[
+ ['Sandbäcksgatan','v7_6','v6_5'],
+ ['Bjurbäcksgatan','v99_269','v269_270'],
+ ['Tingvalla öst','v140_108','v108_240'],
  ['Hamngatan','v128_127','v127_126','v126_180','v180_75'],
  ['Kungsgatan','v22_25','v25_24','v24_23','v23_90'],
  ['Älvgatan','v142_276','v276_277','v277_278','v278_279'],
@@ -12,6 +15,7 @@ const routes=[
 ];
 function file(path){
  if(fs.existsSync(path))return path;
+ if(process.env.PHOTOS&&/^img\/inner\/v\d+_\d+_d.jpg$/.test(path))return process.env.PHOTOS+'/'+path.split('/').pop();
  const id=path.match(/^img\/inner\/(v\d+_\d+)_m.jpg$/);
  if(id&&process.env.PHOTOS)return process.env.PHOTOS+'/'+id[1]+'.jpg';
  return path;

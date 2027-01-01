@@ -24,9 +24,9 @@ export class Cache{
     if(this.entries.has(key))throw Error('Dubbel cachepost');
     this.entries.set(key,{data,bytes});this.bytes+=bytes;
   }
-  trim(keep){
+  trim(keep,releaseUnused=false){
     for(const [key,item] of this.entries){
-      if(this.bytes<=this.limit&&this.entries.size<=this.count)break;
+      if(!releaseUnused&&this.bytes<=this.limit&&this.entries.size<=this.count)break;
       if(keep.has(key))continue;
       this.entries.delete(key);this.bytes-=item.bytes;this.evictions++;
       this.release(item.data);

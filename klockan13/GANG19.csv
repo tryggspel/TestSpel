@@ -1,0 +1,1181 @@
+plats,från,till,vinkel,ljus,färg,skala,punkter,granska
+Sandbäcksgatan,inner/v0_1,inner/v1_2,0,8,4,,2,
+Våxnäsgatan,inner/v0_52,inner/v52_203,88,4,3,,2,sväng
+Sandbäcksgatan,inner/v0_83,inner/v83_84,-3,-1,1,0.989,14,
+Tullhusgatan,inner/v1000_1001,inner/v1001_1002,-2,-16,6,,4,
+Tullhusgatan,inner/v1000_281,inner/v281_129,-11,3,2,,5,
+Tullhusgatan,inner/v1001_1000,inner/v1000_281,-6,2,0,,4,
+Löfbergsrondellen,inner/v1001_1002,inner/v1002_1003,-12,19,2,,4,ljus
+Löfbergsrondellen,inner/v1002_1001,inner/v1001_1000,2,-1,2,,6,
+Tullhusgatan,inner/v1002_1003,inner/v1003_1004,10,-3,4,,11,
+Tullhusgatan,inner/v1003_1002,inner/v1002_1001,12,-12,4,,0,
+Tullhusgatan,inner/v1003_1004,inner/v1004_1005,-12,-1,4,,3,
+Tullhusgatan,inner/v1004_1003,inner/v1003_1002,-10,8,4,,7,
+Tullhusgatan,inner/v1004_1005,inner/v1005_1006,-2,0,3,,5,
+Tullhusgatan,inner/v1005_1004,inner/v1004_1003,12,6,3,,3,
+Tullhusgatan,inner/v1005_1006,inner/v1006_1007,1,5,1,,2,
+Tullhusgatan,inner/v1006_1005,inner/v1005_1004,2,7,2,,4,
+Tullhusgatan,inner/v1006_1007,inner/v1007_1008,-31,15,2,,0,
+Tullhusgatan,inner/v1007_1006,inner/v1006_1005,-1,-24,9,,6,ljus+färg
+Tullhusgatan,inner/v1007_1008,inner/v1008_1009,9,-4,3,,2,
+Tullhusgatan,inner/v1008_1007,inner/v1007_1006,31,29,8,,5,ljus+färg
+Tullhusgatan,inner/v1008_1009,inner/v1009_1010,6,-25,3,,0,ljus
+Tullhusgatan,inner/v1009_1008,inner/v1008_1007,-9,-10,2,,3,
+Tullhusgatan,inner/v1009_1010,inner/v1010_1011,1,1,2,,9,
+Tullhusgatan,inner/v1010_1009,inner/v1009_1008,-6,10,0,,4,
+Tullhusgatan,inner/v1010_1011,inner/v1011_1012,2,9,3,,3,
+Tullhusgatan,inner/v1011_1010,inner/v1010_1009,-1,3,2,,7,
+Tullhusgatan,inner/v1011_1012,inner/v1012_1013,0,1,6,,0,
+Tullhusgatan,inner/v1012_1011,inner/v1011_1010,-2,-22,3,,0,ljus
+Tullhusgatan,inner/v1012_1013,inner/v1013_1014,0,7,7,,0,
+Tullhusgatan,inner/v1013_1012,inner/v1012_1011,0,1,3,,2,
+Tullhusgatan,inner/v1013_1014,inner/v1014_1015,-10,-19,7,,6,ljus
+Tullhusgatan,inner/v1014_1013,inner/v1013_1012,0,0,1,,4,
+Tullhusgatan,inner/v1014_1015,inner/v1015_1016,-51,21,0,,9,sväng+ljus
+Tullhusgatan,inner/v1015_1014,inner/v1014_1013,10,12,1,,4,
+Tullholmsrondellen,inner/v1015_1016,inner/v1016_1018,8,-4,1,,2,
+Tullholmsrondellen,inner/v1015_1024,inner/v1024_1214,13,3,4,,3,
+Tullhusgatan,inner/v1016_1014,inner/v1014_1013,34,21,1,,7,ljus
+Tullholmsrondellen,inner/v1016_1015,inner/v1015_1014,51,-4,1,,6,sväng
+Sjömansgatan,inner/v1016_1017,inner/v1017_1023,53,14,4,,0,sväng
+Sjömansgatan,inner/v1016_1018,inner/v1018_1019,-24,0,1,,3,
+Sjömansgatan,inner/v1017_1016,inner/v1016_1014,-40,-14,1,,4,sväng
+Sjömansgatan,inner/v1017_1018,inner/v1018_1019,25,10,5,,5,
+Tullholmsrondellen,inner/v1017_1023,inner/v1023_1025,49,13,8,,6,sväng+färg
+Sjömansgatan,inner/v1018_1016,inner/v1016_1015,-8,4,3,,5,
+Sjömansgatan,inner/v1018_1017,inner/v1017_1023,-19,3,2,,2,
+Sjömansgatan,inner/v1018_1019,inner/v1019_1020,6,-2,3,,3,
+Sjömansgatan,inner/v1019_1018,inner/v1018_1016,24,-7,4,,3,
+Sjömansgatan,inner/v1019_1020,inner/v1020_1021,-2,1,3,,3,
+Dalgrensgatan,inner/v101_102,inner/v102_103,-2,-11,1,,2,
+Sjömansgatan,inner/v1020_1019,inner/v1019_1018,-6,3,1,,5,
+Sjömansgatan,inner/v1020_1021,inner/v1021_1022,0,2,3,,2,
+Sjömansgatan,inner/v1021_1020,inner/v1020_1019,2,-3,3,,5,
+Tullholmsrondellen,inner/v1023_1017,inner/v1017_1018,19,-10,9,,3,färg
+Packhusallén,inner/v1023_1024,inner/v1024_1224,26,-6,3,,4,
+Leopold Nygrens plats,inner/v1023_1025,inner/v1025_1211,-9,-12,6,,5,
+Tullhusgatan,inner/v1023_1026,inner/v1026_1027,11,-6,4,,4,
+Tullholmsrondellen,inner/v1024_1015,inner/v1015_1016,63,10,3,,3,sväng
+Packhusallén,inner/v1024_1023,inner/v1023_1026,2,27,1,,4,ljus
+Packhusallén,inner/v1024_1214,inner/v1214_1212,-2,10,4,,2,
+Leopold Nygrens plats,inner/v1025_1023,inner/v1023_1017,-49,-5,4,,0,sväng
+Leopold Nygrens plats,inner/v1025_1210,inner/v1210_1218,-14,-19,11,,4,ljus+färg
+Leopold Nygrens plats,inner/v1025_1211,inner/v1211_1212,-16,3,1,,7,
+Tullhusgatan,inner/v1026_1023,inner/v1023_1024,-2,-3,2,,5,
+Tullhusgatan,inner/v1026_1027,inner/v1027_1028,0,-8,3,,4,
+Tullhusgatan,inner/v1027_1026,inner/v1026_1023,-11,-7,6,,3,
+Tullhusgatan,inner/v1027_1028,inner/v1028_1030,0,12,2,,7,
+Tullhusgatan,inner/v1028_1027,inner/v1027_1026,0,-15,0,,3,
+Lagerhusgatan,inner/v1028_1029,inner/v1029_1204,0,5,3,,2,
+Tullhusgatan,inner/v1028_1030,inner/v1030_1031,0,-26,3,,6,ljus
+Lagerhusgatan,inner/v1029_1028,inner/v1028_1027,-90,18,4,,3,sväng+ljus
+Lagerhusgatan,inner/v1029_1204,inner/v1204_1205,0,-21,4,,4,ljus
+Dalgrensgatan,inner/v102_101,inner/v101_100,0,-15,8,,3,färg
+Dalgrensgatan,inner/v102_103,inner/v103_104,0,9,4,,3,
+Tullhusgatan,inner/v1030_1028,inner/v1028_1027,0,10,2,,8,
+Tullhusgatan,inner/v1030_1031,inner/v1031_1032,0,33,4,0.701,8,krympning+ljus
+Tullhusgatan,inner/v1031_1030,inner/v1030_1028,0,9,2,,3,
+Tullhusgatan,inner/v1031_1032,inner/v1032_1033,0,-9,4,,6,
+Tullhusgatan,inner/v1032_1031,inner/v1031_1030,0,-25,2,,4,ljus
+Tullhusgatan,inner/v1032_1033,inner/v1033_1034,0,-15,3,,2,
+Tullhusgatan,inner/v1033_1032,inner/v1032_1031,0,17,2,,2,
+Tullhusgatan,inner/v1033_1034,inner/v1034_1035,0,8,1,,7,
+Tullhusgatan,inner/v1034_1033,inner/v1033_1032,0,11,1,,7,
+Tullhusgatan,inner/v1034_1035,inner/v1035_1036,0,12,3,,5,
+Tullhusgatan,inner/v1035_1034,inner/v1034_1033,0,-11,2,,2,
+Tullhusgatan,inner/v1035_1036,inner/v1036_1037,2,-27,1,,7,ljus
+Tullhusgatan,inner/v1036_1035,inner/v1035_1034,0,14,3,,4,
+Tullholmsvägen,inner/v1036_1038,inner/v1038_1200,-2,0,5,,0,
+Tullholmsvägen,inner/v1036_1039,inner/v1039_1044,2,16,8,,3,färg
+Tullholmsgatan,inner/v1036_1040,inner/v1040_1041,4,10,1,,4,
+Tullholmsvägen,inner/v1038_1036,inner/v1036_1039,-3,-19,4,,4,ljus
+Tullholmsvägen,inner/v1038_1200,inner/v1200_1201,0,-1,4,,6,
+Tullholmsvägen,inner/v1039_1036,inner/v1036_1038,3,-3,8,,2,färg
+Tullholmsvägen,inner/v1039_1044,inner/v1044_1045,0,-15,6,,4,
+Dalgrensgatan,inner/v103_102,inner/v102_101,2,11,1,1.242,43,
+Dalgrensgatan,inner/v103_104,inner/v104_105,0,3,6,,4,
+Tullholmsgatan,inner/v1040_1036,inner/v1036_1037,66,-16,4,,4,sväng
+Tullholmsgatan,inner/v1040_1041,inner/v1041_1042,0,0,1,,3,
+Tullholmsgatan,inner/v1041_1040,inner/v1040_1036,-4,16,2,,0,
+Tullholmsgatan,inner/v1041_1042,inner/v1042_1043,0,-8,1,,7,
+Tullholmsgatan,inner/v1042_1041,inner/v1041_1040,0,-15,1,,4,
+Tullholmsvägen,inner/v1044_1039,inner/v1039_1036,-2,6,6,,4,
+Tullholmsvägen,inner/v1044_1045,inner/v1045_1046,0,9,1,,4,
+Tullholmsvägen,inner/v1045_1044,inner/v1044_1039,0,9,0,,2,
+Tullholmsvägen,inner/v1045_1046,inner/v1046_1047,0,-11,1,,6,
+Tullholmsvägen,inner/v1046_1045,inner/v1045_1044,0,-3,3,,5,
+Tullholmsvägen,inner/v1046_1047,inner/v1047_1048,0,11,1,,5,
+Tullholmsvägen,inner/v1047_1046,inner/v1046_1045,0,6,2,,4,
+Tullholmsvägen,inner/v1047_1048,inner/v1048_1049,-2,-21,3,,0,ljus
+Tullholmsvägen,inner/v1048_1047,inner/v1047_1046,0,-2,5,,6,
+Tullholmsvägen,inner/v1048_1049,inner/v1049_1050,-3,3,4,,3,
+Tullholmsvägen,inner/v1049_1048,inner/v1048_1047,2,-8,5,,9,
+Tullholmsvägen,inner/v1049_1050,inner/v1050_1199,1,-2,2,,9,
+Badplatsvägen,inner/v1049_1051,inner/v1051_1052,-7,0,1,,2,
+Dalgrensgatan,inner/v104_103,inner/v103_102,0,6,3,,8,
+Dalgrensgatan,inner/v104_105,inner/v105_106,1,0,3,,3,
+Tullholmsvägen,inner/v1050_1049,inner/v1049_1048,3,0,3,,3,
+Tullholmsvägen,inner/v1050_1199,inner/v1199_1198,0,7,9,,4,färg
+Badplatsvägen,inner/v1051_1049,inner/v1049_1048,84,-5,4,,3,sväng
+Badplatsvägen,inner/v1051_1052,inner/v1052_1053,0,-15,3,,4,
+Badplatsvägen,inner/v1052_1051,inner/v1051_1049,7,12,5,,2,
+Badplatsvägen,inner/v1052_1053,inner/v1053_1054,0,4,0,,4,
+Badplatsvägen,inner/v1053_1052,inner/v1052_1051,0,2,0,,10,
+Badplatsvägen,inner/v1053_1054,inner/v1054_1055,0,10,5,,7,
+Badplatsvägen,inner/v1054_1053,inner/v1053_1052,0,-25,3,,8,ljus
+Badplatsvägen,inner/v1054_1055,inner/v1055_1056,0,-6,5,,8,
+Badplatsvägen,inner/v1055_1054,inner/v1054_1053,0,10,4,,2,
+Badplatsvägen,inner/v1055_1056,inner/v1056_1057,0,12,4,,4,
+Badplatsvägen,inner/v1056_1055,inner/v1055_1054,0,6,2,,3,
+Badplatsvägen,inner/v1056_1057,inner/v1057_1058,0,-6,2,,4,
+Badplatsvägen,inner/v1057_1056,inner/v1056_1055,0,-11,2,,5,
+Badplatsvägen,inner/v1057_1058,inner/v1058_1059,-1,-17,2,,8,
+Badplatsvägen,inner/v1058_1057,inner/v1057_1056,0,21,1,,3,ljus
+Badplatsvägen,inner/v1058_1059,inner/v1059_1063,5,2,2,,0,
+Badplatsvägen,inner/v1059_1058,inner/v1058_1057,1,-5,3,,4,
+Orrholmsrundan,inner/v1059_1060,inner/v1060_1085,1,-10,2,,3,
+Orrholmsrundan,inner/v1059_1061,inner/v1061_1066,-11,-7,3,,4,
+Strandpromenaden,inner/v1059_1062,inner/v1062_1065,8,13,5,,4,
+Badbryggan,inner/v1059_1063,inner/v1063_1064,-2,-9,2,,4,
+Dalgrensgatan,inner/v105_104,inner/v104_103,0,2,10,,3,färg
+Dalgrensgatan,inner/v105_106,inner/v106_107,0,3,2,,10,
+Orrholmsrundan,inner/v1060_1059,inner/v1059_1062,-4,4,3,,0,
+Orrholmsrundan,inner/v1060_1085,inner/v1085_1086,-5,16,1,,2,
+Orrholmsrundan,inner/v1061_1059,inner/v1059_1060,-12,-6,2,,0,
+Orrholmsrundan,inner/v1061_1066,inner/v1066_1065,-15,15,2,,3,
+Strandpromenaden,inner/v1062_1059,inner/v1059_1060,4,3,5,,0,
+Strandpromenaden,inner/v1062_1065,inner/v1065_1067,-4,-4,3,,2,
+Badbryggan,inner/v1063_1059,inner/v1059_1058,-5,0,6,,2,
+Strandpromenaden,inner/v1065_1062,inner/v1062_1059,-8,-18,2,,3,ljus
+Orrholmsrundan,inner/v1065_1067,inner/v1067_1068,1,-11,1,,2,
+Orrholmsrundan,inner/v1066_1061,inner/v1061_1059,11,4,2,,5,
+Orrholmsrundan,inner/v1066_1065,inner/v1065_1067,14,2,2,,0,
+Orrholmsrundan,inner/v1067_1065,inner/v1065_1062,4,21,2,,0,ljus
+Orrholmsrundan,inner/v1067_1068,inner/v1068_1069,1,0,0,,4,
+Orrholmsrundan,inner/v1068_1067,inner/v1067_1065,-1,-3,2,,5,
+Orrholmsrundan,inner/v1068_1069,inner/v1069_1070,1,13,3,,0,
+Orrholmsrundan,inner/v1069_1068,inner/v1068_1067,-1,-14,2,,7,
+Orrholmsrundan,inner/v1069_1070,inner/v1070_1071,3,1,3,,2,
+Dalgrensgatan,inner/v106_105,inner/v105_104,-1,-4,10,,2,färg
+Dalgrensgatan,inner/v106_107,inner/v107_99,0,7,3,1.0,71,
+Orrholmsrundan,inner/v1070_1069,inner/v1069_1068,-1,2,3,,5,
+Orrholmsrundan,inner/v1070_1071,inner/v1071_1072,0,-21,1,,5,ljus
+Orrholmsrundan,inner/v1071_1070,inner/v1070_1069,-3,6,2,,4,
+Orrholmsrundan,inner/v1071_1072,inner/v1072_1073,0,8,0,0.954,10,krympning
+Orrholmsrundan,inner/v1072_1071,inner/v1071_1070,0,-9,4,,0,
+Orrholmsrundan,inner/v1072_1073,inner/v1073_1074,0,-3,1,,4,
+Orrholmsrundan,inner/v1073_1072,inner/v1072_1071,0,-3,3,,3,
+Orrholmsrundan,inner/v1073_1074,inner/v1074_1075,12,13,3,,3,
+Orrholmsrundan,inner/v1074_1073,inner/v1073_1072,0,4,2,1.139,8,
+Orrholmsrundan,inner/v1074_1075,inner/v1075_1076,-3,-3,3,,0,
+Orrholmsrundan,inner/v1075_1074,inner/v1074_1073,-12,5,3,,3,
+Orrholmsrundan,inner/v1075_1076,inner/v1076_1079,5,-5,5,,0,
+Fiskebryggan,inner/v1075_1077,inner/v1077_1078,-8,-1,2,,9,
+Orrholmsrundan,inner/v1076_1075,inner/v1075_1074,3,3,1,,0,
+Orrholmsrundan,inner/v1076_1079,inner/v1079_1080,0,7,2,,4,
+Fiskebryggan,inner/v1077_1075,inner/v1075_1076,83,6,7,,3,sväng
+Orrholmsrundan,inner/v1079_1076,inner/v1076_1075,-5,8,3,,12,
+Orrholmsrundan,inner/v1079_1080,inner/v1080_1081,0,-11,1,,4,
+Dalgrensgatan,inner/v107_106,inner/v106_105,0,5,1,,14,
+Dalgrensgatan,inner/v107_99,inner/v99_98,-87,-14,5,,4,sväng
+Orrholmsrundan,inner/v1080_1079,inner/v1079_1076,0,-9,1,,0,
+Orrholmsrundan,inner/v1080_1081,inner/v1081_1082,0,9,3,,5,
+Orrholmsrundan,inner/v1081_1080,inner/v1080_1079,0,-3,2,,4,
+Orrholmsrundan,inner/v1081_1082,inner/v1082_1083,0,4,0,,3,
+Orrholmsrundan,inner/v1082_1081,inner/v1081_1080,0,-6,1,,4,
+Orrholmsrundan,inner/v1082_1083,inner/v1083_1084,0,-4,5,,4,
+Orrholmsrundan,inner/v1083_1082,inner/v1082_1081,0,-2,3,,3,
+Orrholmsrundan,inner/v1085_1060,inner/v1060_1059,-1,-4,1,,0,
+Orrholmsrundan,inner/v1085_1086,inner/v1086_1087,-7,-23,2,,7,ljus
+Orrholmsrundan,inner/v1086_1085,inner/v1085_1060,5,-11,2,,3,
+Orrholmsrundan,inner/v1086_1087,inner/v1087_1088,-34,25,4,,0,ljus
+Orrholmsrundan,inner/v1087_1086,inner/v1086_1085,7,4,0,,6,
+Orrholmsrundan,inner/v1087_1088,inner/v1088_1089,28,-2,0,,4,
+Orrholmsrundan,inner/v1088_1087,inner/v1087_1086,34,6,3,,2,
+Orrholmsrundan,inner/v1088_1089,inner/v1089_1090,10,3,5,,4,
+Orrholmsrundan,inner/v1089_1088,inner/v1088_1087,-28,4,1,,2,
+Orrholmsrundan,inner/v1089_1090,inner/v1090_1091,5,-6,1,,5,
+Södra Kyrkogatan,inner/v108_109,inner/v109_110,1,-2,2,1.002,41,
+Tingvallagatan,inner/v108_140,inner/v140_141,12,-19,7,,2,ljus
+Tingvallagatan,inner/v108_240,inner/v240_237,-16,-3,1,,5,
+Orrholmsrundan,inner/v1090_1089,inner/v1089_1088,-10,-7,2,,3,
+Orrholmsrundan,inner/v1090_1091,inner/v1091_1092,1,0,7,,2,
+Orrholmsrundan,inner/v1091_1090,inner/v1090_1089,-5,-4,1,,4,
+Orrholmsrundan,inner/v1091_1092,inner/v1092_1093,-8,-6,5,,4,
+Orrholmsrundan,inner/v1092_1091,inner/v1091_1090,-1,0,2,,5,
+Orrholmsrundan,inner/v1092_1093,inner/v1093_1094,16,-6,1,,4,
+Orrholmsrundan,inner/v1093_1092,inner/v1092_1091,8,6,1,,5,
+Gamla färjeläget,inner/v1093_1094,inner/v1094_1096,-4,17,2,,9,
+Gamla färjeläget,inner/v1094_1093,inner/v1093_1095,15,-28,2,,3,ljus
+Gamla färjeläget,inner/v1094_1096,inner/v1096_1179,-21,-17,3,,4,
+Färjelägesstigen,inner/v1094_1097,inner/v1097_1098,30,-6,1,,6,
+Gamla färjeläget,inner/v1095_1093,inner/v1093_1094,-15,-7,2,,3,
+Gamla färjeläget,inner/v1096_1094,inner/v1094_1093,4,14,1,,2,
+Orrholmsrundan,inner/v1096_1179,inner/v1179_1178,7,19,3,,5,ljus
+Färjelägesstigen,inner/v1097_1094,inner/v1094_1093,-67,17,2,,3,sväng
+Färjelägsgatan,inner/v1097_1098,inner/v1098_1099,0,-17,2,,5,
+Färjelägsgatan,inner/v1098_1097,inner/v1097_1094,-30,4,1,,7,
+Färjelägsgatan,inner/v1098_1099,inner/v1099_1100,0,16,4,,7,
+Färjelägsgatan,inner/v1099_1098,inner/v1098_1097,0,-11,6,,4,
+Färjelägsgatan,inner/v1099_1100,inner/v1100_1101,-6,5,2,,4,
+Södra Kyrkogatan,inner/v109_108,inner/v108_140,-90,12,5,,6,sväng
+Södra Kyrkogatan,inner/v109_110,inner/v110_325,-1,-14,10,,6,färg
+Götgatsbron,inner/v10_11,inner/v11_12,0,3,4,0.95,10,krympning
+Norra Strandgatan,inner/v10_114,inner/v114_113,-22,6,3,,7,
+Färjelägsgatan,inner/v1100_1099,inner/v1099_1098,0,-10,1,,16,
+Färjelägsgatan,inner/v1100_1101,inner/v1101_1104,1,-5,5,,5,
+Färjelägsgatan,inner/v1101_1100,inner/v1100_1099,6,31,8,,4,ljus+färg
+Orrholmsgatan,inner/v1101_1102,inner/v1102_1188,4,-5,3,,4,
+Orrholmsgatan,inner/v1101_1103,inner/v1103_1143,-7,-11,6,,2,
+Färjelägsgatan,inner/v1101_1104,inner/v1104_1105,12,5,3,,6,
+Orrholmsgatan,inner/v1102_1101,inner/v1101_1103,35,11,3,,0,
+Orrholmsgatan,inner/v1102_1188,inner/v1188_1189,0,-8,5,,3,
+Orrholmsgatan,inner/v1103_1101,inner/v1101_1102,-35,2,2,,4,
+Orrholmsgatan,inner/v1103_1143,inner/v1143_1144,0,7,4,,7,
+Färjelägsgatan,inner/v1104_1101,inner/v1101_1100,-1,-28,3,,4,ljus
+Färjelägsgatan,inner/v1104_1105,inner/v1105_1109,-11,-19,2,,4,ljus
+Färjelägsgatan,inner/v1105_1104,inner/v1104_1101,-12,5,2,,6,
+Färjelägsgatan,inner/v1105_1109,inner/v1109_1108,-11,5,2,,6,
+Parkvägen,inner/v1106_1104,inner/v1104_1101,13,0,2,,5,
+Parkvägen,inner/v1106_1107,inner/v1107_1108,26,-3,4,,2,
+Parkvägen,inner/v1107_1106,inner/v1106_1104,-7,-1,2,,3,
+Parkvägen,inner/v1107_1108,inner/v1108_1110,-13,-8,5,,5,
+Parkvägen,inner/v1108_1107,inner/v1107_1106,-26,-4,2,,3,
+Färjelägsgatan,inner/v1108_1109,inner/v1109_1105,11,10,8,,4,färg
+Färjelägsgatan,inner/v1108_1110,inner/v1110_1111,0,14,3,,3,
+Färjelägsgatan,inner/v1109_1105,inner/v1105_1104,11,-5,4,,6,
+Färjelägsgatan,inner/v1109_1108,inner/v1108_1110,18,-8,1,,4,
+Södra Kyrkogatan,inner/v110_109,inner/v109_108,-1,1,3,,3,
+Karlbergsgatan,inner/v110_315,inner/v315_314,-11,-6,1,0.997,56,
+Södra Kyrkogatan,inner/v110_325,inner/v325_176,0,22,7,,3,ljus
+Färjelägsgatan,inner/v1110_1108,inner/v1108_1107,13,0,1,,4,
+Färjelägsgatan,inner/v1110_1111,inner/v1111_1112,-21,-6,3,,10,
+Färjelägsgatan,inner/v1111_1110,inner/v1110_1108,0,2,4,1.0,43,
+Parkslingan,inner/v1111_1112,inner/v1112_1113,0,-3,0,,4,
+Parkslingan,inner/v1112_1111,inner/v1111_1110,21,4,1,,4,
+Parkslingan,inner/v1112_1113,inner/v1113_1114,1,-12,2,,2,
+Parkslingan,inner/v1113_1112,inner/v1112_1111,0,-3,2,,5,
+Parkslingan,inner/v1113_1114,inner/v1114_1115,1,5,2,,9,
+Parkslingan,inner/v1114_1113,inner/v1113_1112,-1,-7,1,,6,
+Parkslingan,inner/v1114_1115,inner/v1115_1116,0,7,5,,5,
+Parkslingan,inner/v1115_1114,inner/v1114_1113,-1,8,2,,4,
+Parkslingan,inner/v1115_1116,inner/v1116_1117,-20,-3,3,,4,
+Parkslingan,inner/v1116_1115,inner/v1115_1114,0,-14,4,,4,
+Parkslingan,inner/v1116_1117,inner/v1117_1118,-16,-5,1,,5,
+Parkslingan,inner/v1117_1116,inner/v1116_1115,20,21,1,,6,ljus
+Parkslingan,inner/v1117_1118,inner/v1118_1119,0,9,2,,3,
+Parkslingan,inner/v1118_1117,inner/v1117_1116,16,4,2,,6,
+Parkslingan,inner/v1118_1119,inner/v1119_1120,-47,-3,2,,9,sväng
+Parkslingan,inner/v1119_1118,inner/v1118_1117,0,-5,2,,7,
+Parkslingan,inner/v1119_1120,inner/v1120_1124,0,21,2,,3,ljus
+Skogsstigen,inner/v1119_1121,inner/v1121_1122,15,3,3,,2,
+Tingvallagatan,inner/v111_112,inner/v112_213,84,30,3,,3,sväng+ljus
+Tingvallagatan,inner/v111_141,inner/v141_140,-4,8,1,1.167,18,
+Parkslingan,inner/v1120_1119,inner/v1119_1118,47,20,3,,0,sväng+ljus
+Parkslingan,inner/v1120_1124,inner/v1124_1125,-2,-25,1,,3,ljus
+Skogsstigen,inner/v1121_1119,inner/v1119_1120,48,-6,1,,5,sväng
+Skogsstigen,inner/v1121_1122,inner/v1122_1123,23,-1,2,,3,
+Skogsstigen,inner/v1122_1121,inner/v1121_1119,-15,9,1,,6,
+Parkslingan,inner/v1124_1120,inner/v1120_1119,0,-15,3,,2,
+Parkslingan,inner/v1124_1125,inner/v1125_1126,-47,23,3,,0,sväng+ljus
+Parkslingan,inner/v1125_1124,inner/v1124_1120,2,16,0,,0,
+Parkslingan,inner/v1125_1126,inner/v1126_1127,0,-18,0,,0,ljus
+Parkslingan,inner/v1126_1125,inner/v1125_1124,47,-14,2,,3,sväng
+Parkslingan,inner/v1126_1127,inner/v1127_1128,0,1,3,,4,
+Parkslingan,inner/v1127_1126,inner/v1126_1125,0,-1,3,,3,
+Parkslingan,inner/v1127_1128,inner/v1128_1130,47,-4,2,,5,sväng
+Parkslingan,inner/v1128_1127,inner/v1127_1126,0,-3,1,,14,
+Parkslingan,inner/v1128_1129,inner/v1129_1135,0,0,1,,5,
+Uddestigen,inner/v1128_1130,inner/v1130_1131,0,3,1,,0,
+Parkslingan,inner/v1129_1128,inner/v1128_1127,52,15,2,,6,sväng
+Parkslingan,inner/v1129_1135,inner/v1135_1136,-18,-15,6,,4,
+Tingvallagatan,inner/v112_111,inner/v111_141,17,-4,1,0.993,77,
+Eneströmsgatan,inner/v112_213,inner/v213_148,2,-6,3,,8,
+Eneströmsgatan,inner/v112_298,inner/v298_299,3,-1,6,,6,
+Uddestigen,inner/v1130_1128,inner/v1128_1127,-47,14,3,,3,sväng
+Uddestigen,inner/v1130_1131,inner/v1131_1132,-11,-2,2,,2,
+Uddestigen,inner/v1131_1130,inner/v1130_1128,0,-16,2,,4,
+Uddestigen,inner/v1131_1132,inner/v1132_1133,-6,-7,1,,6,
+Uddestigen,inner/v1132_1131,inner/v1131_1130,11,1,4,,4,
+Uddestigen,inner/v1132_1133,inner/v1133_1134,0,9,1,,5,
+Uddestigen,inner/v1133_1132,inner/v1132_1131,6,9,4,,0,
+Parkslingan,inner/v1135_1129,inner/v1129_1128,0,-19,1,,2,ljus
+Parkslingan,inner/v1135_1136,inner/v1136_1137,-41,9,4,,4,sväng
+Parkslingan,inner/v1136_1135,inner/v1135_1129,18,-3,3,,6,
+Parkslingan,inner/v1136_1137,inner/v1137_1138,0,0,1,,2,
+Parkslingan,inner/v1137_1136,inner/v1136_1135,41,10,3,,9,sväng
+Parkslingan,inner/v1137_1138,inner/v1138_1139,-12,1,1,,6,
+Parkslingan,inner/v1138_1137,inner/v1137_1136,0,-1,1,,6,
+Parkslingan,inner/v1138_1139,inner/v1139_1140,-27,-1,3,,4,
+Parkslingan,inner/v1139_1138,inner/v1138_1137,12,5,4,,3,
+Parkslingan,inner/v1139_1140,inner/v1140_1141,0,11,4,,8,
+Norra Strandgatan,inner/v113_114,inner/v114_115,-18,18,18,,6,ljus+färg
+Norra Strandgatan,inner/v113_45,inner/v45_153,-4,4,2,1.0,337,
+Parkslingan,inner/v1140_1139,inner/v1139_1138,27,2,5,,6,
+Parkslingan,inner/v1140_1141,inner/v1141_1142,0,-8,1,,4,
+Parkslingan,inner/v1141_1140,inner/v1140_1139,0,-6,3,,3,
+Orrholmsgatan,inner/v1143_1103,inner/v1103_1101,7,0,2,,5,
+Orrholmsgatan,inner/v1143_1144,inner/v1144_1145,14,-6,5,,6,
+Orrholmsgatan,inner/v1144_1143,inner/v1143_1103,0,-4,5,,4,
+Orrholmsgatan,inner/v1144_1145,inner/v1145_1146,-26,4,7,,3,
+Orrholmsgatan,inner/v1145_1144,inner/v1144_1143,-14,-3,4,,2,
+Orrholmsgatan,inner/v1145_1146,inner/v1146_1157,12,4,4,,6,
+Strandvägen,inner/v1145_1147,inner/v1147_1153,8,-8,2,,7,
+Strandvägen,inner/v1145_1148,inner/v1148_1149,-4,-5,4,,3,
+Orrholmsgatan,inner/v1146_1145,inner/v1145_1144,26,17,5,,5,
+Orrholmsgatan,inner/v1146_1157,inner/v1157_1158,0,10,7,,4,
+Strandvägen,inner/v1147_1145,inner/v1145_1148,8,0,3,,8,
+Strandvägen,inner/v1147_1153,inner/v1153_1154,0,25,6,,3,ljus
+Strandvägen,inner/v1148_1145,inner/v1145_1147,-8,12,2,,8,
+Strandvägen,inner/v1148_1149,inner/v1149_1150,0,13,8,,0,färg
+Strandvägen,inner/v1149_1148,inner/v1148_1145,4,-7,0,,5,
+Strandvägen,inner/v1149_1150,inner/v1150_1151,0,-20,8,,5,ljus+färg
+Norra Strandgatan,inner/v114_10,inner/v10_11,-12,-38,8,,6,ljus+färg
+Norra Strandgatan,inner/v114_113,inner/v113_45,12,-18,10,1.004,36,ljus+färg
+Västra Kanalgatan,inner/v114_115,inner/v115_116,-30,-11,4,0.998,66,
+Strandvägen,inner/v1150_1149,inner/v1149_1148,0,-8,2,,8,
+Strandvägen,inner/v1150_1151,inner/v1151_1152,0,0,2,,2,
+Strandvägen,inner/v1151_1150,inner/v1150_1149,0,-5,0,,5,
+Strandvägen,inner/v1153_1147,inner/v1147_1145,-8,10,1,,6,
+Strandvägen,inner/v1153_1154,inner/v1154_1155,0,-14,3,,3,
+Strandvägen,inner/v1154_1153,inner/v1153_1147,0,-6,2,,6,
+Strandvägen,inner/v1154_1155,inner/v1155_1156,0,-3,3,,5,
+Strandvägen,inner/v1155_1154,inner/v1154_1153,0,-1,1,,3,
+Orrholmsgatan,inner/v1157_1146,inner/v1146_1145,-12,-15,5,,4,
+Orrholmsgatan,inner/v1157_1158,inner/v1158_1159,11,-13,4,,2,
+Orrholmsgatan,inner/v1158_1157,inner/v1157_1146,0,5,5,,10,
+Orrholmsgatan,inner/v1158_1159,inner/v1159_1160,-20,5,1,,2,
+Orrholmsgatan,inner/v1159_1158,inner/v1158_1157,-11,-8,5,,3,
+Orrholmsgatan,inner/v1159_1160,inner/v1160_1186,10,6,4,,5,
+Parkgatan,inner/v1159_1161,inner/v1161_1167,8,-20,1,,3,ljus
+Parkgatan,inner/v1159_1162,inner/v1162_1163,-5,-7,1,,5,
+Västra Kanalgatan,inner/v115_114,inner/v114_113,18,4,2,,7,
+Västra Kanalgatan,inner/v115_116,inner/v116_117,-1,-6,6,,5,
+Orrholmsgatan,inner/v1160_1159,inner/v1159_1158,20,11,3,,4,
+Orrholmsgatan,inner/v1160_1186,inner/v1186_1184,-8,-19,3,,4,ljus
+Parkgatan,inner/v1161_1159,inner/v1159_1162,8,3,3,,0,
+Parkgatan,inner/v1161_1167,inner/v1167_1168,0,3,4,,3,
+Parkgatan,inner/v1162_1159,inner/v1159_1161,-8,19,1,,4,ljus
+Parkgatan,inner/v1162_1163,inner/v1163_1164,0,-1,3,,7,
+Parkgatan,inner/v1163_1162,inner/v1162_1159,5,-11,3,,4,
+Parkgatan,inner/v1163_1164,inner/v1164_1165,0,-3,5,,3,
+Parkgatan,inner/v1164_1163,inner/v1163_1162,0,0,2,,10,
+Parkgatan,inner/v1164_1165,inner/v1165_1166,0,-6,2,,2,
+Parkgatan,inner/v1165_1164,inner/v1164_1163,0,25,2,,5,ljus
+Parkgatan,inner/v1167_1161,inner/v1161_1159,-8,-20,4,,4,ljus
+Parkgatan,inner/v1167_1168,inner/v1168_1169,0,6,3,,6,
+Parkgatan,inner/v1168_1167,inner/v1167_1161,0,32,3,,7,ljus
+Parkgatan,inner/v1168_1169,inner/v1169_1170,-5,-8,3,,4,
+Parkgatan,inner/v1169_1168,inner/v1168_1167,0,-23,1,,4,ljus
+Parkgatan,inner/v1169_1170,inner/v1170_1172,-31,-7,2,,4,
+Västra Kanalgatan,inner/v116_115,inner/v115_114,30,-3,1,0.951,55,krympning
+Västra Kanalgatan,inner/v116_117,inner/v117_118,0,4,3,,5,
+Parkgatan,inner/v1170_1169,inner/v1169_1168,5,9,3,,4,
+Orrholmsrundan,inner/v1170_1171,inner/v1171_1180,-7,10,4,,3,
+Orrholmsrundan,inner/v1170_1172,inner/v1172_1173,5,-6,2,,5,
+Orrholmsrundan,inner/v1171_1170,inner/v1170_1172,10,-9,1,,4,
+Orrholmsrundan,inner/v1171_1180,inner/v1180_1181,3,-20,5,,3,ljus
+Orrholmsrundan,inner/v1172_1170,inner/v1170_1171,-10,3,2,,5,
+Orrholmsrundan,inner/v1172_1173,inner/v1173_1174,-12,32,6,,3,ljus
+Orrholmsrundan,inner/v1173_1172,inner/v1172_1170,-5,5,2,,0,
+Orrholmsrundan,inner/v1173_1174,inner/v1174_1175,-44,-9,9,,4,sväng+färg
+Orrholmsrundan,inner/v1174_1173,inner/v1173_1172,12,7,0,,4,
+Orrholmsrundan,inner/v1174_1175,inner/v1175_1176,-6,-11,0,,4,
+Orrholmsrundan,inner/v1175_1174,inner/v1174_1173,44,-7,10,,4,sväng+färg
+Orrholmsrundan,inner/v1175_1176,inner/v1176_1177,-6,2,1,,10,
+Orrholmsrundan,inner/v1176_1175,inner/v1175_1174,6,1,7,,2,
+Orrholmsrundan,inner/v1176_1177,inner/v1177_1178,-6,4,1,,3,
+Orrholmsrundan,inner/v1177_1176,inner/v1176_1175,6,2,2,,4,
+Orrholmsrundan,inner/v1177_1178,inner/v1178_1179,-11,1,2,,5,
+Orrholmsrundan,inner/v1178_1177,inner/v1177_1176,6,1,3,,2,
+Orrholmsrundan,inner/v1178_1179,inner/v1179_1096,-7,-22,1,,3,ljus
+Orrholmsrundan,inner/v1179_1096,inner/v1096_1094,21,10,1,,3,
+Orrholmsrundan,inner/v1179_1178,inner/v1178_1177,11,-10,2,,4,
+Västra Kanalgatan,inner/v117_116,inner/v116_115,1,15,6,,5,
+Västra Kanalgatan,inner/v117_118,inner/v118_119,0,-4,7,,7,
+Orrholmsrundan,inner/v1180_1171,inner/v1171_1170,7,9,1,,6,
+Orrholmsrundan,inner/v1180_1181,inner/v1181_1182,14,-5,2,,3,
+Orrholmsrundan,inner/v1181_1180,inner/v1180_1171,-3,0,1,,4,
+Orrholmsrundan,inner/v1181_1182,inner/v1182_1183,20,2,3,,6,
+Orrholmsrundan,inner/v1182_1181,inner/v1181_1180,-14,11,2,,4,
+Orrholmsrundan,inner/v1182_1183,inner/v1183_1184,-3,29,3,,5,ljus
+Orrholmsrundan,inner/v1183_1182,inner/v1182_1181,-20,-9,3,,2,
+Orrholmsrundan,inner/v1183_1184,inner/v1184_1185,2,-27,3,,4,ljus
+Orrholmsrundan,inner/v1184_1183,inner/v1183_1182,3,-9,3,,4,
+Orrholmsrundan,inner/v1184_1185,inner/v1185_1187,19,7,4,,0,
+Orrholmsgatan,inner/v1184_1186,inner/v1186_1160,8,9,3,,4,
+Orrholmsrundan,inner/v1185_1184,inner/v1184_1183,-2,3,3,1.051,10,
+Orrholmsgatan,inner/v1186_1160,inner/v1160_1159,-10,-10,3,0.883,9,krympning
+Orrholmsgatan,inner/v1186_1184,inner/v1184_1185,80,3,3,,0,sväng
+Orrholmsgatan,inner/v1188_1102,inner/v1102_1101,-4,-6,3,,5,
+Orrholmsgatan,inner/v1188_1189,inner/v1189_1190,-36,14,2,,4,sväng
+Orrholmsgatan,inner/v1189_1188,inner/v1188_1102,0,-2,3,,6,
+Orrholmsgatan,inner/v1189_1190,inner/v1190_1191,-24,3,1,,3,
+Västra Kanalgatan,inner/v118_117,inner/v117_116,0,-12,4,,5,
+Västra Kanalgatan,inner/v118_119,inner/v119_120,1,-24,6,,6,ljus
+Orrholmsgatan,inner/v1190_1189,inner/v1189_1188,36,3,3,,5,sväng
+Orrholmsgatan,inner/v1190_1191,inner/v1191_1192,0,-10,3,,3,
+Orrholmsgatan,inner/v1191_1190,inner/v1190_1189,24,-2,0,,3,
+Orrholmsgatan,inner/v1191_1192,inner/v1192_1193,0,-6,4,,5,
+Orrholmsgatan,inner/v1192_1191,inner/v1191_1190,0,-1,6,,4,
+Orrholmsgatan,inner/v1192_1193,inner/v1193_1194,16,7,1,,4,
+Orrholmsgatan,inner/v1193_1192,inner/v1192_1191,0,2,5,,5,
+Orrholmsgatan,inner/v1193_1194,inner/v1194_1195,14,-3,6,,5,
+Orrholmsgatan,inner/v1194_1193,inner/v1193_1192,-16,-14,3,,5,
+Orrholmsgatan,inner/v1194_1195,inner/v1195_1196,0,13,0,,6,
+Orrholmsgatan,inner/v1195_1194,inner/v1194_1193,-14,26,2,,6,ljus
+Orrholmsgatan,inner/v1195_1196,inner/v1196_1197,47,-9,2,,3,sväng
+Orrholmsgatan,inner/v1196_1195,inner/v1195_1194,0,4,1,,4,
+Tullholmsvägen,inner/v1196_1197,inner/v1197_1198,0,8,1,,4,
+Tullholmsvägen,inner/v1197_1196,inner/v1196_1195,-47,-2,3,,6,sväng
+Tullholmsvägen,inner/v1197_1198,inner/v1198_1199,0,-5,3,,5,
+Tullholmsvägen,inner/v1198_1197,inner/v1197_1196,0,-20,9,,4,ljus+färg
+Tullholmsvägen,inner/v1198_1199,inner/v1199_1050,0,-13,6,,5,
+Tullholmsvägen,inner/v1199_1050,inner/v1050_1049,-1,6,4,,4,
+Tullholmsvägen,inner/v1199_1198,inner/v1198_1197,0,10,10,,4,färg
+Västra Kanalgatan,inner/v119_118,inner/v118_117,0,-1,2,,10,
+Västra Kanalgatan,inner/v119_120,inner/v120_121,0,30,7,,2,ljus
+Herrgårdsgatan,inner/v119_287,inner/v287_288,-2,-8,2,0.997,40,
+Götgatsbron,inner/v11_10,inner/v10_114,12,19,1,,13,ljus
+Tullholmsvägen,inner/v1200_1038,inner/v1038_1036,2,34,5,,7,ljus
+Tullholmsvägen,inner/v1200_1201,inner/v1201_1202,0,5,4,,4,
+Tullholmsvägen,inner/v1201_1200,inner/v1200_1038,0,-9,7,,4,
+Tullholmsvägen,inner/v1201_1202,inner/v1202_1203,0,15,5,,3,
+Tullholmsvägen,inner/v1202_1201,inner/v1201_1200,0,-21,7,,3,ljus
+Lagerhusgatan,inner/v1204_1029,inner/v1029_1028,0,-12,2,,4,
+Lagerhusgatan,inner/v1204_1205,inner/v1205_1206,0,26,3,,4,ljus
+Lagerhusgatan,inner/v1205_1204,inner/v1204_1029,0,12,5,,6,
+Lagerhusgatan,inner/v1205_1206,inner/v1206_1207,-89,-5,3,,3,sväng
+Lagerhusgatan,inner/v1206_1205,inner/v1205_1204,0,-2,6,,3,
+Timmergatan,inner/v1206_1207,inner/v1207_1208,0,5,1,,4,
+Timmergatan,inner/v1207_1206,inner/v1206_1205,89,-3,0,,5,sväng
+Timmergatan,inner/v1207_1208,inner/v1208_1209,0,-33,6,,5,ljus
+Timmergatan,inner/v1208_1207,inner/v1207_1206,0,10,2,,2,
+Västra Kanalgatan,inner/v120_119,inner/v119_118,-1,7,5,1.037,69,
+Västra Kanalgatan,inner/v120_121,inner/v121_122,0,8,4,0.999,81,
+Leopold Nygrens plats,inner/v1210_1025,inner/v1025_1023,46,-11,7,,3,sväng
+Leopold Nygrens plats,inner/v1210_1218,inner/v1218_1217,-3,4,3,,3,
+Leopold Nygrens plats,inner/v1211_1025,inner/v1025_1023,9,0,3,,5,
+Leopold Nygrens plats,inner/v1211_1212,inner/v1212_1213,-17,-7,5,,0,
+Leopold Nygrens plats,inner/v1212_1213,inner/v1213_1215,21,15,2,,2,
+Packhusallén,inner/v1212_1214,inner/v1214_1024,2,-15,5,,3,
+Leopold Nygrens plats,inner/v1213_1212,inner/v1212_1214,0,5,3,,4,
+Packhusallén,inner/v1213_1215,inner/v1215_1219,-13,-20,0,,2,ljus
+Leopold Nygrens plats,inner/v1213_1216,inner/v1216_1217,-63,-24,2,,8,sväng+ljus
+Leopold Nygrens plats,inner/v1213_1217,inner/v1217_1218,-118,-1,4,,2,sväng
+Packhusallén,inner/v1214_1024,inner/v1024_1015,-13,6,4,,4,
+Packhusallén,inner/v1214_1212,inner/v1212_1213,0,-7,8,,4,färg
+Packhusallén,inner/v1215_1213,inner/v1213_1212,-21,-11,8,,4,färg
+Packhusallén,inner/v1215_1219,inner/v1219_1220,0,9,1,,3,
+Leopold Nygrens plats,inner/v1216_1213,inner/v1213_1212,64,12,11,,4,sväng+färg
+Leopold Nygrens plats,inner/v1216_1217,inner/v1217_1218,-74,7,2,,6,sväng
+Leopold Nygrens plats,inner/v1217_1213,inner/v1213_1215,-75,5,3,,3,sväng
+Leopold Nygrens plats,inner/v1217_1216,inner/v1216_1213,63,-21,1,,6,sväng+ljus
+Leopold Nygrens plats,inner/v1217_1218,inner/v1218_1210,3,-4,1,,2,
+Leopold Nygrens plats,inner/v1218_1210,inner/v1210_1025,14,29,6,,3,ljus
+Leopold Nygrens plats,inner/v1218_1217,inner/v1217_1216,74,8,3,,4,sväng
+Packhusallén,inner/v1219_1215,inner/v1215_1213,13,13,2,,6,
+Packhusallén,inner/v1219_1220,inner/v1220_1221,0,-7,2,,5,
+Västra Kanalgatan,inner/v121_120,inner/v120_119,0,-1,8,,3,färg
+Västra Kanalgatan,inner/v121_122,inner/v122_123,0,-28,6,,4,ljus
+Packhusallén,inner/v1220_1219,inner/v1219_1215,0,-7,4,,3,
+Packhusallén,inner/v1220_1221,inner/v1221_1222,0,4,1,,3,
+Packhusallén,inner/v1221_1220,inner/v1220_1219,0,-6,1,,6,
+Packhusallén,inner/v1221_1222,inner/v1222_1223,2,9,2,,9,
+Packhusallén,inner/v1222_1221,inner/v1221_1220,0,10,1,,3,
+Västra Kanalgatan,inner/v122_121,inner/v121_120,0,4,6,,4,
+Västra Kanalgatan,inner/v122_123,inner/v123_124,0,29,9,,3,ljus+färg
+Västra Kanalgatan,inner/v123_122,inner/v122_121,0,-12,11,,5,färg
+Västra Kanalgatan,inner/v123_124,inner/v124_125,-6,-4,5,,9,
+Västra Kanalgatan,inner/v124_123,inner/v123_122,0,21,9,,8,ljus+färg
+Västra Kanalgatan,inner/v124_125,inner/v125_214,-116,-18,6,,3,sväng+ljus
+Västra Kanalgatan,inner/v125_124,inner/v124_123,6,2,5,,3,
+Kungsgatan,inner/v125_214,inner/v214_215,0,3,2,,3,
+Hamngatan,inner/v126_127,inner/v127_128,-2,6,3,,5,
+Hamngatan,inner/v126_180,inner/v180_75,16,5,8,,5,färg
+Hamngatan,inner/v127_126,inner/v126_180,-5,-6,8,,3,färg
+Hamngatan,inner/v127_128,inner/v128_129,-5,5,1,,8,
+Hamngatan,inner/v128_127,inner/v127_126,2,16,5,,4,
+Hamngatan,inner/v128_129,inner/v129_297,-6,-29,5,,2,ljus
+Hamngatan,inner/v129_128,inner/v128_127,5,1,1,1.0,51,
+Tullhusgatan,inner/v129_281,inner/v281_1000,11,-21,3,,4,ljus
+Hamngatan,inner/v129_296,inner/v296_248,-3,8,1,0.999,76,
+Hamngatan,inner/v129_297,inner/v297_296,-9,24,5,,3,ljus
+Vikenpassagen,inner/v130_131,inner/v131_255,-70,12,2,1.001,25,sväng
+Vikenpassagen,inner/v131_255,inner/v255_254,-26,11,0,,5,
+Västra Torggatan,inner/v132_133,inner/v133_252,89,3,5,,2,sväng
+Västra Torggatan,inner/v132_309,inner/v309_310,-2,4,0,1.436,15,
+Västra Torggatan,inner/v133_132,inner/v132_309,0,-5,1,0.995,24,
+Hamngatan,inner/v133_244,inner/v244_245,0,-29,6,,5,ljus
+Hamngatan,inner/v133_252,inner/v252_251,0,1,3,,2,
+Östra Torggatan,inner/v134_135,inner/v135_327,-2,2,1,1.001,100,
+Hamngatan,inner/v134_248,inner/v248_249,-34,-26,2,,2,ljus
+Hamngatan,inner/v134_296,inner/v296_297,41,-5,3,,6,sväng
+Östra Torggatan,inner/v135_134,inner/v134_296,44,6,3,,19,sväng
+Östra Torggatan,inner/v135_327,inner/v327_326,3,-6,6,,4,
+Sandgrundsgatan,inner/v136_137,inner/v137_138,0,3,1,1.0,387,
+Sandgrundsgatan,inner/v136_78,inner/v78_77,-88,-11,4,,3,sväng
+Sandgrundsgatan,inner/v137_136,inner/v136_78,0,-7,1,,27,
+Sandgrundsgatan,inner/v137_138,inner/v138_139,-1,4,1,1.001,144,
+Sandgrundsgatan,inner/v138_137,inner/v137_136,0,8,1,,2,
+Sandgrundsgatan,inner/v138_139,inner/v139_260,-2,9,3,,3,
+Sandgrundsgatan,inner/v139_138,inner/v138_137,1,-12,1,,7,
+Sandgrundsgatan,inner/v139_260,inner/v260_307,48,-7,6,,4,sväng
+Museigatan,inner/v139_261,inner/v261_262,48,-11,8,,3,sväng+färg
+Norra Strandgatan,inner/v13_14,inner/v14_15,0,-4,2,1.121,33,
+Västra Torggatan,inner/v13_286,inner/v286_285,0,16,5,,4,
+Västra Torggatan,inner/v13_77,inner/v77_78,0,24,2,,4,ljus
+Tingvallagatan,inner/v140_108,inner/v108_240,0,-2,2,0.729,40,krympning
+Tingvallagatan,inner/v140_141,inner/v141_111,4,6,7,,3,
+Tingvallagatan,inner/v141_111,inner/v111_112,-17,-18,2,,2,ljus
+Tingvallagatan,inner/v141_140,inner/v140_108,-12,3,3,,6,
+Järnvägsgatan,inner/v142_154,inner/v154_87,9,0,2,0.992,10,
+Tingvallagatan,inner/v142_158,inner/v158_157,-9,-7,2,,2,
+Järnvägsgatan,inner/v142_185,inner/v185_184,-2,5,2,0.999,21,
+Älvgatan,inner/v142_276,inner/v276_277,-8,-9,7,,7,
+Östra Kyrkogatan,inner/v143_144,inner/v144_145,0,3,5,1.654,22,
+Östra Kyrkogatan,inner/v143_40,inner/v40_149,78,3,7,,5,sväng
+Östra Kyrkogatan,inner/v144_143,inner/v143_40,6,19,7,,5,ljus
+Östra Kyrkogatan,inner/v144_145,inner/v145_146,1,-4,5,,3,
+Östra Kyrkogatan,inner/v145_144,inner/v144_143,0,2,4,,3,
+Östra Kyrkogatan,inner/v145_146,inner/v146_147,0,5,3,,2,
+Östra Kyrkogatan,inner/v146_145,inner/v145_144,-1,-4,5,,4,
+Östra Kyrkogatan,inner/v146_147,inner/v147_289,-89,-22,1,,3,sväng+ljus
+Östra Kyrkogatan,inner/v147_146,inner/v146_145,0,-7,2,1.0,246,
+Herrgårdsgatan,inner/v147_289,inner/v289_288,0,14,6,,5,
+Herrgårdsgatan,inner/v147_290,inner/v290_41,0,-12,2,,15,
+Kungsgatan,inner/v148_149,inner/v149_40,2,7,4,,8,
+Eneströmsgatan,inner/v148_213,inner/v213_112,-2,-6,2,0.954,8,krympning
+Kungsgatan,inner/v148_216,inner/v216_215,-7,1,4,,2,
+Kungsgatan,inner/v149_148,inner/v148_216,16,-5,2,,7,
+Kungsgatan,inner/v149_40,inner/v40_39,-1,-2,2,,6,
+Norra Strandgatan,inner/v14_13,inner/v13_77,-87,0,4,,5,sväng
+Norra Strandgatan,inner/v14_15,inner/v15_16,1,-1,8,,3,färg
+Norra Strandgatan,inner/v150_151,inner/v151_152,2,32,7,,5,ljus
+Norra Strandgatan,inner/v150_18,inner/v18_17,5,0,5,,55,
+Norra Strandgatan,inner/v151_150,inner/v150_18,6,-1,7,,5,
+Norra Strandgatan,inner/v151_152,inner/v152_153,2,-12,9,,3,färg
+Norra Strandgatan,inner/v152_151,inner/v151_150,-2,0,4,,4,
+Norra Strandgatan,inner/v152_153,inner/v153_45,1,5,8,,3,färg
+Norra Strandgatan,inner/v153_152,inner/v152_151,-2,-12,2,1.088,81,
+Norra Strandgatan,inner/v153_45,inner/v45_113,4,-10,1,1.064,73,
+Järnvägsgatan,inner/v154_142,inner/v142_185,8,-2,1,0.958,143,krympning
+Järnvägsgatan,inner/v154_87,inner/v87_200,31,-8,2,,4,
+Tingvallagatan,inner/v155_156,inner/v156_157,0,0,1,0.959,52,krympning
+Tingvallagatan,inner/v155_64,inner/v64_302,16,15,4,,3,
+Tingvallagatan,inner/v156_155,inner/v155_64,-6,-9,3,,4,
+Tingvallagatan,inner/v156_157,inner/v157_158,0,1,1,1.002,41,
+Tingvallagatan,inner/v157_156,inner/v156_155,0,9,1,,2,
+Tingvallagatan,inner/v157_158,inner/v158_142,9,0,4,,5,
+Tingvallagatan,inner/v158_142,inner/v142_276,10,0,2,1.0,30,
+Tingvallagatan,inner/v158_157,inner/v157_156,0,-5,1,,3,
+Kungsgatan,inner/v159_165,inner/v165_160,82,3,1,,2,sväng
+Kungsgatan,inner/v159_94,inner/v94_93,-11,4,2,1.202,187,
+Norra Strandgatan,inner/v15_14,inner/v14_13,0,-8,3,,4,
+Norra Strandgatan,inner/v15_16,inner/v16_17,5,6,11,,7,färg
+Östra Torggatan,inner/v160_161,inner/v161_162,0,-9,6,,6,
+Östra Torggatan,inner/v160_165,inner/v165_166,10,0,1,1.001,116,
+Östra Torggatan,inner/v161_160,inner/v160_165,-8,3,2,1.0,180,
+Östra Torggatan,inner/v161_162,inner/v162_163,0,-1,2,1.001,127,
+Östra Torggatan,inner/v162_161,inner/v161_160,0,8,5,,4,
+Östra Torggatan,inner/v162_163,inner/v163_164,0,-4,1,1.008,25,
+Östra Torggatan,inner/v163_162,inner/v162_161,0,-18,8,,0,ljus+färg
+Östra Torggatan,inner/v163_164,inner/v164_293,0,3,8,,5,färg
+Östra Torggatan,inner/v164_163,inner/v163_162,0,3,6,1.042,8,
+Herrgårdsgatan,inner/v164_217,inner/v217_218,0,2,12,,5,färg
+Herrgårdsgatan,inner/v164_292,inner/v292_36,0,-10,2,,3,
+Östra Torggatan,inner/v164_293,inner/v293_294,0,-8,10,,4,färg
+Kungsgatan,inner/v165_159,inner/v159_94,11,5,4,1.66,14,
+Östra Torggatan,inner/v165_160,inner/v160_161,8,2,4,,5,
+Östra Torggatan,inner/v165_166,inner/v166_88,0,10,4,0.999,115,
+Östra Torggatan,inner/v166_165,inner/v165_160,-10,-1,0,,4,
+Östra Torggatan,inner/v166_88,inner/v88_171,0,-16,1,0.999,126,
+Östra Torggatan,inner/v167_168,inner/v168_169,0,9,1,,3,
+Östra Torggatan,inner/v167_53,inner/v53_326,11,9,2,,3,
+Östra Torggatan,inner/v168_167,inner/v167_53,-5,-3,5,,4,
+Östra Torggatan,inner/v168_169,inner/v169_170,0,1,1,,0,
+Östra Torggatan,inner/v169_168,inner/v168_167,0,-1,6,,3,
+Östra Torggatan,inner/v169_170,inner/v170_171,0,-4,2,,4,
+Norra Strandgatan,inner/v16_15,inner/v15_14,-1,-9,5,,6,
+Norra Strandgatan,inner/v16_17,inner/v17_18,0,-4,2,0.805,15,krympning
+Östra Torggatan,inner/v170_169,inner/v169_168,0,-4,4,,2,
+Östra Torggatan,inner/v170_171,inner/v171_88,2,17,2,,5,
+Östra Torggatan,inner/v171_170,inner/v170_169,0,-2,5,,4,
+Tingvallagatan,inner/v171_239,inner/v239_238,-16,-13,5,,5,
+Tingvallagatan,inner/v171_88,inner/v88_166,0,0,2,1.009,108,
+Drottninggatan,inner/v172_173,inner/v173_174,1,-8,4,,3,
+Drottninggatan,inner/v172_191,inner/v191_71,-14,12,5,,3,
+Eneströmsgatan,inner/v172_312,inner/v312_311,-3,0,3,,5,
+Drottninggatan,inner/v172_72,inner/v72_69,-3,-1,1,1.0,207,
+Drottninggatan,inner/v173_172,inner/v172_191,-10,5,7,,6,
+Drottninggatan,inner/v173_174,inner/v174_175,0,-7,4,,3,
+Drottninggatan,inner/v174_173,inner/v173_172,-1,-17,7,,2,
+Drottninggatan,inner/v174_175,inner/v175_176,0,4,5,,0,
+Drottninggatan,inner/v175_174,inner/v174_173,0,18,5,,6,ljus
+Drottninggatan,inner/v175_176,inner/v176_177,0,8,1,,3,
+Drottninggatan,inner/v176_175,inner/v175_174,0,-6,3,,3,
+Drottninggatan,inner/v176_177,inner/v177_178,0,-20,4,,4,ljus
+Södra Kyrkogatan,inner/v176_317,inner/v317_318,0,-6,6,1.0,23,
+Södra Kyrkogatan,inner/v176_325,inner/v325_110,0,19,3,,2,ljus
+Drottninggatan,inner/v177_176,inner/v176_175,0,7,3,,4,
+Drottninggatan,inner/v177_178,inner/v178_179,0,8,2,1.004,103,
+Drottninggatan,inner/v178_177,inner/v177_176,0,-18,2,,2,ljus
+Drottninggatan,inner/v178_179,inner/v179_53,1,3,5,1.0,78,
+Drottninggatan,inner/v179_178,inner/v178_177,0,4,2,,3,
+Drottninggatan,inner/v179_53,inner/v53_54,-4,-3,3,0.999,102,
+Norra Strandgatan,inner/v17_16,inner/v16_15,-5,13,2,0.958,27,krympning
+Norra Strandgatan,inner/v17_18,inner/v18_150,-5,-8,6,,6,
+Hamngatan,inner/v180_126,inner/v126_127,5,-8,3,,3,
+Hamngatan,inner/v180_75,inner/v75_74,2,-18,8,,3,ljus+färg
+Järnvägsgatan,inner/v181_182,inner/v182_183,1,5,1,1.002,300,
+Drottninggatan,inner/v181_229,inner/v229_228,-9,5,3,,3,
+Drottninggatan,inner/v181_230,inner/v230_231,14,-2,2,1.112,10,
+Järnvägsgatan,inner/v181_328,inner/v328_329,0,6,5,,4,
+Järnvägsgatan,inner/v182_181,inner/v181_328,1,-7,1,0.999,98,
+Järnvägsgatan,inner/v182_183,inner/v183_184,0,-10,5,,4,
+Järnvägsgatan,inner/v183_182,inner/v182_181,-1,-6,4,1.004,106,
+Järnvägsgatan,inner/v183_184,inner/v184_185,0,-1,4,,3,
+Järnvägsgatan,inner/v184_183,inner/v183_182,0,3,2,0.999,230,
+Järnvägsgatan,inner/v184_185,inner/v185_142,2,4,0,,5,
+Järnvägsgatan,inner/v185_142,inner/v142_154,-8,0,1,,4,
+Järnvägsgatan,inner/v185_184,inner/v184_183,0,-2,2,1.001,119,
+Östra Torggatan,inner/v186_187,inner/v187_188,-2,13,2,,4,
+Östra Torggatan,inner/v186_253,inner/v253_18,2,9,9,,2,färg
+Östra Torggatan,inner/v187_186,inner/v186_253,11,-12,6,,4,
+Östra Torggatan,inner/v187_188,inner/v188_189,0,-3,2,,3,
+Östra Torggatan,inner/v188_187,inner/v187_186,2,11,1,1.0,392,
+Östra Torggatan,inner/v188_189,inner/v189_190,0,0,8,,0,färg
+Östra Torggatan,inner/v189_188,inner/v188_187,0,13,4,1.001,154,
+Östra Torggatan,inner/v189_190,inner/v190_207,-1,-37,9,,3,ljus+färg
+Norra Strandgatan,inner/v18_150,inner/v150_151,-6,-21,4,,0,ljus
+Norra Strandgatan,inner/v18_17,inner/v17_16,0,0,2,1.002,88,
+Tingvallarondellen,inner/v18_253,inner/v253_186,-2,14,5,,3,
+Östra Torggatan,inner/v18_295,inner/v295_294,-1,-6,6,,6,
+Östra Torggatan,inner/v190_189,inner/v189_188,0,-7,5,,6,
+Tingvallabron,inner/v190_207,inner/v207_208,0,-8,3,,3,
+Drottninggatan,inner/v191_172,inner/v172_173,10,7,2,,3,
+Drottninggatan,inner/v191_172,kedja/v172_173,10,9,1,,5,
+Drottninggatan,inner/v191_71,inner/v71_70,-18,-14,3,,3,
+Sandgrundsbron,inner/v192_193,inner/v193_194,0,10,2,,3,
+Sandgrundsbron,inner/v192_46,inner/v46_47,-87,-20,8,,3,sväng+ljus+färg
+Sandgrundsbron,inner/v193_192,inner/v192_46,0,0,4,1.02,26,
+Sandgrundsbron,inner/v193_194,inner/v194_195,0,1,2,1.127,282,
+Sandgrundsbron,inner/v194_193,inner/v193_192,0,3,1,1.001,91,
+Sandgrundsbron,inner/v194_195,inner/v195_196,0,0,1,0.997,68,
+Sandgrundsbron,inner/v195_194,inner/v194_193,0,4,1,1.066,52,
+Sandgrundsbron,inner/v196_195,inner/v195_194,0,-1,4,,7,
+Järnvägsgatan,inner/v197_224,inner/v224_225,2,-1,4,,5,
+Hamngatan,inner/v197_247,inner/v247_246,-5,-1,5,,6,
+Hamngatan,inner/v197_255,inner/v255_256,-3,8,4,0.999,28,
+Kungsgatan,inner/v198_199,inner/v199_23,0,-7,1,,5,
+Kungsgatan,inner/v198_22,inner/v22_303,-8,1,6,,3,
+Kungsgatan,inner/v199_198,inner/v198_22,-21,6,5,,4,
+Kungsgatan,inner/v199_23,inner/v23_90,6,9,5,,3,
+Västra Torggatan,inner/v19_20,inner/v20_21,123,4,4,,7,sväng
+Västra Torggatan,inner/v19_21,inner/v21_82,-2,1,1,1.0,87,
+Sandbäcksgatan,inner/v1_0,inner/v0_83,-5,-3,9,,3,färg
+Sandbäcksgatan,inner/v1_2,inner/v2_3,0,-15,2,,3,
+Västra bron,inner/v200_201,inner/v201_86,0,-14,3,,4,
+Västra bron,inner/v200_87,inner/v87_154,-31,-14,2,,0,
+Västra bron,inner/v201_200,inner/v200_87,-4,0,6,,4,
+Västra bron,inner/v201_86,inner/v86_85,-3,22,3,,0,ljus
+Innerstaden,inner/v202_203,inner/v203_52,-9,3,2,0.999,336,
+Innerstaden,inner/v202_68,inner/v68_85,57,-8,5,,4,sväng
+Innerstaden,inner/v203_202,inner/v202_68,0,-2,1,1.0,371,
+Innerstaden,inner/v203_206,inner/v206_205,0,1,3,1.0,311,
+Våxnäsgatan,inner/v203_52,inner/v52_0,-88,17,10,,3,sväng+färg
+Innerstaden,inner/v205_206,inner/v206_203,0,5,3,,6,
+Innerstaden,inner/v206_203,inner/v203_52,82,-5,9,,0,sväng+färg
+Innerstaden,inner/v206_205,inner/v205_204,0,-3,3,1.0,210,
+Tingvallabron,inner/v207_190,inner/v190_189,1,7,3,,3,
+Tingvallabron,inner/v207_208,inner/v208_209,0,-6,2,,3,
+Tingvallabron,inner/v208_207,inner/v207_190,0,13,7,,6,
+Tingvallabron,inner/v208_209,inner/v209_210,0,35,7,,3,ljus
+Tingvallabron,inner/v209_208,inner/v208_207,0,13,3,,3,
+Tingvallabron,inner/v209_210,inner/v210_211,0,-7,7,,2,
+Västra Torggatan,inner/v20_19,inner/v19_21,-115,-2,1,,3,sväng
+Västra Torggatan,inner/v20_21,inner/v21_82,-60,-7,2,,5,sväng
+Tingvallabron,inner/v210_209,inner/v209_208,0,-12,2,,0,
+Tingvallabron,inner/v210_211,inner/v211_212,10,-9,3,,3,
+Tingvallabron,inner/v211_210,inner/v210_209,0,13,5,,4,
+Tingvallabron,inner/v211_212,inner/v212_308,-17,-16,2,,3,
+Tingvallabron,inner/v212_211,inner/v211_210,-10,-16,2,,0,
+Brogatan,inner/v212_308,inner/v308_95,7,20,3,,6,ljus
+Norra Strandpromenaden,inner/v212_51,inner/v51_50,-11,-25,3,1.001,37,ljus
+Eneströmsgatan,inner/v213_112,inner/v112_298,0,-1,1,0.999,120,
+Eneströmsgatan,inner/v213_148,inner/v148_216,-78,-4,2,,3,sväng
+Kungsgatan,inner/v214_125,inner/v125_124,116,-25,2,,0,sväng+ljus
+Kungsgatan,inner/v214_215,inner/v215_216,0,3,0,,3,
+Kungsgatan,inner/v215_214,inner/v214_125,0,15,3,,3,
+Kungsgatan,inner/v215_216,inner/v216_148,7,-6,1,,75,
+Kungsgatan,inner/v216_148,inner/v148_149,-16,9,2,0.874,11,krympning
+Kungsgatan,inner/v216_215,inner/v215_214,0,-5,4,,3,
+Herrgårdsgatan,inner/v217_164,inner/v164_292,-1,8,6,,2,
+Herrgårdsgatan,inner/v217_218,inner/v218_219,0,3,3,,3,
+Herrgårdsgatan,inner/v218_217,inner/v217_164,0,-34,13,,3,ljus+färg
+Herrgårdsgatan,inner/v218_219,inner/v219_220,0,-13,12,,3,färg
+Herrgårdsgatan,inner/v219_218,inner/v218_217,0,28,12,,3,ljus+färg
+Herrgårdsgatan,inner/v219_220,inner/v220_221,0,-7,10,,5,färg
+Västra Torggatan,inner/v21_19,inner/v19_20,115,-2,5,,0,sväng
+Västra Torggatan,inner/v21_20,inner/v20_19,-123,-4,2,,3,sväng
+Västra Torggatan,inner/v21_82,inner/v82_81,0,-2,2,1.001,57,
+Herrgårdsgatan,inner/v220_219,inner/v219_218,0,-1,8,,4,färg
+Herrgårdsgatan,inner/v220_221,inner/v221_222,0,38,2,,4,ljus
+Herrgårdsgatan,inner/v221_220,inner/v220_219,0,-2,7,,4,
+Herrgårdsgatan,inner/v221_222,inner/v222_283,0,-6,2,,4,
+Herrgårdsgatan,inner/v222_221,inner/v221_220,0,-32,3,,0,ljus
+Västra Torggatan,inner/v222_275,inner/v275_274,0,-7,7,,3,
+Herrgårdsgatan,inner/v222_283,inner/v283_282,0,-11,4,,3,
+Västra Torggatan,inner/v222_284,inner/v284_285,0,-1,1,1.001,453,
+Västra Torggatan,inner/v223_64,inner/v64_63,0,4,4,,3,
+Västra Torggatan,inner/v223_90,inner/v90_272,-1,0,4,,0,
+Järnvägsgatan,inner/v224_197,inner/v197_255,-90,20,10,,3,sväng+ljus+färg
+Järnvägsgatan,inner/v224_225,inner/v225_329,1,-1,4,,8,
+Järnvägsgatan,inner/v225_224,inner/v224_197,-2,-14,6,0.948,34,krympning
+Järnvägsgatan,inner/v225_329,inner/v329_328,0,5,1,1.0,180,
+Drottninggatan,inner/v226_227,inner/v227_228,0,0,4,,3,
+Drottninggatan,inner/v226_58,inner/v58_57,0,19,3,,5,ljus
+Drottninggatan,inner/v227_226,inner/v226_58,0,12,3,,4,
+Drottninggatan,inner/v227_228,inner/v228_229,0,14,2,,3,
+Drottninggatan,inner/v228_227,inner/v227_226,0,-16,4,,3,
+Drottninggatan,inner/v228_229,inner/v229_181,9,10,2,,6,
+Drottninggatan,inner/v229_181,inner/v181_230,-23,-9,1,,3,
+Drottninggatan,inner/v229_228,inner/v228_227,0,-10,4,,4,
+Kungsgatan,inner/v22_198,inner/v198_199,21,-6,10,,5,färg
+Kungsgatan,inner/v22_25,inner/v25_24,-10,-3,2,,8,
+Museigatan,inner/v22_26,inner/v26_27,-11,5,1,0.958,25,krympning
+Kungsgatan,inner/v22_303,inner/v303_26,-109,-7,5,,4,sväng
+Kungsgatan,inner/v22_87,inner/v87_200,-64,-8,5,,5,sväng
+Drottninggatan,inner/v230_181,inner/v181_229,23,-13,2,,3,
+Drottninggatan,inner/v230_231,inner/v231_232,0,-11,0,,3,
+Drottninggatan,inner/v231_230,inner/v230_181,-14,15,1,,4,
+Drottninggatan,inner/v231_232,inner/v232_233,0,12,4,,2,
+Drottninggatan,inner/v232_231,inner/v231_230,0,17,4,,6,
+Drottninggatan,inner/v232_233,inner/v233_234,0,2,8,,4,färg
+Drottninggatan,inner/v233_232,inner/v232_231,0,-18,4,,3,ljus
+Drottninggatan,inner/v233_234,inner/v234_235,0,-18,5,,3,ljus
+Drottninggatan,inner/v234_233,inner/v233_232,0,17,4,,4,
+Tingvallagatan,inner/v236_237,inner/v237_238,-11,-11,3,,4,
+Tingvallagatan,inner/v236_267,inner/v267_268,0,-4,4,,4,
+Tingvallagatan,inner/v237_236,inner/v236_267,-11,-6,5,,5,
+Tingvallagatan,inner/v237_238,inner/v238_239,0,-5,6,,4,
+Tingvallagatan,inner/v238_237,inner/v237_236,11,-2,4,,7,
+Tingvallagatan,inner/v238_239,inner/v239_171,16,-1,4,,3,
+Tingvallagatan,inner/v239_171,inner/v171_170,74,0,4,,0,sväng
+Tingvallagatan,inner/v239_238,inner/v238_237,0,11,1,0.999,230,
+Tingvallagatan,inner/v239_88,inner/v88_89,23,5,2,,7,
+Kungsgatan,inner/v23_199,inner/v199_198,0,2,2,1.002,50,
+Kungsgatan,inner/v23_24,inner/v24_25,52,-9,6,,3,sväng
+Kungsgatan,inner/v23_90,inner/v90_91,-11,14,1,,5,
+Tingvallagatan,inner/v240_108,inner/v108_140,0,17,3,,5,
+Tingvallagatan,inner/v240_237,inner/v237_238,16,-4,1,,4,
+Tingvallagatan,inner/v241_242,inner/v242_243,11,-10,0,0.994,18,
+Tingvallagatan,inner/v241_89,inner/v89_88,12,-11,1,,3,
+Tingvallagatan,inner/v242_241,inner/v241_89,-12,-9,5,,4,
+Tingvallagatan,inner/v242_243,inner/v243_301,-10,4,1,1.0,191,
+Tingvallagatan,inner/v243_242,inner/v242_241,-11,9,1,,3,
+Tingvallagatan,inner/v243_301,inner/v301_302,0,10,2,,5,
+Hamngatan,inner/v244_133,inner/v133_252,0,2,3,,3,
+Hamngatan,inner/v244_245,inner/v245_246,0,13,2,,7,
+Hamngatan,inner/v245_244,inner/v244_133,0,-9,2,,0,
+Hamngatan,inner/v245_246,inner/v246_247,0,-4,6,,5,
+Hamngatan,inner/v246_245,inner/v245_244,0,8,1,1.073,12,
+Hamngatan,inner/v246_247,inner/v247_197,5,0,6,,7,
+Hamngatan,inner/v247_197,inner/v197_255,-8,8,2,,4,
+Hamngatan,inner/v247_246,inner/v246_245,0,3,2,,5,
+Östra Torggatan,inner/v248_134,inner/v134_135,55,5,6,,3,sväng
+Hamngatan,inner/v248_249,inner/v249_250,1,21,3,,5,ljus
+Hamngatan,inner/v248_296,inner/v296_129,3,-7,1,,3,
+Hamngatan,inner/v249_248,inner/v248_296,-3,-6,2,,2,
+Hamngatan,inner/v249_250,inner/v250_251,0,-11,4,,4,
+Kungsgatan,inner/v24_23,inner/v23_90,58,2,7,,3,sväng
+Kungsgatan,inner/v24_25,inner/v25_22,10,0,1,,11,
+Hamngatan,inner/v250_249,inner/v249_248,-1,4,2,,4,
+Hamngatan,inner/v250_251,inner/v251_252,0,18,5,,5,ljus
+Hamngatan,inner/v251_250,inner/v250_249,0,13,1,,4,
+Hamngatan,inner/v251_252,inner/v252_133,0,-13,4,,5,
+Hamngatan,inner/v252_133,inner/v133_244,0,14,6,,5,
+Hamngatan,inner/v252_251,inner/v251_250,0,-7,1,,19,
+Tingvallarondellen,inner/v253_18,inner/v18_295,6,-9,6,,5,
+Östra Torggatan,inner/v253_186,inner/v186_187,-11,-18,3,,3,ljus
+Hamngatan,inner/v254_197,inner/v197_247,20,-18,3,,7,ljus
+Hamngatan,inner/v254_255,inner/v255_256,-14,6,3,,14,
+Vikenpassagen,inner/v255_131,inner/v131_130,70,-12,4,,7,sväng
+Hamngatan,inner/v255_197,inner/v197_247,8,-5,1,,7,
+Hamngatan,inner/v255_254,inner/v254_197,-23,1,1,1.334,20,
+Hamngatan,inner/v255_256,inner/v256_257,-3,-21,6,,6,ljus
+Hamngatan,inner/v256_255,inner/v255_197,3,5,2,1.008,26,
+Hamngatan,inner/v256_257,inner/v257_258,15,17,6,,6,
+Hamngatan,inner/v257_256,inner/v256_255,3,-6,2,0.925,61,krympning
+Hamngatan,inner/v257_258,inner/v258_259,-4,-9,2,1.001,138,
+Hamngatan,inner/v257_323,inner/v323_322,-81,-21,2,,3,sväng+ljus
+Hamngatan,inner/v258_257,inner/v257_256,-15,10,1,,4,
+Kungsgatan,inner/v25_22,inner/v22_87,-1,3,0,,3,
+Kungsgatan,inner/v25_24,inner/v24_23,-52,0,9,,4,sväng+färg
+Sandgrundsgatan,inner/v260_139,inner/v139_138,2,-20,5,,3,ljus
+Museigatan,inner/v260_261,inner/v261_262,5,-19,9,,5,ljus+färg
+Museigatan,inner/v260_307,inner/v307_261,89,9,4,,4,sväng
+Sandgrundsgatan,inner/v261_139,inner/v139_138,-58,18,3,,3,sväng+ljus
+Museigatan,inner/v261_260,inner/v260_139,-104,8,6,,3,sväng
+Museigatan,inner/v261_262,inner/v262_263,-1,12,6,,5,
+Museigatan,inner/v261_307,inner/v307_260,-89,-12,2,,6,sväng
+Museigatan,inner/v262_261,inner/v261_260,-5,8,5,,12,
+Museigatan,inner/v262_263,inner/v263_264,0,-5,3,1.0,30,
+Museigatan,inner/v263_262,inner/v262_261,1,14,5,,5,
+Museigatan,inner/v263_264,inner/v264_265,9,0,2,0.972,128,
+Museigatan,inner/v264_263,inner/v263_262,0,-14,7,,3,
+Museigatan,inner/v264_265,inner/v265_266,-14,9,5,,5,
+Museigatan,inner/v265_264,inner/v264_263,-9,12,6,,4,
+Museigatan,inner/v265_266,inner/v266_29,-6,-22,6,,4,ljus
+Museigatan,inner/v266_265,inner/v265_264,14,-18,5,,3,ljus
+Museigatan,inner/v266_29,inner/v29_28,-19,6,8,,5,färg
+Tingvallagatan,inner/v267_236,inner/v236_237,11,21,9,,6,ljus+färg
+Tingvallagatan,inner/v267_268,inner/v268_141,-15,7,5,,4,
+Tingvallagatan,inner/v268_141,inner/v141_111,29,7,7,,4,
+Tingvallagatan,inner/v268_267,inner/v267_236,0,-8,6,,4,
+Bjurbäcksgatan,inner/v269_270,inner/v270_271,8,1,2,,6,
+Bjurbäcksgatan,inner/v269_99,inner/v99_98,-2,-19,2,,4,ljus
+Museigatan,inner/v26_22,inner/v22_198,72,12,9,,3,sväng+färg
+Museigatan,inner/v26_27,inner/v27_28,3,10,2,1.064,12,
+Museigatan,inner/v26_303,inner/v303_22,109,5,7,,6,sväng
+Bjurbäcksgatan,inner/v270_269,inner/v269_99,-1,16,1,,4,
+Västra Torggatan,inner/v272_273,inner/v273_274,0,-15,6,,5,
+Västra Torggatan,inner/v272_90,inner/v90_223,1,3,3,,4,
+Västra Torggatan,inner/v273_272,inner/v272_90,0,8,4,,3,
+Västra Torggatan,inner/v273_274,inner/v274_275,0,9,3,,4,
+Västra Torggatan,inner/v274_273,inner/v273_272,0,2,1,1.002,36,
+Västra Torggatan,inner/v274_275,inner/v275_222,0,3,4,,4,
+Västra Torggatan,inner/v275_222,inner/v222_284,1,-8,1,0.998,250,
+Västra Torggatan,inner/v275_274,inner/v274_273,0,-4,3,1.01,12,
+Älvgatan,inner/v276_142,inner/v142_158,-10,6,4,,7,
+Älvgatan,inner/v276_277,inner/v277_278,0,5,1,1.002,116,
+Älvgatan,inner/v277_276,inner/v276_142,8,-2,4,,3,
+Älvgatan,inner/v277_278,inner/v278_279,0,3,4,1.012,33,
+Älvgatan,inner/v278_277,inner/v277_276,0,3,9,,4,färg
+Älvgatan,inner/v278_279,inner/v279_280,0,-1,1,1.24,40,
+Älvgatan,inner/v279_278,inner/v278_277,0,5,1,1.0,529,
+Museigatan,inner/v27_26,inner/v26_22,11,-11,2,,6,
+Museigatan,inner/v27_28,inner/v28_29,-5,5,4,0.999,146,
+Tullhusgatan,inner/v281_1000,inner/v1000_1001,6,-5,4,,4,
+Tullhusgatan,inner/v281_129,inner/v129_128,-70,-7,1,,0,sväng
+Herrgårdsgatan,inner/v282_283,inner/v283_222,0,8,5,,11,
+Herrgårdsgatan,inner/v282_29,inner/v29_28,74,-18,1,,3,sväng+ljus
+Herrgårdsgatan,inner/v283_222,inner/v222_221,0,5,1,,6,
+Herrgårdsgatan,inner/v283_282,inner/v282_29,0,8,3,,3,
+Västra Torggatan,inner/v284_222,inner/v222_275,-1,16,4,,2,
+Västra Torggatan,inner/v284_285,inner/v285_286,0,10,2,,3,
+Västra Torggatan,inner/v285_284,inner/v284_222,0,0,6,0.999,166,
+Västra Torggatan,inner/v285_286,inner/v286_13,0,15,3,1.0,485,
+Västra Torggatan,inner/v286_13,inner/v13_77,1,-26,9,,6,ljus+färg
+Västra Torggatan,inner/v286_285,inner/v285_284,0,-19,7,,3,ljus
+Herrgårdsgatan,inner/v287_119,inner/v119_120,-60,-18,3,,3,sväng+ljus
+Herrgårdsgatan,inner/v287_288,inner/v288_289,0,-6,2,,4,
+Herrgårdsgatan,inner/v288_287,inner/v287_119,2,-3,2,1.001,14,
+Herrgårdsgatan,inner/v288_289,inner/v289_147,0,1,2,1.0,355,
+Herrgårdsgatan,inner/v289_147,inner/v147_290,-1,5,7,0.999,29,
+Herrgårdsgatan,inner/v289_288,inner/v288_287,0,3,5,,4,
+Museigatan,inner/v28_27,inner/v27_26,-3,8,4,1.0,135,
+Museigatan,inner/v28_29,inner/v29_266,19,3,2,1.0,146,
+Herrgårdsgatan,inner/v290_147,inner/v147_289,1,1,1,1.009,16,
+Herrgårdsgatan,inner/v290_41,inner/v41_291,1,4,4,1.001,147,
+Herrgårdsgatan,inner/v291_36,inner/v36_292,-2,-3,1,,3,
+Herrgårdsgatan,inner/v291_41,inner/v41_290,-1,0,1,0.989,114,
+Herrgårdsgatan,inner/v292_164,inner/v164_217,1,1,2,,84,
+Herrgårdsgatan,inner/v292_36,inner/v36_291,2,11,10,,2,färg
+Östra Torggatan,inner/v293_164,inner/v164_163,0,-4,4,1.027,9,
+Östra Torggatan,inner/v293_294,inner/v294_295,0,1,4,0.999,96,
+Östra Torggatan,inner/v294_293,inner/v293_164,0,-1,5,,6,
+Östra Torggatan,inner/v294_295,inner/v295_18,1,9,3,1.0,173,
+Östra Torggatan,inner/v295_18,inner/v18_253,-6,7,5,1.0,132,
+Östra Torggatan,inner/v295_294,inner/v294_293,0,6,7,,3,
+Hamngatan,inner/v296_129,inner/v129_128,10,-4,2,,4,
+Östra Torggatan,inner/v296_134,inner/v134_135,-44,2,6,,3,sväng
+Hamngatan,inner/v296_248,inner/v248_249,3,-19,1,,2,ljus
+Hamngatan,inner/v296_297,inner/v297_129,9,12,4,,6,
+Hamngatan,inner/v297_129,inner/v129_128,6,-16,8,,11,färg
+Hamngatan,inner/v297_296,inner/v296_248,3,-22,3,,2,ljus
+Eneströmsgatan,inner/v298_112,inner/v112_213,0,3,1,,7,
+Eneströmsgatan,inner/v298_299,inner/v299_300,-1,2,4,,8,
+Eneströmsgatan,inner/v299_298,inner/v298_112,-3,0,1,1.001,83,
+Eneströmsgatan,inner/v299_300,inner/v300_311,-4,-12,5,,15,
+Museigatan,inner/v29_266,inner/v266_265,6,-4,3,0.983,37,
+Museigatan,inner/v29_28,inner/v28_27,5,8,0,0.997,97,
+Herrgårdsgatan,inner/v29_282,inner/v282_283,0,-3,1,0.995,19,
+Sandbäcksgatan,inner/v2_1,inner/v1_0,0,-5,11,,5,färg
+Sandbäcksgatan,inner/v2_3,inner/v3_4,0,4,0,,5,
+Eneströmsgatan,inner/v300_299,inner/v299_298,1,-4,5,1.135,69,
+Eneströmsgatan,inner/v300_311,inner/v311_312,0,14,10,,3,färg
+Karlbergsgatan,inner/v300_313,inner/v313_314,0,3,2,,4,
+Tingvallagatan,inner/v301_243,inner/v243_242,10,10,3,,3,
+Tingvallagatan,inner/v301_302,inner/v302_64,9,-1,3,,2,
+Tingvallagatan,inner/v302_301,inner/v301_243,0,0,0,,6,
+Tingvallagatan,inner/v302_64,inner/v64_155,-16,2,4,,2,
+Kungsgatan,inner/v303_22,inner/v22_198,8,0,1,,3,
+Museigatan,inner/v303_26,inner/v26_27,34,4,1,,3,
+Museigatan,inner/v307_260,inner/v260_139,-48,22,5,,4,sväng+ljus
+Museigatan,inner/v307_261,inner/v261_262,-29,-14,1,,5,
+Brogatan,inner/v308_212,inner/v212_211,17,-4,4,,6,
+Brogatan,inner/v308_95,inner/v95_96,-86,-1,2,,3,sväng
+Västra Torggatan,inner/v309_132,inner/v132_133,0,-4,5,1.001,256,
+Västra Torggatan,inner/v309_310,inner/v310_58,5,1,3,,4,
+Kungsgatan,inner/v30_31,inner/v31_32,113,1,4,,5,sväng
+Kungsgatan,inner/v30_32,inner/v32_31,-97,21,7,,5,sväng+ljus
+Västra Kyrkogatan,inner/v30_33,inner/v33_34,-2,0,4,1.876,74,
+Kungsgatan,inner/v30_37,inner/v37_38,17,-5,2,,6,
+Västra Torggatan,inner/v310_309,inner/v309_132,2,-8,2,1.0,130,
+Västra Torggatan,inner/v310_58,inner/v58_59,-18,2,1,,3,
+Eneströmsgatan,inner/v311_300,inner/v300_299,4,6,4,1.0,80,
+Eneströmsgatan,inner/v311_312,inner/v312_172,3,-16,8,,3,färg
+Eneströmsgatan,inner/v312_172,inner/v172_72,54,27,10,,6,sväng+ljus+färg
+Eneströmsgatan,inner/v312_311,inner/v311_300,0,-1,2,1.004,84,
+Karlbergsgatan,inner/v313_300,inner/v300_316,1,5,3,1.003,27,
+Karlbergsgatan,inner/v313_314,inner/v314_315,0,15,1,,4,
+Karlbergsgatan,inner/v314_313,inner/v313_300,0,-12,4,1.002,10,
+Karlbergsgatan,inner/v314_315,inner/v315_110,11,-10,1,,4,
+Karlbergsgatan,inner/v315_110,inner/v110_325,78,6,2,,2,sväng
+Karlbergsgatan,inner/v315_314,inner/v314_313,0,1,1,0.993,52,
+Södra Kyrkogatan,inner/v317_176,inner/v176_325,0,-15,2,,0,
+Södra Kyrkogatan,inner/v317_318,inner/v318_319,0,-8,2,1.04,22,
+Södra Kyrkogatan,inner/v318_317,inner/v317_176,0,4,1,,3,
+Södra Kyrkogatan,inner/v318_319,inner/v319_324,0,6,1,2.033,61,
+Södra Kyrkogatan,inner/v319_318,inner/v318_317,0,-7,2,,6,
+Kungsgatan,inner/v31_30,inner/v30_37,-8,12,0,,69,
+Kungsgatan,inner/v31_32,inner/v32_30,97,4,6,,3,sväng
+Innerstaden,inner/v321_322,inner/v322_323,31,4,0,,3,
+Innerstaden,inner/v322_321,inner/v321_320,18,-6,2,,6,
+Innerstaden,inner/v322_323,inner/v323_257,81,-5,1,,6,sväng
+Hamngatan,inner/v323_257,inner/v257_258,75,10,4,,3,sväng
+Innerstaden,inner/v323_322,inner/v322_321,-31,13,2,,3,
+Södra Kyrkogatan,inner/v324_319,inner/v319_318,0,-3,1,,7,
+Södra Kyrkogatan,inner/v325_110,inner/v110_109,1,2,5,,3,
+Södra Kyrkogatan,inner/v325_176,inner/v176_317,0,-12,4,,7,
+Östra Torggatan,inner/v326_327,inner/v327_135,-3,-6,2,1.001,107,
+Östra Torggatan,inner/v326_53,inner/v53_167,-11,10,5,,2,
+Östra Torggatan,inner/v327_135,inner/v135_134,2,-1,3,1.0,43,
+Östra Torggatan,inner/v327_326,inner/v326_53,7,-6,5,,3,
+Järnvägsgatan,inner/v328_181,inner/v181_182,-1,7,1,,4,
+Järnvägsgatan,inner/v328_329,inner/v329_225,0,2,1,,4,
+Järnvägsgatan,inner/v329_225,inner/v225_224,-1,0,7,,2,
+Järnvägsgatan,inner/v329_328,inner/v328_181,0,0,2,1.377,42,
+Kungsgatan,inner/v32_30,inner/v30_37,-37,1,4,,5,sväng
+Kungsgatan,inner/v32_31,inner/v31_30,-113,-15,6,,4,sväng
+Västra Kyrkogatan,inner/v33_30,inner/v30_32,-71,-12,4,,4,sväng
+Västra Kyrkogatan,inner/v33_34,inner/v34_35,0,-1,3,1.099,118,
+Västra Kyrkogatan,inner/v34_33,inner/v33_30,2,-15,1,,3,
+Västra Kyrkogatan,inner/v34_35,inner/v35_36,0,-1,5,,3,
+Västra Kyrkogatan,inner/v35_34,inner/v34_33,0,3,4,,4,
+Västra Kyrkogatan,inner/v35_36,inner/v36_292,89,-6,5,,13,sväng
+Herrgårdsgatan,inner/v36_291,inner/v291_41,0,-3,4,0.998,92,
+Herrgårdsgatan,inner/v36_292,inner/v292_164,0,-3,10,,5,färg
+Västra Kyrkogatan,inner/v36_35,inner/v35_34,0,9,5,,4,
+Kungsgatan,inner/v37_30,inner/v30_31,8,-4,1,1.495,9,
+Kungsgatan,inner/v37_38,inner/v38_39,-6,7,2,,4,
+Kungsgatan,inner/v38_37,inner/v37_30,-17,-3,4,,3,
+Kungsgatan,inner/v38_39,inner/v39_40,-2,1,1,1.0,557,
+Kungsgatan,inner/v39_38,inner/v38_37,6,-8,3,,6,
+Kungsgatan,inner/v39_40,inner/v40_149,1,-3,2,,5,
+Sandbäcksgatan,inner/v3_2,inner/v2_1,0,7,9,,3,färg
+Sandbäcksgatan,inner/v3_4,inner/v4_5,-2,-9,2,,6,
+Östra Kyrkogatan,inner/v40_143,inner/v143_144,-6,-12,4,,6,
+Kungsgatan,inner/v40_149,inner/v149_148,-2,3,3,,2,
+Kungsgatan,inner/v40_39,inner/v39_38,2,6,2,1.006,145,
+Herrgårdsgatan,inner/v41_290,inner/v290_147,0,-16,2,1.001,10,
+Herrgårdsgatan,inner/v41_291,inner/v291_36,0,13,7,,4,
+Norra Kyrkogatan,inner/v41_42,inner/v42_43,0,-2,5,,3,
+Norra Kyrkogatan,inner/v42_41,inner/v41_291,-88,-23,4,,2,sväng+ljus
+Norra Kyrkogatan,inner/v42_43,inner/v43_44,0,2,5,,5,
+Norra Kyrkogatan,inner/v43_42,inner/v42_41,0,1,2,0.999,210,
+Norra Kyrkogatan,inner/v43_44,inner/v44_45,0,6,6,,2,
+Norra Kyrkogatan,inner/v44_43,inner/v43_42,0,9,3,,3,
+Norra Kyrkogatan,inner/v44_45,inner/v45_113,-85,-17,4,,2,sväng
+Norra Strandgatan,inner/v45_113,inner/v113_114,-12,9,4,1.016,80,
+Norra Strandgatan,inner/v45_153,inner/v153_152,-1,10,2,0.999,208,
+Norra Kyrkogatan,inner/v45_44,inner/v44_43,0,1,4,,5,
+Sandgrundsbron,inner/v46_192,inner/v192_193,0,9,5,,5,
+Norra Strandpromenaden,inner/v46_47,inner/v47_48,2,8,1,,6,
+Norra Strandpromenaden,inner/v47_46,inner/v46_192,87,-29,9,,0,sväng+ljus+färg
+Norra Strandpromenaden,inner/v47_48,inner/v48_49,4,-7,1,,3,
+Norra Strandpromenaden,inner/v48_47,inner/v47_46,-2,-1,6,,4,
+Norra Strandpromenaden,inner/v48_49,inner/v49_50,2,13,3,,4,
+Norra Strandpromenaden,inner/v49_48,inner/v48_47,-4,7,6,,3,
+Norra Strandpromenaden,inner/v49_50,inner/v50_51,-5,13,3,,0,
+Sandbäcksgatan,inner/v4_3,inner/v3_2,0,-4,6,,3,
+Sandbäcksgatan,inner/v4_5,inner/v5_6,0,15,2,,7,
+Norra Strandpromenaden,inner/v50_49,inner/v49_48,-2,16,6,,5,
+Norra Strandpromenaden,inner/v50_51,inner/v51_212,11,-18,1,,3,ljus
+Norra Strandpromenaden,inner/v51_212,inner/v212_211,-77,14,1,,0,sväng
+Norra Strandpromenaden,inner/v51_50,inner/v50_49,5,6,4,,3,
+Våxnäsgatan,inner/v52_0,inner/v0_83,-86,-13,8,,5,sväng+färg
+Våxnäsgatan,inner/v52_203,inner/v203_202,9,3,3,0.999,85,
+Östra Torggatan,inner/v53_167,inner/v167_168,5,-18,6,,5,ljus
+Drottninggatan,inner/v53_179,inner/v179_178,-1,5,4,,5,
+Östra Torggatan,inner/v53_326,inner/v326_327,-7,6,2,,6,
+Drottninggatan,inner/v53_54,inner/v54_55,3,-4,5,,3,
+Drottninggatan,inner/v54_53,inner/v53_179,4,8,5,,3,
+Drottninggatan,inner/v54_55,inner/v55_56,1,6,7,,3,
+Drottninggatan,inner/v55_54,inner/v54_53,-3,-7,3,,4,
+Drottninggatan,inner/v55_56,inner/v56_57,-1,0,3,0.998,36,
+Drottninggatan,inner/v56_55,inner/v55_54,-1,-2,2,0.908,14,krympning
+Drottninggatan,inner/v56_57,inner/v57_58,0,9,4,,10,
+Drottninggatan,inner/v57_56,inner/v56_55,1,-4,3,,4,
+Drottninggatan,inner/v57_58,inner/v58_226,0,-11,7,0.999,358,
+Drottninggatan,inner/v58_226,inner/v226_227,0,-3,1,0.99,25,
+Västra Torggatan,inner/v58_310,inner/v310_309,-5,1,2,1.0,189,
+Drottninggatan,inner/v58_57,inner/v57_56,0,-17,3,,0,
+Västra Torggatan,inner/v58_59,inner/v59_60,13,8,1,,4,
+Västra Torggatan,inner/v59_58,inner/v58_310,18,9,1,1.014,13,
+Västra Torggatan,inner/v59_60,inner/v60_61,0,2,1,,6,
+Sandbäcksgatan,inner/v5_4,inner/v4_3,2,6,8,,4,färg
+Sandbäcksgatan,inner/v5_6,inner/v6_7,0,-8,10,,3,färg
+Västra Torggatan,inner/v60_59,inner/v59_58,-13,-8,1,0.997,59,
+Västra Torggatan,inner/v60_61,inner/v61_62,0,-1,1,1.0,167,
+Västra Torggatan,inner/v61_60,inner/v60_59,0,0,3,,3,
+Västra Torggatan,inner/v61_62,inner/v62_63,0,0,2,1.001,290,
+Västra Torggatan,inner/v62_61,inner/v61_60,0,6,4,,2,
+Västra Torggatan,inner/v62_63,inner/v63_64,0,0,3,0.966,14,
+Västra Torggatan,inner/v63_62,inner/v62_61,0,3,0,0.997,49,
+Västra Torggatan,inner/v63_64,inner/v64_223,0,-4,1,1.002,58,
+Tingvallagatan,inner/v64_155,inner/v155_156,6,-4,0,,5,
+Västra Torggatan,inner/v64_223,inner/v223_90,0,-10,3,0.998,25,
+Tingvallagatan,inner/v64_302,inner/v302_301,-9,-11,6,,3,
+Västra Torggatan,inner/v64_63,inner/v63_62,0,-1,1,1.003,46,
+Innerstaden,inner/v66_67,inner/v67_68,0,7,1,1.0,507,
+Innerstaden,inner/v67_66,inner/v66_65,0,2,3,,2,
+Innerstaden,inner/v67_68,inner/v68_85,-32,-11,3,,6,
+Innerstaden,inner/v68_202,inner/v202_203,0,0,1,,3,
+Innerstaden,inner/v68_67,inner/v67_66,0,7,2,1.0,231,
+Sandbäcksgatan,inner/v68_85,inner/v85_86,-40,0,11,,3,sväng+färg
+Bilanrondellen,inner/v69_70,inner/v70_71,84,-17,4,,0,sväng
+Bilanrondellen,inner/v69_72,inner/v72_172,3,-2,2,,8,
+Hamngatan,inner/v69_73,inner/v73_74,21,5,2,0.92,12,krympning
+Sandbäcksgatan,inner/v6_5,inner/v5_4,0,-4,5,0.893,8,krympning
+Sandbäcksgatan,inner/v6_7,inner/v7_8,0,8,1,,4,
+Bilanrondellen,inner/v70_69,inner/v69_73,-34,1,4,1.851,26,
+Bilanrondellen,inner/v70_71,inner/v71_191,18,-8,1,,0,
+Drottninggatan,inner/v71_191,inner/v191_172,14,3,4,,4,
+Bilanrondellen,inner/v71_70,inner/v70_69,-84,4,3,,3,sväng
+Bilanrondellen,inner/v71_72,inner/v72_73,27,-27,6,1.258,96,ljus
+Drottninggatan,inner/v72_172,inner/v172_173,41,0,3,,3,sväng
+Drottninggatan,inner/v72_172,kedja/v172_173,41,3,1,,3,sväng
+Bilanrondellen,inner/v72_69,inner/v69_70,98,8,3,,3,sväng
+Bilanrondellen,inner/v72_71,inner/v71_70,-82,-9,2,,3,sväng
+Hamngatan,inner/v72_73,inner/v73_74,-26,22,8,,4,ljus+färg
+Hamngatan,inner/v73_69,inner/v69_70,34,19,7,,4,ljus
+Hamngatan,inner/v73_72,inner/v72_71,-27,-3,0,,3,
+Hamngatan,inner/v73_74,inner/v74_75,-10,9,2,1.287,62,
+Hamngatan,inner/v74_73,inner/v73_69,-21,8,7,,3,
+Hamngatan,inner/v74_75,inner/v75_180,-2,6,3,,4,
+Hamngatan,inner/v75_180,inner/v180_126,-16,7,4,,6,
+Hamngatan,inner/v75_74,inner/v74_73,10,6,5,0.999,35,
+Västra Torggatan,inner/v77_13,inner/v13_286,-1,-5,1,1.0,188,
+Västra Torggatan,inner/v77_78,inner/v78_79,-2,1,2,1.026,69,
+Sandgrundsgatan,inner/v78_136,inner/v136_137,0,4,3,,17,
+Västra Torggatan,inner/v78_77,inner/v77_13,0,8,1,1.0,45,
+Västra Torggatan,inner/v78_79,inner/v79_80,1,10,3,0.998,31,
+Västra Torggatan,inner/v79_78,inner/v78_77,2,-10,0,1.001,407,
+Västra Torggatan,inner/v79_80,inner/v80_81,0,-21,2,,5,ljus
+Sandbäcksgatan,inner/v7_6,inner/v6_5,0,1,4,0.712,92,krympning
+Sandbäcksgatan,inner/v7_8,inner/v8_9,0,-15,7,,3,
+Västra Torggatan,inner/v80_79,inner/v79_78,-1,0,2,,9,
+Västra Torggatan,inner/v80_81,inner/v81_82,0,-10,1,,5,
+Västra Torggatan,inner/v81_80,inner/v80_79,0,0,7,,3,
+Västra Torggatan,inner/v81_82,inner/v82_21,0,-8,5,,22,
+Västra Torggatan,inner/v82_21,inner/v21_19,2,14,5,,5,
+Västra Torggatan,inner/v82_81,inner/v81_80,0,1,2,1.0,102,
+Sandbäcksgatan,inner/v83_0,inner/v0_1,5,-15,4,,4,
+Sandbäcksgatan,inner/v83_84,inner/v84_85,-3,0,5,,6,
+Sandbäcksgatan,inner/v84_83,inner/v83_0,3,14,3,,6,
+Sandbäcksgatan,inner/v84_85,inner/v85_86,25,-1,8,,4,färg
+Sandbäcksgatan,inner/v85_68,inner/v68_67,32,9,7,,4,
+Sandbäcksgatan,inner/v85_84,inner/v84_83,3,-5,9,,2,färg
+Sandbäcksgatan,inner/v85_86,inner/v86_201,3,13,3,0.991,36,
+Västra bron,inner/v86_201,inner/v201_200,0,0,0,1.189,396,
+Sandbäcksgatan,inner/v86_85,inner/v85_84,-25,-3,3,,9,
+Järnvägsgatan,inner/v87_154,inner/v154_142,-9,1,2,1.009,62,
+Västra bron,inner/v87_200,inner/v200_201,4,5,4,,6,
+Kungsgatan,inner/v87_22,inner/v22_25,1,8,1,,3,
+Östra Torggatan,inner/v88_166,inner/v166_165,0,-2,1,,7,
+Tingvallagatan,inner/v88_171,inner/v171_170,-2,9,6,,4,
+Tingvallagatan,inner/v88_239,inner/v239_238,22,-12,2,,2,
+Tingvallagatan,inner/v88_89,inner/v89_241,-12,-2,1,1.005,129,
+Tingvallagatan,inner/v89_241,inner/v241_242,12,-3,2,0.971,23,
+Tingvallagatan,inner/v89_88,inner/v88_239,-23,6,4,,5,
+Sandbäcksgatan,inner/v8_7,inner/v7_6,0,5,1,1.336,180,
+Västra Torggatan,inner/v90_223,inner/v223_64,0,-10,3,,13,
+Kungsgatan,inner/v90_23,inner/v23_199,-6,-3,4,,5,
+Västra Torggatan,inner/v90_272,inner/v272_273,0,15,6,,6,
+Kungsgatan,inner/v90_91,inner/v91_92,5,-17,3,,3,
+Mariebergsskogens entré,inner/v9101_0,inner/v9101_4,0,-8,2,,3,
+Friluftsteatern,inner/v9102_0,inner/v9102_4,0,-1,2,,2,
+Terrassen,inner/v9103_0,inner/v9103_4,0,10,4,,3,
+Holken,inner/v9104_0,inner/v9104_4,0,-4,3,,5,
+Jakt- och fiskestugan,inner/v9105_0,inner/v9105_4,0,-16,1,,6,
+Vädersågen,inner/v9106_0,inner/v9106_4,0,-7,1,,0,
+Skvaltkvarnen,inner/v9107_0,inner/v9107_4,0,-5,1,,0,
+Ebbas kiosk,inner/v9108_0,inner/v9108_4,0,-7,2,,3,
+Fågeldammen,inner/v9109_0,inner/v9109_4,0,-8,1,,9,
+Naturum vid älven,inner/v9110_0,inner/v9110_4,0,-15,2,,0,
+Lillskogen,inner/v9111_0,inner/v9111_4,0,-2,3,,0,
+Karusellen,inner/v9112_0,inner/v9112_4,0,-5,2,,4,
+Pariserhjulet,inner/v9113_0,inner/v9113_4,0,-1,2,,4,
+Berg- och dalbanan,inner/v9114_0,inner/v9114_4,0,-14,4,,2,
+Kungsgatan,inner/v91_90,inner/v90_23,11,-1,4,1.001,8,
+Kungsgatan,inner/v91_92,inner/v92_93,-10,-5,7,,3,
+Rosteritornet,inner/v9201_0,inner/v9201_4,0,1,5,,5,
+Magasin 1,inner/v9202_0,inner/v9202_4,0,-5,1,,7,
+Magasin 3,inner/v9203_0,inner/v9203_4,0,-1,1,0.983,22,
+Expositionshuset,inner/v9204_0,inner/v9204_4,0,0,4,1.023,12,
+Skeppet,inner/v9205_0,inner/v9205_4,0,0,2,,5,
+Pråmkanalen,inner/v9206_0,inner/v9206_4,0,-8,3,,3,
+Glasbruksbron,inner/v9207_0,inner/v9207_4,0,5,2,,5,
+Bryggudden,inner/v9208_0,inner/v9208_4,0,-2,2,,11,
+Kungsgatan,inner/v92_91,inner/v91_90,-5,15,10,,5,färg
+Kungsgatan,inner/v92_93,inner/v93_94,10,7,3,,4,
+Skutbergets strand,inner/v9301_0,inner/v9301_4,0,5,2,,10,
+Klipporna,inner/v9302_0,inner/v9302_4,0,4,3,,6,
+Slalombacken,inner/v9303_0,inner/v9303_4,0,5,2,,6,
+Slalombacken,inner/v9303_3,sk_slalom,0,-9,2,,4,
+Elljusspåret,inner/v9304_0,inner/v9304_4,0,-12,2,,4,
+Campingen,inner/v9305_0,inner/v9305_4,0,-11,1,,3,
+Hopptornet,inner/v9306_0,inner/v9306_4,0,-3,3,,4,
+Vindskyddet,inner/v9307_0,inner/v9307_4,0,-5,1,,2,
+Utsikten,inner/v9308_0,inner/v9308_4,0,8,2,,2,
+Sista hållplatsen,inner/v9309_0,inner/v9309_4,0,0,1,,0,
+Kungsgatan,inner/v93_92,inner/v92_91,10,1,2,0.997,55,
+Kungsgatan,inner/v93_94,inner/v94_159,11,7,2,,2,
+Kungsgatan,inner/v94_159,inner/v159_165,-11,-5,4,,3,
+Kungsgatan,inner/v94_93,inner/v93_92,-10,-16,1,1.001,150,
+Brogatan,inner/v95_308,inner/v308_212,-7,7,1,,35,
+Bjurbäcksgatan,inner/v95_96,inner/v96_97,0,0,2,,3,
+Bjurbäcksgatan,inner/v96_95,inner/v95_308,86,4,2,,4,sväng
+Bjurbäcksgatan,inner/v96_97,inner/v97_98,0,0,2,0.999,66,
+Bjurbäcksgatan,inner/v97_96,inner/v96_95,0,-6,6,,4,
+Bjurbäcksgatan,inner/v97_98,inner/v98_99,1,3,2,,3,
+Bjurbäcksgatan,inner/v98_97,inner/v97_96,0,-7,6,,0,
+Bjurbäcksgatan,inner/v98_99,inner/v99_269,2,9,5,,3,
+Dalgrensgatan,inner/v99_107,inner/v107_106,0,2,9,,4,färg
+Bjurbäcksgatan,inner/v99_269,inner/v269_270,1,15,1,0.758,36,krympning
+Bjurbäcksgatan,inner/v99_98,inner/v98_97,-1,7,2,,3,
+Drottninggatan,kedja/v172_173,kedja/v173_174,1,-2,6,0.994,71,
+Drottninggatan,kedja/v173_174,kedja/v174_175,0,-1,1,1.0,503,
+Drottninggatan,kedja/v174_175,kedja/v175_176,0,-3,2,0.997,70,
+Drottninggatan,kedja/v175_176,kedja/v176_177,0,6,3,,24,
+Drottninggatan,kedja/v176_177,kedja/v177_178,0,0,1,1.003,271,
+Drottninggatan,kedja/v177_178,kedja/v178_179,0,-5,1,1.0,268,
+Drottninggatan,kedja/v178_179,kedja/v179_53,1,6,1,1.001,207,
+Drottninggatan,kedja/v179_53,kedja/v53_54,-4,-6,2,1.001,162,
+Drottninggatan,kedja/v181_230,kedja/v230_231,14,16,4,,3,
+Drottninggatan,kedja/v226_227,kedja/v227_228,0,-7,2,,4,
+Drottninggatan,kedja/v227_228,kedja/v228_229,0,-4,0,1.0,560,
+Drottninggatan,kedja/v228_229,kedja/v229_181,9,-4,1,1.003,286,
+Drottninggatan,kedja/v229_181,kedja/v181_230,-23,-1,2,,0,
+Drottninggatan,kedja/v230_231,kedja/v231_232,0,-1,1,0.998,257,
+Drottninggatan,kedja/v231_232,kedja/v232_233,0,1,0,1.0,479,
+Drottninggatan,kedja/v232_233,kedja/v233_234,0,1,1,1.0,434,
+Drottninggatan,kedja/v233_234,kedja/v234_235,0,-3,4,0.998,41,
+Drottninggatan,kedja/v53_54,kedja/v54_55,3,0,1,1.0,643,
+Drottninggatan,kedja/v54_55,kedja/v55_56,1,6,2,1.0,182,
+Drottninggatan,kedja/v55_56,kedja/v56_57,-1,10,2,1.001,193,
+Drottninggatan,kedja/v56_57,kedja/v57_58,0,0,1,1.0,343,
+Drottninggatan,kedja/v57_58,kedja/v58_226,0,1,0,1.001,265,
+Drottninggatan,kedja/v58_226,kedja/v226_227,0,-6,2,1.004,89,
