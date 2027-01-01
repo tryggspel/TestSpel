@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05080b">
+<title>Klockan 13 · Karlstad</title>
+<meta name="description" content="Ett kusligt mysterium i ett nattligt Karlstad. Alla klockor har slagit tretton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2120">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<div id="spots"></div>
+<div id="whisper"></div>
+
+<header id="hud" hidden>
+  <div id="place"><b id="placeName"></b><span id="placeTime">00:13</span><em id="goal"></em></div>
+  <div id="hudBtns">
+    <button id="hudMore" type="button" aria-label="Visa fler kontroller" aria-expanded="false" aria-controls="btnFull btnKeys btnSound btnHint">•••</button>
+    <button id="btnFull" type="button" aria-label="Helskärm (F)" title="Helskärm (F)" hidden>⛶</button>
+    <button id="btnKeys" type="button" aria-label="Styrning (H)" title="Styrning (H)">?</button>
+    <button id="btnSound" type="button" aria-label="Ljud av/på">♪</button>
+    <button id="btnPhone" type="button" aria-label="Telefonen">Telefonen <small>0/13</small></button>
+    <button id="btnHint" type="button">Fråga natten</button>
+  </div>
+</header>
+
+<aside id="mapBox" hidden><canvas id="map" width="180" height="180" aria-label="Karta över platserna du har sett"></canvas><small>W A S D · pilar</small></aside>
+<p id="sub" hidden></p>
+<div id="toast" role="status"></div>
+<p id="echo" aria-live="polite"></p>
+<section id="phone" hidden role="dialog" aria-label="Telefonen"><div class="phoneTop"><span>00:13 · Inget nätverk</span><button id="phoneClose" type="button" aria-label="Stäng">✕</button></div><div id="phoneBody"></div></section>
+<div id="inv" hidden></div>
+<section id="keys" hidden role="dialog" aria-label="Styrning"><div id="keysBox"><h2>Så rör du dig</h2><div id="keysBody"></div><button id="keysOk" type="button">Jag förstår</button></div></section>
+
+<div id="dlgScrim"></div><div id="lbox"><i></i><i></i></div>
+<section id="card" hidden role="dialog" aria-live="polite">
+  <i id="dlgLine"></i><i id="dlgDot"></i>
+  <div id="dlgBox">
+    <small id="dlgKick"></small>
+    <p id="cardText"></p>
+    <div id="choices" hidden></div>
+    <form id="answer" hidden autocomplete="off">
+      <input id="answerIn" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="Ditt svar">
+      <button type="submit">Svara</button>
+    </form>
+    <i id="ansTime" hidden></i>
+    <span id="dlgNext" aria-hidden="true"></span>
+  </div>
+  <div id="dlgDots"></div>
+  <button id="cardOk" type="button">Fortsätt</button>
+</section>
+<div id="sms" role="status" aria-live="polite"></div>
+<p id="memo" aria-live="polite"></p>
+
+<section id="intro">
+  <div class="introIn">
+    <p class="kick" id="introKick">KARLSTAD · 12 DECEMBER</p>
+    <h1>Klockan <span>13</span></h1>
+    <p class="lead" id="introLead">Två minuter till midnatt. Någon har skrivit i gästboken med din handstil.</p>
+    <p class="lead small" id="introSmall">Stadshotellet · 23.58</p>
+    <p class="roles" id="roles"><span>Vem är du?</span><a id="roleA" href="./">Nattportieren<small>den som försvinner</small></a><a id="roleB" href="?ellen">Ellen<small>den som blir kvar</small></a></p>
+    <button id="btnStart" type="button" disabled>Laddar natten …</button>
+    <button id="btnCode" disabled class="linkBtn" type="button">Har du en sparkod?</button>
+    <p class="fine">Bäst med hörlurar. Gå med vänster spak, pilarna i bilden eller W A S D.</p>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="introIn">
+    <p class="kick" id="endKick">AKT II ÄR KLAR</p>
+    <h1>01:00</h1>
+    <p class="lead" id="endText"></p>
+    <div class="endBtns"><button id="btnRoam" type="button">Gå runt fritt i natten</button><button id="btnSide" hidden type="button">Byt roll</button><button id="btnAgain" class="ghost" type="button">Börja om från början</button></div>
+  </div>
+</section>
+
+<dialog id="recovery" aria-labelledby="recoverTitle" aria-describedby="recoveryText">
+  <h2 id="recoverTitle">Klockan 13</h2>
+  <p id="recoveryText"></p>
+  <button id="resumeGame" type="button">Ladda om</button>
+  <button id="recoverCode" type="button" hidden>Kopiera sparkod</button>
+</dialog>
+<div id="faceFlash" aria-hidden="true"></div>
+<div id="veil"></div>
+<script type="module" id="gameModule" src="walk.js?v=2120"></script>
+<script>
+document.getElementById('gameModule').addEventListener('error',()=>{
+  const dialog=document.getElementById('recovery');
+  document.getElementById('recoveryText').textContent='Spelet kunde inte hämtas. Kontrollera anslutningen och ladda om.';
+  document.getElementById('resumeGame').onclick=()=>location.reload();
+  dialog.oncancel=e=>e.preventDefault();
+  dialog.showModal();
+});
+</script>
+<script type="module" src="pad.js?v=xbox212"></script>
+</body>
+</html>
