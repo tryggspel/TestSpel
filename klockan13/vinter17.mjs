@@ -22,7 +22,7 @@ const ellen=[
  ['Sommaren på Skutberget','Vad minns jag när jag blundar för snön?','strand',k=>k.strand==='tyg'?'Jag drar i tråden. En hel sommar får plats i handen.':'Jag låter honom vinna den här gången. Då måste han vänta på mig.'],
  ['Mitt namn i högtalaren','Vem får svara när de ropar upp mig?','utrop',k=>k.utrop==='svara'?'De har mitt ja nu. Nästa gång får de vänta.':'De kan säga mitt namn. De kan vänta på svar.'],
  ['Resan som fortsätter','Kan någon komma hem medan resan pågår?','e_ryde','Jag tänker på alla gånger jag bad honom höra av sig när han kom fram.'],
- ['Vägen till kvarnen','Vilken del av en utflykt skulle pappa ha glömt att berätta?','kvarn',k=>k.kvarn==='karta'?'Jag sparar vägen. En dag kanske jag behöver visa honom den.':'Pappa kunde vägen. Jag vet var vi fick stanna för att skratta.'],
+ ['Vägen till kvarnen','Minns jag vägen hem eller hur han skrattade?','kvarn',k=>k.kvarn==='karta'?'Jag sparar vägen. En dag kanske jag behöver visa honom den.':'Pappa kunde vägen. Jag vet var vi fick stanna för att skratta.'],
  ['Den som blev kvar','Vem letade efter barnet när alla andra gått hem?','e_lada','På ett papper kan ett barn vara sex år hur länge som helst.'],
  ['Förarplatsen','Vad ser man från andra hållet?','e_kor','När jag blundar är händerna kvar på ratten. Vem körde hem mig?'],
  ['En fråga i taget','Vilken fråga hade jag ställt om han stod här?','e_staty','Jag vill höra honom tveka innan han svarar.'],
@@ -57,7 +57,7 @@ export function lastLine(k,e){
  {ett:'Jag kommer vid ett. Sov nu.',nyckel:'Lägg dig. Jag har nyckel.',konstigt:'Vad låter konstigt?'};
  const key=e?k.e_sms:k.svar;
  if(!Object.hasOwn(words,key))return '';
- const reply=e?{namn:k.gl>=3?'Du känner igen orden. Vem fick dem?':'Du läser det högt. Den här gången väntar du på svar.',rakna:'Nu är det han som väntar på att du ska komma hem.',sova:'Varje kväll skriver du till samma nummer. Du trycker aldrig på skicka.'}:
+ const reply=e?{kaffe:'Du lägger ifrån dig telefonen. För en gångs skull hann kaffet fram.',namn:k.gl>=3?'Du känner igen orden. Vem fick dem?':'Du läser det högt. Den här gången väntar du på svar.',rakna:'Nu är det han som väntar på att du ska komma hem.',sova:'Varje kväll skriver du till samma nummer. Du trycker aldrig på skicka.'}:
  {over:'Ellen läser orden. Hon känner inte igen numret.',tillsammans:'För första gången kan du svara henne utan telefon.',tid:'Ellen får samma svar en gång till. Du har inte rört telefonen.'};
  return reply[k.slut]&&Object.hasOwn(reply,k.slut)?'”'+words[key]+'” '+reply[k.slut]:'';
 }
@@ -68,7 +68,7 @@ export function epilogue(s,e,shots){
  const line=lastLine(k,e);
  if(!e)return shots.map((shot,i)=>({...shot,sub:i===1&&line?line:shot.sub}));
  const named=k.slut==='namn'&&!(k.gl>=3);
- const first=named?'Du säger hans namn. Efter tolv kommer ljudet av staden.':k.slut==='namn'?'Du vet hur många stavelser det var. Det är allt.':k.slut==='rakna'?'Du tar det trettonde slaget åt honom.':'Du går hem innan du hinner börja räkna.';
+ const first=k.slut==='kaffe'?'Du sätter dig. Mitt i det trettonde slaget hör du locket knäppa till.':named?'Du säger hans namn. Efter tolv kommer ljudet av staden.':k.slut==='namn'?'Du vet hur många stavelser det var. Det är allt.':k.slut==='rakna'?'Du tar det trettonde slaget åt honom.':'Du går hem innan du hinner börja räkna.';
  const memory={tyg:'Fingret söker efter tråden.',lopp:'Kroppen lutar framåt, redo att springa.',karta:'Tummen viker ett hörn av papperet.',skratt:'Du drar in luft två gånger, precis som han.'}[retained(k)[0]];
  return [make('torget_b',first),memory&&make('domkyrkan',memory),line&&make(k.slut==='rakna'?'torget_b':'hem_hall',line)].filter(Boolean);
 }

@@ -1,3 +1,7 @@
+# Version 21 · Karlstad genom tretton nätter
+
+[Genomgång av alla nätter, geografisk täckning och slut](DRAMATURGI21.md). 23 nya huvudscener, 5 frivilliga brevpromenader, uppstigning på Skutberget och ett nytt slut för Ellen.
+
 # Version 20 och 21 · Platsljud och berättelsens svar
 
 [Spelregler, provrum och tester](LJUD21.md). Separat gren klockan13-ljud-samspel-21. Första ljudändringen inför 22 omfattar nattbussen, isflaken och färjan.

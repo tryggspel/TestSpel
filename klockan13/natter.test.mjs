@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {closeNight,wakeNight} from './natter.mjs?v=85';
-import {NIGHT_INTRO,SPOTS,actEnd,ROLE,MINNS} from './story.js?v=84';
+import {NIGHT_INTRO,SPOTS,actEnd,ROLE,MINNS} from './story.js?v=210';
 
 const routes=[
   {fonster:1,st2:1,logg:1,handen:'tryck',sang:1,scen:'vinka',krypta:1,annika_val:'ga',tecken:'tyst',ma1:1,pappa:1,akt:'tagen'},

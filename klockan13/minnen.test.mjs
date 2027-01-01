@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {installTrails,sceneSpot} from './vinter.mjs?v=84';
 import {retained,bench,mirror,portierEnd,ellenEnd} from './minnen.mjs?v=84';
-import {STEPS,SPOTS,WHY,actEnd,ROLE} from './story.js?v=84';
+import {STEPS,SPOTS,WHY,actEnd,ROLE} from './story.js?v=210';
 
 const variant=[
   ['sk_utsikten','handen','tryck','ropa'],['mb_teatern','tecken','dubbel','tyst'],

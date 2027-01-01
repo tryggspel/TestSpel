@@ -21,6 +21,32 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
+window.hillTest=async()=>{
+  S=fixSave(nattprov(2,'spar_sk_slalom'));S.f.gasOk=1;
+  await show('sk_slalom');hud();
+  const step=STEPS[stage(S)];
+  if(step?.id!=='spar_sk_slalom')throw Error('Fel start '+step?.id);
+  useSpot(spotsAt(S.node).find(x=>x.id===step.id));
+};
+window.checkLetters=()=>{
+ const before=S;
+ try{
+  S={...blank(),night:2,node:START};
+  const k=S.k;
+  let count=0;
+  for(let i=0;i<5;i++){
+    let next;
+    while((next=nextLetter(k,i))){
+      if(!routeTo(next[0]))throw Error('Brevet går inte att nå '+next[0]);
+      S.node=next[0];
+      const spot=spotsAt(S.node).find(x=>x.id==='brev_'+S.node);
+      if(!spot||++count>20)throw Error('Brevet saknas '+S.node);
+      spot.act(S,{note(){},sfx(){},say(){}});
+    }
+  }
+  return count;
+ }finally{S=before}
+};
 window.walkSurvey=()=>{
  const saved=S.node, rows=[], reverse=new Map(), seen=new Set([START]), back=new Set([START]);
  try{
@@ -158,6 +184,8 @@ window.proveChoices=()=>{
   return p;
  }
  async function audit(p,expected){
+  assert.equal(await p.evaluate(()=>checkLetters()),20);
+  console.log('20 brevstopp OK',expected);
   const survey=await p.evaluate(()=>walkSurvey());
   if(process.env.SURVEY)fs.writeFileSync(process.env.SURVEY+'-'+expected+'.json',JSON.stringify(survey));
   console.log('Gång',expected,survey.rows.length,'utanför ruttnät',survey.unreachable.length,'utan retur',survey.noReturn);
@@ -196,6 +224,18 @@ window.proveChoices=()=>{
  const info=await p.evaluate(()=>({...stats,node:K13.node,t:K13.clock.t,metrics:K13.performance}));
  console.log(info);assert.equal(info.node,'v22_87');assert.equal(info.t,90);
  if(process.env.BASE_DIR)return;
+ if(process.env.HILL){
+   await p.evaluate(()=>hillTest());
+   await p.waitForFunction(()=>K13.node==='sk_kronet'&&!K13.busy);
+   await p.locator('#choices button').first().click();
+   await p.locator('#choices button').first().click();
+   const saved=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+   assert.equal(saved.k.liftVal,'lift');
+   assert.equal(saved.k.liftBits,3);
+   assert.deepEqual(errors,[]);
+   console.log('OK · kväll 4, uppstigning, krönet, båda signalerna och sparat val');
+   return;
+ }
  await audit(p,'portier');
 if(process.env.TRAVEL){
   await p.evaluate(()=>{

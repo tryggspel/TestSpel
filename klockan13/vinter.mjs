@@ -1,3 +1,4 @@
+import {spread} from './stadsrutter.mjs?v=211';
 import {decide} from './minnen.mjs?v=84';
 // Nya vägar läggs in först när rollen har valt manus. Inga scenindex i sparfilen.
 const ride=(node,kind,to,label,goal,why,action,alt)=>({node,kind,to,label,goal,why,action,alt});
@@ -15,7 +16,7 @@ const ice=ride('orr_badbrygga','is','mb_naturum','Isflaken','Ta dig från Badbry
 export const trails=[
  {night:4,steps:[bus,
  ['sk_hallplatsen','Utropet','Lyssna i kuren vid Sista hållplatsen','<!--ljud:static-->”Slutstation. Var vänlig lämna bussen.”\n\nEfter en stund kommer det en gång till, utan högtalare. ”Du också, grabben.” Rösten fortsätter bort mot elljusspåret.'],
- ['sk_sparet','Barnets svar','Följ rösten till Elljusspåret','”Jag får inte gå av själv.”\n\nDu får snö i munnen när du svarar. Du visste precis vad barnet skulle säga. Det luktar vedrök från vindskyddet.'],
+ ['sk_sparet','Barnets svar','Följ rösten till Elljusspåret','”Jag får inte gå av själv.”\n\nDu får snö i munnen när du svarar. Du visste precis vad barnet skulle säga. Telefonen ringer igen. Ljudet kommer uppifrån Slalombacken.'],
  ['sk_vindskyddet','Värmen','Värm händerna vid Vindskyddet','Han sa alltid att du skulle blunda när han räknade. Du minns hur någon drog av dig våta vantar med tänderna. Din ena tumme fastnade i fodret.\n\nDu kan känna hans skägg mot handleden. Från Utsikten ropar han på dig.'],
  ['sk_utsikten','Ropet','Lyssna ut över Vänern från Utsikten','<!--ljud:breath-->”Jag räknar. Du blundar.”\n\nDu blundar. När du öppnar ögonen har du handen i luften, i precis rätt höjd för att hålla en vuxen i handen.','Han sa att han skulle räkna åt mig. Jag minns hans skägg.']]},
  {night:7,steps:[
@@ -79,7 +80,9 @@ const questions={
 export function installTrails(steps,why,ellen){
   // Lägg utforskningen före klockslagen. Äldre sparningar hittas via samma mål-id.
   if(!ellen){
-    for(const [anchor,ids] of [['spegling',['r_racket','r_porten']],['kiosk',['r_bodar','r_vita']],['g1',['r_pyramid']]]){
+    for(const [anchor,ids] of [['spegling',['r_racket','r_porten']],['kiosk',['r_bodar','r_vita']],['g1',['r_pyramid']],
+      ['op1',['r_granen','r_gaveln']],
+      ['ma2',['r_ladorna']],['kedjan',['tavla']]]){
       if(!steps.some(x=>x.id===anchor))continue;
       for(const id of ids){
         const index=steps.findIndex(x=>x.id===id);
@@ -106,6 +109,7 @@ export function installTrails(steps,why,ellen){
     });
     steps.splice(at,0,...additions);
   }
+  spread(steps,why,ellen);
 }
 
 // En resa räknas vid ankomst. Att kliva av, förlora bilden eller falla i vattnet ger inget falskt framsteg.
@@ -135,6 +139,8 @@ export function sceneSpot(step,transport){
           if(s.k.strand==='tyg')line+='\n\nDu lindar tråden från handduken om fingret. Så gjorde du när du skulle komma ihåg något åt honom.';
           if(s.k.strand==='lopp')line+='\n\nHan brukade ge dig försprång här. På Skutberget hade han inte en chans.';
         }
+        if(step.node==='sk_vindskyddet'&&s.k.liftVal)line=(s.k.liftVal==='lift'?'En vit tråd sitter kvar i din vante. ':'I fönstret syns ni fortfarande båda två. ')+line;
+        if(step.node==='sk_sparet'&&s.k.spar_mb_lillskogen)line='Samma barn som i Lillskogen. '+line;
         s.k[step.id]=1;
         if(step.node==='ih_lofbergs')a.note('Hamnkontoret. På baksidan av bilden stod det ”Du kom tillbaka”.');
         else if(memo)a.note(memo);else a.save();

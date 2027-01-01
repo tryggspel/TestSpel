@@ -7,7 +7,7 @@ import {bench,mirror,lastMemory,ellenEnd,remembered} from './minnen.mjs?v=84';
 // Samma 13 nätter, samma gator. Det Robin skrev (imman, hallspegeln, svaret på sms:et) läses ur hans sparning.
 // Sms i köket 23.41, midnatt utan montage (räkna inte) och hallen 00.13.
 // Minnesprov (håll kvar) natt 3, 5, 7, 9 och 11: släpper du glömmer Ellen (s.k.gl). Slutet beror på hur mycket som finns kvar.
-import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=84';
+import {SOMMAR,WHY,STEPS,SPOTS,CALLS,FEED,NIGHT_INTRO,NIGHT_END,ACT,STORY_NODES,ROAD,GAS,HINTS,WHISPERS,ROLE,NODE_KIMG,HOME,WINDOW,HALL,RUM,RADIO,KIOSK,FALL,TORN_T,TORN_U,KRYPTA} from './story.js?v=210';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES} from './lore.js?v=11';
 import {STREET_TEXT} from './gator.js?v=1';
@@ -55,8 +55,8 @@ N(3,
   {id:'e_dorr', goal:'Läs namnen på dörren', node:HALL, hint:['Två namn på skylten. Det andra måste du läsa två gånger.','Rör vid dörren i hallen. Håll kvar.']},
   {id:'e_kiosk', goal:'Telefonkiosken på Tingvallagatan ringer', node:KIOSK, hint:['Den har inte ringt på tjugo år.','Gå till telefonkiosken vid torget och svara.']});
 N(4,
-  {id:'e_alven', goal:'Det ångar ur älven vid bron', node:'bro_start', hint:['Vattnet ska vara fruset. Det är varmt.','Gå till början av bron vid Värmeverket och rör vid älven.']},
-  {id:'e_porten', goal:'Värmeverkets port. Någon nynnar därinne', node:'bro_start', hint:['Du känner igen melodin.','Rör vid porten till Värmeverket vid bron.']});
+  {id:'e_alven', goal:'Känn värmen från älven vid Västra bron', node:'bro_start', hint:['Vattnet ska vara fruset. Det är varmt.','Gå till början av bron vid Värmeverket och rör vid älven.']},
+  {id:'e_porten', goal:'Stanna vid brofästet. Lyssna mot Värmeverket', node:'bro_start', hint:['Du känner igen melodin.','Stanna på Västra bron och välj Värmeverket. Ljudet kommer från andra sidan.']});
 N(5,
   {id:'e_halsduk', goal:'Ta med halsduken till Domkyrkans västportal', node:'dom_port', hint:['Du minns garnet. Du minns inte vems hals.','Välj Halsduken vid västportalen. Håll kvar.']},
   {id:'e_vagg', goal:'Källaren under Stadsbiblioteket. Väggen', node:FALL, hint:['Tolv rader. Den trettonde är ny.','Gå in genom järndörren vid Stadsbiblioteket och rör vid väggen.']});
@@ -126,9 +126,10 @@ const E_SPOTS = {
          ['Säg något',()=>{ s.k.e_bakom=1; a.sfx('whisper'); a.note('Bakom bänken: jag försökte säga hans namn. Det enda som kom var: jag är här');
             say(a,'Du öppnar munnen för att säga hans namn.\n\nDet som kommer är: <em>Jag är här.</em>\n\n<!--ljud:breath-->Alldeles framför dig andas någon ut, långsamt. Som när någon böjer huvudet.'); }]]) },
     {id:'final', x:.30, y:.69, label:'Bänken', key:true, when:s=>s.night>=13&&!!s.k.e_rad&&!s.k.slut,
-      act:(s,a)=>lastMemory(s,a,()=>a.choose((s.k.utrop==='svara'?'Från bänken hör du ditt eget glada ”ja”. Någon har redan svarat åt dig.':s.k.utrop==='tiga'?'Du känner igen pausen efter ditt namn. Som i gallerian. Den här gången bestämmer du när tystnaden tar slut.':'Det är den sista natten. Du vet det på samma sätt som man vet att det har slutat snöa, utan att titta.')+'\n\n<!--fx:strike-->Klockan i Domkyrkan börjar slå. Ett. Två. Runt torget, i fönstren och portarna, räknar folk. Du ser dem inte. Du hör läpparna.\n\nDu har tolv slag på dig.'+remembered(s.k),
+      act:(s,a)=>lastMemory(s,a,()=>a.choose((s.k.utrop==='svara'?'Från bänken hör du ditt eget glada ”ja”. Någon har redan svarat åt dig.':s.k.utrop==='tiga'?'Du känner igen pausen efter ditt namn. Som i gallerian. Den här gången bestämmer du när tystnaden tar slut.':'Det är den sista natten. Du vet det på samma sätt som man vet att det har slutat snöa, utan att titta.')+'\n\n<!--fx:strike-->Klockan i Domkyrkan börjar slå. Ett. Två. Runt torget, i fönstren och portarna, räknar folk. Du ser dem inte. Du hör läpparna.\n\nDu har tolv slag på dig.'+remembered(s.k)+(coffee(s.k)?'\n\nDen femte raden i hans telefon. Kaffet var till dig. Du känner med handen var han satt.':'' ),
         [['Säg hans namn',()=>{ s.k.slut='namn'; s.k.andraslut=OTHER?.k.slut||''; a.end(); }],
          ['Räkna med dem',()=>{ s.k.slut='rakna'; s.k.andraslut=OTHER?.k.slut||''; a.end(); }],
+         ...(coffee(s.k)?[['Sätt dig och ta emot kaffet',()=>{if(s.k.slut)return;s.k.slut='kaffe';s.k.andraslut=OTHER?.k.slut||'';a.end()}]]:[]),
          ['Gå hem och lägg dig',()=>{ s.k.slut='sova'; s.k.andraslut=OTHER?.k.slut||''; a.end(); }]])) }
   ],
   reception: [
@@ -172,7 +173,7 @@ const E_SPOTS = {
   bro_start: [
     {id:'alven', x:.82, y:.55, label:'Älven', key:true, when:s=>s.night>=4&&!s.k.e_alven,
       act:(s,a)=>{ s.k.e_alven=1; a.sfx('swell'); a.note('Bron: värme steg upp ur älven. Den luktade saffran');
-        say(a,'Nedanför broräcket ligger älven svart och öppen. Värme stiger upp mot ansiktet, som ur en kopp, fast ingen ånga syns.\n\nÅngan luktar saffran. Som lussebullarna ni bakade i fjol, alldeles för många, och delade ut i trapphuset klockan elva på kvällen.\n\nDu vet inte varför du tänkte <em>ni</em>. Det har alltid bara varit du.'); }},
+        say(a,'Nedanför broräcket ligger älven svart och öppen. Värme stiger upp mot ansiktet, som ur en kopp, fast ingen ånga syns.\n\nLuften luktar saffran. Som lussebullarna ni bakade i fjol, alldeles för många, och delade ut i trapphuset klockan elva på kvällen.\n\nDu vet inte varför du tänkte <em>ni</em>. Det har alltid bara varit du.'); }},
     {id:'porten', x:.4, y:.55, label:'Värmeverket', key:true, when:s=>s.night>=4&&s.k.e_alven&&!s.k.e_porten,
       act:(s,a)=>{ s.k.e_porten=1; a.sfx('breath'); a.note('Värmeverket: bortom bron andades en maskin. Någon nynnade hans melodi');
         say(a,'Bortom brofästet, i dimman, ligger Värmeverket. Du ser det inte härifrån. Men du hör det.\n\n<!--ljud:breath--><!--ljud:nynna-->Där borta andas något stort, långsamt, med ett djupt ljud i järnet. I takt med andetagen nynnar någon fyra toner. Melodin han nynnar när han diskar.\n\n<!--ljud:nynna2-->Du ropar ut i dimman. Nynnandet slutar. Sedan börjar det igen. Lite fortare nu.'); }}
@@ -290,10 +291,13 @@ const SMS_REPLY = {kommer:'Jag kommer vid ett. Sov nu.', huset:'Vad låter konst
 const ROBIN_REPLY = {ett:'Jag kommer vid ett. Sov nu.', nyckel:'Lägg dig. Jag har nyckel.', konstigt:'Vad låter konstigt?'};
 
 const otherEnding=s=>s.k.andraslut??OTHER?.k.slut;
+// Femte räddade raden säger vem kaffet var till. Handen hittar platsen.
+function coffee(k){return !!(k.e_bakom&&k.e_hand&&busCount(k)>=5)}
 function actEndEllen(s){
+  if(s.k.slut==='kaffe')return 'Du sätter dig där träet fortfarande är varmt. Muggen står på kanten. Du tar en klunk.<br><br>Alldeles för mycket mjölk. Precis som du vill ha det.<br><br>”Du hade ju kunnat ringa”, säger du.<br><br>”Jag ville hinna hem medan det var varmt.”<br><br>Det trettonde slaget går genom bänken. När du tittar upp är det morgon. Platsen bredvid dig är tom.<br><br>Nästa kväll tar du med två muggar. Du går hem när din är tom. Hans tar du med dig. Du diskar båda innan du lägger dig.';
   const gl=s.k.gl||0;
   if(s.k.slut==='namn'&&gl<3) return 'Du säger det.<br><br>Hans namn. Det har legat i munnen i tretton nätter, som en sten. Det är kort. Du har sagt det tiotusen gånger, i trapphuset, i telefonen, i sömnen.<br><br>Klockan slår tolv. Det trettonde slaget kommer aldrig.<br><br>Torget fylls av ljud. En bilradio, skratt, någon som springer efter en buss. Ingen tittar på dig.<br><br>Bakom dig, i snön, säger någon ditt namn. Två gånger, som för att vara säker.<br><br>Du vänder dig inte om. Inte än. Du står kvar och låter det vara sant en stund till.'
-    +(otherEnding(s)?'<br><br>Morgonen efter står hans stövlar på hallmattan. De är torra. Tårna pekar in mot lägenheten.':'<br><br>Morgonen efter står stövlarna kvar på mattan. Snön i sulorna har smält, för första gången. Det är en liten pöl. Du torkar inte upp den på flera dagar.');
+    +(otherEnding(s)==='tillsammans'?'<br><br>Morgonen efter står hans stövlar på hallmattan. De är torra. Tårna pekar in mot lägenheten.':'<br><br>Morgonen efter står stövlarna kvar på mattan. Snön i sulorna har smält, för första gången. Det är en liten pöl. Du torkar inte upp den på flera dagar.');
   if(s.k.slut==='namn') return 'Du öppnar munnen för att säga det.<br><br>Det finns ingenting där. Inte ens formen av det. Bara en känsla av att ha glömt en sak man skulle köpa.<br><br>Du säger ett namn. Det är ditt eget.<br><br>Klockan slår tretton. Runt torget slutar alla räkna, och går hem, och släcker.<br><br>Morgonen efter dukar du fram en tallrik. I hallen står ett par stövlar som du inte känner igen, storlek fyrtiotre. Du bär ner dem till soprummet.<br><br>De är torra. De har aldrig varit blöta.';
   if(s.k.slut==='rakna') return 'Du räknar med dem. Högt, så att det hörs.<br><br>Tio. Elva. Tolv.<br><br>Tretton.<br><br>Torget är tomt. Riktigt tomt. Inga fönster, inga ljud, ingen bilradio. Snön faller utan att lägga sig.<br><br>På bänken står en kopp kaffe som ångar.<br><br>Någonstans i den riktiga staden vaknar han på en bänk, i sin vinterjacka och halsduken med det lagade hålet. Det är morgon. Någon har lagt en filt om hans axlar.<br><br>Han sitter länge och försöker minnas vem som räknade i stället.'
     +(gl>=3?'<br><br>Han kommer aldrig på det.':'<br><br>På vägen hem, på Älvgatan, stannar han framför ett köksfönster. Det är mörkt. På glaset, i imman, på utsidan, står det något skrivet med ett finger.<br><br>Han läser det två gånger.');
@@ -414,11 +418,11 @@ SPOT('udden', {id:'stolen', x:.63, y:.5, label:'Stolen', key:true, when:s=>s.nig
   act:(s,a)=>{ s.k.e_stol=1; a.sfx('ice'); a.note('Sandgrundsudden: under isen knackade någon. Tre gånger, paus, tre gånger. Som han knackar på badrumsdörren');
     say(a,'En stol står längst ut på udden, vänd mot vattnet.\n\nDu sätter dig. Sitsen är varm. <!--ljud:ice-->Under isen, alldeles nedanför dina fötter, knackar någon. Tre gånger. Paus. Tre gånger.\n\nDet är så han knackar på badrumsdörren när han vill veta om du är klar snart.'); }});
 SPOT('verk_kontroll', {id:'tidkorten', x:.27, y:.66, label:'Tidkorten', key:true, when:s=>s.night>=12&&!s.k.e_kort,
-  act:(s,a)=>{ s.k.e_kort=1; a.sfx('tick'); a.note('Värmeverket: ett tidkort är nytt. Stämplat in tretton nätter i rad, klockan 00.13, och aldrig ut');
-    say(a,'På väggen sitter kort i fack, rad efter rad. De flesta är gula och spröda.\n\nEtt är vitt. Det är stämplat in tretton nätter i rad, klockan 00.13, och aldrig ut.\n\n<!--ljud:tick-->Någonstans i rummet tickar en klocka till. Den väntar på att någon ska stämpla ut honom.'); }});
+  act:(s,a)=>{ s.k.e_kort=1; a.sfx('tick'); a.note('Värmeverket: ett tidkort är nytt. Tolv stämplar för 00.13. Den trettonde kom medan jag tittade. Morgondagens datum');
+    say(a,'På väggen sitter kort i fack, rad efter rad. De flesta är gula och spröda.\n\nEtt är vitt. Det är stämplat tolv gånger, alltid 00.13. Den trettonde rutan har morgondagens datum. Du ser hur siffrorna pressas in i papperet medan du håller i det.\n\n<!--ljud:tick-->Någonstans i rummet tickar en klocka till. Den väntar på att någon ska stämpla ut honom.'); }});
 SPOT('verk', {id:'pannan', x:.65, y:.62, label:'Pannan', key:true, when:s=>s.night>=12&&s.k.e_kort&&!s.k.e_panna,
   act:(s,a)=>{ s.k.e_panna=1; a.sfx('whisper'); a.note('Pannan i Värmeverket var kroppsvarm. Någon där inne sa mitt namn, och: vänta tills klockan slår');
-    say(a,'Lågan bakom glaset i pannan är blå och liten. Den fladdrar inte. Den andas.\n\nDu lägger handen mot plåten. Den är inte het. Den är kroppsvarm.\n\n<!--ljud:whisper-->Inifrån, väldigt nära, som genom en tunn vägg: <em>”Ellen. Säg det inte än. Vänta tills klockan slår.”</em>'); }});
+    say(a,'Lågan bakom glaset i pannan är blå och liten. '+(s.k.e_tande?'Du lutar dig åt vänster. Lågan lutar åt ditt håll. I kryptan lutade den mot trappan.':s.k.e_ljus?'Du vänder ryggen till. Först då lyser det upp, precis som i kryptan.':'Den fladdrar inte. Den andas.')+'\n\nDu lägger handen mot plåten. Den är inte het. Den är kroppsvarm.\n\n<!--ljud:whisper-->Inifrån, väldigt nära, som genom en tunn vägg: <em>”Ellen. Säg det inte än. Vänta tills klockan slår.”</em>'); }});
 SPOT('torg_ost', {id:'sistaraden', x:.5, y:.57, label:'Hans telefon', key:true, when:s=>s.night>=13&&!s.k.e_rad,
   act:(s,a)=>a.ask('Du stannar i torgets östra hörn. På andra sidan väntar bänken. Du tar fram hans telefon.\n\n'+lastPage(s.k)+'\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem(storageKey('rad'),s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+esc(s.k.e_rad));
     say(a,'Du skriver: <span class="smsb ut">'+esc(s.k.e_rad)+'</span>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <span class="smsk">Läst 00.13</span>\n\nKlockan i telefonen har stannat på minuten då du vaknade. Han har väntat på den raden i tretton nätter.'); })});

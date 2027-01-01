@@ -1,4 +1,4 @@
-// Frivillig avstickare för Robin. Ellens ordinarie minneskedja är orörd.
+// Robin söker signalerna på krönet natt 4. Ellen minns liftstugan natt 3.
 import {kingPose} from './kungsgatan.mjs?v=1910';
 const source='sk_slalom',end='sk_kronet';
 const frames=[source,'backe/1','backe/3','backe/4'];

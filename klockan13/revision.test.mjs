@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {STEPS,SPOTS} from './story.js?v=84';
+import {STEPS,SPOTS} from './story.js?v=210';
 import {readFileSync} from 'node:fs';
 globalThis.location={search:'?ellen'};
 const {busPages}=await import('./ellen.js?v=18');

@@ -75,7 +75,7 @@
     <p class="kick" id="endKick">AKT II ÄR KLAR</p>
     <h1>01:00</h1>
     <p class="lead" id="endText"></p>
-    <div class="endBtns"><button id="btnRoam" type="button">Gå runt fritt i natten</button><button id="btnAgain" class="ghost" type="button">Börja om från början</button></div>
+    <div class="endBtns"><button id="btnRoam" type="button">Gå runt fritt i natten</button><button id="btnSide" hidden type="button">Byt roll</button><button id="btnAgain" class="ghost" type="button">Börja om från början</button></div>
   </div>
 </section>
 
@@ -87,7 +87,7 @@
 </dialog>
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" id="gameModule" src="walk.js?v=21"></script>
+<script type="module" id="gameModule" src="walk.js?v=210"></script>
 <script>
 document.getElementById('gameModule').addEventListener('error',()=>{
   const dialog=document.getElementById('recovery');

@@ -1,6 +1,6 @@
 // Injiceras endast av release-smoke.cjs. Kör med motorns egna vägval och dörrvillkor.
 // Simulerar lösta uppdrag, inte användarens inmatning eller filmtid.
-module.exports=function nattprov(pre){
+module.exports=function nattprov(pre,until){
   const before=S,minutes=[],errors=[];
   const starting=ELLEN?780:0;
   S={...blank(),node:START,t:starting};
@@ -41,12 +41,17 @@ module.exports=function nattprov(pre){
       }
       if(step.done(S))continue;
       move(step.node,step.id);
+      if(until===step.id)return JSON.parse(JSON.stringify(S));
       if(step.id==='e_bakom'&&!spotsAt(S.node).some(x=>x.id==='bakom'&&x.when(S)))errors.push('låst bänk');
       if(!ELLEN)S.t=Math.max(S.t,({spegling:2700,kiosk:2520,g1:1200,g2:1980,g3:2460})[step.id]||0);
       if(step.scene){
         if(STEPS[stage(S)]!==step)errors.push([step.id,'föregående mål',STEPS[stage(S)]?.id]);
         const spot=spotsAt(S.node).find(x=>x.id===step.id);
         if(!spot)errors.push([step.id,'saknar handling']);
+        if(step.scene.hill){
+          move(climb.end,'slalombacken');
+          S.k.liftBits=3;S.k.liftVal='lift';
+        }
         const ride=step.scene.ride;
         if(ride){
           S.t+=({buss:BUSS_TID,is:IS_TID,farja:FARJA_TID})[ride.kind];

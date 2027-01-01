@@ -560,7 +560,7 @@ const ACT34_SPOTS = {
     {id:'final_u', x:.58, y:.68, label:'Hammaren', key:true, when:s=>s.night>=13&&!s.k.slut, act:(s,a)=>FINAL(s,a,'klocka')}
   ],
   [TORN_V]: [
-    {id:'visarna', x:.5, y:.45, label:'Visarna', key:true, when:s=>!s.k.tavla,
+    {id:'visarna', x:.5, y:.45, label:'Visarna', key:true, when:s=>s.night>=11&&!s.k.tavla,
       act:(s,a)=>a.ask('Bakom urtavlan är allt spegelvänt. Siffrorna är enorma, och visarna är svarta skuggor mot ljuset.\n\nDe står inte på något. Någon har lossat dem från verket.\n\nDu kan vrida dem. Vilken tid ska tornet visa?',
         ['00.13','0013','00:13','0.13','tretton över tolv','tolv och tretton','klockan 00.13'],
         ()=>{ s.k.tavla=1; a.sfx('swell'); a.note('Bakom urtavlan: jag ställde visarna på 00.13. Någon på torget tittade upp. Han lyfte handen');
@@ -704,7 +704,7 @@ export const SPOTS = {
           ['Imman fryser igen.','Skriv något hon förstår.']);
         if(s.f.sett) return a.say('Imman har lagt sig igen. Skorna i hallen har flyttat sig. De står närmare köksbordet nu.');
         s.f.sett=1;s.k.fonster=1;a.note('Mina skor står i vår hall. Snön på dem smälter inte');a.sfx('glitch');a.mirror('hem_fonster_b',2800);
-        a.say('Du torkar bort lite av imman med handen.\n\n<!--rv-->Där inne, i den riktiga staden: Ellen vid köksbordet, böjd över något, utan att se upp. I mörkret där hallen börjar står dina vinterskor, tårna mot köket. Snön på dem har inte smält.\n\n<!--ljud:slam-->Du bankar på rutan. Ellen hör ingenting.');}}
+        a.say('Du torkar bort lite av imman med handen.\n\n<!--rv-->Där inne, i den riktiga staden: Ellen vid köksbordet, böjd över något, utan att se upp. I mörkret där hallen börjar står dina vinterskor, tårna mot köket. Snön på dem har inte smält.\n\n<!--ljud:slam-->Du bankar på rutan. Ellen hör ingenting. I din ficka vibrerar telefonen. På kartan är du redan på Orrholmen.');}}
   ]
 };
 // kusliga händelser läggs till på sina platser
@@ -957,7 +957,7 @@ const NEW_SPOTS = {
           if(s.k.op2)return;
           s.k.op2=1;s.k.scen=code;a.sfx('swell');a.note('Operan. Min natt spelas på scenen. '+note);a.say(line);
         };
-        a.choose('På scenen står receptionen på Stadshotellet. Klockan visar 23.58. Mannen bakom disken har din jacka. Han står med ryggen mot salongen.\n\nI fönstret står en kvinna. Hon tittar ner på dig och höjer långsamt handen.',
+        a.choose((s.k.r_gaveln?'Tre slag mot kulissen. Paus. Tre till. Samma knackning som i gaveln på Västra Kanalgatan. ':'')+'På scenen står receptionen på Stadshotellet. Klockan visar 23.58. Mannen bakom disken har din jacka. Han står med ryggen mot salongen.\n\nI fönstret står en kvinna. Hon tittar ner på dig och höjer långsamt handen.',
           [['Vinka tillbaka',()=>play('vinka','Du höjer höger hand. Mannen på scenen vinkar med vänster.\n\nDu byter hand. Den här gången hinner han först.','Jag vinkade. Andra gången hann han före.')],
            ['Stå alldeles still',()=>play('stilla','Mannen stelnar mitt i en rörelse. Kaffet fortsätter rinna över kanten på muggen.\n\n”Han brukar gå nu”, viskar någon bakom ridån.','Jag stod still. De fick avbryta föreställningen.')]]);
       }},
@@ -1179,9 +1179,9 @@ ROAD.push(
   Object.assign(sp(TORN_U,'kedjan'),{when:s=>s.night>=11&&!s.k.kedjan,
     act:(s,a)=>a.say('Kedjan ligger lindad varv på varv runt den sista hammaren. Under den känner du med fingrarna streck i bjälken, i grupper om fem, i tjugosju år.\n\nOvanför urverket, i mörkret, hör du metall spännas mot trä. Någon håller emot där uppe, och orkar inte. Klockan börjar slå.\n<span class="help">Tryck vidare. Sedan kommer en knapp: håll fingret på den och släpp inte.</span>',
       ()=>a.stare({title:'Håll kedjan',btn:'Håll',near:['',s.k.handen==='tryck'?'Två tryck. Precis som vid Utsikten.':s.k.handen==='ropa'?'”Är du kvar där?” frågar han.':'Händerna bredvid dina är kalla och stora.','Någon andas tungt, som efter en lång trappa.','En röst, alldeles intill: ”Robban. Släpp inte.”'],
-        win:()=>{s.k.kedjan=1;s.k.pappa=1;a.sfx('swell');a.note('Tornet: vi höll kedjan tillsammans. Pappa lämnade oss inte. Vi glömde honom');
+        win:()=>{s.k.grep='holl';s.k.kedjan=1;s.k.pappa=1;a.sfx('swell');a.note('Tornet: vi höll kedjan tillsammans. Pappa lämnade oss inte. Vi glömde honom');
           a.say('<!--fx:strike-->Slaget kommer, och dör innan det blir helt. Ni håller tillsammans.\n\n'+(s.k.r_skylt?'Du var sex när han tog tag i kedjan. Sju vid skylten på Museigatan. Vem var det då som bad dig vänta där?':'Du ser inte hans ansikte. Du ser hans händer och rockärmen från nittiotalet. Du minns hur det kändes att hålla i hans hand.')+'\n\n<!--ljud:breath-->Pappa lämnade oss inte. Vi glömde honom.');},
-        lose:()=>{s.k.kedjan=1;s.k.pappa=1;glNow(s);a.note('Tornet: jag släppte kedjan. Han höll kvar ensam. Det var pappa');
+        lose:()=>{s.k.grep='slapp';s.k.kedjan=1;s.k.pappa=1;glNow(s);a.note('Tornet: jag släppte kedjan. Han höll kvar ensam. Det var pappa');
           a.say('Kedjan glider ur dina händer. Den andra handen håller kvar, ensam.\n\n– Det gör inget, säger rösten. Jag har gjort det här förut.\n\nDu vet vems röst det är. Du har inte hört den på tjugosju år. Det är pappa.');}}))});
   NIGHT_END[9]='Klockan slår ett.\n\nI tornet släpper någon kedjan, ett ögonblick. Klockan klämtar en gång för mycket, och sedan är det tyst.';
 
@@ -1206,7 +1206,7 @@ ROAD.push(
   before('sista',{id:'f_verk', goal:'Sista natten. Bränn Timmens andedräkt i Värmeverket', node:VERK, done:s=>!!s.k.f_verk||!!s.k.slut,
     hint:['Om alla ventiler öppnas på en gång brinner det upp.','Gå till Värmeverket och rör vid ventilerna.']});
   Object.assign(sp(VERK,'final_v'),{label:'Alla ventiler', when:s=>s.night>=13&&!s.k.f_verk&&!s.k.slut,
-    act:(s,a)=>a.choose('Nålen står i rött. Om du öppnar alla ventiler på en gång brinner Timmens andedräkt upp. Det tar något med sig.\n\nVad får elden ta?',
+    act:(s,a)=>a.choose('Nålen står i rött. Om du öppnar alla ventiler på en gång brinner Timmens andedräkt upp. Det tar något med sig.\n\n'+(s.k.hallord&&(s.k.gl||0)<3?'Du behöver känna igen Ellens röst för att veta när du och pappa ska dra samtidigt.\n\n':'')+'Vad får elden ta?',
       [['Ellens röst',()=>F_VERK(s,a,'rosten')],['Kaffets doft',()=>F_VERK(s,a,'kaffet')],['Pappas händer',()=>F_VERK(s,a,'handerna')]])});
   const F_VERK=(s,a,k)=>{s.k.f_verk=1;s.k.offer=k;a.sfx('swell');a.note('Värmeverket, sista natten: jag lät elden ta '+{rosten:'Ellens röst',kaffet:'kaffets doft',handerna:'pappas händer'}[k]);
     a.say('<!--fx:strike-->Du vrider alla tre på en gång. Elden slår upp så att hela hallen blir blå.\n\n'+{rosten:'Du minns vartenda ord Ellen sa i morse. Hur lät hon? Du får bara fram din egen röst.',kaffet:'Du minns första koppen på nattpasset. Värmen mot näsan. Sedan ingenting. Lika gärna hett vatten.',handerna:'Du minns hur pappa lärde dig knyta skorna. Snörena rör sig i luften av sig själva.'}[k]);};
@@ -1217,8 +1217,10 @@ ROAD.push(
   Object.assign(sp(TORN_U,'final_u'),{when:ready,act:(s,a)=>{
     if(!ready(s))return;
     const answer=father(s.k);
+    const grip=s.k.grep==='slapp'?'”Du får släppa”, säger pappa. ”Det fick du förra gången också.” ':s.k.grep==='holl'?'”Som förra gången”, säger pappa. ”Jag börjar. Du tar i när jag andas ut.” ':'';
+    const missing=s.k.offer==='rosten'?'Du väntar på hennes röst. Du hör bara din egen. ':(s.k.gl||0)>=3?'Ni försöker minnas i vilken ordning ni ska dra. Ingen av er kommer på det. ':!s.k.hallord?'Spegeln i hallen är blank. Ni har inget ord att vänta på. ':'';
     const h=HJALP.filter(([k])=>s.k[k]).map(x=>x[1]).slice(0,3).join(' ');
-    a.choose('<!--fx:strike-->Klockan börjar slå. Ett. Två. Kedjan sliter i pappas händer.\n\n'+(h||'Ute i staden står de tolv på sina platser. Ingen av dem känner dig.')+'\n\n'+(answer?answer+' ':'')+'Vid det tolfte slaget glider hans händer. Det trettonde kommer.',
+    a.choose('<!--fx:strike-->Klockan börjar slå. Ett. Två. Kedjan sliter i pappas händer.\n\n'+(h||'Ute i staden står de tolv på sina platser. Ingen av dem känner dig.')+'\n\n'+grip+(answer?answer+' ':'')+missing+'Vid det tolfte slaget glider hans händer. Det trettonde kommer.',
       [['Ta över hammaren',()=>SLUT(s,a,'over')],...(kanTillsammans(s)?[['Håll kedjan tillsammans med pappa',()=>SLUT(s,a,'tillsammans')]]:[]),['Vänta',()=>SLUT(s,a,'tid')]]);}});
   const SLUT=(s,a,k)=>{s.k.slut=k;a.note({over:'Den sista natten: jag tog över hammaren. Pappa fick gå hem',tillsammans:'Den sista natten: vi höll tillsammans, och Ellen sa mitt namn',tid:'Den sista natten: jag väntade. Det trettonde slaget kom'}[k]);a.epilog(EPILOG[k]);};
   // epilogen: bilder med korta texter, sedan slutet
