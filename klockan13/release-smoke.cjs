@@ -21,6 +21,12 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
+window.photoState=(k)=>{
+  hideCard();
+  S={...blank(),node:START,night:12,t:1220,f:{gasOk:1},k:{...k,prolog:1}};
+  save();openPhone();
+};
+window.photoCheck=()=>[S.t,photoEnding(S,ELLEN),nodeImg('orr_magasinen'),S.k.bildVal];
 window.tryPhoto=async id=>{
   S=fixSave(nattprov(2,id));hideCard();
   await show(S.node);hud();
@@ -168,7 +174,7 @@ window.proveChoices=()=>{
 `+
        '\nwindow.inspectRoutes=()=>({first:STEPS[0].id,role:ROLE.id,nodes:W0.nodes,goals:GOAL_NODE,start:START});window.roundTrip=async()=>readCode(await saveCode());'});
     }
-    if(process.env.CLUES&&process.env.PHOTOS&&path.startsWith('img/')){
+    if((process.env.CLUES||process.env.ALBUM)&&process.env.PHOTOS&&path.startsWith('img/')){
       const photo=process.env.PHOTOS+'/'+path.split('/').pop().replace(/(_m)?[.]jpg$/,'.jpg');
       if(fs.existsSync(photo))return r.fulfill({path:photo});
     }
@@ -240,6 +246,57 @@ window.proveChoices=()=>{
  const info=await p.evaluate(()=>({...stats,node:K13.node,t:K13.clock.t,metrics:K13.performance}));
  console.log(info);assert.equal(info.node,'v22_87');assert.equal(info.t,90);
  if(process.env.BASE_DIR)return;
+ if(process.env.ALBUM){
+   const {frames}=await import('./bildspar.mjs');
+   const keys=Object.fromEntries(frames.map(f=>[f.r,1]));
+   await p.evaluate(k=>photoState(k),keys);
+   const item=id=>p.locator('[data-frame="'+id+'"]');
+   const btn=id=>p.locator('[data-photo="'+id+'"]');
+   assert.equal(await p.locator('[data-frame]').count(),13);
+   await p.locator('.negatives summary').click();
+   await item('kalke').click();
+   await btn('flip').click();
+   const image=p.locator('.paper img:visible');
+   await image.evaluate(img=>img.decode());
+   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'wide.png'});
+   const box=await image.boundingBox();
+   assert.ok(box.width>100&&box.height>50);
+   await p.touchscreen.tap(box.x+.82*box.width,box.y+.13*box.height);
+   assert.equal(await btn('keep').count(),0);
+   await p.touchscreen.tap(box.x+.30*box.width,box.y+.81*box.height);
+   await btn('keep').click();
+   const [time,line,variant,kept]=await p.evaluate(()=>photoCheck());
+   assert.equal(time,1220);assert.ok(line);assert.equal(kept,'kalke');assert.equal(variant,'orr_magasinen_pulka');
+   assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).k.bild_kalke,key),1);
+   await p.keyboard.press('Escape');
+   await p.setViewportSize({width:390,height:844});
+   await item('skola').click();
+   await p.evaluate(()=>{
+     window.testPad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+     Object.defineProperty(navigator,'getGamepads',{value:()=>[testPad]});
+     dispatchEvent(new Event('gamepadconnected'));
+   });
+   const press=i=>p.evaluate(async i=>{
+     const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+     testPad.buttons[i].pressed=true;await frame();await frame();
+     testPad.buttons[i].pressed=false;await frame();await frame();
+   },i);
+   await press(2);
+   assert.equal(await btn('flip').textContent(),'Visa bild A');
+   await press(3);
+   assert.equal(await btn('answer2').count(),1);
+   await btn('answer2').click();
+   assert.equal(await btn('keep').count(),0);
+   await press(3);await press(0);
+   await btn('keep').click();
+   assert.equal((await p.evaluate(()=>photoCheck()))[3],'skola');
+   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'narrow.png'});
+   await press(1);
+   assert.equal(await p.locator('.lightbox').count(),0);
+   assert.deepEqual(errors,[]);
+   console.log('OK · album, bildväxling, direkttryck, svar, minne, återbesök och sparning');
+   return;
+ }
  if(process.env.CLUES){
   for(const [id,key] of [['spar_kung_ost','Skyltfönstret'],['r_racket','Räcket'],['spar_mb_terrassen','Verandan'],['r_bodar','Bodarna'],['r_pyramid','Pyramiden']]){
     const [stage,node]=await p.evaluate(id=>tryPhoto(id),id);

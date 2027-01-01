@@ -10,6 +10,7 @@ import {balance,neutral} from './tonkurva.mjs?v=194';
 import {shore} from './skutberget.mjs?v=1910';
 import {kingSpans,kingPace,RestFocus,kingFrames,kingPose,kingSeconds,kingSource,kingEnd} from './kungsgatan.mjs?v=1910';
 import {chapter,archive,lastLine,epilogue,response,record} from './vinter17.mjs?v=210';
+import {album,available,solved,inspect,revisit,photoEnding,sealPhoto,photoWake} from './bildspar.mjs?v=212';
 import {sidePhone,sideSpot,current as nextLetter} from './sidobrev.mjs?v=211';
 import {capture,question,reply,trace,returned} from './andra-sidan.mjs?v=21';
 import {placeCue} from './platsljud.mjs?v=2019';
@@ -1260,7 +1261,7 @@ function bind(a,b){
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,b.dep);
 }
 const streetPhotos=new Set();
-const nodeImg=id=>{const n=W0.nodes[id];if(n.kImg){const f=n.kImg[1];if(typeof f==='number'?S.night>=f:(S.k[f]||S.f[f]))return n.kImg[0];}return n.after&&S.f[n.after.flag]?n.after.img:streetPhotos.has(id)&&n.img==='inner/'+id?'kedja/'+id:n.img;};
+const nodeImg=id=>{const n=W0.nodes[id];const variant=INNER&&!trial&&revisit(S,id,ELLEN);if(variant)return variant;if(n.kImg){const f=n.kImg[1];if(typeof f==='number'?S.night>=f:(S.k[f]||S.f[f]))return n.kImg[0];}return n.after&&S.f[n.after.flag]?n.after.img:streetPhotos.has(id)&&n.img==='inner/'+id?'kedja/'+id:n.img;};
 const viasOf=ex=>(ex.paths||(ex.path?[ex.path]:[]));
 function put(L,P){
   const {img,F,fl}=P,tx=tex(srcOf(img),P.color),dep=tex(depthOf(img),P.depth,true);
@@ -2015,9 +2016,15 @@ function startRing(){clearInterval(ringT);let first=true;
   $('btnPhone').classList.add('ringing');if(!busy)hud();tick();ringT=setInterval(tick,4200);}
 function answerCall(){const c=S.pend;if(c==null)return;S.pend=null;S.calls[c]=1;S.log.push(c);CALLS[c]?.fx?.(S);note('VMA: '+plainOf(CALLS[c]?.txt||'').slice(0,60)+' …');save();clearInterval(ringT);$('btnPhone').classList.remove('ringing');AUDIO.play('tick');
   const r=RINGERS[S.node];if(!busy)hud();AUDIO.play('siren');showCard('',{beats:[{kind:'nar',html:r?'Du vrider upp ljudet. Först tjuter Hesa Fredrik, långt bort. Sedan en röst.':'Skärmen lyser rött: <em>VMA</em>. Ingen avsändare.'},...beatsOf(CALLS[c].txt,'vma').filter(b=>!/^VIKTIGT MEDDELANDE TILL ALLMÄNHETEN\.?$/.test(plainOf(b.html)))]});}
-function phoneBadge(){const b=$('btnPhone');if(b)b.querySelector('small').textContent=POSTS.length?`${nPosts()}/${POSTS.length}`:'';}
+function phoneBadge(){const b=$('btnPhone');
+  const fresh=INNER&&!trial&&available(S,ELLEN).some(f=>!solved(S.k,f));
+  b.classList.toggle('fresh',!!fresh);
+  b.setAttribute('aria-label',fresh?'Telefonen, nya bildspår':'Telefonen');
+  b.title=fresh?'Telefonen · nya bildspår':'Telefonen (T)';if(b)b.querySelector('small').textContent=POSTS.length?`${nPosts()}/${POSTS.length}`:'';}
 // Telefonen: mål, samtal, flödet och bladen
 function openPhone(){
+  $('phone').classList.remove('lightbox');
+  $('phone').scrollTop=0;
   const page=INNER&&!S.done?chapter(S,ELLEN):null;
   const journal=page?'<p class="question"><b>'+page.title+'</b><br>'+page.question+'</p>':'';
   const st=stage(S),calls=S.log.filter(c=>CALLS[c]).map((c,i)=>`<details><summary>VMA · natt ${CALLS[c].night}, ${clock(CALLS[c].at)}</summary><p>${CALLS[c].txt.replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga meddelanden än.</p>';
@@ -2029,12 +2036,23 @@ function openPhone(){
   const sms=Object.keys(S.sms||{}).map(k=>`<p class="sms"><small>${S.sms[k].from}</small>${S.sms[k].t}</p>`).join('');
   const when=S.at?new Date(S.at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'';
   const saveBox=`<h3>Sparat spel</h3><p class="none">Sparas automatiskt i den här webbläsaren${when?', senast kl. '+when:''}. En sparkod flyttar spelet till en annan telefon eller webbläsare, eller räddar det om webbläsaren rensar.</p><p class="phBtns"><button type="button" data-act="copy">Kopiera sparkod</button><button type="button" data-act="use">Använd sparkod</button>${S.done?'<button type="button" data-act="end">Se slutet igen</button>':''}<button type="button" data-act="again">Börja om</button></p>`;
-  $('phoneBody').innerHTML=`<h3>${S.done?ACT.name:'Natt '+S.night+' av '+NIGHTS+' · '+clock(S.t)}</h3><p>${S.done?'Natten är slut.':GAS_GOAL(S)?.txt||GOALS[st]||''}</p>${journal}${INNER&&!trial&&(S.night>=2||S.done)?sidePhone(S.k):''}${INNER&&trace(S.k)?'<p class="note"><small>Utan avsändare · natt 12</small>'+trace(S.k)+'</p>':''}${ELLEN?busPages(S.k):''}${INNER?archive(S):''}${photos}${sms?'<h3>Meddelanden</h3>'+sms:''}<h3>Anteckningar</h3>${notes}${Object.keys(CALLS).length?'<h3>'+(ROLE.callsTitle||'VMA')+'</h3>'+calls:''}${POSTS.length?'<h3>Flödet · '+nPosts()+'/'+POSTS.length+'</h3>'+posts:''}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}${saveBox}`;
+  $('phoneBody').innerHTML=`<h3>${S.done?ACT.name:'Natt '+S.night+' av '+NIGHTS+' · '+clock(S.t)}</h3><p>${S.done?'Natten är slut.':GAS_GOAL(S)?.txt||GOALS[st]||''}</p>${INNER&&!trial?album(S,ELLEN):''}${journal}${INNER&&!trial&&(S.night>=2||S.done)?sidePhone(S.k):''}${INNER&&trace(S.k)?'<p class="note"><small>Utan avsändare · natt 12</small>'+trace(S.k)+'</p>':''}${ELLEN?busPages(S.k):''}${INNER?archive(S):''}${photos}${sms?'<h3>Meddelanden</h3>'+sms:''}<h3>Anteckningar</h3>${notes}${Object.keys(CALLS).length?'<h3>'+(ROLE.callsTitle||'VMA')+'</h3>'+calls:''}${POSTS.length?'<h3>Flödet · '+nPosts()+'/'+POSTS.length+'</h3>'+posts:''}<h3>Efterlysningar · ${nPages()}/${PAGES.length}</h3>${pages}${saveBox}`;
   $('phone').hidden=false;
 }
 $('btnPhone').addEventListener('click',()=>{if(S.pend!=null&&!busy)answerCall();else openPhone();});
 $('phoneClose').addEventListener('click',()=>{$('phone').hidden=true;});
 $('phoneBody').addEventListener('click',e=>{const a=e.target.closest('button[data-act]')?.dataset.act;if(!a)return;
+  if(a==='bild'&&INNER&&!trial){
+    inspect({phone:$('phone'),body:$('phoneBody'),state:()=>S,ellen:ELLEN,
+      id:e.target.closest('button').dataset.frame,other:otherChoices,
+      commit(){save();phoneBadge();AUDIO.play('page');},
+      back(id){
+        openPhone();
+        const entry=$('phoneBody').querySelector('[data-frame="'+id+'"]');
+        if(entry){entry.closest('details').open=true;entry.focus();}
+      }});
+    return;
+  }
   if(a==='brev'){
     const next=nextLetter(S.k,Number(e.target.closest('button').dataset.i));
     if(!next||busy||crossing||routeGoal||gasOn(S)){toast('Avsluta den pågående resan eller uppgiften först.');return}
@@ -2982,6 +3000,10 @@ addEventListener('pointercancel',e=>{if(e.pointerId!==lookPointer)return;endRoad
 // pilar/WASD gå, Esc stänger kartan och telefonen. Ett nedtryckt finger som hålls kvar (repeat) räknas aldrig som flera tryck.
 const activityOpen=()=>practising||!!($('buss')||$('styr')||$('isflak')||$('kulv')||$('rost')||$('bowl')||$('fiske'));
 addEventListener('keydown',e=>{if(activityOpen()||e.target.closest('input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(!$('keys').hidden){if(['escape','enter',' ','h'].includes(k)){e.preventDefault();if(!e.repeat)closeKeys();}return;}
+  if(!$('phone').hidden&&$('phone').classList.contains('lightbox')){
+    if(k==='escape'||k==='t'){e.preventDefault();if(!e.repeat)$('phoneBody').querySelector('[data-photo="back"]')?.click();}
+    return;
+  }
   if(k==='h'&&!e.repeat&&$('intro').classList.contains('out')&&$('end').hidden&&!filmOn&&$('card').hidden){e.preventDefault();openKeys();return;}
   if(k==='z'&&canWalk()){motion.slow=true;return;}if(k==='shift'){shiftDown=true;return;}if(k==='c'){brakeKey=true;if(!e.repeat&&inGameNow())gaze.on=1;return;}if(k==='q'){if(!e.repeat)glanceBack();return;}if(k==='b'&&routeGoal){if(!e.repeat)cycle(!cyc.on);return;}if(k==='f'){e.preventDefault();toggleFull();return;}
   if(counting&&(k===' '||k==='enter')){e.preventDefault();if(!e.repeat)countTap();return;}
@@ -3575,6 +3597,7 @@ function showWake(){
   }
   if(link&&S.night===13&&!Object.hasOwn(k,'svarFranAndra')){
     const other=otherChoices();
+    sealPhoto(S,ELLEN,other);
     k.svarFranAndra=returned(k,other,ELLEN)?{slinga:other.slinga,slingval:other.slingval}:null;
     save();
   }
@@ -3582,7 +3605,9 @@ function showWake(){
     delete S.f.vakna;delete S.f.spar;delete S.resume;save();hud();setTimeout(checkCall,2500);
   };
   DLG.ancNext=ROLE.anc||{u:.273,v:.69};DLG.kickNext=chapter(S,ELLEN).title;
-  showCard(wakeNight(S,ELLEN,NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken.'),{motif:nightSound(S,ELLEN,true),after:()=>{
+  const wake=wakeNight(S,ELLEN,NIGHT_INTRO[S.night]||ROLE.wakeDefault||'Du vaknar på bänken.');
+  const picture=link&&photoWake(S,ELLEN);
+  showCard(picture?wake+'\n\n'+picture:wake,{motif:nightSound(S,ELLEN,true),after:()=>{
     const scene=link&&S.night===12&&question(k);
     if(!scene){done();return}
     showCard(scene.text,{kick:'Ett meddelande utan avsändare',choices:scene.choices.map((label,i)=>[label,()=>{
@@ -3695,7 +3720,8 @@ function endHTML(){const mins=Math.max(1,Math.round(((S.endAt||Date.now())-S.t0)
   const answer=INNER&&!S.k.timeout&&returned(S.k,S.k.svarFranAndra,ELLEN);
   const own=INNER&&!S.k.timeout&&trace(S.k);
   const echo=answer?'På andra sidan finns ett svar. '+answer:own||'';
-  const letter=(echo?'<span class="lastLetter">'+echo+'</span>':'')+(message?'<span class="lastLetter">'+message+'</span>':'');
+  const imageLine=INNER&&!trial&&photoEnding(S,ELLEN);
+  const letter=(imageLine?'<span class="lastLetter">'+imageLine+'</span>':'')+(echo?'<span class="lastLetter">'+echo+'</span>':'')+(message?'<span class="lastLetter">'+message+'</span>':'');
   return (pivot<0?narrative+letter:narrative.slice(0,pivot)+letter+narrative.slice(pivot))+
   `<span class="endStats">${mins} min i natten · ${Object.keys(S.visited).length} platser ${POSTS.length?'· flödet '+nPosts()+'/'+POSTS.length:''} · efterlysningar ${nPages()}/${PAGES.length} · ${S.hints} ledtrådar</span>`+
   (INNER?'':`<span class="endNext">${ACT.next}</span>`)+

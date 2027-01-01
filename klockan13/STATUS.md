@@ -1,3 +1,7 @@
+# Version 21.2 · Dubbelexponeringar
+
+[Spelguide, upplåsning och test](BILDSPAR212.md). Tretton frivilliga fotografiska gåtor, fyra förändrade platser och ett fotografi som följer med till sista natten.
+
 # Version 21.1 · Tempo och geografisk kontinuitet
 
 [Ändrade rutter, fotografiska ledtrådar och tidsmätning](TEMPO211.md) för Robins natt 2, 3 och 5.

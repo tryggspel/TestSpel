@@ -75,6 +75,15 @@ function press(i,on){
       if(i===1||i===3){clearCursor();key('Escape','Escape');return}
       if(i!==0&&i<12)return;
     }else if(open('phone')){
+      if($('phone').classList.contains('lightbox')){
+        if(i===2){$('phone').querySelector('[data-photo="flip"]')?.click();return}
+        if(i===3){
+          $('phone').querySelector('[data-photo="choices"]')?.click();
+          const answer=$('phone').querySelector('[data-photo="answer0"]');
+          if(answer)setFocus(answer);
+          return;
+        }
+      }
       if(i===1||i===9){key('Escape','Escape');return}
       if(i!==0&&i<12)return;
     }else if(i===5&&vis($('nextOpen'))){$('nextOpen').click();setFocus(pick(layer().filter(vis)));return}
@@ -152,7 +161,7 @@ function poll(){
   const walking=window.nextStick?.(x,y,true);
   if(!walking&&rsOn){window.K13?.lookAt?.(0,0);rsOn=false}
   if(open('bigMap')&&look)aim(rx,ry,dt);
-  else if(open('phone')&&look)$('phone').scrollBy(0,ry*dt*510);
+  else if(open('phone')&&look)($('phone').querySelector('.negative .caption')||$('phone')).scrollBy(0,ry*dt*510);
   else if(walking&&(look||rsOn)){rsOn=look;window.K13?.lookAt?.(look?rx:0,look?ry:0)}
   const travelling=open('routeBar')&&!open('bigMap')&&!open('phone')&&!open('card')&&!open('keys');
   const dir=walking||travelling||m<.5?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
