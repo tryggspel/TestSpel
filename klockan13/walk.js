@@ -1,3 +1,4 @@
+import {storageKey} from './sparplats.mjs?v=19182';
 import {walkable,pacePose,cityDuration,roadIntent} from './fotgang.mjs?v=1918';
 import {Rail,atlas,stabilize,chainField} from './flode.mjs?v=1917';
 import {segment as chainPart,streetIds,shoreIds,Reels} from './promenad.mjs?v=19181';
@@ -18,7 +19,7 @@ import {bearing,roomAt} from './klang.mjs?v=85';
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
 import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=84';
-import {ELLEN,busPages} from './ellen.js?v=18';
+import {ELLEN,busPages} from './ellen.js?v=19182';
 import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
@@ -41,7 +42,7 @@ const gear=new Winter();
 import {Movement} from './movement.mjs?v=1011';
 import {profile,correction,Stride,flagged} from './kontinuitet.mjs?v=13';
 const strideModel=new Stride();
-import {install} from './controls.mjs?v=1918';
+import {install} from './controls.mjs?v=19182';
 import {photoBlend,walkPose,finishStreet,Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=1918';
 let crossing=null,streetView=null,photo=false;
 const motion=new Movement();
@@ -78,7 +79,7 @@ const exercises=new Map([
 ]);
 const practiceName=INNER&&!ELLEN&&new URLSearchParams(location.search).get('prov');
 const trial=INNER&&!ELLEN&&(exercises.get(practiceName)?.[1]||new Map([['hamngatan','v128_127'],['ostra-torggatan','v189_190'],['vastra-kyrkogatan','v34_35'],['holken','v9104_0'],['klipporna','v9302_0'],['korsningen','v142_158'],['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['skutberget',shore.source],['slalom',climb.source],['tingvallagatan','v64_155'],['alvgatan','v142_276'],['orrholmsrundan',shoreIds[0]],['drottninggatan',streetIds[0]],['drottninggatan-ny',streetIds[0]]]).get(practiceName));
-const SAVE=trial?'k13next:prov:'+trial:INNER?(ELLEN?'k13next:ellen:2':'k13next:inner:3'):STEG2?'k13next:steg2:1':'k13next:walk:1';
+const SAVE=trial?'k13next:prov:'+trial:INNER?(ELLEN?storageKey('ellen:2'):storageKey('inner:3')):STEG2?storageKey('steg2:1'):storageKey('walk:1');
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
 let blankStart=ROLE.start||'torget';const START=ROLE.start||'torget';
@@ -1989,7 +1990,7 @@ function openPhone(){
   const st=stage(S),calls=S.log.filter(c=>CALLS[c]).map((c,i)=>`<details><summary>VMA · natt ${CALLS[c].night}, ${clock(CALLS[c].at)}</summary><p>${CALLS[c].txt.replace(/\n/g,'<br>')}</p></details>`).join('')||'<p class="none">Inga meddelanden än.</p>';
   const posts=POSTS.filter(p=>S.posts[p.id]).map(p=>`<p>${postHtml(p).replace(/\n/g,'<br>')}</p>`).join('')||'<p class="none">Telefonerna ligger kvar där folk tappade dem. Leta i snön.</p>';
   const pages=PAGES.filter(p=>S.pages[p.id]).map(p=>`<details><summary>${p.d}</summary><p><em>${p.txt.replace(/\n/g,'<br>')}</em></p></details>`).join('')||'<p class="none">Inga efterlysningar än. De sitter på lyktstolparna, eller ligger i snön.</p>';
-  let rad='';try{if(ROLE.id!=='ellen'){const r=localStorage.getItem('k13next:rad');if(r)rad='<p class="note"><small>Inte din handstil</small><em>'+r.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</em></p>';}}catch{}
+  let rad='';try{if(ROLE.id!=='ellen'){const r=localStorage.getItem(storageKey('rad'));if(r)rad='<p class="note"><small>Inte din handstil</small><em>'+r.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</em></p>';}}catch{}
   const notes=rad+(S.notes||[]).slice().reverse().map(n=>`<p class="note"><small>Natt ${n.n} · ${clock(n.t)}</small>${n.txt}</p>`).join('')||'<p class="none">Det du ser i natt skrivs upp här, med klockslag.</p>';
   const photos=(S.k.fraga||S.k.krypta)?`<h3>Bilder · gamla foton</h3><p class="phBtns photos"><button type="button" data-act="photo" data-i="1"><img src="img/foto1_m.jpg" alt=""></button><button type="button" data-act="photo" data-i="2"><img src="img/foto2_m.jpg" alt=""></button>${S.k.krypta?'<button type="button" data-act="photo" data-i="3"><img src="img/foto3_m.jpg" alt=""></button>':''}</p>`:'';
   const sms=Object.keys(S.sms||{}).map(k=>`<p class="sms"><small>${S.sms[k].from}</small>${S.sms[k].t}</p>`).join('');
@@ -2566,8 +2567,8 @@ if(DESK&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){$('btnF
 // med mus och tangentbord: tangenten står i knappens tips, och kartrutan säger hur man går
 if(DESK){$('btnPhone').title='Telefonen (T)';$('btnHint').title='Fråga natten (N)';$('btnSound').title='Ljud av/på';const sm=document.querySelector('#mapBox small');if(sm)sm.textContent='M karta · pilar';$('mapBox').title='Karta (M)';}
 addEventListener('fullscreenchange',()=>$('btnFull').classList.toggle('on',!!document.fullscreenElement));
-$('btnSound').addEventListener('click',()=>{AUDIO.setMuted(!AUDIO.muted);$('btnSound').classList.toggle('off',AUDIO.muted);try{localStorage.setItem('k13next:mute',AUDIO.muted?'1':'0');}catch{}});
-try{if(localStorage.getItem('k13next:mute')==='1'){AUDIO.setMuted(true);$('btnSound').classList.add('off');}}catch{}
+$('btnSound').addEventListener('click',()=>{AUDIO.setMuted(!AUDIO.muted);$('btnSound').classList.toggle('off',AUDIO.muted);try{localStorage.setItem(storageKey('mute'),AUDIO.muted?'1':'0');}catch{}});
+try{if(localStorage.getItem(storageKey('mute'))==='1'){AUDIO.setMuted(true);$('btnSound').classList.add('off');}}catch{}
 
 // Gåtornas verktyg (samma som i story.js), med en enda skillnad: unlock behövs inte, man går dit själv.
 const PLACE_NODE={torget:'torget',freds:'freds',domkyrkan:'domkyrkan',alven:'alven',kungsgatan:'kungsgatan',sandgrund:'sandgrund'};
@@ -2580,7 +2581,7 @@ const api={
   choose:(txt,choices)=>showCard(txt,{choices}),
   note:t=>note(t),save,
   ellenReport:()=>{
-    const key='k13next:ellen:2';
+    const key=storageKey('ellen:2');
     try{
       const k=readPair(localStorage,key,key+':bak',parseSave).best?.k;
       return k?.e_anm?'signed':k?.e_anmalan?'blank':null;
@@ -2780,7 +2781,7 @@ let lookPointer=null,dragging=false,dragged=false,lx=0,ly=0,dsum=0,downAt=0;
 // tryck på kartan, telefonen, sakerna eller vägrutan räknas aldrig som ett tryck på gatan
 // Knapprutan: styrningen för det du spelar på (mus och tangentbord, handkontroll, pekskärm). Visas första gången du står fri i staden,
 // och igen med ? eller H. ?keys visar den alltid, automatiska tester (webdriver) slipper den.
-const KEYS_SEEN='k13next:keys:1';
+const KEYS_SEEN=storageKey('keys:1');
 function keysHTML(){const k=x=>'<kbd>'+x+'</kbd>',row=(a,b)=>'<dt>'+a+'</dt><dd>'+b+'</dd>',pad=[...(navigator.getGamepads?.()||[])].some(g=>g&&g.connected);
   const kb='<h3>Mus och tangentbord</h3><dl>'+row('Gå',k('W')+' '+k('A')+' '+k('S')+' '+k('D')+' eller klicka på gatan')+row('Välj väg','piltangenter eller klick')+row('Springa / smyga',k('Skift')+' / '+k('Z'))+row('Rörelse',k('F8'))+row('Se dig om','håll höger musknapp eller '+k('C'))+row('Kisa','mushjulet')+row('Blicken bakåt','håll '+k('Q'))+row('Cykla på en vald väg',k('B'))+row('Vidare i texten',k('Mellanslag'))+row('Karta · telefon · fråga natten',k('M')+' '+k('T')+' '+k('N'))+row('Helskärm · den här rutan',k('F')+' '+k('H'))+'</dl>';
   const gp='<h3>Handkontroll</h3><dl>'+row('Gå','vänster spak · följ blå pil från natt 2')+row('Fri gång / följ mål','klicka vänster spak (LS) när du står still')+row('Avbryt resa','B · släpp sedan spaken')+row('Kartan','vänster väljer plats · höger flyttar markören · A går dit · B avbryter')+row('Inställningar','RB · upp/ned väljer · vänster/höger ändrar · A bekräftar')+row('Välj pil eller sak','styrkors, sedan '+k('A'))+row('Springa','håll höger avtryckare')+row('Se dig om','håll vänster avtryckare, höger spak')+row('Blicken bakåt','håll vänster axelknapp')+row('Tillbaka',k('B'))+row('Karta · fråga natten',k('Y')+' '+k('X'))+row('Telefonen · helskärm',k('Meny')+' '+k('Vy'))+'</dl>';

@@ -6,7 +6,7 @@
 
 På en gångbar gata, håll ett finger i mitten av den nedre bildhalvan eller på framåtpilen i 170 ms. Släpp för att stanna. Dra uppåt för att springa eller nedåt för att backa inom steget. Svep åt sidan för att panorera. Ett kort tryck behåller platsens vanliga funktion. Ett kort tryck på vägen under ett pausat gatusteg slutför steget, utom i backens signalutmaning. Ett långt tryck upptill behåller blickfunktionen.
 
-Under ☰ → Bild och styrning finns valet Visa pekspak i stället för hållgest. Valet sparas lokalt direkt. Utanför gångbara gator kan pekspaken återkomma. Använd Xbox vänster spak eller W/pil upp för gång. Backa med spaken eller S. RT eller Shift ökar farten. Släpp före en helomvändning. Gå färdigt eller backa till platsen före ett nytt kartmål.
+Under ☰ → Bild och styrning finns valet Visa pekspak i stället för hållgest. Valet sparas lokalt direkt. När pekspaken är avstängd är den dold överallt. På platser utan hållgest väljer du väg med pilarna. Använd Xbox vänster spak eller W/pil upp för gång. Backa med spaken eller S. RT eller Shift ökar farten. Släpp före en helomvändning. Gå färdigt eller backa till platsen före ett nytt kartmål.
 
 ## Genomförande
 

@@ -1,3 +1,9 @@
+# Klockan 13 · 19.18.2
+
+Ordinarie spel på karlstad-klockan13.vercel.app. Gångmotorn från 19.18.1 ingår i berättelsen. Pekspaken visas bara om spelaren valt den, även i återvändsgränder. Speladressen använder samma lokala nycklar för Robin, Ellen, deras gemensamma meddelande och ljud som den föregående produktionsversionen. Provadresser använder fortsatt separata nycklar.
+
+Kontrollera med `node pekspak.cjs` i en egen webbläsarkontext. Testet laddar en reservsparning på en plats utan hållgest, stänger av pekspaken, laddar om och växlar inställningen igen. `node hallgest.cjs` provar hållgest, backning och byte till pekspak. 163 tester i 21 testfiler. Föregående produktionsversion var 00c6c05.
+
 # Klockan 13 · 19.18.1
 
 [Gång i berättelsen, mobilgester och tester](FOTGANG.md) · [Öppna menyn](promenader.html)

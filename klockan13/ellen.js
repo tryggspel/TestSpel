@@ -1,3 +1,4 @@
+import {storageKey} from './sparplats.mjs?v=19182';
 import {readPair} from './runtime.mjs?v=13';
 import {bench,mirror,lastMemory,ellenEnd,remembered} from './minnen.mjs?v=84';
 // KLOCKAN 13 · Ellens sida. Väljs på startskärmen (?ellen). Egen sparplats.
@@ -16,7 +17,7 @@ export const ELLEN = typeof location!=='undefined' && /[?&]ellen\b/.test(locatio
 // det Robin har skrivit, om det finns ett sådant spel i den här webbläsaren
 const OTHER = (()=>{
   try{
-    const key='k13next:inner:3';
+    const key=storageKey('inner:3');
     return readPair(localStorage,key,key+':bak',raw=>{
       try{const o=JSON.parse(raw);return o?.v===2&&o.k&&o.f&&Array.isArray(o.inv)?o:null}catch{return null}
     }).best;
@@ -419,7 +420,7 @@ SPOT('verk', {id:'pannan', x:.65, y:.62, label:'Pannan', key:true, when:s=>s.nig
   act:(s,a)=>{ s.k.e_panna=1; a.sfx('whisper'); a.note('Pannan i Värmeverket var kroppsvarm. Någon där inne sa mitt namn, och: vänta tills klockan slår');
     say(a,'Lågan bakom glaset i pannan är blå och liten. Den fladdrar inte. Den andas.\n\nDu lägger handen mot plåten. Den är inte het. Den är kroppsvarm.\n\n<!--ljud:whisper-->Inifrån, väldigt nära, som genom en tunn vägg: <em>”Ellen. Säg det inte än. Vänta tills klockan slår.”</em>'); }});
 SPOT('torg_ost', {id:'sistaraden', x:.5, y:.57, label:'Hans telefon', key:true, when:s=>s.night>=13&&!s.k.e_rad,
-  act:(s,a)=>a.ask('Du stannar i torgets östra hörn. På andra sidan väntar bänken. Du tar fram hans telefon.\n\n'+lastPage(s.k)+'\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem('k13next:rad',s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+esc(s.k.e_rad));
+  act:(s,a)=>a.ask('Du stannar i torgets östra hörn. På andra sidan väntar bänken. Du tar fram hans telefon.\n\n'+lastPage(s.k)+'\n\nDet du skriver nu läser han. Skriv den sista raden.','*', txt=>{ s.k.e_rad=String(txt).slice(0,60); try{ localStorage.setItem(storageKey('rad'),s.k.e_rad); }catch{} a.sfx('buzz'); a.note('Jag skrev den sista raden i hans telefon: '+esc(s.k.e_rad));
     say(a,'Du skriver: <span class="smsb ut">'+esc(s.k.e_rad)+'</span>\n\n<!--ljud:buzz-->Telefonen surrar i din hand. <span class="smsk">Läst 00.13</span>\n\nKlockan i telefonen har stannat på minuten då du vaknade. Han har väntat på den raden i tretton nätter.'); })});
 
 // ---------- Gator berättelsen annars aldrig går längs: fyra spår till ----------
