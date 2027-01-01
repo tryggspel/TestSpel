@@ -20,7 +20,9 @@ export class Passage {
   }
   step(dt,axis,speed){
     if(!axis||speed<=0)return null;
-    this.k=Math.max(0,Math.min(1,this.k+axis*speed*dt/1.65));
+    const next=this.k+axis*speed*dt/1.65;
+    this.spill=Math.max(0,next-1);
+    this.k=Math.max(0,Math.min(1,next));
     if(this.k>=1-1e-10&&axis>0){this.k=1;return true}
     if(this.k<=1e-10&&axis<0){this.k=0;return false}
     return null;

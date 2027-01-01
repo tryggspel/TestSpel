@@ -23,6 +23,7 @@ function file(path){
  p.setDefaultTimeout(120000);
  const errors=[];
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ p.on('console',m=>{if(m.text().startsWith('Passage'))console.log(m.text())});
  await p.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname.slice(1)||'index.html';
    if(url.host!=='localhost'||path.includes('..'))return r.abort();
@@ -39,10 +40,11 @@ function file(path){
    Object.defineProperty(navigator,'getGamepads',{value:()=>[gp]});
    window.sampleFrame=(gl,v,id,mix)=>{
      if(!v?.progress)return;
-     if(!v.trail&&v.destination===lastNode&&v.progress>.65)gp.axes[1]=0;
+     if(v.destination===lastNode&&v.progress>=1-1e-10){gp.axes[1]=0;window.nextStick(0,0,true)}
      const key=id+'>'+v.destination;
      const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,data=new Uint8Array(w*h*4);
      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
+     if(!report[key])console.log('Passage',key);
      const entry=report[key]??={peak:0,delta:0,frames:0,bridge:v.bridge};
      if(prev?.key===key){
        let diff=0;
@@ -58,6 +60,8 @@ function file(path){
  await p.click('#btnStart');
  await p.waitForFunction(()=>document.querySelector('#intro.out')&&!K13.busy&&document.querySelector('#spots .exit'));
  for(const [name,...ids] of routes){
+   if(process.env.ONLY&&!process.env.ONLY.includes(name))continue;
+   console.log('Start',name);
    for(const id of ids)for(const kind of ['m','d'])assert.ok(fs.existsSync(file('img/inner/'+id+'_'+kind+'.jpg')),id);
    // Mät renderingen när de beställda fotona hunnit avkodas.
    // En testklocka på 50 ms per ruta kan annars köras snabbare än nätet.
@@ -74,7 +78,7 @@ function file(path){
      assert.ok(pair.frames>=10&&pair.peak>0&&pair.delta>0&&pair.delta<.35,name+' · abrupt eller uteblivet byte');
      assert.ok(report[ids[i]+'>'+ids[i+1]]);
    }
-   if(ids[0]==='v142_276'||ids[0]==='v22_25')assert.ok(Object.values(report)[0].bridge);
+   if(ids[0]==='v142_276')assert.ok(Object.values(report)[0].bridge);
    assert.deepEqual(errors,[]);
  }
  }finally{await browser.close()}

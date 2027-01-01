@@ -13,6 +13,8 @@ export function install(m,allowed,send,reset,onOpen){
   <label>Följ mål med Xbox<input type="checkbox" id="padFollow" checked></label>
   <p>Från natt 2 startar blå pil en målresa med spaken. Klicka vänster spak (LS) för fri gång. B avbryter resan.</p>
   <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
+  <label>Visa pekspak i stället för hållgest<input type="checkbox" id="touchStick"></label>
+  <p>Håll på vägen i nedre halvan för att gå. Dra uppåt för att springa eller nedåt för att backa. Svep åt sidan för att se dig omkring.</p>
   <label>Stadig horisont<input type="checkbox" id="comfort"></label>
   <label>Halka på gator<input type="checkbox" id="iceMode" checked></label>
   <label>Ögats ljusanpassning<input type="range" min="0" max="1" step=".05" id="eye"></label>
@@ -95,7 +97,7 @@ export function install(m,allowed,send,reset,onOpen){
     ice.checked=m.ice;ice.disabled=m.classic||!m.near;near.checked=m.near;
     near.disabled=m.classic;
     help.textContent=m.near&&!m.classic?
-      'På innerstadens gator kan du gå med WASD eller pekspaken. Släpp för att stanna. Håll W genom gatubytet. Släpp för att pausa, backa med S eller dra pekspaken bakåt. Xbox · vänster spak upp går till nästa bild. Håll för att fortsätta. P döljer gränssnittet. Tryck på bilden för att återgå. Shift springer. Håll Z för säkert grepp på blåskimrande is.':standard;
+      'Gå med vänster spak, pekspaken, W eller pil upp. Släpp för att stanna. Backa inom steget med S eller spaken. RT eller Shift springer. Håll Z för säkert grepp på is. P döljer gränssnittet.':standard;
   }
   near.onchange=()=>{reset();m.near=near.checked;instructions();save.textContent='Spara profil'};
   try{
@@ -209,11 +211,14 @@ export function install(m,allowed,send,reset,onOpen){
   };
   addEventListener('blur',()=>{blocked=true;release()});
   const touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
-  return {panel,follow,frame(now){
+  const touchStick=panel.querySelector("#touchStick");
+  try{touchStick.checked=localStorage.getItem("k13:touchStick")==="1"}catch{}
+  touchStick.onchange=()=>{reset();try{localStorage.setItem("k13:touchStick",touchStick.checked?"1":"0")}catch{}};
+  return {panel,follow,stick:touchStick,touch,frame(now){
     const show=!panel.open&&allowed();
     const moving=show&&cinema.checked&&m.speed>.12;
     if(moving!==body.classList.contains('travelling'))body.classList.toggle('travelling',moving);
-    pad.hidden=!touch||!show||m.classic;
+    pad.hidden=!touch||!show||m.classic||(!touchStick.checked&&!!window.K13?.roadTouch);
     if(pad.hidden&&pointer!==null)release();
     open.hidden=panel.open||(!show&&document.getElementById('intro').classList.contains('out'));
     count++;

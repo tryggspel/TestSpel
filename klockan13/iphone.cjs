@@ -19,6 +19,7 @@ const {chromium,devices}=require('playwright'),fs=require('node:fs'),assert=requ
    return r.fulfill({path,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
  });
  const cdp=await page.context().newCDPSession(page);
+ await page.addInitScript(()=>localStorage.setItem('k13:touchStick','1'));
  await page.goto('http://localhost/?prov='+(hill?'slalom':beach?'skutberget':'kungsgatan'));
  assert.match(await page.evaluate(()=>navigator.userAgent),/iPhone/);
  await page.tap('#btnStart:enabled');

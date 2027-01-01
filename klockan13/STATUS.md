@@ -1,3 +1,7 @@
+# Klockan 13 · 19.18
+
+[Gång i berättelsen, mobilgester och tester](FOTGANG.md) · [Öppna menyn](promenader.html)
+
 # Klockan 13 · 19.17
 
 [Fem promenader](PROMENADER.md) · [Öppna provmenyn](promenader.html). Separat provgren klockan13-promenader-1917.
