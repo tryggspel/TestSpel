@@ -21,6 +21,12 @@ const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,
       // Bara i den isolerade testfliken. Inspektera kartan efter rollens tillägg.
       return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8')+'\nwindow.nattprov='+require('./nattprov.cjs').toString()+';'+
        `
+window.tryPhoto=async id=>{
+  S=fixSave(nattprov(2,id));hideCard();
+  await show(S.node);hud();
+  return [STEPS[stage(S)].id,S.node];
+};
+window.afterPhoto=id=>({next:STEPS[stage(S)].id,saved:JSON.parse(localStorage.getItem(SAVE)).k[id],hidden:$('card').hidden});
 window.hillTest=async()=>{
   S=fixSave(nattprov(2,'spar_sk_slalom'));S.f.gasOk=1;
   await show('sk_slalom');hud();
@@ -162,6 +168,10 @@ window.proveChoices=()=>{
 `+
        '\nwindow.inspectRoutes=()=>({first:STEPS[0].id,role:ROLE.id,nodes:W0.nodes,goals:GOAL_NODE,start:START});window.roundTrip=async()=>readCode(await saveCode());'});
     }
+    if(process.env.CLUES&&process.env.PHOTOS&&path.startsWith('img/')){
+      const photo=process.env.PHOTOS+'/'+path.split('/').pop().replace(/(_m)?[.]jpg$/,'.jpg');
+      if(fs.existsSync(photo))return r.fulfill({path:photo});
+    }
     if(fs.existsSync(file))return r.fulfill({path:file,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})});
     if(path.includes('/v22_87_')||path.includes('/v64_155_'))errors.push('Saknar '+path);
     if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});
@@ -230,6 +240,21 @@ window.proveChoices=()=>{
  const info=await p.evaluate(()=>({...stats,node:K13.node,t:K13.clock.t,metrics:K13.performance}));
  console.log(info);assert.equal(info.node,'v22_87');assert.equal(info.t,90);
  if(process.env.BASE_DIR)return;
+ if(process.env.CLUES){
+  for(const [id,key] of [['spar_kung_ost','Skyltfönstret'],['r_racket','Räcket'],['spar_mb_terrassen','Verandan'],['r_bodar','Bodarna'],['r_pyramid','Pyramiden']]){
+    const [stage,node]=await p.evaluate(id=>tryPhoto(id),id);
+    assert.equal(stage,id);
+    if(id==='spar_kung_ost')assert.equal(await p.locator('.spot[aria-label="Skyltdockorna"]').count(),0);
+    await p.locator('.spot[aria-label="'+key+'"]').click({timeout:30000});
+    const result=await p.evaluate(id=>afterPhoto(id),id);
+    console.log(id,node,result);
+    assert.equal(result.hidden,true);
+    assert.equal(result.saved,1);
+    assert.notEqual(result.next,id);
+  }
+  assert.deepEqual(errors,[]);
+  return;
+ }
  if(process.env.HILL){
    await p.evaluate(()=>hillTest());
    await p.waitForFunction(()=>K13.node==='sk_kronet'&&!K13.busy);

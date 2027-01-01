@@ -21,3 +21,9 @@ Nio punkter är inpassade efter mobilfotografiernas motiv. Detaljerna finns i or
 ## Kontroll
 
 Kör `node tempo.test.mjs` för målordning, äldre bussparning, direkta svar och föremålens ordning. Kör `node release-smoke.cjs` i testmiljön för vägval och tidsgränser med en respektive två manuella delsträckor. Ruttestet simulerar uppdragslösning. Testa också på fysisk mobil och PC med Xbox-kontroll. Kontrollera särskilt att skyltdockorna till vänster och den upplysta porten till höger går att hitta efter panorering och att de korta svaren går att hinna läsa.
+
+## Mobilkontroll vid skyltfönstret
+
+På små liggande skärmar kunde minikartan eller två frivilliga scener vid skyltdockorna ta emot trycket på huvudledtråden. Spelet håller nu viktiga tryckpunkter utanför minikartan när kameran rör sig. De frivilliga scenerna vid samma fönster får vänta tills huvudledtråden är klar. Den blå målpunkten ligger över frivilliga fynd, exempelvis efterlysningen vid räcket på Sandbäcksgatan.
+
+Kör `CLUES=1 PHOTOS=/sökväg/till/bilder node release-smoke.cjs` med kopior av spelets mobilbilder för v7_6, mb_terrassen, v81_80, kung_ost och v58_59. Använd nodnamnet följt av .jpg. Provet klickar på synliga knappar i Chromium vid 420 × 240, läser sparningen och kontrollerar att nästa mål visas utan att ett textkort behöver stängas.

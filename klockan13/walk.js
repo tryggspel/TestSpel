@@ -1970,6 +1970,10 @@ function spotsAt(id){
     const transport=resaSpots(id,S);
     const step=!S.done&&!GAS_GOAL(S)&&STEPS[stage(S)];
     if(step?.scene&&id===step.node&&S.night===step.night){
+      // Båda frivilliga scenerna vid samma fönster återkommer efter ledtråden.
+      if(step.id==="spar_kung_ost"){
+        for(let i=out.length-1;i>=0;i--)if(out[i].label==="Skyltdockorna")out.splice(i,1);
+      }
       const idx=transport.findIndex(x=>x.id==='resa-'+step.scene.ride?.kind);
       if(step.scene.hill){
         out.unshift({id:step.id,key:true,label:'Liften',x:.36,y:.68,act:()=>{
@@ -2055,6 +2059,7 @@ function readSafe(){const p=document.createElement('div');p.style.cssText='posit
 readSafe();addEventListener('resize',()=>setTimeout(()=>{readSafe();if(!busy){placeSpots();declutter();}},250));addEventListener('orientationchange',()=>setTimeout(()=>{readSafe();if(!busy)placeSpots();},400));
 // Inget får ligga på varandra: pilar, deras namn, de gyllene punkterna och deras namn, kartan och texten uppe till vänster.
 // Punkterna sitter fast i bilden (de pekar på något). Pilarna flyttas till närmaste lediga ställe; en punkts namn flyttas upp eller göms.
+let miniBounds=null;
 function declutter(){if(busy)return;
   // stående telefon: kartan ligger under texten och knappen uppe till vänster, aldrig ovanpå
   {const mb=$('mapBox');if(mb){if(W<=640&&H>W){const pr=$('place').getBoundingClientRect();mb.style.top=Math.round(pr.bottom+10)+'px';}else mb.style.top='';}}
@@ -2064,7 +2069,8 @@ function declutter(){if(busy)return;
   const hit=(a,b,m=4)=>a&&b&&a.l<b.r+m&&b.l<a.r+m&&a.t<b.b+m&&b.t<a.b+m;
   const shift=(a,dx,dy)=>({l:a.l+dx,r:a.r+dx,t:a.t+dy,b:a.b+dy});
   const x0=SAFE.l+8,x1=W-SAFE.r-8,y0=SAFE.t+8,y1=H-SAFE.b-8,inScr=a=>a.l>=x0&&a.r<=x1&&a.t>=y0&&a.b<=y1;
-  const fixed=[R($('place')),R($('hudBtns')),R($('mapBox')),R($('nextPad')),R($('nextOpen')),R($('routeBar'))].filter(Boolean);
+  miniBounds=R($('mapBox'));
+  const fixed=[R($('place')),R($('hudBtns')),miniBounds,R($('nextPad')),R($('nextOpen')),R($('routeBar'))].filter(Boolean);
   const vis=e=>{const s=e&&getComputedStyle(e);return !!s&&s.display!=='none';};
   const spotBox=b=>{const d=b.getBoundingClientRect(),c={l:d.left+8,t:d.top+8,r:d.right-8,b:d.bottom-8};const sp=b.querySelector('span');return {dot:c,lbl:sp&&vis(sp)?R(sp):null};};
   // en punkt under texten uppe till vänster eller under kartan flyttas precis så mycket att den syns
@@ -2109,7 +2115,14 @@ function placeSpots(){
   const sx0=SAFE.l+30*UI,sx1=W-SAFE.r-30*UI,sy1=H-SAFE.b-70*UI;
   for(const [b,sp] of spotEls){const [rx,ry]=toScreen(sp.x,sp.y),far=rx<-W*.3||rx>W*1.3||ry<-H*.3||ry>H*1.3;
     const x=far?rx:Math.min(sx1,Math.max(sx0,rx)),y=far?ry:Math.min(sy1,Math.max(SAFE.t+30*UI,ry));
-    sig+=';'+Math.round(x/3)+':'+Math.round(y/3)+(b.hidden?'h':'');b.style.transform=`translate(${(x+(b._dx||0)).toFixed(1)}px,${(y+(b._dy||0)).toFixed(1)}px)${SCL()}`;b.hidden=far;}
+    // Vid kamerarörelse kan punkten glida under kartan mellan två layoutberäkningar.
+    // Skydda hela tryckytan utan DOM-läsning per bildruta.
+    let px=x+(b._dx||0);
+    const py=y+(b._dy||0),r=24*UI;
+    if(sp.key&&miniBounds&&px>miniBounds.l-r&&px<miniBounds.r+r&&py>miniBounds.t-r&&py<miniBounds.b+r){
+      px=Math.min(sx1,miniBounds.r+r+2);
+    }
+    sig+=';'+Math.round(x/3)+':'+Math.round(y/3)+(b.hidden?'h':'');b.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px)${SCL()}`;b.hidden=far;}
   if(sig!==layoutSig){layoutSig=sig;layoutT=performance.now();}
 }
 // Bilden glider, zoomar eller byter storlek efter att pilarna sorterats isär: när den stått still en stund sorteras de om, så att inget hamnar på varandra.
