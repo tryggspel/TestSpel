@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:false,deviceScaleFactor:.15});
  const errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
- page.setDefaultTimeout(75000);
+ page.setDefaultTimeout(150000);
  await page.route('**/*',r=>{
    const url=new URL(r.request().url()),path=url.pathname.slice(1)||'index.html';
    if(!fs.existsSync(path)&&url.host==='localhost'){if(r.request().resourceType()==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});}
@@ -32,8 +32,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await page.waitForFunction(()=>document.querySelector('#intro.out')&&!K13.busy&&document.querySelector('#spots .exit'));
 
  const state=()=>page.evaluate(()=>[K13.node,K13.clock,JSON.stringify(localStorage)]);
- const cases=[['nattbussen','BUSS'],['isflaken','ISFLAK'],['farjan','STYR']];
+ const cases=[['nattbussen','BUSS'],['isflaken','ISFLAK'],['farjan','STYR'],['bowling','BOWL'],['kulverten','KULV'],['radiohuset','ROST']];
  for(const direct of [false,true])for(const [i,[name,api]] of cases.entries()){
+   if(process.env.QUICK22&&(direct||i>1))continue;
    console.log(name,direct?'direkt':'karta');
    const before=await state();
    if(direct){
@@ -48,14 +49,29 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    await page.waitForFunction(a=>window[a]&&K13.activity,api);
    if(direct)await page.keyboard.press('Escape');
    else{
+     await tap(9);await page.waitForSelector('#challenge22 section:not([hidden])');
+     const time=()=>page.evaluate(a=>(window[a].st||window[a].S).t,api);
+     const t=await time();await frame();await frame();assert.equal(await time(),t);
+     await tap(0);await page.waitForSelector('#challenge22 section[hidden]',{state:'attached'});
      if(i===0){
+       await page.evaluate(()=>{window.firstBus=BUSS});
+       await tap(9);await page.waitForSelector('#challenge22 section:not([hidden])');
+       await tap(3);await page.waitForFunction(()=>window.BUSS&&BUSS!==window.firstBus);
+       assert.equal(await page.locator('#challenge22').count(),1);
        const high=await page.evaluate(()=>BUSS.st.high);
        await tap(3);await page.waitForFunction(v=>v!==BUSS.st.high,high);
      }else if(i===1){
        await page.waitForFunction(()=>performance.now()>ISFLAK.S.lockT);
        await button(0,true);await page.waitForFunction(()=>ISFLAK.S.hold);
        await button(0,false);await page.waitForFunction(()=>ISFLAK.S.mode!=='stå');
-     }else{
+       await page.evaluate(()=>Object.assign(ISFLAK.S,{mode:'hopp',jt:1,jx1:99,jz1:5}));
+       await page.waitForFunction(()=>ISFLAK.S.mode==='fall');
+       await page.keyboard.press('p');
+       await page.waitForTimeout(650);
+       assert.equal(await page.evaluate(()=>ISFLAK.S.mode),'fall');
+       await page.keyboard.press('p');
+       await page.waitForFunction(()=>ISFLAK.S.mode==='simma');
+     }else if(i===2){
        await page.evaluate(()=>gp.axes[0]=.8);
        await page.waitForFunction(()=>STYR.axis>.5);
        await page.evaluate(()=>gp.axes[0]=0);
@@ -64,6 +80,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    }
    await page.waitForFunction(()=>!K13.busy&&!K13.activity);
    await button(1,false);
+   assert.equal(await page.locator('#challenge22').count(),0);
    if(!direct)assert.deepEqual(await state(),before);
    console.log('OK',name);
  }

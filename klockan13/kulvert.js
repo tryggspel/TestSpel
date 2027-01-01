@@ -1,3 +1,4 @@
+import {attachChallenge} from './utmaning.mjs?v=220';
 // Kulverten. Under Värmeverket går fjärrvärmetunneln under älven in mot staden. Du kör verkets inspektionsvagn på räls
 // genom mörkret, med en enda strålkastare. Något finns där nere. Du ser det nästan aldrig. Du hör det hela tiden.
 //   Bilden     fotoinskannade ytor (CC0, img/kulv2) på en riktig tunnel. Strålkastaren kastar skuggor, ljuset syns i dimman, vått golv
@@ -567,7 +568,8 @@ export async function startKulvert(o={}){
     gl.uniform1f(p.u('uPud'),k.vagn?0:m==='golv'?1:m==='bet'||m==='tegel'?-1:0);gl.uniform1f(p.u('uDet'),LITEN?0:m==='bet'||m==='tegel'||m==='golv'?.55:m==='ror'||m==='rost'||m==='gul'||m==='emalj'?.35:0);}
   const rita=g=>{gl.bindVertexArray(g.a);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0);};
   const rumble=(s,w,ms)=>{try{const pad=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected);pad?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:Math.min(1,s),weakMagnitude:Math.min(1,w)});}catch{}};
-  function frame(now){if(fin)return;raf=requestAnimationFrame(frame);const ms=now-last,dt=Math.min(.05,ms/1000);last=now;takt(Math.min(100,ms));size();readInput(dt);ram0++;
+  const session=attachChallenge('kulvert',o,ac,elapsed=>{inp.keys={};inp.lever=inp.u=0;inp.back=false;inp.drag=null},()=>finish('klev'),()=>'Kontrollera reglagen',()=>fin||st.end);
+  function frame(now){if(fin)return;raf=requestAnimationFrame(frame);if(session.block()){last=now;return;}const ms=now-last,dt=Math.min(.05,ms/1000);last=now;takt(Math.min(100,ms));size();readInput(dt);ram0++;
     acc+=dt;while(acc>1/120){if(!fin&&!(o.debug&&window.KULV?.stopp?.(st)))step(1/120);acc-=1/120;}
     const t=st.t,f=fr(st.s),fa=fr(st.s+2.2*(st.back?-1:1));
     // blicken: på vagnen, lite in i kurvan, gungar och rycker. Rädslan gör handen ostadig.
@@ -645,7 +647,7 @@ export async function startKulvert(o={}){
       if(JAKT&&st.eOn){const g=clamp(1.6/(1+st.gap*.09),0,1);sg('efterR',g*.6,.15);sg('efterM',g*.22,.15);if(A.bp)A.bp.pan.setTargetAtTime(Math.sin(st.yaw)*.8,T,.1);if(Math.floor(st.eS/6)!==st.eJ){st.eJ=Math.floor(st.eS/6);A.thump(.5*g,70,A.back);A.thump(.45*g,64,A.back,.2);}}}
     if(st.lock&&fart()>.5&&Math.random()<.3)rumble(.3,.7,50);
   }
-  function finish(result){if(fin)return;fin=true;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('mousemove',mm);removeEventListener('gamepadconnected',hint);
+  function finish(result){if(fin)return;fin=true;session.close();cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('mousemove',mm);removeEventListener('gamepadconnected',hint);
     box.classList.add('ut');try{if(ac){A.out.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>ac.close(),700);}}catch{}
     setTimeout(()=>{box.remove();try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}if(o.debug)delete window.KULV;done({result,p:st.p});},650);}
   raf=requestAnimationFrame(frame);

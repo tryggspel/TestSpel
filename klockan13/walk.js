@@ -79,7 +79,10 @@ const STEG2=INNER||/[?&]steg2\b/.test(location.search);
 const exercises=new Map([
   ['nattbussen',['Kör nattbussen','kungsgatan']],
   ['isflaken',['Hoppa på isflaken','orr_badbrygga']],
-  ['farjan',['Styr färjan','orr_farjelaget']]
+  ['farjan',['Styr färjan','orr_farjelaget']],
+  ['bowling',['Bana 13','ol_bowl']],
+  ['kulverten',['Ventilerna','verk']],
+  ['radiohuset',['Sök rösten','radio']]
 ]);
 const practiceName=INNER&&!ELLEN&&new URLSearchParams(location.search).get('prov');
 const trial=INNER&&!ELLEN&&(exercises.get(practiceName)?.[1]||new Map([['hamngatan','v128_127'],['ostra-torggatan','v189_190'],['vastra-kyrkogatan','v34_35'],['holken','v9104_0'],['klipporna','v9302_0'],['korsningen','v142_158'],['eko','v22_87'],['staden','v22_87'],['kungsgatan','v22_25'],['skutberget',shore.source],['slalom',climb.source],['tingvallagatan','v64_155'],['alvgatan','v142_276'],['orrholmsrundan',shoreIds[0]],['drottninggatan',streetIds[0]],['drottninggatan-ny',streetIds[0]]]).get(practiceName));
@@ -1802,6 +1805,16 @@ async function resa(kind,to,alternative=false){
     leave();hud();save();
     if(message)showCard(message);
   };
+  const retry=(message,unavailable=false)=>{
+    if(!step?.scene?.ride||step.node!==from||S.node!==from||step.done(S)||S.t>=NIGHT_LEN||gasOn(S)){
+      showCard(message);return;
+    }
+    const {action,alt}=step.scene.ride;
+    const again=useAlt=>()=>api.resa(kind,to,useAlt);
+    const choices=[[alt,again(true)],['Stanna kvar',()=>{}]];
+    if(!unavailable)choices.unshift([action+' igen',again(false)]);
+    showCard(message,{choices});
+  };
   if(alternative){
     const alt={buss:[BUSS_TID,'Du sätter dig längst bak. När du vaknar står bussen vid Sista hållplatsen.'],
       farja:[FARJA_TID,'Du väntar på nästa tur. När dimman lättar står du på kajen vid Rosteritornet.'],
@@ -1811,11 +1824,11 @@ async function resa(kind,to,alternative=false){
   if(kind==='buss'){
     const line=step?.scene?.ride?.kind==='buss'&&step.node===from&&to==='sk_hallplatsen';
     api.drive({mode:line?'linje':undefined,after:async r=>{
-      if(r.result==='saknas'){hud();showCard('Förarplatsen kunde inte laddas. Välj att åka med från hållplatsen.');return;}
+      if(r.result==='saknas'){hud();retry('Förarplatsen kunde inte laddas. Du kan åka med från hållplatsen.',true);return;}
       if(r.result==='klev'){hud();showCard('Du kliver av. När dimman lättar står du där du klev på.');return;}
       if(line&&r.result!=='framme'){
         tick(BUSS_TID);save();hud();
-        showCard(r.result==='slutet'?'Du missade hållplatsen. I backspegeln ser du kuren på Kungsgatan. Du är tillbaka där du började.':'Du vaknar i snön vid kuren på Kungsgatan. Du kan köra igen eller åka med.');
+        retry(r.result==='slutet'?'Du passerade de sista lyktorna. I backspegeln är du redan tillbaka på Kungsgatan. Bromsa tidigare nästa gång.':'Du vaknar vid kuren på Kungsgatan. Försök med mindre rattutslag på isen.');
         return;
       }
       try{await arriveBy(r.result,BUSS_TID,BUSS_FRAMME[r.result]||BUSS_FRAMME.framme);}
@@ -1827,27 +1840,33 @@ async function resa(kind,to,alternative=false){
   if(kind==='is'){
     $('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
     let r;
-    try{r=await import('./isflak.js?v=22').then(m=>m.startIsflak({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}
+    try{r=await import('./isflak.js?v=220').then(m=>m.startIsflak({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}
     catch{r={result:'klev',ingen3d:true};}
-    S.k.isN=(S.k.isN||0)+1;
+    if(!r.ingen3d&&r.result!=='klev')S.k.isN=(S.k.isN||0)+1;
     if(r.result==='klar'){
       await arriveBy('klar',IS_TID);
       S.k.isKlar=1;note('Isflaken: jag tog mig över till Naturum, från flak till flak.');save();return;
     }
     if(r.result==='tagen'){tick(IS_TID);note('Isflaken: vattnet tog mig. Jag vaknade på bryggan');}
     leave();save();hud();showClock();
-    showCard(r.ingen3d?'Isen kunde inte laddas. Du står kvar på bryggan.':IS_SLUT[r.result]||IS_SLUT.klev);return;
+    if(r.ingen3d)retry('Isen kunde inte laddas. Du står kvar på bryggan.',true);
+    else if(r.result==='tagen')retry(IS_SLUT.tagen+' Sikta framför flaket och släpp när ringen lyser.');
+    else showCard(IS_SLUT.klev);
+    return;
   }
   const L=FARJA_RIDE[from+'>'+to];if(!L){leave();hud();return;}
   ride=true;jFrom=from;AUDIO.play('swell');
   for(const [n,txt] of L.ut){await dark(800);await show(n);cam.fadeT=0;busy=false;await card(txt);busy=true;}
   $('hud').hidden=true;AUDIO.duck(900,.02);
   let r;
-  try{r=await import('./styr.js?v=22').then(m=>m.startStyr({langd:L.langd,fran:from,till:to,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}
+  try{r=await import('./styr.js?v=220').then(m=>m.startStyr({langd:L.langd,fran:from,till:to,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver}));}
   catch{r={ingen3d:true};}
   AUDIO.duck(.1,1);$('hud').hidden=false;
   if(r.ingen3d||!['framme','grund'].includes(r.result)){
-    ride=false;await show(from);jFrom=null;leave();hud();showCard('Styrningen kunde inte laddas. Du är kvar vid kajen.');return;
+    await show(from);jFrom=null;leave();hud();save();
+    if(r.result==='klev'&&!r.ingen3d)showCard('Du lämnar rodret. När dimman lättar står du på samma kaj.');
+    else retry('Styrningen kunde inte laddas. Du är kvar vid kajen.',true);
+    return;
   }
   S.k.farjaN=(S.k.farjaN||0)+1;
   if(r.result==='grund'){
@@ -2389,23 +2408,32 @@ async function practise(kind){
   practising=true;busy=true;resetWalk();loading(true);AUDIO.duck(900,.02);
   const hidden=['hud','mapBox','spots','inv'].map($).filter(e=>e&&!e.hidden);
   for(const el of hidden)el.hidden=true;
-  const opts={practice:true,muted:AUDIO.muted,touch:!DESK,debug:navigator.webdriver};
+  let repeat=false;
+  const opts={practice:true,restart:()=>{repeat=true},muted:AUDIO.muted,touch:!DESK,debug:navigator.webdriver};
+  const run={
+    nattbussen:async()=> (await import('./buss.js?v=220')).startBuss({...opts,mode:'linje'}),
+    isflaken:async()=> (await import('./isflak.js?v=220')).startIsflak(opts),
+    farjan:async()=> (await import('./styr.js?v=220')).startStyr({...opts,fran:'orr_farjelaget',till:'ih_lofbergs',langd:FARJA_RIDE['orr_farjelaget>ih_lofbergs'].langd}),
+    bowling:async()=> (await import('./bowl.js?v=220')).startBowl({...opts,mode:'natt'}),
+    kulverten:async()=> (await import('./kulvert.js?v=220')).startKulvert({...opts,task:'ventil',known:true,order:[1,2,3],p0:0}),
+    radiohuset:async()=> (await import('./rost.js?v=220')).startRost(opts)
+  };
   let message='Övningen kunde inte starta. Kontrollera anslutningen och prova igen.';
   try{
     let result;
-    if(kind==='nattbussen'){
-      const m=await import('./buss.js?v=22');
-      result=await m.startBuss({...opts,mode:'linje'});
-    }else if(kind==='isflaken'){
-      const m=await import('./isflak.js?v=22');
-      result=await m.startIsflak(opts);
-    }else{
-      const m=await import('./styr.js?v=22');
-      result=await m.startStyr({...opts,fran:'orr_farjelaget',till:'ih_lofbergs',langd:FARJA_RIDE['orr_farjelaget>ih_lofbergs'].langd});
-    }
-    message=result.ingen3d||result.result==='saknas'?'Kontrollera WebGL 2 och bildanslutningen.':
-      ['framme','klar'].includes(result.result)?'Framme · övningen är klar':
-      result.result==='klev'?'Tillbaka på samma plats':'Övningen är slut · öppna kartan för att öva igen';
+    do{
+      repeat=false;
+      result=await run[kind]();
+    }while(repeat&&result.result==='klev');
+    const r=result.result;
+    message=result.ingen3d||r==='ingen3d'||r==='saknas'?'Kontrollera WebGL 2 och bildanslutningen.':
+      r==='klev'?'Tillbaka på samma plats':
+      r==='klar'||r==='framme'?'Övningen är klar':
+      r==='grund'?'Grundstötning. Styr tillbaka tidigare i nästa sväng.':
+      r==='slutet'?'Du passerade hållplatsen. Bromsa när lyktorna syns.':
+      kind==='bowling'&&r==='kvar'?result.left+' kvar. Justera siktet ett steg.':
+      kind==='isflaken'?'Sikta framför flaket och släpp när ringen lyser.':
+      kind==='nattbussen'?'Undvik stora rattutslag på isen.':'Öva igen via kartan.';
   }catch(err){console.error(err)}
   finally{
     for(const el of hidden)el.hidden=false;
@@ -2677,15 +2705,15 @@ const api={
   stare:o=>stare(o),
   // Värmeverket laddar kulvert.js. Svaret går tillbaka till berättelsen, som avgör vad det betyder.
   hall:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./kulvert.js?v=3').then(m=>m.startKulvert({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+    import('./kulvert.js?v=220').then(m=>m.startKulvert({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(r);save();hud();showClock();
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
   // lurarna i radiohuset (rost.js)
   rost:cb=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);const ut=()=>{AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;};
-    import('./rost.js?v=2').then(m=>m.startRost({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{ut();cb(r);save();hud();showClock();}).catch(err=>{console.error(err);ut();cb({result:'ingen3d'});save();hud();});},
+    import('./rost.js?v=220').then(m=>m.startRost({muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{ut();cb(r);save();hud();showClock();}).catch(err=>{console.error(err);ut();cb({result:'ingen3d'});save();hud();});},
   // bana 13 på O'Learys: bowlingen i tre dimensioner (bowl.js)
   bowl:(opt,cb)=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./bowl.js?v=3').then(m=>m.startBowl({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+    import('./bowl.js?v=220').then(m=>m.startBowl({...opt,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;cb(r);save();hud();showClock();
     }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);cb({result:'ingen3d'});save();hud();});},
   // Tjärnen under ekan (p:'t') eller Klarälven: flugfisket från Sutherland i regn, i en egen ram (fiske/). Svaret kommer som ett meddelande när du går därifrån.
@@ -2697,9 +2725,9 @@ const api={
   gasFail:()=>{S.k.gl=(S.k.gl||0)+1;S.k['gl'+S.night]=1;S.f.gasOk=1;S.f.caught=1;S.f.caughtTxt=GAS_FAIL;S.t=NIGHT_LEN;save();showClock();showCard(GAS_FAIL);setTimeout(maybeEndNight,600);},
   // nattlinje 6: du kör den övergivna bussen (buss.js). Ett sidospår: inga nycklar, bara en anteckning och det du har med dig tillbaka.
   drive:(opt={})=>{busy=true;clearSpots();$('hud').hidden=true;cam.fadeT=1;AUDIO.duck(900,.02);
-    import('./buss.js?v=22').then(m=>m.startBuss({mode:opt.mode,rader:opt.rader,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
+    import('./buss.js?v=220').then(m=>m.startBuss({mode:opt.mode,rader:opt.rader,muted:AUDIO.muted,touch:!DESK,debug:/[?&]test\b/.test(location.search)||navigator.webdriver})).then(r=>{
       AUDIO.duck(.1,1);busy=false;$('hud').hidden=false;cam.fadeT=0;if(opt.after){opt.after(r);save();if(!busy)hud();return;}S.f.kort=1;S.k.buss=r.result;S.k.bussN=(S.k.bussN||0)+1;const R=BUSS_END[r.result]||BUSS_END.klev;note(R.note);save();hud();showCard(R.txt);
-    }).catch(err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);hud();toast('Bussen startar inte.');});},
+    },err=>{console.error(err);busy=false;$('hud').hidden=false;cam.fadeT=0;AUDIO.duck(.1,1);hud();if(opt.after)opt.after({result:'saknas'});else toast('Bussen startar inte.');});},
   caught:(txt)=>{S.f.caught=1;if(txt){S.f.caughtTxt=txt;showCard(txt);}S.t=NIGHT_LEN;save();showClock();setTimeout(maybeEndNight,600);}
 };
 // Håll blicken (natt 4): håll fingret på knappen. Släpper du rör den sig närmare. Tre gånger och den har dig. Håll i sammanlagt 9 sekunder så tittar den bort.
@@ -3819,7 +3847,7 @@ cv.addEventListener('webglcontextlost',event=>{
     else if(trial==='v22_87'){$('introKick').textContent='EN LEVANDE STAD · KUNGSGATAN';$('introLead').textContent='Stå still en stund. Se på översta våningen i huset till vänster. Provet sparas inte.';$('btnStart').textContent='Prova staden';}
     else if(exercises.has(practiceName)){
       $('introKick').textContent='ÖVNING · '+W0.nodes[S.node].title;
-      $('introLead').textContent='Öva utan att ändra berättelsen. B eller Esc avslutar. Öppna kartan för att prova igen.';
+      $('introLead').textContent='Öva utan att ändra berättelsen. Pausa med Ⅱ, P eller Xbox Menu för styrhjälp och omstart. B eller Esc avslutar.';
       $('btnStart').textContent=exercises.get(practiceName)[0];
     }
     else if(trial&&trailAt()?.chain){

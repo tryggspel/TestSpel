@@ -1,3 +1,7 @@
+# Version 22 · Utmaningar
+
+[Övningar, styrning, följder och test](UTMANINGAR22.md). Sex spelmoment med gemensam paus och omstart i övningsläge.
+
 # Version 21.2 · Dubbelexponeringar
 
 [Spelguide, upplåsning och test](BILDSPAR212.md). Tretton frivilliga fotografiska gåtor, fyra förändrade platser och ett fotografi som följer med till sista natten.

@@ -1,3 +1,4 @@
+import {attachChallenge} from './utmaning.mjs?v=220';
 import {followVisibility} from './reseljud.mjs?v=22';
 // Isflaken. Till fots över Klarälven från Orrholmen till Mariebergsskogen, i mörker, med en ficklampa.
 //   Lampan    håll in: lampan tänds och ljuskäglan ligger där du siktar. Släpp: du hoppar dit ljuset ligger.
@@ -121,15 +122,15 @@ export async function startIsflak(o={}){
     d:{x:0,z:0,mode:'borta',t:0,ljus:0,a:0},WD};
   const say=(t,ms=4800)=>{sub.textContent=t;sub.classList.add('in');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>sub.classList.remove('in'),ms);};
   const once=(k,t,ms)=>{if(S.said[k])return;S.said[k]=1;say(t,ms);};
-  const end=r=>{if(S.done)return;S.done=r;box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',finishPointer);removeEventListener('pointercancel',cancelPointer);removeEventListener('pointermove',pm);removeEventListener('blur',cancelAim);detachSound();try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.ISFLAK)delete window.ISFLAK;res({result:r,fall:S.fall});},1000);};
+  const end=r=>{if(S.done)return;session.close();S.done=r;box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointerup',finishPointer);removeEventListener('pointercancel',cancelPointer);removeEventListener('pointermove',pm);removeEventListener('blur',cancelAim);detachSound();try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.ISFLAK)delete window.ISFLAK;res({result:r,fall:S.fall});},1000);};
   const flakVid=(x,z,dt=0)=>{let b=null;for(const f of floes){if(!f.rx||f.wet>.9)continue;const ex=(x-f.x-f.vx*dt)/(f.rx*.95),ez=(z-f.z)/(f.rz*.95);if(ex*ex+ez*ez<1&&(!b||f.fast))b=f;}return b;};
   const bar=f=>Math.max(1.1,f.bar-S.fall*.5);
   const sta=(f,x,z)=>{S.mode='stå';S.on=f;S.stand=0;S.cr=0;S.hold=false;S.ax=-.4;S.az=4.6;if(f&&!f.fast){S.ox=x-f.x;S.oz=z-f.z;f.dip=1;S.bobV=-1.6*(2.6/f.rx);}else{S.on=null;S.px=x;S.pz=z;}};
   const fall=()=>{if(S.mode==='fall'||S.mode==='simma'||S.mode==='tagen'||S.done)return;S.mode='fall';S.ft=0;S.hold=false;splash();S.shake=1;if(!o.practice){btnUt.style.opacity='0';btnUt.style.pointerEvents='none';}
-    setTimeout(()=>{if(S.done)return;dov(true);under.style.backgroundImage=`url(${UNDER[Math.min(S.fall,2)]})`;under.style.opacity='1';under.style.transform='scale(1.02)';under.style.filter='brightness(.9)';
+    S.enterWater=()=>{if(S.done)return;dov(true);under.style.backgroundImage=`url(${UNDER[Math.min(S.fall,2)]})`;under.style.opacity='1';under.style.transform='scale(1.02)';under.style.filter='brightness(.9)';
       if(S.fall>=2){S.mode='tagen';say('Tredje gången. Armarna lyder inte längre.\n\nIsen ovanför dig är hel. Ljuset blir mindre.',0);let k=0;const iv=setInterval(()=>{k+=.02;under.style.filter=`brightness(${Math.max(0,.9-k).toFixed(2)})`;under.style.transform=`scale(${(1.02+k*.15).toFixed(3)})`;if(k>=.9){clearInterval(iv);end('tagen');}},80);return;}
-      S.mode='simma';S.swim={taps:0,need:9+S.fall*5,t:0,max:5.2-S.fall*.9};keys.textContent=o.touch?'tryck, tryck, tryck: simma mot ljuset':'tryck mellanslag eller musknappen: simma mot ljuset';keys.style.opacity='1';
-      say(S.fall?'Under isen igen. Någon står däruppe och ser på.\n\nSimma mot ljuset.':'Under isen. Kylan slår luften ur dig.\n\nLjuset där uppe är vägen ut. Simma.',0);},520);};
+      S.mode='simma';S.swim={taps:0,need:9+S.fall*5,t:0,max:5.2-S.fall*.9};keys.textContent=[...(navigator.getGamepads?.()||[])].some(p=>p?.connected)?'Tryck på A upprepade gånger för att simma':o.touch?'tryck, tryck, tryck: simma mot ljuset':'tryck mellanslag eller musknappen: simma mot ljuset';keys.style.opacity='1';
+      say(S.fall?'Under isen igen. Någon står däruppe och ser på.\n\nSimma mot ljuset.':'Under isen. Kylan slår luften ur dig.\n\nLjuset där uppe är vägen ut. Simma.',0);};};
   const upp=()=>{S.fall++;S.swim=null;dov(false);under.style.opacity='0';burst(.9,2400,500,'bandpass',.35,1);S.h=EYE-.9;
     let f=null,bd=1e9;for(const g of floes){if(!g.rx||g.svart||g.wet>.3||g.fast)continue;const d=Math.hypot(g.x-S.px,g.z-S.pz)-(g.stor?3:0);if(d<bd){bd=d;f=g;}}
     if(f&&S.pz>3){f.wet=0;f.bar=Math.max(f.bar,6);sta(f,f.x,f.z);}else sta(null,S.px,-1.6);S.lockT=performance.now()+2400;S.d.mode=S.d.mode==='borta'?'borta':'flyr';S.d.t=5;S.d.fx=-1;S.d.fz=0;keys.textContent=HJ;setTimeout(()=>keys.style.opacity='0',5000);
@@ -137,7 +138,7 @@ export async function startIsflak(o={}){
   const tap=()=>{const w=S.swim;if(!w)return;w.taps++;burst(.25,500,200,'lowpass',.3,1);if(w.taps>=w.need)upp();};
   const tid=d=>.42+.04*d; // tid i luften
   const press=()=>{if(ac&&ac.state==='suspended')ac.resume();if(S.mode==='simma'){tap();return false;}if(S.mode!=='stå'||performance.now()<S.lockT||S.done)return false;if(!S.hold){S.hold=true;klick();}return true;};
-  const release=()=>{if(!S.hold||S.mode!=='stå')return;S.hold=false;klick();const d=Math.hypot(S.ax,S.az);if(d<1.5||(S.on&&flakVid(S.px+S.ax,S.pz+S.az)===S.on))return; // ljuset på eget flak: stå kvar
+  const release=()=>{if(!S.hold||S.mode!=='stå')return;S.hold=false;klick();const d=Math.hypot(S.ax,S.az);if(d<1.5||(S.on&&flakVid(S.px+S.ax,S.pz+S.az,tid(d))===S.on))return; // ljuset på eget flak: stå kvar
     S.mode='hopp';S.jt=0;S.jT=tid(d);S.jx0=S.px;S.jz0=S.pz;S.jx1=S.px+S.ax;S.jz1=S.pz+S.az;S.last=S.on;S.on=null;burst(.25,400,900,'bandpass',.12,1);if(!o.practice){btnUt.style.opacity='0';btnUt.style.pointerEvents='none';}keys.style.opacity='0';};
   const jaga=(x,z)=>{S.d.mode='jagar';S.d.x=x;S.d.z=z;S.d.ljus=0;setTimeout(()=>{if(!S.done)once('jakt','Det kommer mot flaket. Lys på det.',3800);},1500);};
   const ner=()=>{const x=S.px,z=S.pz;if(z>=WD+.4){sta(null,x,z);S.mode='klar';land(4);S.d.mode='borta';say('Fast is under fötterna. Stranden vid Naturum.\n\nBakom dig är älven tom och svart.',0);setTimeout(()=>end('klar'),3800);return;}
@@ -159,7 +160,7 @@ export async function startIsflak(o={}){
   const pm=e=>{if(!S.hold||pointer!==e.pointerId)return;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);else{const k=13/Math.min(innerWidth,innerHeight*1.5);S.ax=ax0+(e.clientX-dx0)*k;S.az=az0-(e.clientY-dy0)*k;cap();}};
   // ---------- varje bildruta ----------
   const quads=[],ATTR=[['aP',3,0],['aUV',2,12],['aA',1,20]];let raf=0,lastT=performance.now();
-  const tick=now=>{raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;S.t+=dt;const D=S.d;
+  const tick=now=>{raf=requestAnimationFrame(tick);if(session.block()){lastT=now;return;}const dt=Math.min(.05,(now-lastT)/1000);lastT=now;S.t+=dt;const D=S.d;
     const slut=S.pz>WD*.7; // ingen väg tillbaka
     for(const f of floes){f.x+=f.vx*dt;if(f.x-S.px>SPAN)f.x-=2*SPAN;else if(f.x-S.px<-SPAN)f.x+=2*SPAN;f.dip*=Math.pow(.02,dt);if(slut&&!f.fast&&f!==S.on&&f.z<S.pz-5)f.wet=Math.min(1,f.wet+dt*.35);}
     if(slut)once('slut','Isen bakom dig sjunker.\n\nDet finns ingen väg tillbaka.',4200);
@@ -171,7 +172,7 @@ export async function startIsflak(o={}){
           const T=tid(Math.hypot(rx0,rz)),tx=rx0+g.vx*(T+.05),d=Math.hypot(tx,rz);if(d>REACH-.3||d<1.6)continue;const sc=rz-Math.abs(tx)*.35+(g.fast?6:0)+(g.stor?1.5:0);if(!best||sc>best.sc)best={sc,tx,rz};}
         if(!best&&WD-S.pz<REACH-1.2)best={tx:0,rz:WD+1.3-S.pz};if(best){S.hold=true;S.ax=best.tx;S.az=best.rz;release();}}}
     else if(S.mode==='hopp'){S.jt+=dt/S.jT;const k=Math.min(1,S.jt);S.px=lerp(S.jx0,S.jx1,k);S.pz=lerp(S.jz0,S.jz1,k);if(k>=1)ner();}
-    else if(S.mode==='fall'){S.ft+=dt;}
+    else if(S.mode==='fall'){S.ft+=dt;if(S.ft>=.52&&S.enterWater){const start=S.enterWater;S.enterWater=null;start();}}
     else if(S.mode==='simma'&&S.swim){const w=S.swim;w.t+=dt;const p=w.taps/w.need,d=w.t/w.max;under.style.transform=`scale(${(1.02+p*.5).toFixed(3)})`;under.style.filter=`brightness(${clamp(.9+p*.5-d*d*.85,.05,1.5).toFixed(2)})`;
       if(S.auto&&((S.t*8|0)!==((S.t-dt)*8|0)))tap();if(S.swim&&w.t>=w.max){S.swim=null;S.mode='tagen';say('Du hinner inte. Ljuset glider undan.\n\nIsen sluter sig ovanför dig.',0);let q=0;const iv=setInterval(()=>{q+=.03;under.style.filter=`brightness(${Math.max(0,.3-q).toFixed(2)})`;if(q>=.5){clearInterval(iv);end('tagen');}},80);}}
     // lampan och jakten
@@ -222,14 +223,15 @@ export async function startIsflak(o={}){
   const ku=e=>{if(e.key===' '||e.key==='Enter'){if(pointer===null)release();}if(KEY[e.key]){nere.delete(e.key);kset();}};
   addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointerup',finishPointer);addEventListener('pointercancel',cancelPointer);addEventListener('pointermove',pm);addEventListener('blur',cancelAim);box.addEventListener('lostpointercapture',cancelPointer);
   box.addEventListener('pointerdown',e=>{if(e.target===btnUt)return;e.preventDefault();if(pointer!==null||S.hold||!press())return;pointer=e.pointerId;box.setPointerCapture?.(pointer);dx0=e.clientX;dy0=e.clientY;ax0=S.ax;az0=S.az;if(e.pointerType==='mouse'&&!o.touch)peka(e.clientX,e.clientY);});box.addEventListener('contextmenu',e=>e.preventDefault());
-  const canLeave=()=>o.practice||(S.mode==='stå'&&!S.on&&S.pz<0);
+  const canLeave=()=>!['klar','tagen'].includes(S.mode);
   if(o.practice)btnUt.textContent='Avsluta övning';
   btnUt.addEventListener('click',()=>{if(canLeave())end('klev');});
-  const pad=()=>{if(S.done)return;const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);
+  const session=attachChallenge('isflak',o,ac,elapsed=>{cancelAim();if(elapsed)S.lockT+=elapsed},()=>end('klev'),()=>Math.max(0,Math.round(WD-S.pz))+' m till stranden',()=>S.done||S.mode==='klar'||S.mode==='tagen');
+  const pad=()=>{if(S.done)return;if(session.paused){setTimeout(pad,30);return;}const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);
     if(!p){
       if(padA&&pointer===null)S.hold=false;
       padA=false;kset();
-    }else{const a=!!(p.buttons[0]&&p.buttons[0].pressed);if(a&&!padA)press();if(!a&&padA)release();padA=a;const x=p.axes[0]||0,y=p.axes[1]||0;if(nere.size===0){kx=Math.abs(x)>.15?x:0;kz=Math.abs(y)>.15?-y:0;}if(p.buttons[1]&&p.buttons[1].pressed&&canLeave())end('klev');}setTimeout(pad,30);};pad();
+    }else{const a=!!(p.buttons[0]&&p.buttons[0].pressed);if(a&&!padA)press();if(!a&&padA)release();padA=a;const x=p.axes[0]||0,y=p.axes[1]||0;if(nere.size===0){const m=Math.hypot(x,y),gain=m>.15?Math.min(1,(m-.15)/.85)**1.4/m:0;kx=x*gain;kz=-y*gain;}if(p.buttons[1]&&p.buttons[1].pressed&&canLeave())end('klev');}setTimeout(pad,30);};pad();
   if(o.debug)window.ISFLAK={S,floes,press,release,end,WD,flakVid};
   requestAnimationFrame(()=>{box.style.opacity='1';});raf=requestAnimationFrame(tick);
   setTimeout(()=>say('Strandisen tar slut vid dina fötter. Isen kommer drivande ur mörkret.\n\nHåll in för att lysa. Släpp för att hoppa dit ljuset ligger.',7000),900);

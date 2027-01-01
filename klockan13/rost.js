@@ -1,3 +1,4 @@
+import {attachChallenge} from './utmaning.mjs?v=220';
 // Rösten under bruset. Ellen sitter i den tomma studion med lurarna på. Under hennes egen repris räknar någon.
 //   Bilden     spelets egen bild av studion (img/radio), med djup. Rummet bakom rutan ligger i mörker, och ibland tänds ett ljus där.
 //              Mottagaren framför dig är i tre dimensioner med fotoinskannade ytor (samma som i Kulverten) och lyser av sig själv.
@@ -8,7 +9,7 @@
 //            handkontroll: vänster spak i sidled avstämning, höger spak eller RT/LT volym, A talar, B tar av lurarna.
 //            pekskärm: dra i sidled och upp/ner, knappen talar.
 // startRost({muted,touch,debug}) svarar med ett löfte: {result:'klar'|'tappad'|'klev'|'ingen3d'}.
-import {mesh,MAT,IDF} from './kulvert.js?v=3';
+import {mesh,MAT,IDF} from './kulvert.js?v=220';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const load=s=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s;});
 const ORD=['ett','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton'];
@@ -233,7 +234,8 @@ export async function startRost(o={}){
   // det gröna ögat: skuggan i botten stänger sig när du ligger rätt
   function ogat(c){const x=oc,M=Math.PI/2,kil=(a0,a1)=>{x.beginPath();x.moveTo(128,128);x.arc(128,128,121,a0,a1);x.closePath();x.fill();};x.fillStyle='#020503';x.fillRect(0,0,256,256);const a=lerp(1.5,.03,Math.pow(c,.8)),fl=1+Math.sin(st.t*47)*.03,g=x.createRadialGradient(128,128,34,128,128,122);g.addColorStop(0,'rgba(120,255,190,'+.95*fl+')');g.addColorStop(.55,'rgba(40,225,130,'+.85*fl+')');g.addColorStop(1,'rgba(10,120,70,.5)');x.fillStyle=g;kil(M+a,M-a+Math.PI*2);x.fillStyle='rgba(16,70,42,.55)';kil(M-a,M+a);for(const s of [-1,1]){x.strokeStyle='rgba(190,255,220,.9)';x.lineWidth=2.5;x.beginPath();x.moveTo(128+Math.cos(M+s*a)*40,128+Math.sin(M+s*a)*40);x.lineTo(128+Math.cos(M+s*a)*120,128+Math.sin(M+s*a)*120);x.stroke();}x.fillStyle='#050706';x.beginPath();x.arc(128,128,36,0,7);x.fill();const h=x.createRadialGradient(116,114,2,128,128,38);h.addColorStop(0,'rgba(140,160,150,.35)');h.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=h;x.beginPath();x.arc(128,128,36,0,7);x.fill();upp(TXR['@oga'][0],oC);}
   function visaren(n){const x=vc;x.drawImage(vS,0,0,440,270);const a=-2.4+clamp(n,0,1.08)*1.72;for(const [ox,f] of [[5,'rgba(0,0,0,.28)'],[0,'#120c06']]){x.strokeStyle=f;x.lineWidth=3.4;x.beginPath();x.moveTo(220+ox,282+ox);x.lineTo(220+ox+Math.cos(a)*212,282+ox+Math.sin(a)*212);x.stroke();}x.fillStyle='#15100a';x.beginPath();x.arc(220,290,44,0,7);x.fill();upp(TXR['@vu'][0],vC);}
-  function frame(now){if(fin)return;raf=requestAnimationFrame(frame);const ms=now-last,dt=Math.min(.05,ms/1000);last=now;sn+=(Math.min(99,ms)-sn)*.04;ko+=ms;if(ko>1800&&!document.hidden){ko=0;if(sn>23&&RS>.56){RS*=.88;sn=17;}}
+  const session=attachChallenge('rost',o,ac,elapsed=>{for(const k in keyz)keyz[k]=0;dr=null;pA=false},()=>finish('klev'),()=>'Sök rösten under bruset',()=>fin);
+  function frame(now){if(fin)return;raf=requestAnimationFrame(frame);if(session.block()){last=now;return;}const ms=now-last,dt=Math.min(.05,ms/1000);last=now;sn+=(Math.min(99,ms)-sn)*.04;ko+=ms;if(ko>1800&&!document.hidden){ko=0;if(sn>23&&RS>.56){RS*=.88;sn=17;}}
     {const dpr=Math.min(devicePixelRatio||1,LITEN?1.5:2),mx=LITEN?1.2e6:5.2e6;let w=innerWidth*dpr,h=innerHeight*dpr;const k=Math.min(1,Math.sqrt(mx/(w*h)))*RS;w=Math.round(w*k);h=Math.round(h*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}if(!FB||FB.w!==w||FB.h!==h)ytor(w,h);}
     las(dt);acc+=dt;while(acc>1/120){if(!fin&&!(o.debug&&window.ROST?.stopp?.(st)))step(1/120);acc-=1/120;}const t=st.t;
     // nivån på visaren: hans röst om du ligger rätt, annars bruset
@@ -262,7 +264,7 @@ export async function startRost(o={}){
       sg('dron',.02+.11*st.nara+.05*rd,.4);sg('dron2',.01+.11*st.nara+.05*rd,.4);sg('rumb',.05+.12*st.nara,.4);
       if(t>st.hj&&(rd>.2||st.nara>.5)){const k=Math.max(rd,st.nara);A.hjarta(.15+.5*k);st.hj=t+1.1-.5*k;}
       if(t>st.anda&&st.nara>.5&&st.fas==='sok'&&!st.anf){st.inn=!st.inn;A.anda((st.nara-.4)*.9,.25,st.inn);st.anda=t+(st.inn?.7:1.1);}}}
-  function finish(r){if(fin)return;fin=true;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('mousemove',mm);removeEventListener('gamepadconnected',hint);box.classList.add('ut');try{if(ac){A.ut.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>ac.close(),700);}}catch{}setTimeout(()=>{box.remove();try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}if(o.debug)delete window.ROST;done({result:r});},650);}
+  function finish(r){if(fin)return;fin=true;session.close();cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('mousemove',mm);removeEventListener('gamepadconnected',hint);box.classList.add('ut');try{if(ac){A.ut.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>ac.close(),700);}}catch{}setTimeout(()=>{box.remove();try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}if(o.debug)delete window.ROST;done({result:r});},650);}
   visaren(0);ogat(0);raf=requestAnimationFrame(frame);
   }catch(e){box.remove();fel(e);}});
 }

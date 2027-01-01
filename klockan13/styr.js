@@ -1,3 +1,4 @@
+import {attachChallenge} from './utmaning.mjs?v=220';
 import {followVisibility} from './reseljud.mjs?v=22';
 // Färjan, vid ratten. Du står i fören och kör färjan över älven, genom drivis, i dimma.
 //   Rörelsen  vattnet är ett plan i riktigt perspektiv som rullar emot dig. Isflaken ligger på det, kommer ur dimman,
@@ -129,7 +130,7 @@ export async function startStyr(o={}){
   const S={z:0,v:0,fx:0,tx:0,vx:0,small:0,shake:0,roll:0,yaw:0,done:null,dim:0,sk:0,skx:6,skz:-30,slow:0,auto:false,t:0,L,said:{},grund:0,cx0:0,bak:!!(tAn&&tAkt),blk:0};const BAK=64;
   if(S.bak)for(let i=0;i<16;i++){const z=4+rnd()*40,sd=rnd()<.5?-1:1;if(rnd()<.45){const f=floe(sd*(9+rnd()*24),z,false);f.hit=1;floes.push(f);}else brash(sd*(5+rnd()*26),z,1.4+rnd()*2);}
   const say=(t,ms=5200)=>{sub.textContent=t;sub.classList.add('in');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>sub.classList.remove('in'),ms);};
-  const end=r=>{if(S.done)return;S.done=r;if(r==='framme')bell();box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('blur',neutral);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);detachSound();try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.STYR)delete window.STYR;res({result:r,small:S.small});},1000);};
+  const end=r=>{if(S.done)return;session.close();S.done=r;if(r==='framme')bell();box.classList.add('ut');setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('blur',neutral);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);detachSound();try{ac&&ac.close();}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();st.remove();if(window.STYR)delete window.STYR;res({result:r,small:S.small});},1000);};
   const hit=f=>{f.hit=1;if(o.debug)(S.logg=S.logg||[]).push(Math.round(S.z)+(f.eka?' eka':f.gx!=null?' glid':f.kast?' kast':' flak'));const dir0=f.x>=S.fx?1:-1;if(S.inv>0){f.vx=dir0*4;f.vz=4;f.spin=dir0*.5;skrap();S.shake=Math.max(S.shake,.3);return;}S.inv=1.8;S.small++;S.shake=1;S.slow=1;crunch();const dir=f.x>=S.fx?1:-1;f.vx=dir*(3+Math.random()*2);f.vz=5;f.spin=dir*(.4+Math.random()*.5);
     for(let i=0;i<5;i++)brash(S.fx+dir*(1.5+Math.random()*2.5),S.z+8+Math.random()*4,1.2+Math.random()*1.6,dir*(2+Math.random()*5),3+Math.random()*5,(Math.random()-.5)*3);
     if(S.small>=3){motor(false);S.grund=1;say('Isen trycker in skrovet. Färjan lägger sig på sidan, långsamt, och stannar.\n\nDet är grunt här. Du kan gå i land.',0);setTimeout(()=>end('grund'),4600);return;}
@@ -137,7 +138,7 @@ export async function startStyr(o={}){
   // ---------- varje bildruta ----------
   const quads=[],HULL=[[0,9,.3],[1.6,6.8,.2],[-1.6,6.8,.2],[3.1,4.4,.2],[-3.1,4.4,.2]],ATTR=[['aP',3,0],['aUV',2,12],['aA',1,20]];
   let raf=0,last=performance.now(),keyL=0,keyR=0,padX=0,mouseX=null;
-  const tick=now=>{raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
+  const tick=now=>{raf=requestAnimationFrame(tick);if(session.block()){last=now;return;}const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
     // fart: lägger ut långsamt, tappar fart vid smäll, stannar på grund och vid land
     if(S.bak){S.tx=led(S.z+9);S.inv=1;if(S.z>BAK-6){S.blk=Math.min(1,S.blk+dt*2.4);if(S.blk>=1){S.bak=false;keys.style.opacity='1';setTimeout(()=>keys.style.opacity='0',8000);say('Du vänder dig mot fören. Flaken kommer ur dimman.\n\nDet finns en ränna genom isen. Håll färjan i den.',6000);}}}else S.blk=Math.max(0,S.blk-dt*1.5);
     const bak=S.bak,vmax=S.grund?0:(bak?8.5:S.z>L?lerp(12.5,2,ss(L,L+30,S.z)):12.5)*(S.z>SK0&&S.z<SK1?.78:1);S.slow*=Math.pow(.25,dt);S.inv=Math.max(0,(S.inv||0)-dt);
@@ -210,7 +211,7 @@ export async function startStyr(o={}){
     leave.style.cssText='position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;padding:12px;border:1px solid #fff4;border-radius:20px;background:#08121bd6;color:white';
     leave.onpointerdown=e=>e.stopPropagation();leave.onclick=()=>end('klev');box.append(leave);
   }
-  const kd=e=>{if(e.repeat)return;if(o.practice&&e.key==='Escape'){end('klev');return}if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;mouseX=null;};
+  const kd=e=>{if(e.repeat)return;if(!S.grund&&e.key==='Escape'){end('klev');return}if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=1;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=1;mouseX=null;};
   const ku=e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyL=0;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyR=0;};
   let dragX=null,dragT=0;
   const pm=e=>{if(dragX!=null)S.tx=dragT+(e.clientX-dragX)/innerWidth*(innerWidth<innerHeight?17:25);
@@ -220,7 +221,8 @@ export async function startStyr(o={}){
   addEventListener('blur',neutral);
   addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
   box.addEventListener('pointerdown',e=>{if(ac&&ac.state==='suspended')ac.resume();if(o.touch||e.pointerType!=='mouse'){dragX=e.clientX;dragT=S.tx;e.preventDefault();}});
-  const pad=()=>{if(S.done)return;const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);if(o.practice&&p?.buttons[1]?.pressed){end('klev');return}const x=p?.axes?.[0]||0;padX=Math.abs(x)>.15?x:0;if(padX)mouseX=null;setTimeout(pad,30);};pad();
+  const session=attachChallenge('styr',o,ac,elapsed=>{neutral()},()=>end('klev'),()=>Math.max(0,Math.round(L-S.z))+' m till kajen · '+S.small+' av 3 smällar',()=>S.done||S.grund);
+  const pad=()=>{if(S.done)return;if(session.paused){setTimeout(pad,30);return;}const p=document.hasFocus()&&navigator.getGamepads?.().find(g=>g?.connected);if(!S.grund&&p?.buttons[1]?.pressed){end('klev');return}const x=p?.axes?.[0]||0;padX=Math.sign(x)*Math.max(0,(Math.abs(x)-.15)/.85);if(padX)mouseX=null;setTimeout(pad,30);};pad();
   if(o.debug)window.STYR={get axis(){return padX},S,floes,led,gap,end,L,SK0,SK1};
   requestAnimationFrame(()=>{box.style.opacity='1';});raf=requestAnimationFrame(tick);
   setTimeout(()=>say(S.bak?'Färjan lägger ut. Kajen glider bort bakom dig, in i dimman.':'Flaken kommer ur dimman. Det finns en ränna genom isen.\n\nHåll färjan i den.',S.bak?5200:5600),900);if(S.bak)keys.style.opacity='0';

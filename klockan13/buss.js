@@ -1,3 +1,4 @@
+import {attachChallenge,busStop} from './utmaning.mjs?v=220';
 import {followVisibility} from './reseljud.mjs?v=22';
 // Nattlinje 6. Du sitter på förarplatsen i den övergivna bussen och kör den ut ur staden, in i mörkret.
 // Det här är en körsimulator i liten skala, byggd för stor skärm och handkontroll:
@@ -190,7 +191,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
   const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!o.debug});
   // Reservbussen saknar hållplatsen på Skutberget. Låt spelaren välja att åka med.
   if(!gl&&line)return {result:'saknas'};
-  if(!gl){const m=await import('./buss0.js?v=22');return m.startBuss(o);}
+  if(!gl){const m=await import('./buss0.js?v=220');return m.startBuss(o);}
   const [iCab,iCabM,iWh,iWhM,iG1,iG2,iTa,iBr]=await Promise.all(['hytt.jpg','hytt_m.jpg','ratt.jpg','ratt_m.jpg','gran1.jpg','gran2.jpg','tall1.jpg','bryn.jpg'].map(f=>load('img/buss/'+f)));
   return new Promise(done=>{
   const box=document.createElement('div');box.id='buss';box.innerHTML='<p id="bussSub"></p><p id="bussKeys"></p><button id="bussOff" type="button">Kliv av</button>';box.prepend(cv);document.body.append(box);
@@ -331,7 +332,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
     try{va.playEffect('dual-rumble',{duration:ms,weakMagnitude:clamp(weak,0,1),strongMagnitude:clamp(strong,0,1)});if(trig>0&&va.effects&&va.effects.includes('trigger-rumble'))va.playEffect('trigger-rumble',{duration:ms,leftTrigger:clamp(trig,0,1),rightTrigger:0});}catch{}};
 
   // ---------- styrning ----------
-  const kd=e=>{const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();finish('klev');return;}if(!K[k]){if(k==='f')st.high=st.high?0:1;if(k==='t')hornMe();}K[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();e.stopPropagation();};
+  const kd=e=>{if(session.paused||e.code==="KeyP")return;const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();finish('klev');return;}if(!K[k]){if(k==='f')st.high=st.high?0:1;if(k==='t')hornMe();}K[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();e.stopPropagation();};
   const ku=e=>{K[e.key.toLowerCase()]=false;e.stopPropagation();};
   addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
   const pd=e=>{if(e.target.id==='bussOff'||e.pointerType==='mouse')return;e.preventDefault();touches++;if(touches===1)touchX=e.clientX;};
@@ -355,7 +356,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
     st.dark=9;st.shake=1;st.flash=1;smallLjud();rumble(1,1,700);if(engG){engG.gain.setTargetAtTime(0,T()+.25,.05);clatG.gain.setTargetAtTime(0,T()+.25,.05);tyreG.gain.setTargetAtTime(0,T()+.2,.05);whineG.gain.setTargetAtTime(0,T(),.05);turboG.gain.setTargetAtTime(0,T(),.05);windG.gain.setTargetAtTime(0,T()+.2,.1);ratG.gain.setTargetAtTime(0,T()+.3,.2);}
     setTimeout(()=>{tone(4100,3.6,.12,'sine');tone(4160,3.6,.07,'sine');},350);
     setTimeout(()=>say(r==='slutet'?'Vägen tar slut. Det finns ingen skylt. Det finns ingenting.':why==='mote'?'Lyktorna fyller hela rutan. Du hinner tänka att ingen sitter bakom dem.':why==='skugga'?'Det stod kvar. Du körde rakt in i det, och det var inte luft.':why==='is'?'Hjulen släpper. Bussen glider, långsamt och tyst, ut i det svarta.':'Kanten ger efter under hjulen. Sedan finns ingen väg.',4.4),900);}
-  function close(){detachSound();cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);removeEventListener('gamepadconnected',hint);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}
+  function close(){session.close();detachSound();cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);removeEventListener('gamepadconnected',hint);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}
     try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();done({result:st.over,why:st.why,got:st.got,dist:Math.round(st.s)});}
 
   // ---------- körmodellen ----------
@@ -423,10 +424,12 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
     if(!st.amb&&st.s>30){st.amb=1;spawnCar(300,-LANE,15,0);}
     const left=stop-st.s;
     if(st.t>2&&!st.said.a){st.said.a=1;say('Linje 6 mot Skutberget. Håll till höger. Stanna vid de sista lyktorna.',6);}
-    if(left<100&&!st.said.b){st.said.b=1;say('Lyktorna. Släpp gasen och bromsa in.',4);}
-    if(left<35&&!st.said.c){st.said.c=1;say('Håll bromsen tills bussen står still.',5);}
-    if(left<=35&&st.u<.9){finish('framme');return;}
-    if(left < -35)finish('slutet');
+    const zone=busStop(left,st.u,st.iceK);
+    if(zone==='slow'&&!st.said.b){st.said.b=1;say('Lyktorna. Släpp gasen och bromsa in.',4);}
+    if(zone==='slow'&&st.u<.9&&!st.said.early){st.said.early=1;say('Lite längre fram. Rulla långsamt mot lyktorna.',4);}
+    if(zone==='hold'&&!st.said.c){st.said.c=1;say('Håll bromsen tills bussen står still.',5);}
+    if(zone==='arrive'){finish('framme');return;}
+    if(zone==='miss')finish('slutet');
   }
   function stepRobin(dt,I){
     st.fear=clamp(st.evN/ORD.length+(st.ev?.25:0),0,1)*(st.stuck?1:0);
@@ -637,7 +640,8 @@ export async function startBuss(o={}){const EL=o.mode==='ellen',line=o.mode==='l
 
   // håller bilden flytande: blir datorn inte klar i tid ritas världen i lägre upplösning
   let slow=0,fastN=0;
-  function loop(now){const raw=(now-last)/1000,dt=clamp(raw,0,.05);last=now;
+  const session=attachChallenge('buss',o,ac,elapsed=>{for(const k in K)K[k]=false;touches=0;touchX=null},()=>finish('klev'),()=>line?Math.max(0,Math.round(stop-st.s))+' m till hållplatsen':Math.round(st.s)+' m körda',()=>st.over);
+  function loop(now){if(session.block()){last=now;raf=requestAnimationFrame(loop);return;}const raw=(now-last)/1000,dt=clamp(raw,0,.05);last=now;
     if(raw>.024)slow++;else{slow=Math.max(0,slow-.25);fastN++;}if(slow>30&&scale>.5){scale=Math.max(.5,scale-.15);slow=0;fit();}
     if(step(dt)){try{draw(dt);}catch(err){console.error(err);}raf=requestAnimationFrame(loop);}}
   if(o.debug)window.BUSS={st,finish,K,ORD,get scale(){return scale;},res:()=>[RW2,RH2],hdr:HDR,ac,mast};

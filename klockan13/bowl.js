@@ -1,3 +1,4 @@
+import {attachChallenge} from './utmaning.mjs?v=220';
 // Bana 13, O'Learys. En bowlingsimulator i tre dimensioner.
 // Fysiken   Klotet väger 6,8 kg och släpps med fart, varvtal och rotation. Banan har en oljeprofil, bräda för bräda: på oljan
 //           glider klotet, där oljan tar slut tar det tag i träet och svänger, och till sist rullar det (glid, sväng, rull).
@@ -406,7 +407,7 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
   const dz=(v,d=.16)=>Math.abs(v)<d?0:Math.sign(v)*(Math.abs(v)-d)/(1-d);
   const nextBall=()=>{if(NATT||st.ph!=='aim'||st.back||st.kHold)return;st.bsel=(st.bsel+1)%BALLS.length;st.ret=.35;tone(520,.05,.1,'triangle');};
   const skip=()=>{if(st.rp)st.rp.tEnd=0;};
-  const kd=e=>{const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();finish('klev');return;}if(!K[k]){if(k==='x')nextBall();if(k==='o')st.oilOn=!st.oilOn;if(k==='enter')skip();}K[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();e.stopPropagation();};
+  const kd=e=>{if(session.paused||e.code==="KeyP")return;const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();finish('klev');return;}if(!K[k]){if(k==='x')nextBall();if(k==='o')st.oilOn=!st.oilOn;if(k==='enter')skip();}K[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();e.stopPropagation();};
   const ku=e=>{K[e.key.toLowerCase()]=false;e.stopPropagation();};addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
   function flick(p,e){const now=performance.now();let i=p.S.length-1;while(i>0&&now-p.S[i][0]<90)i--;const a=p.S[i],dtm=Math.max(16,now-a[0]),vy=(a[2]-e.clientY)/dtm*1000/Hd;
     const dy=p.low-e.clientY,dx=e.clientX-p.lowX,t0=p.lowT||a[0],mid=p.S.find(s=>s[0]>=t0+(now-t0)*.5)||a,d1=(mid[1]-p.lowX)/Math.max(p.low-mid[2],8),d2=(e.clientX-mid[1])/Math.max(mid[2]-e.clientY,8);
@@ -414,7 +415,7 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
   const pd=e=>{if(e.target.tagName==='BUTTON')return;e.preventDefault();if(st.rp){skip();return;}if(st.ph!=='aim'||st.ret<1)return;const off=st.tx-st.px;st.px=clamp((e.clientX/Wd-.5)*1.5,-HW+.06,HW-.06);st.tx=clamp(st.px+off,-HW+.03,HW-.03);st.ptr={id:e.pointerId,x0:e.clientX,y0:e.clientY,low:e.clientY,lowX:e.clientX,lowT:0,S:[[performance.now(),e.clientX,e.clientY]]};};
   const pm=e=>{const p=st.ptr;if(!p||p.id!==e.pointerId)return;const now=performance.now();p.S.push([now,e.clientX,e.clientY]);if(p.S.length>50)p.S.shift();if(e.clientY>p.low){p.low=e.clientY;p.lowX=e.clientX;p.lowT=now;}st.sw=clamp((p.low-p.y0)/(Hd*.22),0,1);if(st.sw>.25&&e.clientY<p.low-Hd*.16)flick(p,e);};
   const pu=e=>{const p=st.ptr;if(!p||p.id!==e.pointerId)return;if(st.sw>.25&&e.clientY<p.low-Hd*.04)flick(p,e);else{st.ptr=null;st.sw=0;}};
-  box.addEventListener('pointerdown',pd);box.addEventListener('pointermove',pm);box.addEventListener('pointerup',pu);box.addEventListener('pointercancel',pu);box.addEventListener('contextmenu',e=>e.preventDefault());
+  box.addEventListener('pointerdown',pd);box.addEventListener('pointermove',pm);box.addEventListener('pointerup',pu);box.addEventListener('pointercancel',()=>{st.ptr=null;st.sw=0;});box.addEventListener('contextmenu',e=>e.preventDefault());
   Q('#bowlOff').addEventListener('click',()=>finish('klev'));
   function input(){let mx=(K.d?1:0)-(K.a?1:0),tm=(K.e?1:0)-(K.q?1:0),rx=0,ry=0,rt=0,hold=!!K[' '],pad=false;
     for(const gp of pads()){pad=true;mx+=dz(gp.axes[0]||0);const b=i=>gp.buttons[i]&&gp.buttons[i].pressed?1:0,edge=i=>{const on=b(i),was=st.pb[i];st.pb[i]=on;return on&&!was;};tm+=b(5)-b(4)+b(15)-b(14);rx+=gp.axes[2]||0;ry+=gp.axes[3]||0;rt=Math.max(rt,gp.buttons[7]?gp.buttons[7].value:0);
@@ -427,7 +428,7 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
     st.ph='roll';st.pt=0;st.relT=st.t;st.hitT=null;st.doneT=null;st.standBefore=W.standing().length;st.rolls++;st.view='roll';st.slowArm=!NATT&&st.standBefore===NP;st.rec=[];st.pathA=0;st.sumV+=W.m.v0;rumble(.5,.25,130);}
   function finish(r){if(st.over)return;st.over=r;st.endT=r==='klev'?.7:r==='tagen'?3.4:3;st.rp=null;
     if(r==='tagen'){st.black=1;st.shake=1;rumble(1,1,900);tone(56,1.8,.9,'sine',30);hiss(.9,.5,380,.8);if(dkG)dkG.gain.setTargetAtTime(1.4,T(),.05);}}
-  function close(){cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);removeEventListener('gamepadconnected',hint);
+  function close(){session.close();cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);removeEventListener('gamepadconnected',hint);
     try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}box.remove();if(o.debug)delete window.BOWL;
     done({result:st.over,down:NATT?st.down:undefined,left:NATT?NP-st.down:undefined,score:NATT?undefined:st.total,rolls:st.rolls,frames:st.FR});}
 
@@ -446,7 +447,7 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
     if(m.gut!=null&&m.ang==null)s+=' · ränna vid '+f(m.gut)+' m';else{if(m.bp)s+=' · vänder: bräda '+f(m.bp[0],0)+' vid '+f(m.bp[1])+' m';if(m.ang!=null)s+=' · ingång '+f(m.ang)+'°';if(m.hitB!=null)s+=' · träff: bräda '+f(m.hitB)+'';}
     statEl.textContent=s;statEl.classList.add('in');statT=9;}
   function afterRoll(){const S=W.standing(),stand=S.length,d=st.standBefore-stand;st.last=d;
-    if(NATT){st.FR[st.bi]=d;st.down=NP-stand;st.bi++;st.gameEnd=stand===0;st.rerack=false;}
+    if(NATT){st.FR[st.bi]=d;st.coach=o.practice&&stand?(W.ball?.gut?'Ränna. Flytta siktet närmare mitten.':stand+' kvar. Sikta mot den tätaste gruppen.'):'';st.down=NP-stand;st.bi++;st.gameEnd=stand===0;st.rerack=false;}
     else{const f=st.FR[st.fr]||(st.FR[st.fr]=[]),first=st.standBefore===10;f.push(d);let next=false,rer=false,end=false;
       if(st.fr<9){next=f.length===2||d===10&&f.length===1;rer=next;}
       else if(f.length===1)rer=d===10;else if(f.length===2){if(f[0]===10)rer=d===10;else if(f[0]+f[1]===10)rer=true;else end=true;}else end=true;
@@ -457,7 +458,7 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
     drawScore();st.ph='sweep';st.pt=0;st.ms={pt:0,rerack:st.rerack};st.pathA=1;}
   function afterSweep(){if(st.gameEnd){if(NATT)finish('klar');else{st.ph='end';st.pt=0;say('Serien är slut. <em>'+st.total+'</em> poäng. '+st.nX+' strike, '+st.nS+(st.nS===1?' spärr':' spärrar')+'.',10);}return;}
     st.ph='aim';st.pt=0;st.ret=0;st.sw=0;st.app=0;st.steps=0;drawScore();
-    if(NATT){st.frost=st.bi===1?.6:.25;const D=st.dk;if(st.bi===1){D.tz=DE-.25;D.ty=.8;D.tr=.8;say('Bakom käglorna har något rest sig. Ljuset når inte dit.',6);}else{D.tz=HEAD-3.2;D.ty=.85;D.tr=.85;say('Det står på banan.',5);}}}
+    if(NATT){st.frost=st.bi===1?.6:.25;const D=st.dk;if(st.bi===1){D.tz=DE-.25;D.ty=.8;D.tr=.8;say('Bakom käglorna har något rest sig. Ljuset når inte dit.',6);}else{D.tz=HEAD-3.2;D.ty=.85;D.tr=.85;say('Det står på banan.',5);}if(st.coach)say(st.coach,4);}}
   function events(){let n=0;for(const e of W.ev){if(e.k==='land'){if(ac&&!st.mute){const p=pan(e.x,.1,e.z);tone(74,.22,.6,'sine',40,p);hiss(.12,.3,300,.8,p,'lowpass');}rumble(.2,.7,140);}
       else if(e.k==='gut'){if(ac&&!st.mute){const p=pan(e.x,0,e.z);tone(110,.25,.5,'triangle',70,p);hiss(.15,.3,520,2,p);}rumble(.6,.3,180);}
       else if(e.k==='pit'){if(ac&&!st.mute){const p=pan(e.x,0,e.z);tone(62,.3,.5,'sine',38,p);hiss(.3,.25,260,.7,p,'lowpass');}}
@@ -609,7 +610,8 @@ export async function startBowl(o={}){const NATT=(o.mode||'natt')==='natt',NP=NA
     gl.uniform1f(P_C.u('uExp'),EXPO);gl.uniform1f(P_C.u('uT'),st.t%100);gl.uniform1f(P_C.u('uPre'),PRE);gl.uniform1f(P_C.u('uFade'),st.fade);gl.uniform1f(P_C.u('uVig'),NATT?.62:.35);gl.uniform1f(P_C.u('uCold'),NATT?1:0);gl.uniform2f(P_C.u('uPx'),1/RW,1/RH);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindVertexArray(null);}
 
   let slow=0;
-  function loop(now){const raw=(now-last)/1000,dt=clamp(raw,0,.05);last=now;if(raw>.024)slow++;else slow=Math.max(0,slow-.25);if(slow>40&&scale>.5){scale=Math.max(.5,scale-.15);slow=0;fit();}
+  const session=attachChallenge('bowl',o,ac,elapsed=>{for(const k in K)K[k]=false;st.ptr=null;st.kHold=st.back=false;st.sw=0;powEl.classList.remove('in')},()=>finish('klev'),()=>NATT?(NP-st.down)+' käglor kvar':st.rolls+' kast',()=>st.over);
+  function loop(now){if(session.block()){last=now;raf=requestAnimationFrame(loop);return;}const raw=(now-last)/1000,dt=clamp(raw,0,.05);last=now;if(raw>.024)slow++;else slow=Math.max(0,slow-.25);if(slow>40&&scale>.5){scale=Math.max(.5,scale-.15);slow=0;fit();}
     if(step(dt)){try{draw(dt);}catch(err){console.error(err);}raf=requestAnimationFrame(loop);}}
   if(o.debug)window.BOWL={st,W,NB,ljud:()=>({hits:HB?Object.keys(HB).map(k=>k+':'+HB[k].length).join(' '):null,tum:+tumE.toFixed(2),ctx:ac&&ac.state}),finish,K,throwNow,camP,BALLS,get scale(){return scale;},res:()=>[RW,RH],hdr:HDR,msaa:()=>!!(T_M&&T_M.ok)};
   raf=requestAnimationFrame(loop);

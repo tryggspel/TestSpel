@@ -1,3 +1,4 @@
+import {attachChallenge} from './utmaning.mjs?v=220';
 import {followVisibility} from './reseljud.mjs?v=22';
 // Nattlinje 6. Du sitter på förarplatsen i den övergivna bussen. Gasen har fastnat. Det är kolsvart.
 // Det enda du ser är en smal strimma packad snö i lyktorna (ett fotografi ur spelets egna bilder) och snön som far mot rutan.
@@ -78,7 +79,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
   const say=(txt,sec=5)=>{sub.textContent=txt;sub.classList.add('in');subT=sec;if(/«/.test(txt))hiss(1.2,.2,1800,0,3);};
 
   // ---------- styrning ----------
-  const kd=e=>{const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();finish('klev');return;}K[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();e.stopPropagation();};
+  const kd=e=>{if(session.paused||e.code==="KeyP")return;const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();finish('klev');return;}K[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();e.stopPropagation();};
   const ku=e=>{K[e.key.toLowerCase()]=false;e.stopPropagation();};
   addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
   const pd=e=>{if(e.target.id==='bussOff'||e.pointerType==='mouse')return;e.preventDefault();touches++;if(touches===1)touchX=e.clientX;};
@@ -99,7 +100,7 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
     st.dark=9;st.shake=1;st.flash=1;smallLjud();if(engG)engG.gain.setTargetAtTime(0,T()+.25,.05);
     setTimeout(()=>{tone(4100,3.6,.12,'sine');tone(4160,3.6,.07,'sine');},350);
     setTimeout(()=>say(r==='slutet'?'Vägen tar slut. Det finns ingen skylt. Det finns ingenting.':why==='mote'?'Lyktorna fyller hela rutan. Du hinner tänka att ingen sitter bakom dem.':why==='skugga'?'Det stod kvar. Du körde rakt in i det, och det var inte luft.':why==='is'?'Hjulen släpper. Bussen glider, långsamt och tyst, ut i det svarta.':'Kanten ger efter under hjulen. Sedan finns ingen väg.',4.4),900);}
-  function close(){detachSound();cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}box.remove();done({result:st.over,why:st.why,got:st.got,dist:Math.round(st.z)});}
+  function close(){session.close();detachSound();cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',fit);try{mast.gain.setTargetAtTime(0,T(),.15);setTimeout(()=>ac&&ac.close(),700);}catch{}box.remove();done({result:st.over,why:st.why,got:st.got,dist:Math.round(st.z)});}
 
   // ---------- Ellens färd ----------
   function stepEllen(dt,I){
@@ -211,7 +212,8 @@ export async function startBuss(o={}){const EL=o.mode==='ellen';
     const blk=Math.max(clamp(st.fade,0,1),st.over&&st.over!=='klev'&&st.over!=='framme'?clamp(1-st.flash*1.1,0,1):0);
     if(blk>.01){g.fillStyle=`rgba(0,0,0,${blk})`;g.fillRect(0,0,W,H);}
   }
-  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(step(dt)){draw();raf=requestAnimationFrame(loop);}}
+  const session=attachChallenge('buss',o,ac,elapsed=>{for(const k in K)K[k]=false;touches=0;touchX=null},()=>finish('klev'),()=>Math.round(st.z)+' m körda',()=>st.over);
+  function loop(now){if(session.block()){last=now;raf=requestAnimationFrame(loop);return;}const dt=Math.min(.05,(now-last)/1000);last=now;if(step(dt)){draw();raf=requestAnimationFrame(loop);}}
   if(o.debug)window.BUSS={st,finish,K,ORD};
   raf=requestAnimationFrame(loop);
 });}
