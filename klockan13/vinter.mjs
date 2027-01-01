@@ -1,4 +1,4 @@
-import {spread} from './stadsrutter.mjs?v=211';
+import {spread} from './stadsrutter.mjs?v=2111';
 import {decide} from './minnen.mjs?v=84';
 // Nya vägar läggs in först när rollen har valt manus. Inga scenindex i sparfilen.
 const ride=(node,kind,to,label,goal,why,action,alt)=>({node,kind,to,label,goal,why,action,alt});
@@ -121,8 +121,8 @@ export function land(s,step,from,to,kind,result){
   return true;
 }
 export function sceneSpot(step,transport){
-  const {label,text,note,q,ride}=step.scene;
-  return {id:step.id,label,key:true,x:transport?.x??.5,y:transport?.y??.57,
+  const {label,text,note,q,ride,photo}=step.scene;
+  return {id:step.id,label,key:true,x:transport?.x??photo?.x??.5,y:transport?.y??photo?.y??.57,
     act(s,a){
       if(step.done(s)||s.night!==step.night||s.node!==step.node)return;
       if(ride){
@@ -143,7 +143,11 @@ export function sceneSpot(step,transport){
         if(step.node==='sk_sparet'&&s.k.spar_mb_lillskogen)line='Samma barn som i Lillskogen. '+line;
         s.k[step.id]=1;
         if(step.node==='ih_lofbergs')a.note('Hamnkontoret. På baksidan av bilden stod det ”Du kom tillbaka”.');
-        else if(memo)a.note(memo);else a.save();
+        else if(memo)a.note(memo);
+        else if(photo?.reply&&a.glimpse){
+          a.note(step.scene.label+'. '+line);
+          return a.glimpse(photo.reply);
+        }else a.save();
         a.say(line);
       };
       if(step.node==='ih_lofbergs')return a.office(finish);

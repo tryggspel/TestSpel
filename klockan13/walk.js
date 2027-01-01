@@ -21,12 +21,12 @@ import {bearing,roomAt} from './klang.mjs?v=85';
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=210';
-import {ELLEN,busPages} from './ellen.js?v=210';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=2111';
+import {ELLEN,busPages} from './ellen.js?v=2111';
 import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
 import {POSTS,ECHOES,PAGES,RINGERS} from './lore.js?v=11';
-import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=211';
+import {installTrails,sceneSpot,land,travelSteps} from './vinter.mjs?v=2111';
 const INNER=!/[?&](klassisk|steg2)\b/.test(location.search);
 if(INNER)installTrails(STEPS,WHY,ELLEN);
 const GOALS=STEPS.map(x=>x.goal),GOAL_NODE=STEPS.map(x=>x.node);
@@ -2612,6 +2612,8 @@ const PLACE_NODE={torget:'torget',freds:'freds',domkyrkan:'domkyrkan',alven:'alv
 let cartT=0;function cartRoll(){if(FX.nudge>0)return;AUDIO.play('cart');tween(FX,{nudge:1},1.1,'out');}
 function doReveal(ms=2400){if(!layer.B.tex)return;revealing=true;cam.glitch=1;cam.org=1;layer.B.V=layer.A.V;tween(cam,{mix:1},ms/1000,'io').then(()=>{swapLayers();layer.B.tex=null;layer.B.img=null;revealing=false;});}
 const api={
+  // Spelaren kan gå vidare medan svaret syns. Anteckningen ligger kvar i telefonen.
+  glimpse:INNER&&!ELLEN?(line=>{hud();toast(line);}):null,
   say:(txt,after)=>showCard(txt,{after}),
   ask:(txt,answers,ok,wrong)=>showCard(txt,{answers:answers==='*'?'*':answers.map(norm),ok,wrong}),
   choose:(txt,choices)=>showCard(txt,{choices}),

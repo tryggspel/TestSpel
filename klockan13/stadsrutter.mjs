@@ -8,16 +8,16 @@ const robin=[
   'Följ gången förbi lyktorna. Släpp när spåren möts.',
   'Avtrycken möts tå mot tå. Mellan dem ligger den lilla gummibiten.\n\nDen passar i din sula. I telefonen hör du Ellens röst från hallen på Älvgatan. ”Sitt still så får jag av dig skorna.”',
   'Orrholmsrundan. Samma skada i båda spåren. Jag tog med mig den lösa biten.'],
- [2,'spegling','mb_terrassen','Ekot','Spåra rösten till Terrassen i Mariebergsskogen',
+ [2,'spegling','mb_terrassen','Verandan','Följ rösten till den inglasade verandan på Terrassen i Mariebergsskogen',
   'Porttelefonen sänder fortfarande. Bakom rösten hörs ett tåg som bara gick om somrarna i Mariebergsskogen.',
   'Du håller luren mot vinden. Signalen blir tydligare när du vänder dig mot Lillskogen.\n\nEtt barn ber någon stanna tåget.'],
- [2,'spegling','mb_lillskogen','Stoppet','Lyssna efter barnet i Lillskogen',
+ [2,'spegling','mb_lillskogen','Grinden','Lyssna vid grinden mellan de röda husen i Lillskogen',
   'Här brukade tåget sakta in.',
   '”Jag får inte gå av själv.” Du lägger handen över telefonens högtalare. Barnet fortsätter prata i din mun.\n\n”Vid älven kan du se vem som är med mig.”',
   'Mariebergsskogen. Jag kunde barnets replik innan han sa den.'],
- [3,'kiosk','kung_ost','Kopplingstonen','Lyssna i östra änden av Kungsgatan',
-  'Telefonen ringer en gata bort. Det är din egen kopplingston.',
-  'En kvinna säger ditt gamla hemnummer. Hon väntar på att du ska be henne koppla. När du öppnar munnen börjar kiosken på Tingvallagatan ringa.'],
+ [3,'kiosk','kung_ost','Skyltfönstret','Följ kopplingstonen till skyltdockorna på östra Kungsgatan',
+  'I glaset står någon bakom dig. Vänta tills hon lyfter luren.',
+  'En kvinna läser ditt gamla hemnummer. Kiosken på Tingvallagatan börjar ringa.'],
  [4,'vinter_sk_vindskyddet','sk_slalom','Liften','Gå uppför Slalombacken och hitta de två signalerna',
   'En telefon ringer uppe vid den stillastående liften. Håll framåt. Stanna när signalen kommer.',
   'Vid liftstugan sitter ett meddelande fast i linan.'],
@@ -78,6 +78,12 @@ const ellen=[
   'Vem satt kvar längst bak?',
   'Du känner igen ljudet av en penna som faller i golvet. Din penna. Telefonen visar en film från västra Kungsgatan.']
 ];
+// Koordinater i originalfotot, före kamerans beskärning.
+const photos={
+ mb_terrassen:{x:.553,y:.548,reply:'”Stanna tåget.” Rösten fortsätter i Lillskogen.'},
+ mb_lillskogen:{x:.584,y:.616},
+ kung_ost:{x:.135,y:.724,reply:'Ditt gamla nummer. Nu ringer kiosken på Tingvallagatan.'}
+};
 export function spread(steps,why,isEllen){
  if(!steps.some(s=>s.id===(isEllen?'e_stovlar':'figur')))return;
  // Ett slår av sig självt. Skicka aldrig spelaren tillbaka till torget för att vänta.
@@ -87,13 +93,21 @@ export function spread(steps,why,isEllen){
    steps.splice(steps.findIndex(x=>x.id===before),0,s);
  }
  if(isEllen)move('e_telefon','e_banken');
- else move('staty','ida');
+ else {
+   move('staty','ida');
+   // Behåll id och done för påbörjade nätter, även en halvfärdig hållplats.
+   move('st1','r_racket');
+   move('st2','r_racket');
+   move('st3','r_bodar');
+   move('r_skylt','g3');
+   move('mu2','g3');
+ }
  for(const [night,before,node,label,goal,reason,text,note] of isEllen?ellen:robin){
    const id=(isEllen?'e_spar_':'spar_')+node,at=steps.findIndex(x=>x.id===before);
    if(at<0)throw Error('Saknar plats i manus '+before);
    const hill=node==='sk_slalom';
    why[id]={from:isEllen?'Hans telefon':'Okänt nummer',txt:reason};
    steps.splice(at,0,{id,node,night,goal,hint:[reason,hill?'Välj Liften vid stugan eller håll framåt och stanna vid signalerna.':'Välj ”'+label+'”.'],
-    scene:{label,text,note,hill},done:s=>s.night>night||!!s.k[id]||hill&&!!s.k.liftVal});
+    scene:{label,text,note,hill,photo:!isEllen&&photos[node]},done:s=>s.night>night||!!s.k[id]||hill&&!!s.k.liftVal});
  }
 }

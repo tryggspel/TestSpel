@@ -1,12 +1,12 @@
 // Injiceras endast av release-smoke.cjs. Kör med motorns egna vägval och dörrvillkor.
 // Simulerar lösta uppdrag, inte användarens inmatning eller filmtid.
 module.exports=function nattprov(pre,until){
-  const before=S,minutes=[],errors=[];
+  const before=S,walked=[],minutes=[],errors=[];
   const starting=ELLEN?780:0;
   S={...blank(),node:START,t:starting};
   const move=(to,why)=>{
     if(!to||S.node===to)return;
-    let path=routeTo(to);
+    const start=S.t;let path=routeTo(to);
     if(!path){errors.push([S.night,S.node,to,why]);return}
     const nodes=W0.nodes;
     while(path.length>=3&&INDOOR(nodes[S.node].zone)){
@@ -23,6 +23,7 @@ module.exports=function nattprov(pre,until){
       S.t+=STEP_S*travelSteps(a.cam,b.cam,(film&&i===first)||a.exits.some(e=>e.to===x&&e.fly));
       S.node=x;
     }
+    walked[S.night-1]=(walked[S.night-1]||0)+(S.t-start)/60;
   };
   function alarm(){
     S.t=Math.max(S.t,GAS[S.night].at);
@@ -63,6 +64,6 @@ module.exports=function nattprov(pre,until){
       if(flag)S.k[flag]=1;
     }
     minutes.push(S.t/60);
-    return {minutes,errors};
+    return {minutes,errors,walked};
   }finally{S=before}
 };

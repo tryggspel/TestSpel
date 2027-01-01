@@ -200,6 +200,12 @@ window.proveChoices=()=>{
     console.log(expected,pre,JSON.stringify(report));
     assert.deepEqual(report.errors,[]);
     assert.equal(report.minutes.length,13);
+    if(expected==="portier"){
+      for(const [i,max,travel] of [[1,45,25],[2,47,18],[4,45,17.5]]){
+        assert.ok(report.minutes[i]<=max,"Natt "+(i+1)+" slutar för sent");
+        assert.ok(report.walked[i]<=travel,"För lång transport natt "+(i+1));
+      }
+    }
     for(const [index,minutes] of report.minutes.entries()){
       assert.ok(minutes>0&&minutes<60,expected+' natt '+(index+1)+' tog '+minutes+' minuter');
     }

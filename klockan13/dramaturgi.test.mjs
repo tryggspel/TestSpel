@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {STEPS,WHY,SPOTS,actEnd} from './story.js?v=210';
+import {STEPS,WHY,SPOTS,actEnd} from './story.js?v=2111';
 import {installTrails,sceneSpot} from './vinter.mjs';
 import {epilogue} from './vinter17.mjs';
 import {letters,sideSpot,current} from './sidobrev.mjs';
@@ -59,7 +59,7 @@ test('Fem promenader och tjugo självständiga lässtopp överlever omladdning',
 });
 test('Ellen slipper gå tillbaka efter telefonen. Båda rollerna når de fyra områdena i manus tillsammans',async()=>{
  globalThis.location={search:'?ellen'};
- await import('./ellen.js?v=210');
+ await import('./ellen.js?v=2111');
  const ids=survey(true);
  assert.ok(ids.indexOf('e_telefon')<ids.indexOf('e_banken'));
  const areas=Object.keys(world).filter(x=>/^(sk|mb|orr|ih)_/.test(x));

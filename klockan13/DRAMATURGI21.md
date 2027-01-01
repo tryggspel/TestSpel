@@ -1,5 +1,7 @@
 # Klockan 13 · När staden svarar
 
+> [Version 21.1](TEMPO211.md) uppdaterar Robins nätter 2, 3 och 5 samt mätningen av tidspressen nedan.
+
 **Spelguide utan slutspoiler.** Välj en ny sparplats om du vill se den omarbetade öppningen. Följ spåren från Älvgatan hela vägen ut på Orrholmsrundan som Robin. Som Ellen, ta telefonen utanför huset och följ kanalen efter bänken. Från andra natten finns fem frivilliga brev i telefonen. Du kan lämna dem till efter finalen. Läs på plats för att spara ett stopp. Att flyga över det räcker inte.
 
 Resterande avsnitt avslöjar handlingen.

@@ -2,7 +2,7 @@
 import {readFileSync,existsSync} from 'node:fs';
 import {FARJA_NODES} from './resa.js?v=6';
 import {middleView} from './passage.mjs';
-import {STORY_NODES,NODE_KIMG} from './story.js?v=210';
+import {STORY_NODES,NODE_KIMG} from './story.js?v=2111';
 const read=p=>readFileSync(p,'utf8');
 const inventory=process.argv[2]?new Set(read(process.argv[2]).trim().split(/\r?\n/)):null;
 const has=p=>inventory?inventory.has(p):existsSync('img/'+p);

@@ -1,3 +1,7 @@
+# Version 21.1 · Tempo och geografisk kontinuitet
+
+[Ändrade rutter, fotografiska ledtrådar och tidsmätning](TEMPO211.md) för Robins natt 2, 3 och 5.
+
 # Version 21 · Karlstad genom tretton nätter
 
 [Genomgång av alla nätter, geografisk täckning och slut](DRAMATURGI21.md). 23 nya huvudscener, 5 frivilliga brevpromenader, uppstigning på Skutberget och ett nytt slut för Ellen.
