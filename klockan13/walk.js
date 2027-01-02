@@ -22,7 +22,7 @@ import {bearing,roomAt} from './klang.mjs?v=85';
 // KLOCKAN 13 · gångbar natt i Karlstad. Byggt som Sutherland i regn: ett nät av platser (en bild per plats), utgångar framåt/vänster/höger/bakåt
 // och en resefilm mellan platserna (kameran går in mot utgången, en stigbild glider förbi, och nästa plats kommer fram ur dimman).
 // Bildmotor: WebGL med två lager (A och B) som var och en har egen vy (zoom/mittpunkt), djupparallax, dimma, organisk övertoning, glitch och filmkorn.
-import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=2111';
+import {WHY,SPOTS,HINTS,WHISPERS,stage,norm,STEPS,STATUE,CALLS,FEED,NIGHT_INTRO,PROLOGUE,wakeText,actEnd,clock,NIGHTS,NIGHT_LEN,STEP_S,ACT_NIGHTS,HOME,WINDOW,ACT,STORY_NODES,CAUGHT_END,ROAD,GAS,gasOn,gasP,GAS_GOAL,GAS_FAIL,GAS_RISE,NODE_KIMG,ROLE,AVVAG,BUSS_END,MINNS} from './story.js?v=2111';
 import {ELLEN,busPages} from './ellen.js?v=2111';
 import {resaSpots,BUSS_TID,BUSS_FRAMME,FARJA_NODES,FARJA_RIDE,FARJA_GRUND,FARJA_TID,IS_TID,IS_SLUT} from './resa.js?v=6';
 import {NODE_TEXT,NODE_SPOTS,PATH_TEXT} from './places.js?v=9';
@@ -90,19 +90,25 @@ const SAVE=trial?'k13next:prov:'+trial:INNER?(ELLEN?storageKey('ellen:2'):storag
 const IMG_AR=3840/2144, FOV=74, EYE=1.68;
 let W0=null; // världen (world.json)
 let blankStart=ROLE.start||'torget';const START=ROLE.start||'torget';
-const blank=()=>({v:2,night:1,t:0,k:{},imma:{},notes:[],sms:{},node:blankStart,f:{},inv:[],seen:{},visited:{},hints:0,t0:Date.now(),done:false,posts:{},pages:{},calls:{},log:[],pend:null});
+const blank=()=>({v:2,...(INNER?{role:ROLE.id}:{}),night:1,t:0,k:{},imma:{},notes:[],sms:{},node:blankStart,f:{},inv:[],seen:{},visited:{},hints:0,t0:Date.now(),done:false,posts:{},pages:{},calls:{},log:[],pend:null});
 let S=blank();
 // Sparning. Spelet sparas i webbläsaren efter varje steg, i två kopior (huvud och reserv), och när sidan göms eller stängs.
 // En sparning kastas aldrig: finns platsen inte längre (ny version av staden) börjar man på torget med allt annat kvar.
 // Sparkoden i telefonen flyttar spelet till en annan webbläsare eller räddar det om webbläsaren har rensat.
 const BAK=SAVE+':bak';
-function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(o&&o.v===2&&o.f&&typeof o.f==='object'&&Array.isArray(o.inv))return o;}catch{}return null;}
-function fixSave(o){const s=Object.assign(blank(),o);restoreCity(s);for(const k of ['f','seen','visited','posts','pages','calls','k','imma','sms'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!Array.isArray(s.log))s.log=[];if(!Array.isArray(s.notes))s.notes=[];if(!Number.isInteger(s.night)||s.night<1||s.night>13)s.night=1;if(!(s.t>=0))s.t=0;
+import {parseSave,accepts,nextEvent as scheduledEvent} from './nattsakerhet.mjs?v=240';
+function parseRole(raw){
+  const o=parseSave(raw);
+  return !INNER||accepts(o,ROLE.id)?o:null;
+}
+function fixSave(o){const s=Object.assign(blank(),o);restoreCity(s);for(const k of ['f','seen','visited','posts','pages','calls','k','imma','sms'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!Array.isArray(s.log))s.log=[];if(!Array.isArray(s.notes))s.notes=[];if(!Number.isInteger(s.night)||s.night<1||s.night>13)s.night=1;s.t=Number.isFinite(s.t)?clamp(s.t,0,NIGHT_LEN):0;
+  if(INNER)s.role=ROLE.id;
+  if(s.pend!=null&&(!Object.hasOwn(CALLS,s.pend)||CALLS[s.pend].night!==s.night||s.calls[s.pend]))s.pend=null;
   if(!Object.hasOwn(W0.nodes,s.node))s.node=W0.nodes[START]?START:blankStart;if(s.done&&!s.k.slut&&stage(s)<STEPS.length){s.done=false;s.resume=1;s.node=START;s.t=0;s.f={};}if(stage(s)>=STEPS.length&&!s.done){s.done=true;s.endAt=s.endAt||s.at||Date.now();}return s;}
 function load(){
   if(trial)return fixSave({node:trial,k:{prolog:1},visited:{[trial]:1}});
   let pair;
-  try{pair=readPair(localStorage,SAVE,BAK,parseSave)}
+  try{pair=readPair(localStorage,SAVE,BAK,parseRole)}
   catch{storageBlocked=true;return blank()}
   storageBlocked=pair.damaged;
   return pair.best?fixSave(pair.best):blank();
@@ -2691,7 +2697,7 @@ const api={
   ],choices:[['Vänd fotot',finish],['Lägg undan',()=>{}]]}),
   waitTo:t=>waitTo(t),
   // tiden hoppar: man behöver aldrig vänta, klockan rycker fram till händelsen (och den tiden är förlorad i natt)
-  jump:t=>{if(S.t>=t||t>=NIGHT_LEN)return;S.t=t;cam.glitch=1;cam.flick=.8;FX.flash=.22;AUDIO.play('tick');showClock();save();toast('Tiden hoppar. Klockan är '+clock(S.t)+'.');},
+  jump:t=>{if(S.t>=t||t>=NIGHT_LEN)return;tick(t-S.t);if(S.f.caught)return;cam.glitch=1;cam.flick=.8;FX.flash=.22;AUDIO.play('tick');showClock();save();toast('Tiden hoppar. Klockan är '+clock(S.t)+'.');},
   // spegeln: en annan bild av samma plats (den riktiga staden) tonar fram på slaget som är märkt <!--rv-->
   mirror:(img,ms=2800)=>{mirImg=img;plate(img).then(p=>{put(layer.B,p);layer.B.V=layer.A.V;DLG.rv=ms;if($('card').hidden){DLG.rv=null;doReveal(ms);}else if(DLG.beats.length){const m=DLG.beats.findIndex(b=>b.rv);DLG.rvAt=m>=0?m:0;if(DLG.i>=DLG.rvAt){DLG.rv=null;doReveal(ms);}}}).catch(e=>console.warn('[spegel]',img,e));},
   // bildbytet väntar på dialogen som kommer direkt efter, och sker på det slag som är märkt <!--rv--> (annars på första)
@@ -3514,13 +3520,21 @@ function tick(sec){if(S.done||!INNER)return;const t0=S.t;S.t=Math.min(NIGHT_LEN,
   for(const q of [900,1800,2700])if(t0<q&&S.t>=q){AUDIO.play('tick');setTimeout(()=>toast('Klockan slår '+(q===900?'kvart över tolv':q===1800?'halv ett':'kvart i ett')),900);}
   showClock();gasTick(t0);if(S.t>=NIGHT_LEN)setTimeout(maybeEndNight,1200);}
 // Gasen: trycket stiger med klockan efter larmet. Halvvägs och nästan uppe säger staden till. Når det toppen tar natten slut.
-function gasTick(t0){if(!gasOn(S))return;const p0=Math.min(1,Math.max(0,(t0-S.f.gas)/1500)),p=gasP(S);
+function gasTick(t0){if(!gasOn(S))return;const p0=Math.min(1,Math.max(0,(t0-S.f.gas)/GAS_RISE)),p=gasP(S);
   for(const q of [.5,.8])if(p0<q&&p>=q){AUDIO.play('buzz');cam.flick=.6;setTimeout(()=>toast(q===.5?'Trycket är halvvägs. Luften smakar sött.':'Trycket är nästan uppe. Gatlyktorna surrar.'),700);}
   if(p>=1){S.k.gl=(S.k.gl||0)+1;S.k['gl'+S.night]=1;S.f.gasOk=1;S.f.caught=1;S.f.caughtTxt=GAS_FAIL;S.t=NIGHT_LEN;save();showClock();setTimeout(()=>{if(!busy&&$('card').hidden)showCard(GAS_FAIL);setTimeout(maybeEndNight,600);},900);}}
 // Vänta: hoppa fram till nästa sak som händer i natt (ett meddelande, ett utrop) eller till klockan ett
-function nextEventAt(){const ts=[...Object.entries(CALLS).filter(([id,c])=>c.night===S.night&&!S.calls[id]).map(([,c])=>c.at),...FEED.filter(f=>f.night===S.night&&!(S.sms||{})[f.id]).map(f=>f.at)].filter(t=>t>S.t);return ts.length?Math.min(...ts):NIGHT_LEN;}
-function waitTo(t){if(busy)return;const to=Math.min(t,nextEventAt());cam.fade=1;cam.fadeT=0;AUDIO.play('tick');S.t=Math.max(S.t,to);showClock();save();toast(S.t>=NIGHT_LEN?'Du väntar. Klockan börjar slå ett.':'Du väntar. Klockan är '+clock(S.t)+'.');
-  if(S.t>=NIGHT_LEN)setTimeout(maybeEndNight,1400);else setTimeout(()=>{checkCall();checkSms();hud();},1400);}
+function nextEventAt(){return scheduledEvent(S,CALLS,FEED,stepGate,NIGHT_LEN)}
+function waitTo(t){
+  if(busy||S.done||nightEnding)return;
+  if(S.pend!=null){toast('Telefonen ringer. Svara innan du väntar.');return}
+  if(gasOn(S)){toast('Trycket stiger. Följ larmet till Värmeverket först.');return}
+  const to=Math.min(t,nextEventAt());
+  cam.fade=1;cam.fadeT=0;AUDIO.play('tick');
+  tick(Math.max(0,to-S.t));save();
+  toast(S.t>=NIGHT_LEN?'Du väntar. Klockan börjar slå ett.':'Du väntar. Klockan är '+clock(S.t)+'.');
+  if(S.t<NIGHT_LEN)setTimeout(()=>{checkCall();checkSms();hud();},1400);
+}
 
 // ---------- uppvaknandet ----------
 // Varje natt börjar i svart. Du ligger på bänken och ser rakt upp i snön. Ögonlocken går isär, du blinkar, bilden klarnar och ljudet
@@ -3600,7 +3614,7 @@ async function endNight(){nightEnding=true;busy=true;route=[];routeGoal=null;rou
   const gas=gasOn(S),normal=!gas&&!S.f.caught;
   const endTxt=gas?GAS_FAIL:S.f.caught?(S.f.caughtTxt?'Klockan slår ett.':(ROLE.caught||CAUGHT_END))
     :closeNight(S,ELLEN,(ELLEN?ROLE.minns:MINNS)?.[n]?.(S)||chapter(S,ELLEN).answer);
-  if(gas){S.k.gl=(S.k.gl||0)+1;S.k['gl'+n]=1;S.f.gasOk=1;save();}
+  if(gas){S.k.gl=(S.k.gl||0)+1;S.k['gl'+n]=1;S.f.gasOk=1;S.f.caught=1;S.f.caughtTxt=GAS_FAIL;save();}
   showCard(endTxt,{motif:normal?nightSound(S,ELLEN):null,after:async()=>{
     if(n>=13){if(!S.k.slut){S.k.slut='tid';S.k.timeout=1;}save();nightEnding=false;finish();return;}
     S.night=n+1;S.t=ELLEN?13*60:0;S.pend=null;S.node=START;
@@ -3782,6 +3796,7 @@ $('btnRoam').addEventListener('click',()=>{roam=true;$('end').classList.add('out
 // sparkod: kopiera (telefonen) och använd (telefonen och startsidan)
 async function copyCode(){const c=await saveCode();try{await navigator.clipboard.writeText(c);toast('Sparkoden är kopierad. Spara den i en anteckning.');}catch{prompt('Kopiera sparkoden och spara den i en anteckning:',c);}}
 async function useCode(){const c=prompt('Klistra in din sparkod:');if(!c)return;const o=await readCode(c);if(!o){alert('Det där ser inte ut som en sparkod från Klockan 13.');return;}
+  if(INNER&&!accepts(o,ROLE.id)){alert('Sparkoden hör till den andra berättelsen. Byt roll på startskärmen och klistra in koden där.');return;}
   if(Object.keys(S.visited).length&&!confirm('Byta ut spelet i den här webbläsaren mot sparkoden?'))return;try{localStorage.setItem(SAVE+':fore',JSON.stringify(S));}catch{}
   const prev=S,blocked=storageBlocked;
   S=fixSave(o);storageBlocked=false;

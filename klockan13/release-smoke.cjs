@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
 const key='k13next:inner:3',ellen='k13next:ellen:2';
 const seed=node=>JSON.stringify({v:2,k:{prolog:1},night:2,t:90,f:{},inv:[],node,visited:{[node]:1},city:{v22_87:1}});
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
  const errors=[];
  async function page(mode){
@@ -384,7 +384,20 @@ if(process.env.TRAVEL){
  await p.evaluate(()=>document.querySelector('#gl').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
  await p.waitForSelector('#recovery[open]');
  assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).t,key),90);
- await p.click('#resumeGame');await p.waitForSelector('#btnStart:enabled');
+ // Återhämtning får inte kräva mus när grafiken har stannat.
+ await p.evaluate(()=>{
+   window.testPad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+   Object.defineProperty(navigator,'getGamepads',{value:()=>[null,testPad]});
+   dispatchEvent(new Event('gamepadconnected'));
+ });
+ await p.waitForSelector('#resumeGame.padf');
+ for(const id of ['recoverCode','resumeGame']){
+   await p.evaluate(()=>testPad.buttons[13].pressed=true);
+   await p.waitForSelector('#'+id+'.padf');
+   await p.evaluate(()=>new Promise(r=>{testPad.buttons[13].pressed=false;requestAnimationFrame(()=>r(true))}));
+ }
+ await Promise.all([p.waitForNavigation(),p.evaluate(()=>{testPad.buttons[0].pressed=true})]);
+ await p.waitForSelector('#btnStart:enabled');
  assert.equal(await p.evaluate(()=>K13.node),'v22_87');await p.close();
  for(const fault of ['network','module']){
  const q=await page(fault);

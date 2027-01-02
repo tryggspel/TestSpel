@@ -13,6 +13,7 @@ const open=id=>{const e=$(id);return e&&!e.hidden;};
 
 // det som går att välja just nu, lager för lager (det översta som syns vinner)
 function layer(){
+  if($('recovery')?.open)return [$('resumeGame'),$('recoverCode')];
   if(typing.box.open)return [...typing.box.querySelectorAll('button')];
   if($('nextPanel')?.open)return [...$('nextPanel').querySelectorAll('input,select,button,summary')];
   if(open('keys'))return [$('keysOk')];
@@ -64,6 +65,13 @@ function move(dx,dy){
 
 const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,backKey=false,raf=0,active=false,tick=0,wasRing=false;
 function press(i,on){
+  if(on&&$('recovery')?.open){
+    const choices=layer().filter(vis);
+    const current=choices.includes(cur)?cur:choices[0];
+    if(i===0)current?.click();
+    else if(i>=12&&i<=15)setFocus(choices[(choices.indexOf(current)+1)%choices.length]);
+    return;
+  }
   if(i===1&&!on&&backKey){backKey=false;key('ArrowDown','ArrowDown','keyup');return;}
   if(on){
     if(typing.box.open){
@@ -151,6 +159,18 @@ function poll(){
   const gp=connected();
   if(!gp||document.hidden||!document.hasFocus()){stopPad();return;}
   raf=requestAnimationFrame(poll);
+  if($('recovery')?.open){
+    if(!cur?.closest('#recovery')){
+      setFocus($('resumeGame'));
+      gp.buttons.forEach((b,i)=>held[i]=b.pressed||b.value>.5);
+      return;
+    }
+    gp.buttons.forEach((b,i)=>{
+      const on=b.pressed||b.value>.5;
+      if(on!==!!held[i]){held[i]=on;if(on)press(i,true)}
+    });
+    return;
+  }
   // Dessa aktiviteter läser kontrollen själva. Låt inga menytryck följa med ut.
   if(window.K13?.activity){
     if(!privateInput){

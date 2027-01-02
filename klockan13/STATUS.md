@@ -1,3 +1,7 @@
+# Version 24 · Genomspelning och lanseringsbedömning
+
+[Ändringar och verifiering](VERSION24.md) · [26 nätter med fyra varianter](NATTER24.md)
+
 # Version 23 · Meny och handkontroll
 
 [Styrning, läsbarhet och tester](MENY23.md). Sparbara textval och svenskt skärmtangentbord för berättelsens frågor.

@@ -1,7 +1,7 @@
 // Isolerad filmkontroll med gjorda val. Läser bara befintliga fotografier.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
  for(const version of ['kaffe','namn','tillsammans']){
  const ellen=version!=='tillsammans';
