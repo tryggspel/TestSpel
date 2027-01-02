@@ -645,3 +645,34 @@ body.pad #bigMap small:not(.padHelp),body:not(.pad) .padHelp{display:none}
 body.desk #phone.lightbox{zoom:1}
 .negative .photoKeys{display:none}
 body.pad .negative .photoKeys{display:block;color:var(--dim);font:500 12px/1.5 var(--sans);margin-top:5px}
+
+/* 23 · Menyn får plats även i liggande telefon. */
+#intro{place-items:safe center}
+#intro .introIn{margin-block:auto}
+#introOptions{color:#f4dfbc;text-decoration:none;min-height:44px;margin:6px auto 0;letter-spacing:.04em}
+#intro #btnCode{margin-top:0;min-height:36px}
+.padInfo{display:none}
+.pad .padInfo{display:block;color:#ecd3a7;font:13px/1.5 var(--sans);margin:10px auto}
+.pad #intro .fine{display:none}
+body #nextPanel{scroll-padding-block:20px;overscroll-behavior:contain}
+body #nextPanel label{grid-template-columns:1fr auto;min-height:36px;cursor:pointer;margin:8px 0}
+body #nextPanel #nextSliders label{grid-template-columns:minmax(0,1fr) 38% 38px}
+#nextPanel input[type=range]{width:100%;min-width:0}
+#nextPanel #eye{width:clamp(74px,24vw,136px)}
+#nextPanel input[type=checkbox]{width:22px;height:22px;accent-color:#ecc585}
+#nextPanel label:has(.padf){background:#ebc68d14;color:#ffdea3}
+#nextPanel label:has(.padf),#nextPanel .padf{scroll-margin:20px}
+body.largeType #dlgBox #cardText,body.largeType #sub,body.largeType #phoneBody p,body.largeType #end p.lead{font-size:clamp(22px,3vw,32px)!important;line-height:1.35}
+body.largeType #choices button,body.largeType #keysBody dd,body.largeType #nextPanel label{font-size:17px}
+body.darkText :is(#dlgBox,#sub:not(:empty),#keysBox,#nextPanel,#phoneBody){background:#040b10!important;color:white!important;text-shadow:none}
+body.darkText :is(#cardText,#dlgKick,#keysBody dd,#nextPanel p,#phoneBody p){opacity:1;color:#fff}
+#svarPad{width:min(94vw,600px);max-height:92dvh;margin:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:12px;padding:clamp(9px,2vw,20px);color:var(--ink);border:1px solid #bca27b66;border-radius:16px;background:linear-gradient(145deg,#172932,#070e16);font:15px var(--sans)}
+#svarPad::backdrop{background:#010609a8}
+#svarPad small{color:#edce9c}
+#svarPad output{display:block;white-space:nowrap;overflow:auto;font:26px var(--serif);padding:10px 0;border-bottom:1px solid #edce9c66;margin-bottom:12px}
+#svarPad div,#svarPad footer{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+#svarPad footer{grid-template-columns:1fr 1fr 1.4fr 1fr;margin-top:12px}
+#svarPad button{background:#ffffff0b;border:1px solid #ffffff24;color:inherit;border-radius:7px;min-height:42px;font:inherit;padding:0;cursor:pointer}
+#svarPad button:is(.padf,:focus-visible,:hover){background:#ecd3a7;color:#091016}
+#svarPad button:focus:not(.padf):not(:hover){background:#ffffff0b;color:inherit}
+@media(max-height:500px),(max-width:440px){#svarPad button{min-height:34px;font-size:12px}#svarPad output{font-size:20px;padding:4px}#svarPad footer{margin-top:6px}}

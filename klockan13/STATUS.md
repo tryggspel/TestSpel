@@ -1,3 +1,7 @@
+# Version 23 · Meny och handkontroll
+
+[Styrning, läsbarhet och tester](MENY23.md). Sparbara textval och svenskt skärmtangentbord för berättelsens frågor.
+
 # Version 22 · Utmaningar
 
 [Övningar, styrning, följder och test](UTMANINGAR22.md). Sex spelmoment med gemensam paus och omstart i övningsläge.

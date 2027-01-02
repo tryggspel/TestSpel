@@ -84,8 +84,11 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  const startTime=await page.evaluate(()=>K13.clock.t);
  await page.evaluate(()=>gp.axes[1]=-.2);await frame();
  assert.equal(await page.evaluate(()=>K13.busy),false);
- await page.evaluate(()=>gp.axes[1]=-.85);await frame();
- await page.evaluate(()=>gp.axes[1]=0);
+ // Ett kort utslag under exakt ett av spelets avläsningstillfällen, även med mjukvarurendering.
+ await page.evaluate(()=>new Promise(resolve=>{
+   gp.axes[1]=-.85;
+   requestAnimationFrame(()=>{gp.axes[1]=0;resolve(true)});
+ }));
  await page.waitForFunction(()=>!K13.busy&&K13.node==='v158_157');
  assert.ok(await page.evaluate(()=>K13.clock.t)>startTime);
  console.log('Kort spaktryck till v158_157');

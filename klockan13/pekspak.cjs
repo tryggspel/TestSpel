@@ -27,7 +27,7 @@ const {chromium,devices}=require('playwright'),fs=require('node:fs'),assert=requ
    assert.equal(await page.evaluate(()=>K13.node),'v234_235');
    assert.equal(await page.evaluate(()=>K13.roadTouch),false);
    assert.equal(await page.locator('vercel-toolbar,vercel-live-feedback').count(),0);
-   assert.match(await page.locator('#gameModule').getAttribute('src'),/walk\.js\?v=2200$/);
+   assert.match(await page.locator('#gameModule').getAttribute('src'),/walk\.js\?v=2300$/);
  };
  await page.goto(url);await start();
  const pad=page.locator('#nextPad');

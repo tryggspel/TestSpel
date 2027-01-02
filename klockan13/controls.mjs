@@ -3,13 +3,20 @@ import {profiles,sliders,stick} from './movement.mjs?v=1011';
 export function install(m,allowed,send,reset,onOpen){
   const key='k13next:settings:1';
   const panel=document.createElement('dialog');
-  panel.id='nextPanel';
+  panel.id='nextPanel';panel.setAttribute('aria-labelledby','settingsTitle');
   panel.innerHTML=`<form method="dialog">
   <button style="float:right">Stäng</button><small>KLOCKAN 13</small>
-  <h2>Bild och styrning</h2>
+  <h2 id="settingsTitle">Bild, text och styrning</h2>
+  <div class="padInfo">↕ välj · ↔ justera · A växla · X spara · B stäng</div>
   <label>Filmisk vy<input type="checkbox" id="cinema" checked></label>
   <p>Visa fler knappar med •••. Kartan tonas ned när du går och kommer tillbaka när du stannar.</p>
   <h3>Rörelse</h3><select aria-label="Rörelseprofil">${Object.keys(profiles).map(p=>'<option>'+p+'</option>').join('')}</select>
+  <h3>Läsbarhet</h3>
+  <label>Större berättelsetext<input type="checkbox" id="largeType"></label>
+  <label>Hög kontrast<input type="checkbox" id="darkText"></label>
+  <label>Mer lästid för svar<input type="checkbox" id="relaxed"></label>
+  <p>Mer lästid ger dig 90 sekunder före den första påminnelsen. Du kan alltid svara efteråt.</p>
+  <h3>Styrning och komfort</h3>
   <label>Följ mål med Xbox<input type="checkbox" id="padFollow" checked></label>
   <p>Från natt 2 startar blå pil en målresa med spaken. Klicka vänster spak (LS) för fri gång. B avbryter resan.</p>
   <label id="nearLabel">Gång i gatubilden<input type="checkbox" id="nearMode" checked></label>
@@ -21,7 +28,7 @@ export function install(m,allowed,send,reset,onOpen){
   <label>Adaptiv skräck<input type="checkbox" id="director"></label>
   <div id="nextSliders"></div>
   <p id="nextHelp">Håll W för att gå, Shift för att springa eller Z för att smyga. A och D väljer väg vid nästa korsning. Xbox · vänster spak tar ett gatusteg. Håll upp för att fortsätta.</p>
-  <button type="button" id="nextSave">Spara profil</button>
+  <button type="button" id="nextSave" aria-live="polite">Spara profil</button>
   <button type="button" id="nextPhoto">Fotoläge · P</button>
 
   <output id="nextStats"></output>
@@ -122,6 +129,13 @@ export function install(m,allowed,send,reset,onOpen){
     m.director=stored?.director!==false;
     if(typeof stored?.comfort==='boolean')m.comfort=stored.comfort;
   }catch{}
+  const reading={};
+  for(const name of ['largeType','darkText','relaxed']){
+    const el=panel.querySelector('#'+name);
+    try{el.checked=JSON.parse(localStorage.getItem(key))?.[name]===true}catch{}
+    const apply=()=>body.classList.toggle(name,reading[name]=el.checked);
+    apply();el.onchange=()=>{apply();save.textContent='Spara profil'};
+  }
   display();
   comfort.checked=m.comfort;
   comfort.onchange=()=>{m.comfort=comfort.checked;save.textContent='Spara profil'};
@@ -150,12 +164,14 @@ export function install(m,allowed,send,reset,onOpen){
   render();
   select.onchange=()=>{reset();m.select(select.value);render()};
   save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({followGoal:m.followGoal,name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director,cinema:cinema.checked,comfort:m.comfort}));save.textContent='Sparad'}
+    try{localStorage.setItem(key,JSON.stringify({...reading,followGoal:m.followGoal,name:m.name,p:m.params,near:m.near,ice:m.ice,eye:m.exposure,director:m.director,cinema:cinema.checked,comfort:m.comfort}));save.textContent='Sparad'}
     catch{save.textContent='Kunde inte spara'}
   };
-  open.onclick=()=>{reset();onOpen();panel.showModal()};
+  const options=document.getElementById('introOptions');
+  options.onclick=open.onclick=()=>{reset();onOpen();panel.showModal();panel.scrollTop=0};
+  panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()});
   addEventListener('keydown',e=>{
-    if(e.key==='F8'&&!window.K13?.activity){
+    if(e.key==='F8'&&!window.K13?.activity&&!document.getElementById('svarPad')?.open){
       e.preventDefault();
       if(!e.repeat)panel.open?panel.close():open.click();
       e.stopImmediatePropagation();
@@ -192,12 +208,26 @@ export function install(m,allowed,send,reset,onOpen){
   };
   let count=0,start=performance.now(),blocked=false;
   let engaged=false;
-  window.nextStick=(x,y,physical=false)=>{
+  let flick=null;
+  window.nextStick=(x,y,physical=false,live=false)=>{
     const source=physical?'arrowpad':'pad';
     let value=axes(x,y);
     if(physical){
       engaged=Math.hypot(x,y)>(engaged?.30:.46);
       if(!engaged)value=null;
+    }
+    if(physical){
+      // Bara en verklig återgång till neutralläget får slutföra ett kort steg.
+      if(!live||blocked||!allowed()||panel.open||!document.hasFocus())flick=null;
+      else if(!value){
+        if(flick&&flick.strong&&(flick.frames===1||performance.now()-flick.start<180))
+          window.K13?.finishStreetStep?.();
+        flick=null;
+      }else if(value.dir!=='ahead')flick=null;
+      else {
+        flick??={start:performance.now(),frames:0,strong:false};
+        flick.frames++;flick.strong ||= y<=-.75;
+      }
     }
     if(!value)blocked=false;
     if(!document.hasFocus())return true;

@@ -4,13 +4,16 @@
 // B går tillbaka (eller stänger kartan/telefonen), Y kartan, X fråga natten, Meny telefonen, Vy helskärm.
 // Allt annat sköts av tangentbordet i walk.js: kontrollen skickar samma tangenter, så reglerna är desamma.
 const $=id=>document.getElementById(id);
+import {keyboard} from './svar.mjs?v=230';
+const typing=keyboard($('answer'),$('answerIn'));
 const vis=el=>{if(!el||el.disabled||el.hidden||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;
-  if(!el.closest("#lmk,#nextPanel,#phone")&&(r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight))return false;const s=getComputedStyle(el);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05;};
+  if(!el.closest("#lmk,#nextPanel,#phone,#svarPad,#intro,#end")&&(r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight))return false;const s=getComputedStyle(el);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05;};
 const key=(k,code,type='keydown')=>document.body.dispatchEvent(new KeyboardEvent(type,{key:k,code,bubbles:true}));
 const open=id=>{const e=$(id);return e&&!e.hidden;};
 
 // det som går att välja just nu, lager för lager (det översta som syns vinner)
 function layer(){
+  if(typing.box.open)return [...typing.box.querySelectorAll('button')];
   if($('nextPanel')?.open)return [...$('nextPanel').querySelectorAll('input,select,button,summary')];
   if(open('keys'))return [$('keysOk')];
   if(open('filmBox'))return null;                                    // filmen: A räknar slagen (mellanslag)
@@ -18,14 +21,14 @@ function layer(){
   if(open('end'))return [...$('end').querySelectorAll('button,a')];
   if(open('stare'))return null;                                      // håll kvar: A hålls nere
   if(open('card')){const ch=$('choices');if(ch&&!ch.hidden)return [...ch.querySelectorAll('button')];
-    if(open('answer'))return [...$('answer').querySelectorAll('input,button')];return null;}
+    if(open('answer'))return [$('answerIn'),...$('answer').querySelectorAll('button'),$('cardOk')];return null;}
   if(open('bigMap'))return [...$('bigMap').querySelectorAll('#lmk button')];
   if(open('phone'))return [...$('phone').querySelectorAll('button,summary,a')];
   // i staden: pilar och punkter, men också knapparna överst (telefonen, fråga natten, ljud, helskärm), så att spaken når dem
   return [...document.querySelectorAll('#spots .exit,#spots .spot,#goThere,#routeBar button,#hudBtns button')];
 }
 let cur=null;
-let auto=false;function setFocus(el,a=false){auto=a;if(cur&&cur!==el)cur.classList.remove('padf');cur=el;if(el){el.classList.add('padf');if(el.closest('#lmk,#phone,#nextPanel'))el.scrollIntoView({block:'nearest'});}}
+let auto=false;function setFocus(el,a=false){auto=a;if(cur&&cur!==el)cur.classList.remove('padf');cur=el;if(el){el.classList.add('padf');if(el.closest('#lmk,#phone,#nextPanel,#svarPad,#intro,#end'))el.scrollIntoView({block:'nearest'});}}
 // standard: den blå pilen (eller det blå föremålet), annars pilen rakt fram, annars det första
 // en telefon som ringer går före allt annat
 function pick(list){return list.find(e=>e.classList.contains('ringing'))||list.find(e=>e.classList.contains('guide'))||list.find(e=>/^(btnStart|btnRoam|btnAgain)$/.test(e.id))||list.find(e=>e.classList.contains('ahead'))||list.find(e=>!e.closest('#hudBtns'))||list[0]||null;}
@@ -63,9 +66,16 @@ const held={};let rsOn=false,stickT=0,stickDir='',aKey=false,backKey=false,raf=0
 function press(i,on){
   if(i===1&&!on&&backKey){backKey=false;key('ArrowDown','ArrowDown','keyup');return;}
   if(on){
-    if(document.body.classList.contains('photo')){if(i===1||i===0)key('Escape','Escape');return}
-    if($('nextPanel')?.open){
-      if(i===1||i===5){$('nextPanel').close();return}
+    if(typing.box.open){
+      if(i!==0&&i<12){typing.press(i);if(!typing.box.open)setFocus(open('answer')?$('answerIn'):null);return}
+    }else if(open('keys')){
+      if(i===12||i===13){const box=$('keysBox');box.scrollBy(0,(i===13?1:-1)*box.clientHeight*.65);return}
+      if(i===0||i===1)$('keysOk').click();
+      return;
+    }else if(document.body.classList.contains('photo')){if(i===1||i===0)key('Escape','Escape');return}
+    else if($('nextPanel')?.open){
+      if(i===1||i===5){$('nextPanel').close();setFocus(pick((layer()||[]).filter(vis)));return}
+      if(i===2){$('nextSave').click();return}
       if(i!==0&&i<12)return;
     }else if(open('bigMap')){
       if(i===0&&cursor){
@@ -89,8 +99,8 @@ function press(i,on){
     }else if(i===5&&vis($('nextOpen'))){$('nextOpen').click();setFocus(pick(layer().filter(vis)));return}
     else if(i===1&&open('routeBar')&&!open('card')&&!open('keys')){$('routeBar').lastElementChild.click();return}
   }
-  if(on&&i===1&&open('filmBox')&&vis($('filmSkip'))){$('filmSkip').click();return;}
-  if(on&&(i===12||i===13)&&open('end')){
+  if(on&&!$('nextPanel')?.open&&i===1&&open('filmBox')&&vis($('filmSkip'))){$('filmSkip').click();return;}
+  if(on&&!$('nextPanel')?.open&&(i===12||i===13)&&open('end')){
     const box=$('end'),down=i===13;
     if(down?box.scrollTop+box.clientHeight<box.scrollHeight-2:box.scrollTop>1){
       box.scrollBy(0,(down?1:-1)*box.clientHeight*.65);return;
@@ -98,7 +108,7 @@ function press(i,on){
   }
   if(i===0){                                                             // A
     if(on){const list=(layer()||[]).filter(vis);
-      if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur.tagName==='INPUT'&&cur.type==='text'){cur.focus();}else cur.click();}return;}
+      if(list.length){if(!cur||!list.includes(cur))setFocus(pick(list));if(cur){if(cur===$('answerIn')){typing.open();setFocus(typing.box.querySelector('button'));}else if(cur.tagName==='SELECT'){move(1,0)}else cur.click();}return;}
       aKey=true;key(' ','Space');}
     else if(aKey){aKey=false;key(' ','Space','keyup');}
     return;}
@@ -108,7 +118,7 @@ function press(i,on){
   if(i===7){key('Shift','ShiftRight',on?'keydown':'keyup');return;}
   if(!on)return;
 
-  if(i===1){if(open('keys')||open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card')){backKey=true;key('ArrowDown','ArrowDown');}}   // B
+  if(i===1){if(open('keys')||open('bigMap')||open('phone'))key('Escape','Escape');else if(!open('card')&&!window.K13?.returnStreetStep?.()){backKey=true;key('ArrowDown','ArrowDown');}}   // B
   else if(i===10)window.K13?.toggleFollow?.();
   else if(i===3){key('m','KeyM');if(open('bigMap'))setFocus(pick(layer().filter(vis)))}                                         // Y
   else if(i===2)key('n','KeyN');                                         // X
@@ -158,7 +168,8 @@ function poll(){
   const rx=gp.axes[2]||0,ry=gp.axes[3]||0,look=Math.hypot(rx,ry)>.2;
   const x=gp.axes[0]||0,y=gp.axes[1]||0,m=Math.hypot(x,y),now=performance.now();
   const dt=Math.min(.08,(now-lastTime)/1000);lastTime=now;
-  const walking=window.nextStick?.(x,y,true);
+  const walking=window.nextStick?.(x,y,true,true);
+  if(open('keys')&&look)$('keysBox').scrollBy(0,ry*dt*510);
   if(!walking&&rsOn){window.K13?.lookAt?.(0,0);rsOn=false}
   if(open('bigMap')&&look)aim(rx,ry,dt);
   else if(open('phone')&&look)($('phone').querySelector('.negative .caption')||$('phone')).scrollBy(0,ry*dt*510);

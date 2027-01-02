@@ -46,7 +46,7 @@ const gear=new Winter();
 import {Movement} from './movement.mjs?v=1011';
 import {profile,correction,Stride,flagged} from './kontinuitet.mjs?v=13';
 const strideModel=new Stride();
-import {install} from './controls.mjs?v=19182';
+import {install} from './controls.mjs?v=230';
 import {photoBlend,walkPose,finishStreet,Passage,align,registration,registerViews,segment,Dissolve,middleView} from './passage.mjs?v=1918';
 let crossing=null,streetView=null,photo=false;
 const motion=new Movement();
@@ -2579,7 +2579,7 @@ function showBeat(i){
   $('dlgDots').innerHTML=DLG.beats.length>1?DLG.beats.map((_,j)=>`<i${j===i?' class="on"':''}></i>`).join(''):'';
   const ch=$('choices');if(cardChoices&&last){ch.innerHTML=cardChoices.map((c,j)=>`<button type="button" data-c="${j}">${c[0]}</button>`).join('');ch.hidden=true;nx.textContent='';clearTimeout(DLG.tCh);DLG.tCh=setTimeout(()=>{if(cardChoices&&DLG.i===i){ch.hidden=false;placeDlg();}},Math.max(0,DLG.end-performance.now()-200));}else{ch.hidden=true;ch.innerHTML='';}
   const ask=!!(cardAsk&&last);$('answer').hidden=!ask;$('ansTime').hidden=!ask;stopAskTimer();
-  if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
+  if(ask){startAskTimer();setTimeout(()=>{if(!$('answer').hidden&&!$('svarPad')?.open)$('answerIn').focus({preventScroll:true});},Math.max(0,DLG.end-performance.now()));}
   if(i===DLG.rvAt&&DLG.rv!=null){const ms=DLG.rv;DLG.rv=null;doReveal(ms);if(i>0&&!b.held){b.held=1;DLG.holdUntil=Math.max(DLG.holdUntil||0,performance.now()+Math.min(2200,ms*.75));AUDIO.duck(Math.min(2.2,ms*.00075),.14);}}
   // flera ljud i samma slag spelas efter varandra, ungefär i takt med texten
   if(b.fx&&b.fx.length&&!b.fxDone){b.fxDone=1;b.fx.forEach((f,j)=>setTimeout(()=>{if(AUDIO.mallFx&&['tapeStop','forwards','chime'].includes(f))AUDIO.mallFx(f);else AUDIO.play(f,f==='roll'?2.6:undefined);},j*(f==='nynna'||f==='krita'?0:2600)));}
@@ -2610,9 +2610,9 @@ function hideCard(){AUDIO.clearMotif();AUDIO.stopMusic?.(.6);goalRefresh();if(be
   if(mirImg)setTimeout(()=>{if($('card').hidden)restoreImg();},2600);
   setTimeout(()=>{if(!$('card').hidden)return;const q=laterQ;laterQ=[];q.forEach((f,i)=>setTimeout(f,i*2800));},500);}
 // gåtorna: tiden rinner (Firewatch). Ingen straff, men när den är slut viskar natten ledtråden och rösten skakar mer.
-function startAskTimer(){const t=$('ansTime');t.classList.remove('run');void t.offsetWidth;t.classList.add('run');clearTimeout(DLG.tAsk);
+function startAskTimer(){const t=$('ansTime'),seconds=document.body.classList.contains('relaxed')?90:30;t.style.animationDuration=seconds+'s';t.classList.remove('run');void t.offsetWidth;t.classList.add('run');clearTimeout(DLG.tAsk);
   DLG.tAsk=setTimeout(()=>{if(!cardAsk)return;AUDIO.play('whisper');cam.flick=.6;const lines=cardAsk.wrong||[];const ln=lines[lines.length-1];
-    const p=finishTyping();if(ln&&!p.querySelector('.wr'))p.insertAdjacentHTML('beforeend','<i class="wr">'+ln+'</i>');$('dlgBox').style.setProperty('--tr',1);placeDlg();},30000);}
+    const p=finishTyping();if(ln&&!p.querySelector('.wr'))p.insertAdjacentHTML('beforeend','<i class="wr">'+ln+'</i>');$('dlgBox').style.setProperty('--tr',1);placeDlg();},seconds*1000);}
 function stopAskTimer(){clearTimeout(DLG.tAsk);$('ansTime').classList.remove('run');}
 $('cardOk').addEventListener('click',e=>{e.stopPropagation();const f=cardAfter,left=!!cardAsk;hideCard();if(left)remember('left','Natten kommer ihåg att du gick därifrån');
   if(!busy)hud();f?.();setTimeout(checkFilm,1500);
@@ -3027,7 +3027,7 @@ addEventListener('pointercancel',e=>{if(e.pointerId!==lookPointer)return;endRoad
 // Tangentbordet (datorläget, fas 2): F helskärm, mellanslag/Enter vidare i texten och räkna slagen, M karta, T telefonen, N fråga natten,
 // pilar/WASD gå, Esc stänger kartan och telefonen. Ett nedtryckt finger som hålls kvar (repeat) räknas aldrig som flera tryck.
 const activityOpen=()=>practising||!!($('buss')||$('styr')||$('isflak')||$('kulv')||$('rost')||$('bowl')||$('fiske'));
-addEventListener('keydown',e=>{if(activityOpen()||e.target.closest('input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(!$('keys').hidden){if(['escape','enter',' ','h'].includes(k)){e.preventDefault();if(!e.repeat)closeKeys();}return;}
+addEventListener('keydown',e=>{if($('svarPad')?.open||activityOpen()||e.target.closest('input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(!$('keys').hidden){if(['escape','enter',' ','h'].includes(k)){e.preventDefault();if(!e.repeat)closeKeys();}return;}
   if(!$('phone').hidden&&$('phone').classList.contains('lightbox')){
     if(k==='escape'||k==='t'){e.preventDefault();if(!e.repeat)$('phoneBody').querySelector('[data-photo="back"]')?.click();}
     return;
@@ -3240,7 +3240,7 @@ function frame(now){
   const free=nearby&&!busy&&canWalk();
   const axis=free||(crossing&&canWalk())?street.axis():[0,0,0];
   if(crossing){
-    if(crossing.finish&&canWalk()){axis[1]=axis[2]=1}
+    if(crossing.finish&&canWalk()){axis[1]=crossing.finish===-1?-1:1;axis[2]=1}
     axis[0]=0;
     if(Math.abs(axis[1])<.15)axis[1]=axis[2]=0;
   }
@@ -3884,7 +3884,13 @@ cv.addEventListener('webglcontextlost',event=>{
   readyMs=performance.now();
   if(storageBlocked)$('introSmall').textContent='Sparningen kunde inte läsas. Automatisk sparning är pausad för att skydda tidigare spel. Du kan använda en sparkod.';
 })().catch(()=>recover('Stadskartan kunde inte laddas. Kontrollera anslutningen och försök igen.'));
-window.K13={get roadTouch(){return !!(crossing||(!busy&&S&&footExit()))},toggleFollow(){
+window.K13={returnStreetStep(){
+    if(!crossing||!canWalk()||crossing.uphill||street.inputs.size||crossing.trail&&!crossing.streetPair)return false;
+    crossing.finish=-1;return true;
+  },finishStreetStep(){
+    if(crossing&&canWalk()&&street.inputs.has('arrowpad')&&!crossing.uphill&&
+       (!crossing.trail||crossing.streetPair))crossing.finish=true;
+  },get roadTouch(){return !!(crossing||(!busy&&S&&footExit()))},toggleFollow(){
     if(!canWalk()||busy)return;
     controls.follow.click();
     toast(motion.followGoal?'Följ blå pil från natt 2':'Fri gång · ett gatusteg i taget');

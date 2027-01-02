@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2120">
+<link rel="stylesheet" href="style.css?v=2300">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -45,7 +45,7 @@
     <p id="cardText"></p>
     <div id="choices" hidden></div>
     <form id="answer" hidden autocomplete="off">
-      <input id="answerIn" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="Ditt svar">
+      <input id="answerIn" type="text" inputmode="text" autocapitalize="off" spellcheck="false" aria-label="Ditt svar" placeholder="Ditt svar">
       <button type="submit">Svara</button>
     </form>
     <i id="ansTime" hidden></i>
@@ -65,8 +65,9 @@
     <p class="lead small" id="introSmall">Stadshotellet · 23.58</p>
     <p class="roles" id="roles"><span>Vem är du?</span><a id="roleA" href="./">Nattportieren<small>den som försvinner</small></a><a id="roleB" href="?ellen">Ellen<small>den som blir kvar</small></a></p>
     <button id="btnStart" type="button" disabled>Laddar natten …</button>
+    <button id="introOptions" class="linkBtn" type="button" aria-haspopup="dialog">Bild, text och styrning</button>
     <button id="btnCode" disabled class="linkBtn" type="button">Har du en sparkod?</button>
-    <p class="fine">Bäst med hörlurar. Gå med vänster spak, pilarna i bilden eller W A S D.</p>
+    <p class="padInfo">A välj · RB inställningar · styrkorset byter val</p><p class="fine">Bäst med hörlurar. Gå med vänster spak, pilarna i bilden eller W A S D.</p>
   </div>
 </section>
 
@@ -87,7 +88,7 @@
 </dialog>
 <div id="faceFlash" aria-hidden="true"></div>
 <div id="veil"></div>
-<script type="module" id="gameModule" src="walk.js?v=2200"></script>
+<script type="module" id="gameModule" src="walk.js?v=2300"></script>
 <script>
 document.getElementById('gameModule').addEventListener('error',()=>{
   const dialog=document.getElementById('recovery');
@@ -97,6 +98,6 @@ document.getElementById('gameModule').addEventListener('error',()=>{
   dialog.showModal();
 });
 </script>
-<script type="module" src="pad.js?v=xbox212"></script>
+<script type="module" src="pad.js?v=xbox230"></script>
 </body>
 </html>
