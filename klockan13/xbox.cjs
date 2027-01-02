@@ -112,7 +112,13 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await page.waitForFunction(()=>!K13.busy);
  await tap(3);await page.waitForSelector('#bigMap');
  await page.evaluate(()=>gp.axes[1]=1);await frame();await page.evaluate(()=>gp.axes[1]=0);
- for(let i=0;i<4&&await page.evaluate(()=>!K13PAD.cur.dataset.id);i++)await tap(13);
+ await tap(5);
+ const first=await page.evaluate(()=>K13PAD.cur.dataset.id);
+ assert.ok(first);
+ await tap(4);
+ assert.equal(await page.evaluate(()=>K13PAD.cur.dataset.practice),'nattbussen');
+ await tap(5);
+ assert.equal(await page.evaluate(()=>K13PAD.cur.dataset.id),first);
  const target=await page.evaluate(()=>K13PAD.cur.dataset.id);
  assert.ok(target);
  await tap(0);

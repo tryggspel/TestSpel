@@ -78,6 +78,11 @@ function press(i,on){
       if(i===2){$('nextSave').click();return}
       if(i!==0&&i<12)return;
     }else if(open('bigMap')){
+      if(i===4||i===5){
+        const group=$('lmk').querySelector(i===5?'button[data-id]:not(.here)':'button[data-practice]');
+        if(group){clearCursor();setFocus(group)}
+        return;
+      }
       if(i===0&&cursor){
         const {left,top}=cursor.style;clearCursor();
         $('bigMapC').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:parseFloat(left),clientY:parseFloat(top)}));return;

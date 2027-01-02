@@ -12,7 +12,9 @@ Större berättelsetext, hög kontrast och mer lästid kan väljas oberoende av 
 
 Markera svarsfältet och tryck A. Flytta med styrkors eller vänster spak. A skriver tecknet, X tar bort det sista, Y gör mellanslag. B stänger utan att kasta det du skrivit. Välj Svara eller tryck Menu för att skicka genom spelets vanliga formulär. Tangentbordet omfattar A–Ö, bindestreck och siffror. Det gäller berättelsens frågor. Import av långa sparkoder använder fortfarande webbläsarens inklistring.
 
-## Förflyttning
+## Karta och förflyttning
+
+Öppna kartan med Y. RB går direkt till första resmålet utanför din nuvarande plats. LB går tillbaka till övningarna. Välj med A eller stäng med B.
 
 En snabb tydlig knyck framåt på vanlig gata avslutar ett gatusteg. Vid jämn gång stannar du när du släpper. B kan återgå till gatans början under en pausad passage. En ny spakrörelse tar över. Kartresor, uppförsbacken, filmsträckor och övningar har egna regler. I hjälprutan går det att bläddra med styrkorset eller höger spak.
 

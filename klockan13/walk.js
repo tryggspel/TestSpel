@@ -2459,7 +2459,7 @@ let bigT=null;
 function pickOnMap(px,py){const T=bigT;if(!T)return null;const x=T.cx+(px-T.w/2)/T.s,z=T.cz+(py-T.h/2)/T.s,all=Object.values(W0.nodes).filter(m=>m.cam.x<1000&&m.zone!=='mall');
   const d=m=>Math.hypot(m.cam.x-x,m.cam.z-z),story=all.filter(isStory).sort((a,b)=>d(a)-d(b))[0];if(story&&d(story)*T.s<16*(T.w/400))return [story.id];
   const near=all.filter(m=>/^v\d/.test(m.id)).sort((a,b)=>d(a)-d(b));if(!near.length||d(near[0])>45)return null;return near.filter(m=>d(m)<d(near[0])+2).map(m=>m.id);}
-if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.innerHTML='<canvas id="bigMapC"></canvas><div id="lmk"></div><small>Tryck på en plats eller gata för att gå dit · tryck utanför för att stänga</small><small class="padHelp">Vänster spak · plats　 Höger · markör　 A · gå　 B · stäng</small>';document.body.append(b);
+if(INNER){const b=document.createElement('div');b.id='bigMap';b.hidden=true;b.innerHTML='<canvas id="bigMapC"></canvas><div id="lmk"></div><small>Tryck på en plats eller gata för att gå dit · tryck utanför för att stänga</small><small class="padHelp">LB övningar · RB resmål · höger spak markör · A välj · B stäng</small>';document.body.append(b);
   b.querySelector('#lmk').addEventListener('click',e=>{const exercise=e.target.closest('button[data-practice]');
     if(exercise){e.stopPropagation();b.hidden=true;practise(exercise.dataset.practice);return;}
     const tt=e.target.closest('button[data-test]');if(tt){e.stopPropagation();b.hidden=true;if(busy){toast('Vänta tills du står still');return;}TESTSPEL[+tt.dataset.test][1](api);return;}const t=e.target.closest('button[data-id]');e.stopPropagation();if(!t)return;b.hidden=true;const id=t.dataset.id;
